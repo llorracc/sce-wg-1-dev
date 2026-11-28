@@ -235,7 +235,9 @@ Faults found in this project's own work, with their status.
   document was carried into the core's repository from the model repository's earlier harness, which had them. It
   also says the experiments' checker verifies that the members of a check between members ask for the same points,
   which the core's checker does not do.
-  **Status:** open; either the document's items go, or the core gains them, the owner's to say.
+  **Status:** open; either the document's items go, or the core gains them, the owner's to say. On 2026-11-20 the
+  core's `within_own_convergence` was recommended to him, for the agreement check at rounding
+  ([the plan](plans/2026-11-20_bench-outside-the-adapter.md)); undecided as of 2026-11-27.
 - **A largest distance passes over a value that is not a number.** The comparator's distance is the largest over a
   quantity's numbers, and Python's largest of a list skips a value that is not a number unless it is the first. So a
   results file holding one in a compared quantity is reported with the distance of its other numbers, in the table
@@ -265,16 +267,18 @@ Faults found in this project's own work, with their status.
 - **An instruction to pin a tag that does not exist.** `core/README.md` tells a model repository to pin
   `econ-ark/sce-wg-1@v0.1.0`; neither the working group's repository nor the fork has that tag. Prospective until the
   core reached the working group's repository on 2026-11-16, an instruction that fails since. Found on 2026-11-17 at
-  08:55 in assessing the night's changes. **Status:** open; the fix recommended then, the tag on econ-ark/sce-wg-1 at
-  d66f54b, waits on the owner's word.
+  08:55 in assessing the night's changes. **Status:** fixed 2026-11-20 at 23:01:20, on the owner's word of 22:59:28:
+  the annotated tag `v0.1.0` on econ-ark/sce-wg-1 at d66f54b; a test install of the README's line resolved to it. The
+  tag holds the core before the contract's second form, so the README's instruction now pins an older core than both
+  mains; the version 0.2.0 and its tag wait on his word ([deferred](deferred.md)).
 - **"Any language" for an adapter.** `apparatus.md` says an adapter is the contract's command line in any language,
   but the runner starts every adapter with `python`, on the host through `uv run ... python` and in a container
   through `docker run ... python` (`core/wg1core/runner.py`). Found in the buffer-stock repository's participation
   plan, and confirmed against the core on 2026-11-19 and 2026-11-20. **Status:** fixed on the fork on 2026-11-20 by
   [#31](https://github.com/llorracc/sce-wg-1-dev/pull/31), merged at 19:40 (1b74c66): a registry entry may state the
   command that starts its adapter, the comparator survey's recommendation on the adapter as a command
-  ([the finding](findings/2026-11-20_comparator-projects/README.md)). In the working group's repository, when
-  [#24](https://github.com/econ-ark/sce-wg-1/pull/24) is merged.
+  ([the finding](findings/2026-11-20_comparator-projects/README.md)). In the working group's repository by
+  [#24](https://github.com/econ-ark/sce-wg-1/pull/24), merged at 23:02:12 on 2026-11-20 (83133f2).
 - **Pull request descriptions and reviews with the "Generated with Claude Code" line.** The owner's rule of 2026-11-14,
   made before 15:00 that day, leaves the line out of every pull request description. This machine's copy of his
   instructions for every session lacked the rule until the morning of 2026-11-20, so the descriptions this session
@@ -282,3 +286,11 @@ Faults found in this project's own work, with their status.
   reviews posted from ccarrollATjhuecon on the working group's #14–#20, #22 and #23. Found on 2026-11-20 at 09:13.
   **Status:** the rule followed from then on; taking the line out of the pull requests already merged, which are
   public, waits on the owner's word.
+- **The interpreter a step ran under is not recorded.** The core records an environment's Python from its
+  `.python-version` file alone (`project_identity` in `core/wg1core/runner.py`), so a step run in an environment without
+  that file records `python` as null, and nothing records the interpreter that actually ran. The perfect-foresight
+  repository's run of record of 2026-11-20 was measured by its bench under Python 3.13.11, the interpreter uv found,
+  where its toolkits' environments state 3.12.3 and its CI and image use 3.12; no number changed. Found on 2026-11-20 at
+  23:07 by that repository's session. **Status:** open in the core. That repository added the file on 2026-11-25
+  (ad68e54, unpushed then). The core change proposed, recording the interpreter each step ran under (read from the
+  environment after uv builds it) and perhaps refusing a bench environment without the file, waits on the owner's word.

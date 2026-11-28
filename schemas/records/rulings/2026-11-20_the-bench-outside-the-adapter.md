@@ -55,3 +55,22 @@ undone are undone in the plan's last package.
 - where the plans live: the core's part here, the model repositories' details kept on the machine, as practiced;
 - merging the working group's #24 and taking the fork's #32 there after it;
 - for the pilot: its push and whether its run becomes the run of record.
+
+## Later that evening
+
+- **22:59:28, yes to all the suggestions then put:**
+  - the memorial pushed;
+  - the tag `v0.1.0` on econ-ark/sce-wg-1 at d66f54b, made at 23:01:20;
+  - the working group's #24 approved from ccarrollATjhuecon and merged (83133f2, 23:02:12);
+  - the fork's #32 opened there as the working group's #25 (23:03:02);
+  - the reading that quantecon-egm takes the suggested grid, confirmed: it stands as the reading, no longer his to
+    withdraw;
+  - the perfect-foresight pilot's commit, push and run of record, relayed to that session and carried out there.
+
+**Proposed the same night, not decided:** for the agreement check at rounding, the core's `within_own_convergence`,
+with a stated floor for the case where neither toolkit moves, or the smaller alternative of a number a check states;
+the core recording the interpreter each step ran under; the core's version 0.2.0 with its tag. These are carried in
+[the plan](../plans/2026-11-20_bench-outside-the-adapter.md) and [the deferred follow-ups](../deferred.md).
+
+**What stays open after it:** whether a toolkit's own numbers are reported beside the bench's; where the plans live;
+merging the working group's #25 (done on 2026-11-24, [the next rulings](2026-11-24_the-group-s-25-and-the-jumpless-law.md)).

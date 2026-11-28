@@ -1,8 +1,11 @@
 # Plan: the bench outside the adapter, with settings as suggestions
 
-**Status: ACTIVE.** Adopted 2026-11-20 at 18:19:48 and agreed in substance at 18:36:08 ([the rulings](../rulings/2026-11-20_the-bench-outside-the-adapter.md)).
-The core's packages are done: the fork's #31 and #32, merged at 19:40. The first is open in the working group's
-repository as #24. The model repositories' packages are under way in their own sessions.
+**Status: ACTIVE**, as of 2026-11-27. Adopted 2026-11-20 at 18:19:48 and agreed in substance at 18:36:08 ([the rulings](../rulings/2026-11-20_the-bench-outside-the-adapter.md)).
+The core's packages are done: the fork's #31 and #32, merged at 19:40 on 2026-11-20, and in the working group's
+repository as its #24 (83133f2, 2026-11-20) and #25 (3380e43, 2026-11-24). The perfect-foresight repository's pilot
+is its run of record (2026-11-20). The buffer-stock repository's cut is merged there (2026-11-21); its move to the
+second form, and each toolkit's own representation of the laws, are to follow. Proposed and waiting on the owner: the
+agreement check at rounding, below, and the core recording the interpreter each step ran under.
 
 This is the core's part, written for publication. The full plans, with what they say of the two model repositories'
 code, are kept on the machine of the fork's session; those repositories are not public.
@@ -68,3 +71,27 @@ checks its reading.
 - in its last package, *the shared nodes against the rulings of 2026-11-02*;
 - the buffer-stock repository's plan for other models, its "bench as a step";
 - the first of the six decisions of 2026-11-03 on comparing solutions, the split between toolkit and bench.
+
+## The agreement check at rounding (PROPOSED 2026-11-20, restated 2026-11-27)
+
+**The problem.** A check between toolkits that expects the difference to fall with the level (`compare: toolkits`,
+`falls_with_level`) asks each level's difference to be strictly smaller than the one before. Two toolkits that agree
+to rounding at every level never fall, so the check fails whenever they run together at more than one level; the
+buffer-stock repository's agreement check fails so, on one pair of toolkits alone. Against a reference, a distance no
+larger than the reference's stated error counts as fallen; between toolkits nothing plays that part, so no experiment
+can mend it with this expectation.
+
+**Recommended: the core's `within_own_convergence`,** which `experiments.md` already describes and the core never had
+(the open defect on the two checks the document describes). For `compare: toolkits`, at the finest level the check
+applies to, for each pair of numerical entries and each member: the distance between the two is no larger than the sum
+of each one's own distance between its two finest levels, under the same quantity and metric; not applicable where
+either has fewer than two levels. Its gap: where neither moves, the bound is zero and agreement to rounding fails
+again, which an optional stated floor, a least bound written in the check, closes. It is this plan's own acceptance
+test for its last package.
+
+**The smaller alternative:** between toolkits and between levels, a level counts as fallen where the distance is at or
+below a number the check states, as a reference's stated error counts now. The number is chosen, not measured.
+
+Neither changes an existing check's verdict. With either, a model repository's experiment changes its check in a new
+version, that repository's decision. A stated bound (`at_most`) works today with no core change, but says nothing about
+the fall with the level.

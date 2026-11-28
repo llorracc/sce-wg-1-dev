@@ -5,11 +5,16 @@ metadata:
   type: reference
 ---
 
-- The fork's pull requests, https://github.com/llorracc/sce-wg-1-dev/pulls, none open as of 19:46 on 2026-11-20:
+- The fork's pull requests, https://github.com/llorracc/sce-wg-1-dev/pulls, none open as of 22:40 on 2026-11-27:
+  - #33, merged at 22:30 on 2026-11-27 (main at 2ed9300): the jumpless truncated lognormal, a law of the core, the
+    validator and `shock-laws.md`, and a family of the ontology of probability distributions (0.1.0-draft.3); not in
+    the working group's repository;
   - #32, merged at 19:40 on 2026-11-20 (main at f56d46e): solve and measure, the adapter contract's second form, with
-    the text and draft 9 of the registry schema;
+    the text and draft 9 of the registry schema; taken to the working group as econ-ark/sce-wg-1#25 (9030db0, the
+    group's main merged in), merged there at 18:07 on 2026-11-24 (3380e43);
   - #31, merged at 19:40 on 2026-11-20 (1b74c66): the adapter's command; taken to the working group as
-    econ-ark/sce-wg-1#24 from `adapter-command` with its main merged in (7ae393a), open there;
+    econ-ark/sce-wg-1#24 from `adapter-command` with its main merged in (7ae393a), merged there at 23:02 on 2026-11-20
+    (83133f2);
   - #30, merged at 23:44 on 2026-11-16 (main at 4e90bb1): Project B's blurb, each model with a canonical, exact
     definition; taken to the working group as econ-ark/sce-wg-1#23, merged at 08:45 on 2026-11-17 (d66f54b);
   - #29, merged at 23:19 on 2026-11-16 (495817f): the buffer-stock README's `V[>](a)` as code;
@@ -72,7 +77,7 @@ metadata:
   head and under the Matsya service's installed version; the repository and its documentation site were not public on
   2026-10-18, nor on 2026-10-22, so its pages were cited by title, and since 2026-10-22 its rules are stated as the
   schemas' own. Since 2026-11-09, on the owner's word, Bellman is read in its development repository and consulted
-  through the Bellman session; `bellman` is its public export. Bellman's repositories, and `bellman-ark`, answered an
+  through the Bellman session; `bellman` is its public export. Bellman's repositories answered an
   unauthenticated request with 404 that morning and were treated as private. The documentation is public at
   https://bellman.io/ from the evening of 2026-11-08 (its changelog at https://bellman.io/changelog/; the earlier
   address under econ-ark's GitHub pages redirects there); since a change to econ-ark/bellman's Pages settings after
@@ -185,3 +190,11 @@ metadata:
 - Since 2026-11-20: the comparator survey ([the finding](../findings/2026-11-20_comparator-projects/README.md)). Its
   comparison by dimension, its critics' verdicts and the two sessions' answers cite the private repositories, so they
   are kept with the session's on-box memory on jhu-dell, outside this repository.
+- The tag `v0.1.0` on econ-ark/sce-wg-1, https://github.com/econ-ark/sce-wg-1/releases/tag/v0.1.0: annotated, made at
+  23:01:20 on 2026-11-20, at d66f54b, the group's main at the merge of #23, before the contract's second form.
+- HARK at the tag `pin-buffer-stock-continuous-2026-11-25` of llorracc/HARK (aca90ba8), public, which the HARK session
+  asked the working group to use on 2026-11-25; the model repositories pin HARK, the fork and the working group's
+  repository do not. The jumpless law's tests carry numbers printed from HARK at that commit.
+- Sessions, as of 2026-11-24: Bellman requests to the Bellman session (the session that kept Bellman's records from
+  2026-11-03 retired that day, its three drafted requests passed on); the HARK and REMARK sessions on another of the
+  owner's machines, reached by peer mail, the owner's approvals for them typed there.

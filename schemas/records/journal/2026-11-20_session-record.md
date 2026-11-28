@@ -168,3 +168,40 @@ Times are EST, from the clock, the transcript, git or GitHub.
   - the plan for other models;
   - HARK-dev's plan;
   - the "Generated with Claude Code" line in the earlier descriptions and reviews.
+
+## After the memorial of 19:46
+
+- **19:52:55, the perfect-foresight session's report.** Its pilot ran on the contract's second form and reproduced its
+  run of record number for number; uncommitted, its commit, push and run of record waiting on the owner's word there.
+- **20:00:50, the buffer-stock session's report.** Its cut reproduced its run of record number for number, all three
+  toolkits at the three levels under uv; uncommitted on its branch, its commit waiting on his word there. That session
+  ended after 21:09, before anything could be relayed to it.
+- **22:59:28, his word here:** yes to all the suggestions then put, which were these:
+  - **the memorial of 19:46 pushed** to the fork's `records` branch (44ddd89);
+  - **the tag `v0.1.0`** made on econ-ark/sce-wg-1 at d66f54b at 23:01:20, an annotated tag, "The core at version
+    0.1.0". A test install of the core README's line resolved to d66f54b, which fixes that defect;
+  - **the working group's #24**, the adapter's command, approved from ccarrollATjhuecon at 23:02:02 and merged at
+    23:02:12 as 83133f2. The merged code is the code that was tested; the site published;
+  - **the working group's #25** opened at 23:03:02, the fork's #32 with the group's main merged into it (9030db0); its
+    files the fork's main's, 74 tests passing, its checks then running;
+  - **the reading that quantecon-egm takes the suggested grid**, confirmed;
+  - **the perfect-foresight pilot's commit, push and run of record**, relayed with his words and their time.
+- **23:04:35, reported, and proposed:** for the agreement check at rounding, the core's `within_own_convergence`,
+  with a smaller alternative ([the plan](../plans/2026-11-20_bench-outside-the-adapter.md)); and the core's version
+  0.2.0 with a tag, since both mains now differ from `v0.1.0`.
+- **23:06:41, the perfect-foresight session.** The relay checked there; the pilot committed (dcd3022), its run made the
+  run of record from a clean tree at the fork's f56d46e (6 jobs, solve and measure ok, all three checks passing, 12
+  records valid under draft 9 of the registry schema, every number the previous run of record's), the finding committed
+  (dde814a), the branch pushed to that private repository. Not covered by his word: merging that branch into its main.
+- **23:07:15, its follow-up: the bench's Python.** The measure step's environment recorded its Python as null, since
+  that repository's bench environment had no `.python-version`; there uv took the interpreter already installed,
+  Python 3.13.11, where each toolkit's environment states 3.12.3 and that repository's CI and image use 3.12. No number
+  changed, but nothing recorded which Python measured. Its fix, the file, is that repository's; the core recording the
+  interpreter a step actually ran under is a core change, put to the owner ([the defects](../defects.md)).
+- **23:08:35, its CI passed** (23:07:36): HARK at the low level in Docker under the contract's second form, solve and
+  measure ok, verified, the checks passing; the results file the run of record's in every field but the hardware line.
+  The first check of the second form in a container.
+
+**State at 23:10 on 2026-11-20.** Both mains: the fork's at f56d46e; the working group's at 83133f2, its #25 open.
+The tag `v0.1.0` at d66f54b. Open with the owner: merging the group's #25; the agreement check at rounding; the core
+recording the interpreter; version 0.2.0; the buffer-stock cut, its session ended.
