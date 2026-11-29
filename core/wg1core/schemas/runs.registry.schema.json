@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/econ-ark/sce-wg-1/schemas/runs.registry/0.1.0-draft.10.json",
   "title": "A record in a model repository's registry",
-  "description": "DRAFT 0.1.0-draft.10, 2026-11-28. Every file of a run's folder, harness/runs.registry/<stamp>_<experiment>/: the build records, which are the core schema's (execution-record.schema.json, destined for REMARK), and the execution records, which are the core's with a model repository's fields under the namespace sce-wg-1, defined here and nowhere in the core. A job of an adapter on contract 1, which writes the results file itself, has one record, <toolkit>_<member>_<level>.json. A job of an adapter on contract 2 has two: its solve, <toolkit>_<member>_<level>.json, the adapter writing the solution, method and settings files in the toolkit's environment; and its measure, <toolkit>_<member>_<level>_measure.json, the model's bench writing the results file from them in the harness's environment, outside the toolkit's container. One schema covers the whole folder, dispatching on `kind`. Draft 10 adds a case job's case digest and run digest; a record of draft 9 is unchanged under it but for its `$schema`.",
+  "description": "DRAFT 0.1.0-draft.10, 2026-11-28. Every file of a run's folder, harness/runs.registry/<stamp>_<experiment>/: the build records, which are the core schema's (execution-record.schema.json, destined for REMARK), and the execution records, which are the core's with a model repository's fields under the namespace sce-wg-1, defined here and nowhere in the core. A job of an adapter on contract 1, which writes the results file itself, has one record, <toolkit>_<member>_<level>.json. A job of an adapter on contract 2 has two: its solve, <toolkit>_<member>_<level>.json, the adapter writing the solution, method and settings files in the toolkit's environment; and its measure, <toolkit>_<member>_<level>_measure.json, the model's bench writing the results file from them in the harness's environment, outside the toolkit's container. One schema covers the whole folder, dispatching on `kind`. Draft 10 adds a case job's case digest and run digest, and (on 2026-11-29) the interpreter a step ran under and a case job's solution hash; a record of draft 9 is unchanged under it but for its `$schema`.",
   "allOf": [
     {
       "$ref": "https://github.com/econ-ark/sce-wg-1/schemas/execution-record/0.1.0-draft.4.json"
@@ -158,7 +158,7 @@
         },
         "solution_sha256": {
           "$ref": "#/$defs/Sha256",
-          "description": "Under contract 2, the hash of the solution file the adapter wrote."
+          "description": "Under contract 2, the hash of the solution file the adapter wrote; for a case job, of the solution file its program wrote, where it wrote one (2026-11-29)."
         },
         "settings_sha256": {
           "$ref": "#/$defs/Sha256"
@@ -263,6 +263,34 @@
         "core_version": {
           "type": "string",
           "description": "The version of the checker, runner and comparator that gated the run."
+        },
+        "interpreter": {
+          "description": "The Python the step ran under, asked of it as the step started it, after its environment was built: the implementation and the version, as `platform` reports them. `stated` is the version the environment's `.python-version` states, null when the environment has no such file, and absent when the step had no environment of its own and ran in the core's Python. Absent when the step's command does not start with `python`. Added to draft 10 on 2026-11-29; the record is the only place it is kept, and it enters no fingerprint, so a run made before it is not stale.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "implementation",
+            "version"
+          ],
+          "properties": {
+            "implementation": {
+              "type": "string",
+              "minLength": 1,
+              "description": "CPython, PyPy, ..."
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "description": "3.12.3"
+            },
+            "stated": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The environment's .python-version, as written there; null when it has none."
+            }
+          }
         },
         "inputs": {
           "description": "A measure step's inputs, the solve's files and the bench's settings file, or a case job's input, its case file, case.json; each with its hash.",

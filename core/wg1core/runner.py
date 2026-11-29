@@ -72,6 +72,7 @@ import glob
 import hashlib
 import json
 import os
+import platform
 import re
 import shutil
 import signal as signals
@@ -259,6 +260,56 @@ def environment_identity(tk: dict, model: Model) -> dict | None:
     if tk.get("image_id"):
         out["image_id"] = tk["image_id"]
     return out
+
+
+PROBE = "import platform; print(platform.python_implementation(), platform.python_version())"
+
+
+def interpreter(words: list[str], stated: str | None, has_environment: bool) -> dict | None:
+    """The Python a step's command runs under, asked of it as the step would start it: `words` is the command up to
+    and including its `python`, given `-c` and a probe that prints the implementation and the version. `stated` is the
+    environment's `.python-version`, kept as the record's `stated` (null when the environment has no such file), and
+    left out where the step has no environment of its own and runs in the core's Python. None when the probe fails."""
+    if words == [sys.executable]:
+        out = f"{platform.python_implementation()} {platform.python_version()}"
+    else:
+        done = subprocess.run(words + ["-c", PROBE], capture_output=True, text=True)
+        if done.returncode:
+            return None
+        out = done.stdout.strip()
+    implementation, _, version = out.partition(" ")
+    if not implementation or not version:
+        return None
+    found = {"implementation": implementation, "version": version}
+    if has_environment:
+        found["stated"] = stated
+    return found
+
+
+def stated_version_differs(found: dict) -> bool:
+    """Whether the Python that ran differs from the version the environment states: each number the statement gives
+    must be the running version's (3.12 admits 3.12.3). A statement with no version number in it, such as an
+    implementation's name alone, is not compared."""
+    stated = found.get("stated")
+    if not stated:
+        return False
+    wanted = re.search(r"\d+(?:\.\d+)*", stated)
+    if wanted is None:
+        return False
+    have = found["version"].split(".")
+    return wanted.group(0).split(".") != have[:len(wanted.group(0).split("."))]
+
+
+def interpreter_note(name: str, env: str | None, found: dict | None) -> str | None:
+    """A line for the run's output when an environment states no Python version, or states one that did not run."""
+    if found is None or env is None or "stated" not in found:
+        return None
+    ran = f"{found['implementation']} {found['version']}"
+    if found["stated"] is None:
+        return f"note: {name}: {env} states no Python version (.python-version); its steps run under {ran}"
+    if stated_version_differs(found):
+        return f"note: {name}: {env} states Python {found['stated']}; its steps run under {ran}"
+    return None
 
 
 def files_sha256(files: list[Path], model: Model) -> str:
@@ -577,8 +628,10 @@ def execution_record(job: dict, tk: dict, ctx: dict, cmd: list[str], when: dict,
     if ctx["caps"].get("wall_seconds"):
         conditions["wall_seconds"] = ctx["caps"]["wall_seconds"]
     solving = step == "solve"
+    # A case job's folder is emptied before it runs, so a solution file in it is this run's, and is hashed with the rest.
+    names = SOLVE_OUTPUTS if solving else OUTPUTS + (("solution.json",) if "case" in job else ())
     outcome = {"exit_code": exit_code, "termination": termination, "output_dir": ".",
-               "outputs": records.outputs(d, SOLVE_OUTPUTS if solving else OUTPUTS), "log": "adapter.log"}
+               "outputs": records.outputs(d, names), "log": "adapter.log"}
     if signal:
         outcome["signal"] = signal
     fields = job_fields(job, tk, ctx)
@@ -594,6 +647,8 @@ def execution_record(job: dict, tk: dict, ctx: dict, cmd: list[str], when: dict,
     else:
         fields["results_sha256"] = hashes.get("results.json", "0" * 64)
         fields["verification"] = {"verdict": "not run"}
+        if hashes.get("solution.json"):
+            fields["solution_sha256"] = hashes["solution.json"]
     for name, key in (("settings.yaml", "settings_sha256"), ("methods.yaml", "methods_sha256")):
         if hashes.get(name):
             fields[key] = hashes[name]
@@ -601,6 +656,8 @@ def execution_record(job: dict, tk: dict, ctx: dict, cmd: list[str], when: dict,
     if toolkit_block.get("version"):
         fields["toolkit_version"] = " ".join(str(toolkit_block[k]) for k in ("name", "version", "commit") if toolkit_block.get(k))
     fields["core_version"] = VERSION
+    if (ctx.get("interpreters") or {}).get(tk["name"]):
+        fields["interpreter"] = ctx["interpreters"][tk["name"]]
     adapter = model.rel(tk["adapter"]) if in_container else str(tk["adapter"])
     record = {"$schema": records.MODEL_SCHEMA_ID, "record_version": records.RECORD_VERSION, "kind": "execution",
               "recorder": ctx["recorder"], "run": {"id": ctx["run_id"], "manifest": "../../../manifest.json"},
@@ -643,6 +700,8 @@ def measure_record(job: dict, tk: dict, ctx: dict, cmd: list[str], when: dict, e
     if toolkit_block.get("version"):
         fields["toolkit_version"] = " ".join(str(toolkit_block[k]) for k in ("name", "version", "commit") if toolkit_block.get(k))
     fields["core_version"] = VERSION
+    if ctx.get("bench_interpreter"):
+        fields["interpreter"] = ctx["bench_interpreter"]
     script = str(b["script"])
     return {"$schema": records.MODEL_SCHEMA_ID, "record_version": records.RECORD_VERSION, "kind": "execution",
             "recorder": ctx["recorder"], "run": {"id": ctx["run_id"], "manifest": "../../../manifest.json"},
@@ -831,6 +890,23 @@ def memory_bytes(spec: str | None) -> int | None:
     return int(m.group(1)) * {"": 1, "k": 1024, "m": 1024 ** 2, "g": 1024 ** 3}[m.group(2).lower()]
 
 
+def toolkit_interpreter(tk: dict, runtime: str, model: Model) -> dict | None:
+    """The Python a toolkit's steps run under, asked as `command` and `container_command` start them; None where its
+    command does not start with `python`, or the probe fails."""
+    if adapter_words(tk, ADAPTER)[0] != "python":
+        return None
+    env = tk["environment"]
+    stated = project_identity(env, model)["python"] if env is not None else None
+    if runtime == "docker":
+        words = ["docker", "run", "--rm", "--network", "none", "--user", f"{os.getuid()}:{os.getgid()}", tk["image_id"],
+                 "python"]
+    elif env is None:
+        words = [sys.executable]
+    else:
+        words = ["uv", "run", "--quiet", "--project", str(env), "--frozen", "python"]
+    return interpreter(words, stated, env is not None)
+
+
 def run_planned(jobs: list[dict], names: list[str], kits: dict, model: Model, args, out: Path, exp: dict,
                 exp_path: Path, exp_hash: str) -> tuple[dict, str, list[tuple[dict, dict]]]:
     """Runs planned jobs, as `run` and `solve` do, each with its toolkit in `kits` by name: reads the repository's
@@ -854,7 +930,8 @@ def run_planned(jobs: list[dict], names: list[str], kits: dict, model: Model, ar
            "member_hashes": {m["id"]: canonical.model_hash(canonical.load_strict(
                (exp_path.parent / m["parameter_file"]).read_text(encoding="utf-8"))) for m in exp["members"]},
            "caps": {"cpus": args.cpus, "memory": args.memory, "memory_bytes": memory_bytes(args.memory),
-                    "wall_seconds": args.wall_seconds}}
+                    "wall_seconds": args.wall_seconds},
+           "interpreters": {}}
     for name in names:
         tk, env = kits[name], kits[name]["environment"]
         if args.runtime == "docker":
@@ -864,12 +941,24 @@ def run_planned(jobs: list[dict], names: list[str], kits: dict, model: Model, ar
             sync = subprocess.run(["uv", "sync", "--quiet", "--project", str(env), "--frozen"], cwd=model.root)
             if sync.returncode:
                 raise SystemExit(f"{name}: its environment could not be built from {model.rel(env)}/uv.lock")
+        ctx["interpreters"][name] = toolkit_interpreter(tk, args.runtime, model)
+        note = interpreter_note(name, model.rel(env) if env is not None else None, ctx["interpreters"][name])
+        if note:
+            print(note, flush=True)
     measured = [n for n in names if kits[n]["contract"] == 2]
     bench_env = model.bench["environment"] if measured else None
     if bench_env is not None and (bench_env / "uv.lock").is_file():
         sync = subprocess.run(["uv", "sync", "--quiet", "--project", str(bench_env), "--frozen"], cwd=model.root)
         if sync.returncode:
             raise SystemExit(f"the bench's environment could not be built from {model.rel(bench_env)}/uv.lock")
+    if measured and model.bench["command"] is None:
+        ctx["bench_interpreter"] = interpreter(
+            [sys.executable] if bench_env is None else ["uv", "run", "--quiet", "--project", str(bench_env), "--frozen", "python"],
+            project_identity(bench_env, model)["python"] if bench_env is not None else None, bench_env is not None)
+        note = interpreter_note("the bench", model.rel(bench_env) if bench_env is not None else None,
+                                ctx["bench_interpreter"])
+        if note:
+            print(note, flush=True)
     started = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()
     # Each toolkit's first job runs before its others, so that what a toolkit compiles and caches on its first use is
     # written by one process.
@@ -1238,18 +1327,26 @@ def cmd_verify(args) -> int:
 def cmd_register(args) -> int:
     """Copies a run's records into the registry: <registry>/<stamp>_<experiment>/<toolkit>_<member>_<level>.json
     for each job, or for its solve under contract 2 with <toolkit>_<member>_<level>_measure.json for its measure, and
-    <toolkit>_build.json for each build, each validated. A record's relative paths refer to the run folder it came
-    from, named in its `run.id`."""
+    <toolkit>_build.json for each build, each validated; and for a case job its case file, as
+    cases/<toolkit>_<member>_<level>.json, checked against its record (`case_bytes`). A record's relative paths
+    refer to the run folder it came from, named in its `run.id`."""
     model = Model(Path(args.registry))
     run = Path(args.run).resolve()
     manifest = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
     stamp = manifest["started"].replace(":", "-")[:16]
     name = manifest["experiment"]["name"].replace("/", "-")
     folder = (Path(args.registry_dir).resolve() if args.registry_dir else model.registry_dir) / f"{stamp}_{name}"
+    job_dirs = [Path(j["dir"]) if Path(j["dir"]).is_absolute() else model.root / j["dir"] for j in manifest["jobs"]]
+    # every case file is checked before anything is copied, so that a changed one leaves the registry as it was
+    held_cases = {}
+    for j, job_dir in zip(manifest["jobs"], job_dirs):
+        if (job_dir / "record.json").is_file():
+            fields = json.loads((job_dir / "record.json").read_text(encoding="utf-8"))["extensions"]["sce-wg-1"]
+            if "case" in fields:
+                held_cases[str(job_dir)] = case_bytes(job_dir, fields)
     folder.mkdir(parents=True, exist_ok=True)
     copied = 0
-    for j in manifest["jobs"]:
-        job_dir = Path(j["dir"]) if Path(j["dir"]).is_absolute() else model.root / j["dir"]
+    for j, job_dir in zip(manifest["jobs"], job_dirs):
         record = job_dir / "record.json"
         if not record.is_file():
             print(f"{j['toolkit']:6s} {j['member']:22s} {j['level']:7s} no record")
@@ -1257,6 +1354,9 @@ def cmd_register(args) -> int:
         records.validate(json.loads(record.read_text(encoding="utf-8")))
         shutil.copyfile(record, folder / f"{j['toolkit']}_{j['member']}_{j['level']}.json")
         copied += 1
+        if str(job_dir) in held_cases:
+            (folder / "cases").mkdir(exist_ok=True)
+            (folder / "cases" / f"{j['toolkit']}_{j['member']}_{j['level']}.json").write_bytes(held_cases[str(job_dir)])
         measure = job_dir / "measure.json"
         if measure.is_file():
             records.validate(json.loads(measure.read_text(encoding="utf-8")))
@@ -1266,8 +1366,24 @@ def cmd_register(args) -> int:
         records.validate(json.loads(build.read_text(encoding="utf-8")))
         shutil.copyfile(build, folder / f"{build.parent.name}_build.json")
         copied += 1
-    print(f"{copied} records registered in {model.rel(folder)}")
+    cases_said = f", and {len(held_cases)} case files in its cases/" if held_cases else ""
+    print(f"{copied} records registered in {model.rel(folder)}{cases_said}")
     return 0
+
+
+def case_bytes(job_dir: Path, fields: dict) -> bytes:
+    """A case job's case file, as `register` keeps it; refused when its bytes are not those the record hashed as its
+    input, or its digest is not the record's case digest."""
+    case = job_dir / CASE_FILE
+    if not case.is_file():
+        raise SystemExit(f"{job_dir}: the record names a case, and the folder holds no {CASE_FILE}")
+    data = case.read_bytes()
+    pinned = {i["path"]: i["sha256"] for i in fields.get("inputs", [])}.get(CASE_FILE)
+    if pinned != hashlib.sha256(data).hexdigest():
+        raise SystemExit(f"{job_dir}: {CASE_FILE} is not the file its record hashed")
+    if cases.digest(json.loads(data)) != fields["case"]["sha256"]:
+        raise SystemExit(f"{job_dir}: {CASE_FILE}'s digest is not its record's case digest")
+    return data
 
 
 def cmd_compare(args) -> int:

@@ -127,7 +127,10 @@ wg1core find <digest's first 8 or more hex digits | toolkit/member/level> [--in 
   adapter's uv project on this machine; with `--runtime docker`, each toolkit's image is built first from the Dockerfile
   in its environment directory, its build record written, and each job runs under the container contract: the
   repository mounted read-only at `/src`, the job's folder at `/out`, no network, the thread cap, a scratch `/tmp` for
-  what the toolkit caches, and the processor, memory and wall-time caps given. A job writes into
+  what the toolkit caches, and the processor, memory and wall-time caps given. Once a toolkit's environment is built,
+  the runner asks it which Python it runs, as its jobs will start it, and each record names that interpreter beside
+  the version the environment's `.python-version` states; it prints a note when the environment states none, or one
+  that did not run, and refuses nothing. The interpreter enters no fingerprint. A job writes into
   `<run folder>/<toolkit>/<member>/<level>/`, the folder named for the level and never for its position: the adapter's files, its log, `job.json` with the fingerprint of
   everything the output depends on, and `record.json`, its execution record. A job whose fingerprint is unchanged and
   whose results file exists is skipped. A job of an adapter on contract 2 is solved and then measured: the folder
@@ -149,7 +152,9 @@ wg1core find <digest's first 8 or more hex digits | toolkit/member/level> [--in 
   distance's. The levels are ordered as the experiment lists them.
 - **`register`** copies a run's records into the registry folder, `<registry_dir>/<stamp>_<experiment>/`, one file per
   job, two for a job on contract 2 (its solve and its measure, `..._measure.json`), and one per build, validating each
-  against `wg1core/schemas/runs.registry.schema.json`.
+  against `wg1core/schemas/runs.registry.schema.json`. For a case job it also copies the case file into the folder's
+  `cases/`, as `cases/<toolkit>_<member>_<level>.json`, after checking its hash against the record's input and its
+  digest against the record's case digest, so that the settings in force outlive the run folder.
 - **`status`** runs nothing. It prints what the repository holds: for each experiment and toolkit, the run of record
   the repository names and what that run's records say, as the next section describes. Its exit status is nonzero
   when the file of runs of record, or a record of a run it names, has a problem.
@@ -159,12 +164,15 @@ wg1core find <digest's first 8 or more hex digits | toolkit/member/level> [--in 
   every member: the study's `level`, or the toolkit's own. A study compiles to cases, one for each toolkit and member
   at the toolkit's level in force. A case's digest is the canonical hash of what the case states: the toolkit's name,
   the registry file's argument for the level, the member's and the request's hashes as the experiment pins them, the
-  settings and the shared settings; names and paths do not enter it. `plan` refuses a study with problems and prints
+  settings and the shared settings; names and paths do not enter it. A study is read in the strict subset with one
+  addition: a setting may be `true` or `false`, which hashes as a boolean, never as a number, while a bare `yes`,
+  `no`, `on` or `off` is refused (quoted, it is a string). `plan` refuses a study with problems and prints
   each case with its digest and a table of what varies among the cases, writing nothing.
 - **`solve`** runs a study's cases as `run` runs jobs, in `<run folder>/<toolkit>/<member>/<level>/`, by default under
   `runs/study-<study>` beside the registry file. A case's job runs the program the study names for the toolkit in
-  `program`, relative to the registry file's folder as an adapter is, or the toolkit's adapter where it names none,
-  with the case form of the adapter's command,
+  `program`, relative to the registry file's folder as an adapter is (a toolkit's adapter that takes cases is named
+  there by its path; a study must name one, so that a toolkit without a case program is refused by `plan`, not found
+  at `solve`), with the case form of the adapter's command,
   `<parameter file> --out <job folder> --case <job folder>/case.json --request <request file>`, after the runner has
   written `case.json`, the case with its digest, into the job's folder. The program and the files the study names in
   `code` enter the job's fingerprint beside the case's digest, and a job whose fingerprint is unchanged is skipped.
@@ -201,9 +209,10 @@ the reader notes one that was not.
 row for every toolkit of the registry file on every experiment the repository holds. A row with a run of record
 gives the repository's commit, the toolkit's version, whether the run was in a container, the members and levels it
 covers, the draft of the registry schema its records name and whether they validate under it, the verification's
-verdicts, and the largest distance from the reference at each level with the reference's error beside it. It notes
-a run from a tree with uncommitted changes, a job that did not end cleanly, an experiment whose hash is no longer the
-run's, and a newer run of the same toolkit on the same experiment. A row without one says so. A record is checked
+verdicts, the Python its steps ran under where the records name it, and the largest distance from the reference at
+each level with the reference's error beside it. It notes a run from a tree with uncommitted changes, a job that did
+not end cleanly, an environment that states no Python version or states one that did not run, an experiment whose
+hash is no longer the run's, and a newer run of the same toolkit on the same experiment. A row without one says so. A record is checked
 against the draft of the schema it names: the core's own, or an earlier draft that a published core wrote, which the
 core keeps in [`wg1core/schemas/earlier/`](wg1core/schemas/earlier/). A record written under a draft the core does
 not hold is reported as unchecked, never as invalid. No row carries a score, a rank or a duration.
