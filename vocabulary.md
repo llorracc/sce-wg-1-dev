@@ -99,8 +99,8 @@ registered in [the conventions](conventions.md).
   the model's. **Solve step and measure step:** the two parts of a job on the second form, the adapter's in the
   toolkit's environment and the bench's in the harness's, each with its own record. The adapter defines and pins the toolkit's **environment**, a lock file and
   a Dockerfile beside it, built into an **image**.
-- **Mode of solution:** one of several ways a toolkit solves the same member, such as a solver that treats
-  unemployment as an income shock and one that treats it as a Markov state; each mode is a spoke of its own.
+- **Mode of solution:** one of several ways a toolkit solves the same member, such as a solver on the shocks'
+  atoms and one on their continuous law; each mode is a spoke of its own.
 - **Representation:** a toolkit's own approximation of the laws, as nodes or atoms, and of the stationary
   distribution, as a grid, a lottery, a sample or a density; what the effective member is solved on.
 - **Scenario:** a family's borrowing-constraint case, each with its own stage file. **Types:** a member's

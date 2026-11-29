@@ -61,6 +61,10 @@ one term is added, and one term's meaning is corrected.
 - The README writes the end-of-period value and its marginal value, `V[>](a)` and `D_{a}V[>](a)`, as code. Written
   plainly, Markdown read `[>](a)` as a link, and GitHub showed a link labeled ">" in place of the perch mark and the
   argument.
+- On the owner's decision of 2026-11-29, the text drops a route of solution that is no longer used. The README no
+  longer counts a retired family among the schemas, which are two, or dates when a family last wrote
+  `with-markov-states`, and the comment on the retired row `BSM_0000228` gives its reason alone. No class, term or
+  written form changes; the source's digest does.
 
 ## 0.1.0-draft.2 (unreleased)
 

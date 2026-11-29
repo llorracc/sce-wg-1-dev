@@ -35,10 +35,10 @@ well-posed.
 
 Systems biology keeps the same split, and keeps it on purpose: SBML fixes the written form of a model, the Systems
 Biology Ontology states what its components mean, and each SBML component carries an SBO term. The two are maintained
-separately, so meaning can change without breaking files. The same holds here. The buffer-stock families and the Markov
-family are six schemas, with two parameter files and two stage files, and their models belong to one class with one set
-of conditions. A schema is written per family; the ontology is written per model class. In the proposal's terms, a paper
-on buffer-stock models is a *model-class* paper, and this is its ontology.
+separately, so meaning can change without breaking files. The same holds here. The buffer-stock families are two
+schemas, each with its own stage file, and their models belong to one class with one set of conditions. A schema is
+written per family; the ontology is written per model class. In the proposal's terms, a paper on buffer-stock models is
+a *model-class* paper, and this is its ontology.
 
 ## The kinds
 
@@ -138,9 +138,8 @@ The four scenarios partition the class: every member is in exactly one of `natur
 under a stated restriction, such as ℒ = 1 or ξ_u = 0. The schemas write two scenarios as families of their own, each
 with its own stage file: `bst-natural/1` and `bst-artificial/1`, each also writing members of `with-survival`,
 `with-positive-benefit` and `with-types`. The other two scenarios had families, `bst-natural-no-point-mass/1` and
-`bst-zero-infima/1`, until both were withdrawn as uninteresting cases; no family writes
-`with-markov-states` since the Markov family's retirement on 2026-11-01. The ontology's classes do not depend on which
-scenarios have a family.
+`bst-zero-infima/1`, until both were withdrawn as uninteresting cases, and no family writes `with-markov-states`. The
+ontology's classes do not depend on which scenarios have a family.
 
 In the life-cycle class, a primitive binds the stage occurrence of the period whose block reads it. In the families'
 one-stage period, β and ℒ are read in period t's decision block, and R, 𝒢 and the shocks' laws in period t+1's arrival

@@ -18,7 +18,7 @@ registry, and the file that names the runs of record, `runs-of-record.yaml` in t
     runs_of_record:
       - experiment: restrained-limit/1              # the experiment's name
         toolkit: hark                               # as the registry file spells it
-        mode: markov                                # only where the toolkit's records carry a mode of solution
+        mode: continuous                            # only where the toolkit's records carry a mode of solution
         run: 2026-11-05T02-25_restrained-limit-1    # a folder of the run registry
 
 A cell is an experiment, a toolkit and, where the records carry one, a mode of solution. The table has a row for

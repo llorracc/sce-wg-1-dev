@@ -84,9 +84,8 @@ retired:
   # zero-infima scenario. Its published package solves on lognormals' atoms, whose floors are positive, under a >= 0,
   # which is the artificial scenario.
   - BSM_0000229
-  # The family row of bst-markov_ui-and-agg-artificial/1, retired on 2026-11-01 with the Markov family: its one-state
-  # unemployment model is a calibration of the buffer-stock families, and writing unemployment as a Markov state is a
-  # way to solve it, not a model of its own.
+  # The family row of bst-markov_ui-and-agg-artificial/1, retired on 2026-11-01: its one-state unemployment model is a
+  # calibration of the buffer-stock families, not a model of its own.
   - BSM_0000228
   # The family rows of bst-natural-no-point-mass/1 and bst-zero-infima/1, retired on 2026-11-03: both families were
   # withdrawn as uninteresting cases. The two scenario classes stay; no family of the schemas writes them.
