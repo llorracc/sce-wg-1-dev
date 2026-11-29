@@ -150,12 +150,12 @@ def test_the_earlier_drafts_are_held_under_their_own_identifiers():
 
 
 def test_a_mode_of_solution_is_a_cell_of_its_own(registered):
-    rewrite(registered, registered["run"], lambda r: r["extensions"]["sce-wg-1"].update(mode="markov"))
-    name_runs(registered, of_record(registered, mode="markov"))
+    rewrite(registered, registered["run"], lambda r: r["extensions"]["sce-wg-1"].update(mode="continuous"))
+    name_runs(registered, of_record(registered, mode="continuous"))
     found = status.read(registered["root"])
     (cell,) = found["data"]["cells"]  # and no row for the toolkit without a mode
-    assert cell["mode"] == "markov" and cell["verification"] == {"verified": 2} and not found["data"]["problems"]
-    assert "| tiny/1 | stub | markov |" in found["table"]
+    assert cell["mode"] == "continuous" and cell["verification"] == {"verified": 2} and not found["data"]["problems"]
+    assert "| tiny/1 | stub | continuous |" in found["table"]
 
 
 def test_what_is_wrong_with_the_file_of_runs_of_record_is_a_problem(registered, capsys):
@@ -163,7 +163,7 @@ def test_what_is_wrong_with_the_file_of_runs_of_record_is_a_problem(registered, 
               of_record(registered),
               of_record(registered),                                                  # a second entry for the cell
               {"experiment": "tiny/1", "toolkit": "other", "run": registered["run"]},  # no such toolkit, and no record
-              {"experiment": "tiny/1", "toolkit": "stub", "mode": "markov", "run": "2000-01-01T00-00_tiny-1"},  # no folder
+              {"experiment": "tiny/1", "toolkit": "stub", "mode": "continuous", "run": "2000-01-01T00-00_tiny-1"},  # no folder
               {"experiment": "tiny/1", "toolkit": "stub", "run": registered["run"], "score": "9"})              # not an entry
     found = status.read(registered["root"])
     problems = "\n".join(found["data"]["problems"])

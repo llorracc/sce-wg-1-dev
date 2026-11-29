@@ -189,7 +189,7 @@ in one file, `runs-of-record.yaml` in the registry folder:
 runs_of_record:
   - experiment: restrained-limit/1               # the experiment's name
     toolkit: hark                                # as the registry file spells it
-    mode: markov                                 # only where the toolkit's records carry a mode of solution
+    mode: continuous                             # only where the toolkit's records carry a mode of solution
     run: 2026-11-05T02-25_restrained-limit-1     # a folder of the registry
 ```
 

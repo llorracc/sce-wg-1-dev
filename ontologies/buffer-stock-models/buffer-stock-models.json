@@ -60,7 +60,7 @@
     "text": "a name in the buffer-stock families' Bellman-SYM stage files as the language now writes it: a declared field, parameter, set or function, a perch mark, a derivative term, or the id of a block or line, which is the address of where a relation is written, not an object"
    }
   },
-  "source_digest": "sha256:09aac3b9d2680ac8269cf4ce56ceb5902378e9485cceddc1b35363c50360e5b1"
+  "source_digest": "sha256:0aa2992064c887be9efa1ecc6bf0d892bd8c675f9224ee99cd0a86e5c80aba68"
  },
  "kinds": {
   "model-class": "A class of models, defined by axioms. A model is a member when it satisfies every membership axiom.",

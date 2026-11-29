@@ -21,7 +21,7 @@
     dcterms:source <https://arxiv.org/abs/2012.00219v2> ;
     dcterms:source <https://github.com/llorracc/HAFiscal-QE/tree/1afdf80de4325e436a0c1c20895f754aefefd38c> ;
     dcterms:source <https://bellman.io/wiki/> ;
-    bsm:sourceDigest "sha256:09aac3b9d2680ac8269cf4ce56ceb5902378e9485cceddc1b35363c50360e5b1" .
+    bsm:sourceDigest "sha256:0aa2992064c887be9efa1ecc6bf0d892bd8c675f9224ee99cd0a86e5c80aba68" .
 
 skos:definition a owl:AnnotationProperty .
 skos:notation a owl:AnnotationProperty .

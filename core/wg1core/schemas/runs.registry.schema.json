@@ -81,7 +81,7 @@
         },
         "mode": {
           "type": "string",
-          "description": "The mode of solution, when a toolkit has more than one, such as indshock or markov; proposed with the results schema's mode string."
+          "description": "The mode of solution, when a toolkit has more than one, such as one on the shocks' atoms and one on their continuous law; proposed with the results schema's mode string."
         },
         "adapter": {
           "type": "object",
