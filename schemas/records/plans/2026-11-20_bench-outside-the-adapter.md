@@ -1,6 +1,9 @@
 # Plan: the bench outside the adapter, with settings as suggestions
 
-**Status: ACTIVE**, as of 2026-11-27. Adopted 2026-11-20 at 18:19:48 and agreed in substance at 18:36:08 ([the rulings](../rulings/2026-11-20_the-bench-outside-the-adapter.md)).
+**Status: ACTIVE**, as of 2026-11-29: the agreement check at rounding built as `within_own_convergence` and merged on
+the fork (#36, 2026-11-28); the perfect-foresight repository on the working group's `v0.2.0` with a new run of record;
+the buffer-stock repository's HARK adapters on `BufferStockConsumerType`; the interpreter still waiting on the owner.
+As of 2026-11-27: Adopted 2026-11-20 at 18:19:48 and agreed in substance at 18:36:08 ([the rulings](../rulings/2026-11-20_the-bench-outside-the-adapter.md)).
 The core's packages are done: the fork's #31 and #32, merged at 19:40 on 2026-11-20, and in the working group's
 repository as its #24 (83133f2, 2026-11-20) and #25 (3380e43, 2026-11-24). The perfect-foresight repository's pilot
 is its run of record (2026-11-20). The buffer-stock repository's cut is merged there (2026-11-21); its move to the
@@ -72,7 +75,7 @@ checks its reading.
 - the buffer-stock repository's plan for other models, its "bench as a step";
 - the first of the six decisions of 2026-11-03 on comparing solutions, the split between toolkit and bench.
 
-## The agreement check at rounding (PROPOSED 2026-11-20, restated 2026-11-27)
+## The agreement check at rounding (PROPOSED 2026-11-20, restated 2026-11-27; BUILT as `within_own_convergence`, the fork's #36, 2026-11-28)
 
 **The problem.** A check between toolkits that expects the difference to fall with the level (`compare: toolkits`,
 `falls_with_level`) asks each level's difference to be strictly smaller than the one before. Two toolkits that agree

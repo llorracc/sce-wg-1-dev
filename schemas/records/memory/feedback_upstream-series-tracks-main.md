@@ -1,6 +1,6 @@
 ---
 name: feedback_upstream-series-tracks-main
-description: "Merged on 2026-11-16, the working group's repository then equal to the fork's main. The working group's open pull requests were kept as a series that, merged in order, brings econ-ark/sce-wg-1 to the fork's main file for file, each part comprehensible on its own; when main moves, the series is brought along"
+description: "Merged on 2026-11-16, the working group's repository then equal to the fork's main. The working group's open pull requests were kept as a series that, merged in order, brings econ-ark/sce-wg-1 to the fork's main file for file, each part comprehensible on its own; when main moves, the series is brought along. Since 2026-11-29 later changes go to the working group only once the fork has stabilized, as one pull request (feedback_upstream-only-when-stable)"
 metadata:
   type: feedback
 ---
@@ -28,6 +28,9 @@ the working group reads the work as parts it can review.
   current when main moves, on his word.
 - **Done on 2026-11-16:** all eight merged by 23:23:40, the working group's main (bc8596b) then the fork's main
   (495817f) file for file, and their branches deleted from the fork. A later series follows the same practice.
+- **Superseded on 2026-11-29 for timing:** a later change no longer goes to the working group as soon as it is on the
+  fork; the working group gets the fork's main in one pull request once the fork has stabilized, on the owner's word
+  ([[feedback_upstream-only-when-stable]]). What follows still holds for how that pull request is made.
 - **A later change goes to the fork first, then to the working group** (as #30, then #23, on 2026-11-16 and 17). The two
   mains hold the same files through different merge commits. So before opening a fork branch there, merge the working
   group's main into it with an ordinary merge commit, which leaves its tree unchanged. Otherwise GitHub diffs from an

@@ -5,10 +5,21 @@ metadata:
   type: reference
 ---
 
-- The fork's pull requests, https://github.com/llorracc/sce-wg-1-dev/pulls, none open as of 22:40 on 2026-11-27:
+- The fork's pull requests, https://github.com/llorracc/sce-wg-1-dev/pulls, none open as of 11:50 on 2026-11-29:
+  - #37, merged at 11:31 on 2026-11-29 (main at a9f2cfe): the route that solved the unemployment event as a one-state
+    Markov chain no longer named; the examples of a mode of solution and the buffer-stock ontology's text;
+  - #34, merged at 23:24 on 2026-11-28 (d8c71de): cases in the core, a study file compiled to cases named by digests
+    of their content, the commands `plan`, `solve` and `find`, draft 10 of the registry schema; built in the Bellman
+    session overnight and handed here; its copy in the working group, econ-ark/sce-wg-1#29, closed unmerged on
+    2026-11-29;
+  - #36, merged at 23:16 on 2026-11-28 (ce24017): the expectation `within_own_convergence` with `least_bound`; its
+    copy, econ-ark/sce-wg-1#28, closed unmerged on 2026-11-29;
+  - #35, merged at 23:04 on 2026-11-27 (11d71ad): the core at version 0.2.0; taken to the working group as
+    econ-ark/sce-wg-1#27, merged at 23:07 (ef69b77), where the tag `v0.2.0` stands; the jumpless law went there as
+    econ-ark/sce-wg-1#26, merged at 23:03 (afa77c1), both approved from ccarrollATjhuecon;
   - #33, merged at 22:30 on 2026-11-27 (main at 2ed9300): the jumpless truncated lognormal, a law of the core, the
-    validator and `shock-laws.md`, and a family of the ontology of probability distributions (0.1.0-draft.3); not in
-    the working group's repository;
+    validator and `shock-laws.md`, and a family of the ontology of probability distributions (0.1.0-draft.3); in the
+    working group's repository by its #26;
   - #32, merged at 19:40 on 2026-11-20 (main at f56d46e): solve and measure, the adapter contract's second form, with
     the text and draft 9 of the registry schema; taken to the working group as econ-ark/sce-wg-1#25 (9030db0, the
     group's main merged in), merged there at 18:07 on 2026-11-24 (3380e43);
@@ -31,6 +42,14 @@ metadata:
   ontology, into `main`) and pulls 2 to 13 merged on 2026-10-22 and 2026-10-23, the project state listing what each
   held; #14 and #15 closed unmerged; #16 to #23 merged from 2026-11-12 to 2026-11-14 with merge commits, the last,
   #23, the core's four small fixes (main at 2311754).
+- **HARK's main at c9f39880 (2026-11-28 21:50),** with the owner's pull requests merged from 2026-11-12: #1863 (the
+  truncated lognormal), #1861 (true bounds), #1881 (the lognormal names), #1855, #1860 (`NewbornPermShk`), #1875 (the
+  asset grid at a binding artificial constraint), #1858 (2026-11-25), and on 2026-11-28 between 21:31 and 21:50 #1889,
+  #1909, #1882 (the jumpless truncated lognormal), #1883 (`expected_continuous`), #1879 (`ConsBufferStockModel`,
+  `BufferStockConsumerType`), #1862, #1907 (the continuous expectation in IndShock's solver) and #1908 (it in the
+  buffer-stock class). The last eight were merged without the reviewer's review; no release holds any of them, the
+  latest being 0.17.2. #1859 closed unmerged. Its new distributions: [the finding](../findings/2026-11-29_hark-s-new-distributions.md).
+  The paragraph below is the history of these pull requests as drafts.
 - HARK's draft pull requests from the owner's fork that bear on the adapters: econ-ark/HARK#1858 (the Markov solver's
   expectations on the current state's points, and its value function; the HARK adapter's pin, commit `03a2c7a1` on
   llorracc/HARK's branch `markov-exact-expectations`), #1859 (the employment income process for the Markov consumer),
@@ -198,3 +217,9 @@ metadata:
 - Sessions, as of 2026-11-24: Bellman requests to the Bellman session (the session that kept Bellman's records from
   2026-11-03 retired that day, its three drafted requests passed on); the HARK and REMARK sessions on another of the
   owner's machines, reached by peer mail, the owner's approvals for them typed there.
+- The working group's tag `v0.2.0` on econ-ark/sce-wg-1 at ef69b77 (2026-11-27 23:08): the core at 0.2.0, the contract's
+  second form and the jumpless law. The perfect-foresight repository pins it since 2026-11-28 (its run of record
+  810384b), the first model repository on the working group's tag; the buffer-stock repository pins commits of the fork.
+- Bellman's maintainer's issue 64, posted on 2026-11-27 at 23:32:53 on the owner's word in the Bellman session: a
+  Bellman-SYM family for the jumpless truncated lognormal, the name left open.
+- Collaborators on the fork, which is public: two with write access besides the owner (checked 2026-11-29).

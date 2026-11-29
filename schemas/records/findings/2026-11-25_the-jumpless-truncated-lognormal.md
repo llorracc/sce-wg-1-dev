@@ -31,11 +31,16 @@ new `linear`, beside atom, density and thin.
   F(z) = [Φ(z) + Φ(2·bot − z) − 2Φ(bot)]/D and each bin's conditional mean of X in closed form agree with quadrature to
   1.1 · 10⁻¹⁵ at seven equiprobable bins; the core gives no nodes for any law, so this went to the buffer-stock session
   for its laws library.
+- **On HARK's main, checked on 2026-11-28 at 23:07:** the class has been on econ-ark/HARK's main since its pull
+  request 1882, at c9f39880. Installed by uv from git (reporting 0.17.2), the same calls give σ, μ and all six moments
+  equal to the stored numbers exactly at all three parameter pairs; the two infima differ in the last digit, relative
+  1.1 · 10⁻¹⁶. The test's docstring says so since the fork's #34 (28f4cc8).
 
 ## What it does not establish
 
 - **No Bellman-SYM form.** Bellman-SYM has no family for this law, and its mixture takes no negative weight, so the
-  difference of two densities cannot be written as one; `bellman()` returns nothing.
+  difference of two densities cannot be written as one; `bellman()` returns nothing. A family was asked of Bellman's maintainer on
+  2026-11-27, as an issue (number 64), the name left open.
 - **The lower tail.** What the floor kind `linear` implies for the order of the stationary distribution's lower tail,
   and so for the regularity condition the buffer-stock checker reads, is not derived here; it went to the paper's side.
 - **No member uses it yet.** The buffer-stock repository moves to it after the merge.

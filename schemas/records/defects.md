@@ -284,8 +284,9 @@ Faults found in this project's own work, with their status.
   instructions for every session lacked the rule until the morning of 2026-11-20, so the descriptions this session
   wrote or edited after it carry the line: the fork's #24–#30 and the working group's #14–#18 and #21–#23. So do the
   reviews posted from ccarrollATjhuecon on the working group's #14–#20, #22 and #23. Found on 2026-11-20 at 09:13.
-  **Status:** the rule followed from then on; taking the line out of the pull requests already merged, which are
-  public, waits on the owner's word.
+  **Status:** the rule followed from then on. On 2026-11-27 leaving the line in the pull requests already merged,
+  which are public history, was recommended; no action was needed and none was taken. Taking it out waits on the
+  owner's word.
 - **The interpreter a step ran under is not recorded.** The core records an environment's Python from its
   `.python-version` file alone (`project_identity` in `core/wg1core/runner.py`), so a step run in an environment without
   that file records `python` as null, and nothing records the interpreter that actually ran. The perfect-foresight
@@ -294,3 +295,15 @@ Faults found in this project's own work, with their status.
   23:07 by that repository's session. **Status:** open in the core. That repository added the file on 2026-11-25
   (ad68e54, unpushed then). The core change proposed, recording the interpreter each step ran under (read from the
   environment after uv builds it) and perhaps refusing a bench environment without the file, waits on the owner's word.
+- **Schema drafts sorted as text.** `status.py` listed the registry schema's drafts in the order of their names'
+  characters, so `0.1.0-draft.10` came before `0.1.0-draft.9`. Found by the Bellman session's overnight build of cases
+  in the core, reported here on 2026-11-28 at 02:55. **Status:** fixed before draft 10 reached main, by
+  `status.draft_order`, a natural sort by the numbers in a draft's name, with a test (3ec50ba), merged with the fork's
+  #34 on 2026-11-28 at 23:24 (d8c71de).
+- **A case solved again lost or hid earlier work.** In the draft of cases in the core, an edited study solved again
+  wrote into the same job folders and replaced the earlier solution without a warning; a failed rerun left the new
+  case file beside the earlier solution's files; and a solve of one member rewrote the run's manifest with that solve's
+  jobs alone, which hid the others from `find`. Found by the review of 2026-11-28, the first confirmed here in
+  `runner.py`. **Status:** fixed before the merge (d77b760): `solve` refuses to replace another case's solution unless
+  `--replace` is given, a job run again starts from an emptied folder, the earlier manifest's jobs not run stay listed
+  with `kept_from`, and the exit status counts only the jobs run; three tests; merged with #34 (d8c71de).
