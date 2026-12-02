@@ -1,0 +1,172 @@
+# How packages construct the families: a survey of practice
+
+The [rule for canonical charts](README.md#canonical-charts) takes a family's canonical chart from the arguments most
+numerical packages construct it with, a generic operator applied to a base law counting. This page is the evidence a
+family's `canonical_basis` points to. Each row was checked on 2026-12-02 against the package's own documentation or
+source, at the address given. MathWorks refuses plain downloads, so MATLAB's pages were read through a fetching tool
+that quoted their syntax lines; every other page or source file was read as text. Where a page states a version, it is
+given.
+
+The surveyed packages: SciPy 1.18.0, NumPy 2.5, PyTorch 2.15, TensorFlow Probability (TFP) 0.25.0, PyMC 6.4.0,
+NumPyro 0.22.0, Distributions.jl 0.25.136, R (stats, and the CRAN packages named), Stan 2.40, MATLAB R2026b, the
+Wolfram Language, and econ-ark/HARK's `main` at c9f3988047; with SymPy 1.14.0, OpenTURNS 1.28, chaospy, dolo, the C++
+standard library and Boost.Math where they bear on a question.
+
+## The normal
+
+| package | constructor | the second parameter | source |
+|---|---|---|---|
+| SciPy | `norm(loc, scale)`; `Normal(mu, sigma)` | the standard deviation | [norm](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.norm.html), [Normal](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.Normal.html) |
+| NumPy | `Generator.normal(loc, scale)` | the standard deviation | [normal](https://numpy.org/doc/stable/reference/random/generated/numpy.random.Generator.normal.html) |
+| PyTorch | `Normal(loc, scale)` | the standard deviation | [distributions](https://docs.pytorch.org/docs/2.15/distributions.html) |
+| TFP | `Normal(loc, scale)` | the standard deviation | [Normal](https://www.tensorflow.org/probability/api_docs/python/tfp/distributions/Normal) |
+| PyMC | `Normal(mu, sigma)`, or `tau`, the precision | the standard deviation | [Normal](https://www.pymc.io/projects/docs/en/stable/api/distributions/generated/pymc.Normal.html) |
+| NumPyro | `Normal(loc, scale)` | the standard deviation | [distributions](https://num.pyro.ai/en/stable/distributions.html) |
+| Distributions.jl | `Normal(μ, σ)`; `NormalCanon(η, λ)` with η = μ/σ² and λ the precision | the standard deviation | [univariate](https://juliastats.org/Distributions.jl/stable/univariate/) |
+| R | `dnorm(x, mean, sd)`; distributional's `dist_normal(mu, sigma)` | the standard deviation | [Normal](https://stat.ethz.ch/R-manual/R-patched/library/stats/html/Normal.html) |
+| Stan | `normal(mu, sigma)` | the standard deviation | [functions reference](https://mc-stan.org/docs/functions-reference/unbounded_continuous_distributions.html) |
+| MATLAB | `makedist('Normal','mu',mu,'sigma',sigma)` | the standard deviation | [makedist](https://www.mathworks.com/help/stats/makedist.html) |
+| Wolfram | `NormalDistribution[μ, σ]` | the standard deviation | [NormalDistribution](https://reference.wolfram.com/language/ref/NormalDistribution.html) |
+| HARK | `Normal(mu, sigma)` | the standard deviation | [continuous.py](https://github.com/econ-ark/HARK/blob/c9f3988047/HARK/distributions/continuous.py) |
+
+Also by the mean and the standard deviation: SymPy's `Normal(name, mean, std)`, OpenTURNS's `Normal(mu, sigma)`, C++'s
+`std::normal_distribution(mean, stddev)`, Boost's `normal_distribution(mean, sd)`, and dolo's `UNormal(σ, μ)`, which
+puts the standard deviation first. The variance is no package's default; the precision is a named alternative only.
+
+## The lognormal
+
+Every package surveyed takes the mean and the standard deviation of ln X: NumPy's `lognormal(mean, sigma)`, PyTorch's
+and TFP's and NumPyro's `LogNormal(loc, scale)`, PyMC's `LogNormal(mu, sigma)`, Distributions.jl's `LogNormal(μ, σ)`,
+R's `dlnorm(x, meanlog, sdlog)`, Stan's `lognormal(mu, sigma)`, MATLAB's `makedist('Lognormal','mu',mu,'sigma',sigma)`,
+Wolfram's `LogNormalDistribution[μ, σ]`, and HARK's `LogNormal(mu, sigma)`. SciPy's `lognorm(s, loc, scale)` takes σ
+as its shape `s` and the mean of ln X as `scale = exp(μ)`, `loc` being a shift; its newer route is
+`exp(Normal(mu, sigma))`. Sources: [lognorm](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.lognorm.html),
+[NumPy](https://numpy.org/doc/stable/reference/random/generated/numpy.random.Generator.lognormal.html),
+[PyMC](https://www.pymc.io/projects/docs/en/stable/api/distributions/generated/pymc.LogNormal.html),
+[R](https://stat.ethz.ch/R-manual/R-patched/library/stats/html/Lognormal.html),
+[Wolfram](https://reference.wolfram.com/language/ref/LogNormalDistribution.html), and the pages of the normal above.
+
+## Truncation
+
+Bounds in the draw's units, by a constructor of its own:
+
+| package | constructor | source |
+|---|---|---|
+| TFP | `TruncatedNormal(loc, scale, low, high)` | [TruncatedNormal](https://www.tensorflow.org/probability/api_docs/python/tfp/distributions/TruncatedNormal) |
+| PyMC | `TruncatedNormal(mu, sigma, lower, upper)` | [TruncatedNormal](https://www.pymc.io/projects/docs/en/stable/api/distributions/generated/pymc.TruncatedNormal.html) |
+| NumPyro | `TruncatedNormal(loc, scale, low, high)` | [truncated.py](https://github.com/pyro-ppl/numpyro/blob/master/numpyro/distributions/truncated.py) |
+| R | truncnorm's `dtruncnorm(x, a, b, mean, sd)`; extraDistr's `dtnorm(x, mean, sd, a, b)`; EnvStats's `dnormTrunc(x, mean, sd, min, max)` | [truncnorm](https://search.r-project.org/CRAN/refmans/truncnorm/html/dtruncnorm.html) |
+| R, the lognormal | EnvStats's `dlnormTrunc(x, meanlog, sdlog, min, max)` | [LognormalTrunc](https://search.r-project.org/CRAN/refmans/EnvStats/html/LognormalTrunc.html) |
+| OpenTURNS | `TruncatedNormal(mu, sigma, a, b)` | [TruncatedNormal](https://openturns.github.io/openturns/latest/user_manual/_generated/openturns.TruncatedNormal.html) |
+| chaospy | `TruncNormal(lower, upper, mu, sigma)` | [trunc_normal.py](https://github.com/jonathf/chaospy/blob/master/chaospy/distributions/collection/trunc_normal.py) |
+
+Bounds in the draw's units, by truncating any base law, a lognormal included:
+
+| package | operator | source |
+|---|---|---|
+| SciPy | `truncate(X, lb, ub)`, so `truncate(exp(Normal(mu, sigma)), lb, ub)` | [truncate](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.truncate.html) |
+| PyMC | `Truncated(dist, lower, upper)` | [Truncated](https://www.pymc.io/projects/docs/en/stable/api/distributions/truncated.html) |
+| Distributions.jl | `truncated(d0, lower, upper)` | [truncate](https://juliastats.org/Distributions.jl/stable/truncate/) |
+| R | distributional's `dist_truncated(dist, lower, upper)` | [dist_truncated](https://pkg.mitchelloharawild.com/distributional/reference/dist_truncated.html) |
+| Stan | `y ~ lognormal(mu, sigma) T[L, U];` | [statements](https://mc-stan.org/docs/reference-manual/statements.html) |
+| Wolfram | `TruncatedDistribution[{xmin, xmax}, dist]` | [TruncatedDistribution](https://reference.wolfram.com/language/ref/TruncatedDistribution.html) |
+| dolo | `Truncation(dist, lb, ub)` | [distribution.py](https://github.com/EconForge/dolo.py/blob/master/src/dolo/numeric/distribution.py) |
+
+NumPyro's `TruncatedDistribution(base_dist, low, high)`, in the draw's units, admits only normal-like bases, so it has
+no truncated lognormal. MATLAB's
+`truncate(pd, lower, upper)` applies to its normal and lognormal objects, but its page does not state the bounds' units.
+
+Bounds in standard deviations: SciPy's older `truncnorm(a, b, loc, scale)`, "truncated at a and b standard deviations
+from loc" ([truncnorm](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.truncnorm.html)), and HARK's
+`LogNormalTruncated(mu, sigma, bot, top)`, in standard deviations of ln X
+([continuous.py](https://github.com/econ-ark/HARK/blob/c9f3988047/HARK/distributions/continuous.py)).
+
+So the bounds are in the draw's units in 17 of the 20 constructors and operators checked, in standard deviations in
+2, and unstated in 1. NumPy, PyTorch and TFP have no truncated lognormal by any route.
+
+## The jumpless truncated lognormal
+
+HARK's `LogNormalTruncatedJumpless(mu, sigma, bot)`, with its mean-one form
+`LogNormalTruncatedJumplessMeanOne(sigma, bot)`, is the only constructor of the family found
+([continuous.py](https://github.com/econ-ark/HARK/blob/c9f3988047/HARK/distributions/continuous.py)). Its bound `bot`
+is in standard deviations of the normal below its center. Folding, as in NumPyro's `FoldedDistribution` and SciPy's
+`foldnorm`, and censoring, as in Distributions.jl's `censored` and PyMC's `Censored`, are different constructions.
+
+## The uniform
+
+By its endpoints: SciPy's newer `Uniform(a, b)`, NumPy's `uniform(low, high)`, PyTorch's, TFP's and NumPyro's
+`Uniform(low, high)`, PyMC's `Uniform(lower, upper)`, Distributions.jl's `Uniform(a, b)`, R's `dunif(x, min, max)`,
+Stan's `uniform(alpha, beta)`, MATLAB's `makedist('Uniform','Lower',a,'Upper',b)`, Wolfram's
+`UniformDistribution[{min, max}]` and HARK's `Uniform(bot, top)`; so in 19 of the 20 constructors checked. SciPy's
+older `uniform(loc, scale)` takes the lower endpoint and the width
+([uniform](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.uniform.html),
+[Uniform](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.Uniform.html)).
+
+## The Gumbel
+
+As the law of a maximum, by its location and then its scale: NumPy's `gumbel(loc, scale)`, PyTorch's, TFP's and
+NumPyro's `Gumbel(loc, scale)`, PyMC's `Gumbel(mu, beta)`, Distributions.jl's `Gumbel(μ, θ)`, extraDistr's
+`dgumbel(x, mu, sigma)`, Stan's `gumbel(mu, beta)`, SciPy's `gumbel_r(loc, scale)`, Wolfram's
+`ExtremeValueDistribution[α, β]`, C++'s `extreme_value_distribution(a, b)` and Boost's. As the law of a minimum:
+Wolfram's `GumbelDistribution[α, β]`, MATLAB's `'ExtremeValue'` and SciPy's `gumbel_l`. SymPy and OpenTURNS take the
+scale first. R's stats and HARK have none
+([Distributions.jl](https://juliastats.org/Distributions.jl/stable/univariate/),
+[Wolfram](https://reference.wolfram.com/language/ref/GumbelDistribution.html),
+[MATLAB](https://www.mathworks.com/help/stats/extreme-value-distribution.html)).
+
+## Finite discrete laws
+
+On real points, by the points and their probabilities: TFP's `FiniteDiscrete(outcomes, probs)`, Distributions.jl's
+`DiscreteNonParametric(xs, ps)`, SymPy's `FiniteRV`, dolo's `FiniteDistribution(points, weights)`, and the samplers
+NumPy's `choice(a, p)`, R's `sample(x, prob)` and MATLAB's `randsample(population, k, true, w)`. SciPy's
+`rv_discrete(values=(xk, pk))` is documented for integer points. By the probabilities first: HARK's
+`DiscreteDistribution(pmv, atoms)`, R distributional's `dist_categorical(prob, outcomes)`, and Wolfram's
+`EmpiricalDistribution[{w…} -> {x…}]`
+([FiniteDiscrete](https://www.tensorflow.org/probability/api_docs/python/tfp/distributions/FiniteDiscrete),
+[discrete.py](https://github.com/econ-ark/HARK/blob/c9f3988047/HARK/distributions/discrete.py)).
+
+On labels, by the labels' probabilities: PyTorch's and NumPyro's `Categorical(probs)`, PyMC's `Categorical(p)`, Stan's
+`categorical(theta)`, extraDistr's `dcat(x, prob)` and C++'s `discrete_distribution`.
+
+## Markov chains
+
+By the transition matrix and the states' values: QuantEcon's `MarkovChain(P, state_values)` in Python and in Julia,
+MATLAB's `dtmc(P, 'StateNames', …)` and dolo's `MarkovChain(transitions, values)`. By the states first: SymPy's
+`DiscreteMarkovChain` and R's markovchain. By the matrix alone: pymc-extras's `DiscreteMarkovChain(P)`, HARK's
+`MarkovProcess(transition_matrix)` and Stan's `hmm_marginal`. TFP and Wolfram lead with the initial law
+([QuantEcon.py](https://github.com/QuantEcon/QuantEcon.py/blob/main/quantecon/markov/core.py),
+[dtmc](https://www.mathworks.com/help/econ/dtmc.html),
+[DiscreteMarkovProcess](https://reference.wolfram.com/language/ref/DiscreteMarkovProcess.html)).
+
+## Mixtures
+
+By the weights and the components: TFP's `Mixture(cat, components)`, PyTorch's `MixtureSameFamily`, PyMC's
+`Mixture(w, comp_dists)`, NumPyro's `Mixture`, Wolfram's `MixtureDistribution[{w…}, {dist…}]`, Stan's `log_mix`,
+dolo's `Mixture` and HARK's internal `_Mixture(weights, components)`; with the components first: SciPy's
+`Mixture(components, weights=…)`, Distributions.jl's `MixtureModel(components, prior)`, R distributional's
+`dist_mixture(…, weights=…)`, MATLAB's `gmdistribution(mu, sigma, p)` and OpenTURNS's `Mixture(collDist, weights)`.
+No package names a mixture of lognormals or of truncated lognormals
+([Mixture](https://www.pymc.io/projects/docs/en/stable/api/distributions/generated/pymc.Mixture.html),
+[MixtureModel](https://juliastats.org/Distributions.jl/stable/mixture/)).
+
+## Quantile tables
+
+By the values and the probabilities there: R distributional's `dist_quantile(x, quantile)` and MATLAB's
+`makedist('PiecewiseLinear', 'x', x, 'Fx', Fx)`; C++'s `piecewise_constant_distribution` takes interval boundaries and
+weights, and SciPy's `rv_histogram((contents, edges), density=False)` the increments first
+([dist_quantile](https://pkg.mitchelloharawild.com/distributional/reference/dist_quantile.html),
+[PiecewiseLinear](https://www.mathworks.com/help/stats/prob.piecewiselineardistribution.html)).
+
+## The multivariate normal and lognormal
+
+No family of the ontology has these yet. By the mean vector and the covariance matrix: SciPy's
+`multivariate_normal(mean, cov)`, NumPy's `multivariate_normal(mean, cov)`, PyTorch's and NumPyro's
+`MultivariateNormal(loc, covariance_matrix=…)`, TFP's `MultivariateNormalFullCovariance`, PyMC's `MvNormal(mu, cov)`,
+Distributions.jl's `MvNormal(μ, Σ)`, R mvtnorm's `dmvnorm(x, mean, sigma)`, Stan's `multi_normal(mu, Sigma)`, MATLAB's
+`mvnrnd(mu, Sigma)`, Wolfram's `MultinormalDistribution[μ, Σ]` and HARK's `MultivariateNormal(mu, Sigma)`; dolo's
+`Normal(Σ, Μ)` puts the covariance first. A named multivariate lognormal, by the mean vector and the covariance matrix
+of log X: Distributions.jl's `MvLogNormal`, Wolfram's `LogMultinormalDistribution[μ, Σ]`, HARK's
+`MultivariateLogNormal(mu, Sigma)` and chaospy's `MvLogNormal(mu, sigma)`; PyTorch, TFP and NumPyro build it as the
+exponential of a multivariate normal
+([multivariate.py](https://github.com/econ-ark/HARK/blob/c9f3988047/HARK/distributions/multivariate.py),
+[LogMultinormalDistribution](https://reference.wolfram.com/language/ref/LogMultinormalDistribution.html)).

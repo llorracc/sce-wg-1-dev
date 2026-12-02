@@ -136,6 +136,28 @@ def build(source: dict, digest: str) -> dict:
     prefixes = meta["prefixes"]
     rows: list[dict] = []
 
+    def cross_references(obj: dict, where: str) -> list[dict]:
+        refs = []
+        for ref in obj["cross_references"]:
+            prefix, _, local = ref["target"].partition(":")
+            if prefix not in prefixes:
+                raise SourceError(f"{where}: the prefix {prefix!r} is not declared")
+            refs.append({"predicate": ref["predicate"], "target": ref["target"],
+                         "iri": prefixes[prefix] + local, **({"note": ref["note"]} if "note" in ref else {})})
+        return refs
+
+    # The heads each format still writes: a deprecated form must name one of them as its replacement.
+    live_heads: dict[str, set[str]] = {}
+    for holder in (*source["operators"], *(c for f in source["families"] for c in f["charts"])):
+        for fmt, forms in holder.get("written_as", {}).items():
+            live_heads.setdefault(fmt, set()).update(f["head"] for f in forms if "deprecated" not in f)
+
+    def check_deprecated(forms: list[dict], fmt: str, where: str) -> None:
+        for form in forms:
+            replacement = form.get("deprecated", {}).get("replaced_by")
+            if replacement is not None and replacement not in live_heads.get(fmt, set()):
+                raise SourceError(f"{where}: {form['head']} is replaced by {replacement!r}, which {fmt} does not write")
+
     for m in source["measures"]:
         where = f"measure {m['name']}"
         rows.append({"id": m["id"], "kind": "measure", "name": m["name"], "label": m["label"],
@@ -157,7 +179,11 @@ def build(source: dict, digest: str) -> dict:
             for fmt in op["written_as"]:
                 if fmt not in meta["formats"]:
                     raise SourceError(f"{where}: the format {fmt!r} is not declared")
+            for fmt, forms in op["written_as"].items():
+                check_deprecated(forms, fmt, where)
             row["written_as"] = {fmt: [dict(f) for f in forms] for fmt, forms in op["written_as"].items()}
+        if "cross_references" in op:
+            row["cross_references"] = cross_references(op, where)
         row["definition"] = op["definition"]
         rows.append(row)
 
@@ -217,6 +243,9 @@ def build(source: dict, digest: str) -> dict:
             if aux:
                 row["where"] = aux
             row["canonical_chart"] = canonical["id"]
+            row["canonical_basis"] = fam["canonical_basis"]
+        if "cross_references" in fam:
+            row["cross_references"] = cross_references(fam, where)
         row["charts"] = [c["id"] for c in fam["charts"]]
         if fam is root:
             props = {}
@@ -250,7 +279,10 @@ def build(source: dict, digest: str) -> dict:
                 if not free <= set(canon) - {coordinate}:
                     raise SourceError(f"{where}: the boundary chart's coordinates {sorted(free)} must be "
                                       f"canonical coordinates of {fam['name']} other than {coordinate}")
-                bounds.append({"where": b["where"], "family": target["id"], "chart": charts[b["chart"]]["id"]})
+                bound = {"where": b["where"]}
+                if "when" in b:
+                    bound["when"] = _check_formula(b["when"], set(canon) - {coordinate}, f"{where}, boundary's when")
+                bounds.append({**bound, "family": target["id"], "chart": charts[b["chart"]]["id"]})
             if bounds:
                 row["boundaries"] = bounds
             reductions = []
@@ -337,19 +369,22 @@ def build(source: dict, digest: str) -> dict:
                             if not isinstance(args, dict) or k not in args:
                                 raise SourceError(f"{cwhere}: a none value for {k!r}, which is not a field of {fmt}")
                             _check_formula(v, set(), f"{cwhere}, none value of {k}")
+                    check_deprecated(forms, fmt, cwhere)
                 crow["written_as"] = {fmt: [dict(form) for form in forms] for fmt, forms in chart["written_as"].items()}
             if "cross_references" in chart:
-                refs = []
-                for ref in chart["cross_references"]:
-                    prefix, _, local = ref["target"].partition(":")
-                    if prefix not in prefixes:
-                        raise SourceError(f"{cwhere}: the prefix {prefix!r} is not declared")
-                    refs.append({"predicate": ref["predicate"], "target": ref["target"],
-                                 "iri": prefixes[prefix] + local, **({"note": ref["note"]} if "note" in ref else {})})
-                crow["cross_references"] = refs
+                crow["cross_references"] = cross_references(chart, cwhere)
             if "provenance" in chart:
                 crow["provenance"] = chart["provenance"]
             rows.append(crow)
+
+    # skos:exactMatch is transitive: one target on two rows would make the two rows exact matches of each other.
+    exact: dict[str, str] = {}
+    for row in rows:
+        for x in row.get("cross_references", []):
+            if x["predicate"] == "skos:exactMatch":
+                if x["target"] in exact:
+                    raise SourceError(f"{x['target']} is an exact match of both {exact[x['target']]} and {row['id']}")
+                exact[x["target"]] = row["id"]
 
     rows.sort(key=lambda r: r["id"])
     return {
@@ -412,9 +447,12 @@ VOCABULARY = {
         "map": "The map of a case of the pushforward, as a formula in z and the arguments.",
         "set": "The set of a case of conditioning, as a condition in z and the arguments.",
         "weight": "The probability of keeping a draw at z in a case of conditioning that thins, as a formula in z and the arguments.",
-        "when": "The condition of a reduction.",
+        "when": "The condition of a reduction, or the condition on a boundary's other coordinates where the boundary holds.",
         "domainCondition": "A condition on a chart's coordinates jointly.",
         "head": "The name a format gives the law: a stage file's family call, a parameter file's key.",
+        "deprecatedSince": "The version of the ontology since which a format no longer writes a written form it still reads.",
+        "replacedBy": "The head of the written form that replaces a deprecated one in the same format.",
+        "canonicalBasis": "Why a family's canonical chart is the one it is: the packages whose constructors take it, or the sources that share it.",
         "relation": "How a constraint relates its property to its value.",
         "value": "A value, as a formula.",
         "position": "The position of a coordinate, a step or an argument, from one.",
@@ -490,6 +528,11 @@ def _written_pairs(pd: str, row: dict) -> list[tuple[str, str]]:
             if "none" in form:
                 inner.append((f"{pd}:noneToken", _lit(form["none"]["token"])))
                 inner += [(f"{pd}:noneValue", _lit(f"{k} = {v}")) for k, v in form["none"]["values"].items()]
+            if "deprecated" in form:
+                dep = form["deprecated"]
+                inner += [("owl:deprecated", "true"), (f"{pd}:deprecatedSince", _lit(dep["since"]))]
+                if "replaced_by" in dep:
+                    inner.append((f"{pd}:replacedBy", _lit(dep["replaced_by"])))
             pairs.append((f"{pd}:writtenAs", _bnode(inner)))
     return pairs
 
@@ -591,6 +634,7 @@ def turtle(table: dict) -> str:
                                                          (f"{pd}:formula", _lit(v))])))
             if "canonical_chart" in row:
                 pairs.append((f"{pd}:canonicalChart", ref(row["canonical_chart"])))
+                pairs.append((f"{pd}:canonicalBasis", _lit(row["canonical_basis"], "en")))
             pairs += [(f"{pd}:hasChart", ref(c)) for c in row["charts"]]
             for name, value in row.get("properties", {}).items():
                 prop = next(r["id"] for r in table["rows"] if r["kind"] == "property" and r["name"] == name)
@@ -608,8 +652,9 @@ def turtle(table: dict) -> str:
                         inner.append((f"{pd}:{keymap[k]}", obj))
                 pairs.append((f"{pd}:hasPropertyValue", _bnode(inner)))
             for b in row.get("boundaries", []):
-                pairs.append((f"{pd}:boundary", _bnode([(f"{pd}:where", _lit(b["where"])),
-                                                        (f"{pd}:boundaryChart", ref(b["chart"]))])))
+                pairs.append((f"{pd}:boundary", _bnode([(f"{pd}:where", _lit(b["where"]))]
+                                                       + ([(f"{pd}:when", _lit(b["when"]))] if "when" in b else [])
+                                                       + [(f"{pd}:boundaryChart", ref(b["chart"]))])))
             for r in row.get("reductions", []):
                 pairs.append((f"{pd}:reduction", _bnode([(f"{pd}:when", _lit(r["when"])),
                                                          (f"{pd}:reductionChart", ref(r["chart"]))])))
@@ -637,10 +682,10 @@ def turtle(table: dict) -> str:
             if "conversion" in row:
                 pairs.append((f"{pd}:conversion", _lit(row["conversion"])))
             pairs += _written_pairs(pd, row)
-            for x in row.get("cross_references", []):
-                pairs.append((x["predicate"], f"<{x['iri']}>"))
             if "provenance" in row:
                 pairs.append((f"{pd}:provenance", _lit(row["provenance"], "en")))
+        for x in row.get("cross_references", []):
+            pairs.append((x["predicate"], f"<{x['iri']}>"))
         out.append(_block(ref(row["id"]), pairs))
         out.append("")
     return "\n".join(out)

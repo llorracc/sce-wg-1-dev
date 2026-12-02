@@ -1,7 +1,7 @@
 {
   "ontology": {
     "title": "Probability distributions",
-    "version": "0.1.0-draft.4",
+    "version": "0.1.0-draft.5",
     "namespace": "https://example.org/provisional/ontologies/probability-distributions/",
     "prefix": "pd",
     "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -10,13 +10,15 @@
       "bellman-sym": "A Bellman-SYM stage file."
     },
     "prefixes": {
-      "probonto": "http://www.probonto.org/ontology#"
+      "probonto": "http://www.probonto.org/ontology#",
+      "wd": "http://www.wikidata.org/entity/",
+      "obo": "http://purl.obolibrary.org/obo/"
     },
     "sources": [
       {
         "name": "ProbOnto",
-        "version": "2.5",
-        "iri": "http://www.probonto.org/ontology",
+        "version": "2.5, the OWL file of 2017-05-16, at commit 9a5a702c of probonto/ontology",
+        "iri": "https://github.com/probonto/ontology/blob/9a5a702c65ffdec03ea41d400f63245014a844ce/release/probonto-v2.5.owl",
         "license": "https://creativecommons.org/licenses/by/4.0/",
         "citation": "Swat MJ, Grenon P, Wimalaratne S (2016). ProbOnto: ontology and knowledge base of probability distributions. Bioinformatics 32(17):2719-2721. doi:10.1093/bioinformatics/btw170"
       },
@@ -28,7 +30,7 @@
         "citation": "Project Bellman. Shock distributions, a reference page of Bellman-SYM's documentation: the families a stage file declares a shock's law by, and their arguments. The source of the bellman-sym written forms."
       }
     ],
-    "source_sha256": "82c228fd8ba323519fce5e4056515ef58d5447a262d0a8e566f49e530daa9d88"
+    "source_sha256": "7cc94c79c40b156989e5d4385c144165a6e02935dbfd233c6d59acd7d6940a49"
   },
   "retired": [],
   "rows": [
@@ -180,6 +182,21 @@
         ]
       },
       "canonical_chart": "PD_0000014",
+      "canonical_basis": "Every package surveyed constructs the normal from its mean and standard deviation (practice.md, the normal). ProbOnto's Normal1 and Distributions.jl's Normal(μ, σ) agree.",
+      "cross_references": [
+        {
+          "predicate": "skos:exactMatch",
+          "target": "wd:Q133871",
+          "iri": "http://www.wikidata.org/entity/Q133871",
+          "note": "Wikidata, normal distribution"
+        },
+        {
+          "predicate": "skos:exactMatch",
+          "target": "obo:STATO_0000227",
+          "iri": "http://purl.obolibrary.org/obo/STATO_0000227",
+          "note": "STATO, normal distribution"
+        }
+      ],
       "charts": [
         "PD_0000014",
         "PD_0000015"
@@ -316,6 +333,21 @@
         ]
       },
       "canonical_chart": "PD_0000017",
+      "canonical_basis": "Every package surveyed constructs the lognormal from the mean and standard deviation of ln X, SciPy writing the mean as scale = exp(μ) (practice.md, the lognormal). ProbOnto's LogNormal1 agrees.",
+      "cross_references": [
+        {
+          "predicate": "skos:exactMatch",
+          "target": "wd:Q826116",
+          "iri": "http://www.wikidata.org/entity/Q826116",
+          "note": "Wikidata, log-normal distribution"
+        },
+        {
+          "predicate": "skos:exactMatch",
+          "target": "obo:STATO_0000438",
+          "iri": "http://purl.obolibrary.org/obo/STATO_0000438",
+          "note": "STATO, log normal distribution"
+        }
+      ],
       "charts": [
         "PD_0000017"
       ],
@@ -457,6 +489,15 @@
       "definition": "All mass at one point. A family of its own: the normal with zero variance and the lognormal with zero spread are two of its charts, not members of those families.",
       "measure": "δ(x)(B) = 1 if x ∈ B, 0 otherwise",
       "canonical_chart": "PD_0000021",
+      "canonical_basis": "A point mass has one coordinate, its point; the other charts are the spellings of a zero spread.",
+      "cross_references": [
+        {
+          "predicate": "skos:exactMatch",
+          "target": "wd:Q262464",
+          "iri": "http://www.wikidata.org/entity/Q262464",
+          "note": "Wikidata, degenerate distribution"
+        }
+      ],
       "charts": [
         "PD_0000021",
         "PD_0000022",
@@ -639,6 +680,14 @@
         }
       ],
       "set": "lower <= z <= upper",
+      "cross_references": [
+        {
+          "predicate": "skos:relatedMatch",
+          "target": "wd:Q3258630",
+          "iri": "http://www.wikidata.org/entity/Q3258630",
+          "note": "Wikidata, truncated distribution: the laws this operator makes"
+        }
+      ],
       "definition": "Conditioning on the interval [l, u], which must have positive measure."
     },
     {
@@ -674,6 +723,15 @@
         "D": "Phi(b) - Phi(a)"
       },
       "canonical_chart": "PD_0000028",
+      "canonical_basis": "The packages surveyed take the normal's mean and standard deviation before truncation and the bounds in the draw's units, by a constructor of their own or by truncating a normal; SciPy's older truncnorm, with bounds in standard deviations, is the exception (practice.md, truncation). ProbOnto's TruncatedNormal1 agrees.",
+      "cross_references": [
+        {
+          "predicate": "skos:exactMatch",
+          "target": "wd:Q6123589",
+          "iri": "http://www.wikidata.org/entity/Q6123589",
+          "note": "Wikidata, truncated normal distribution"
+        }
+      ],
       "charts": [
         "PD_0000028"
       ],
@@ -793,6 +851,7 @@
         "D": "Phi(b) - Phi(a)"
       },
       "canonical_chart": "PD_0000030",
+      "canonical_basis": "The packages that truncate a lognormal take the mean and standard deviation of ln X before truncation and the bounds in the draw's units, most by truncating a lognormal; HARK's LogNormalTruncated, with bounds in standard deviations of ln X, is the exception, recorded as a second chart (practice.md, truncation).",
       "charts": [
         "PD_0000030",
         "PD_0000069"
@@ -812,6 +871,14 @@
           "orders": "nonnegative-integers"
         }
       },
+      "boundaries": [
+        {
+          "where": "sigma = 0",
+          "when": "l <= exp(mu) and exp(mu) <= u",
+          "family": "PD_0000020",
+          "chart": "PD_0000023"
+        }
+      ],
       "reductions": [
         {
           "when": "l == 0 and u == inf",
@@ -1004,6 +1071,15 @@
         ]
       },
       "canonical_chart": "PD_0000035",
+      "canonical_basis": "Most packages surveyed construct the uniform from its endpoints; SciPy's older uniform takes the lower endpoint and the width (practice.md, the uniform). ProbOnto's Uniform1 agrees.",
+      "cross_references": [
+        {
+          "predicate": "skos:exactMatch",
+          "target": "wd:Q274506",
+          "iri": "http://www.wikidata.org/entity/Q274506",
+          "note": "Wikidata, continuous uniform distribution"
+        }
+      ],
       "charts": [
         "PD_0000035"
       ],
@@ -1165,6 +1241,15 @@
         ]
       },
       "canonical_chart": "PD_0000040",
+      "canonical_basis": "Most packages whose Gumbel is the law of a maximum take its location, then its scale (practice.md, the Gumbel). ProbOnto's Gumbel1 agrees.",
+      "cross_references": [
+        {
+          "predicate": "skos:exactMatch",
+          "target": "wd:Q113480712",
+          "iri": "http://www.wikidata.org/entity/Q113480712",
+          "note": "Wikidata, type I maximum value distribution"
+        }
+      ],
       "charts": [
         "PD_0000040"
       ],
@@ -1249,6 +1334,20 @@
           }
         ]
       },
+      "cross_references": [
+        {
+          "predicate": "skos:relatedMatch",
+          "target": "wd:Q17157111",
+          "iri": "http://www.wikidata.org/entity/Q17157111",
+          "note": "Wikidata, mixture distribution: the laws this operator makes"
+        },
+        {
+          "predicate": "skos:relatedMatch",
+          "target": "obo:STATO_0000334",
+          "iri": "http://purl.obolibrary.org/obo/STATO_0000334",
+          "note": "STATO, mixture distribution: the laws this operator makes"
+        }
+      ],
       "definition": "Σⱼ wⱼ μⱼ: draw a label j with probability wⱼ, then a value from μⱼ. It is the product of the categorical law on the labels with the kernel sending j to μⱼ, projected onto the value."
     },
     {
@@ -1260,6 +1359,7 @@
       "definition": "The law putting mass pᵢ at each of finitely many real points vᵢ, at least two.",
       "measure": "Σᵢ pᵢ δ(vᵢ), a finite mixture of point masses",
       "canonical_chart": "PD_0000043",
+      "canonical_basis": "Most packages surveyed construct a law on finitely many real points from the points and their probabilities (practice.md, finite discrete laws).",
       "charts": [
         "PD_0000043"
       ],
@@ -1391,6 +1491,27 @@
       "definition": "The law drawing the label in position i of a finite set with probability fᵢ. Bellman-SYM also takes its weights as the rows of a matrix, or as the one row a previous state selects; the latter is the categorical law at that row.",
       "measure": "Σᵢ fᵢ δ(i)",
       "canonical_chart": "PD_0000047",
+      "canonical_basis": "The packages surveyed construct a law on labels from the labels' probabilities (practice.md, finite discrete laws).",
+      "cross_references": [
+        {
+          "predicate": "skos:exactMatch",
+          "target": "wd:Q5051810",
+          "iri": "http://www.wikidata.org/entity/Q5051810",
+          "note": "Wikidata, categorical distribution"
+        },
+        {
+          "predicate": "skos:narrowMatch",
+          "target": "wd:Q391371",
+          "iri": "http://www.wikidata.org/entity/Q391371",
+          "note": "Wikidata, Bernoulli distribution: the categorical law on two labels"
+        },
+        {
+          "predicate": "skos:narrowMatch",
+          "target": "obo:STATO_0000262",
+          "iri": "http://purl.obolibrary.org/obo/STATO_0000262",
+          "note": "STATO, Bernoulli distribution: the categorical law on two labels"
+        }
+      ],
       "charts": [
         "PD_0000047",
         "PD_0000048"
@@ -1499,6 +1620,15 @@
         "range": "count(points)"
       },
       "canonical_chart": "PD_0000050",
+      "canonical_basis": "The packages that attach values to a finite chain's states take the transition matrix and the states' values (practice.md, Markov chains).",
+      "cross_references": [
+        {
+          "predicate": "skos:closeMatch",
+          "target": "wd:Q176645",
+          "iri": "http://www.wikidata.org/entity/Q176645",
+          "note": "Wikidata, Markov chain: the process, of which this kernel is the law of one step"
+        }
+      ],
       "charts": [
         "PD_0000050"
       ],
@@ -1591,6 +1721,7 @@
         ]
       },
       "canonical_chart": "PD_0000052",
+      "canonical_basis": "No package names a mixture of lognormals; packages mix laws by their weights and components, which is this chart: the weights and each component's parameters (practice.md, mixtures).",
       "charts": [
         "PD_0000052"
       ],
@@ -1775,6 +1906,7 @@
         "D": "Phi(b) - Phi(a)"
       },
       "canonical_chart": "PD_0000056",
+      "canonical_basis": "No package names a mixture of truncated lognormals; packages mix laws by their weights and components, which is this chart, each component in the truncated lognormal's canonical chart (practice.md, mixtures).",
       "charts": [
         "PD_0000056"
       ],
@@ -2023,6 +2155,7 @@
         ]
       },
       "canonical_chart": "PD_0000061",
+      "canonical_basis": "The packages that construct a law from a table of quantiles take the probabilities and the quantiles there (practice.md, quantile tables).",
       "charts": [
         "PD_0000061"
       ],
@@ -2187,6 +2320,7 @@
         "D": "Phi(-bot) - Phi(bot)"
       },
       "canonical_chart": "PD_0000071",
+      "canonical_basis": "The one package with the family, HARK, constructs it from (μ, σ, bot), and the parameter files state its mean-one subfamily by the same bound in standard deviations (practice.md, the jumpless truncated lognormal).",
       "charts": [
         "PD_0000071",
         "PD_0000066"

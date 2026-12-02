@@ -382,17 +382,44 @@ def _same_law(rows, fam: dict, here: dict, other: dict, there: dict, label) -> N
             assert close(formulas.evaluate(f, {**mine, "k": k}), formulas.evaluate(g, {**theirs, "k": k})), (label, k)
 
 
+LIMIT_STEP = 1e-9  # where a family's formulas divide by the coordinate a boundary sets, the limit is taken this near it
+
+
 def test_boundaries_meet_the_family_they_name(rows):
+    """At each boundary the family's mean and moments are the other family's, at every sample point of the other
+    canonical coordinates where the canonical chart's other conditions and the boundary's own condition (when) hold.
+    Where the formulas divide by the coordinate the boundary sets, they are taken LIMIT_STEP inside the domain."""
     for fam in root_families(rows):
         canonical = rows[fam["canonical_chart"]]
         for b in fam.get("boundaries", []):
             coordinate, _, value = b["where"].partition(" = ")
             chart = rows[b["chart"]]
             free = [c for c in canonical["coordinates"] if c["name"] != coordinate]
-            for p in points({"coordinates": free}, free):
-                here = {**p, coordinate: formulas.evaluate(value, p)}
+            others = [c for c in canonical.get("domain_conditions", []) if coordinate not in formulas.names(c)]
+            checked = 0
+            for p in points({"coordinates": free, "domain_conditions": others}, free):
+                if "when" in b and not holds(b["when"], p):
+                    continue
+                at = formulas.evaluate(value, p)
                 there = to_canonical(chart, {c["name"]: p[c["name"]] for c in chart["coordinates"]})
-                _same_law(rows, fam, here, rows[b["family"]], there, (fam["name"], b, p))
+                try:
+                    _same_law(rows, fam, {**p, coordinate: at}, rows[b["family"]], there, (fam["name"], b, p))
+                except ZeroDivisionError:
+                    try:
+                        _same_law(rows, fam, {**p, coordinate: at + LIMIT_STEP}, rows[b["family"]], there,
+                                  (fam["name"], b, p, "limit"))
+                    except ZeroDivisionError:  # the truncation keeps no mass near the boundary: no limit here
+                        raise AssertionError((fam["name"], b, p, "no limit near the boundary")) from None
+                checked += 1
+            assert checked > 0, (fam["name"], b, "no sample point meets the boundary's conditions")
+
+
+def test_a_boundary_s_condition_leaves_its_coordinate_free():
+    source, digest = generate.load()
+    fam = next(f for f in source["families"] if f["name"] == "truncated-lognormal")
+    fam["boundaries"][0]["when"] = "sigma < 1 and l <= exp(mu)"
+    with pytest.raises(generate.SourceError, match="boundary's when"):
+        generate.build(source, digest)
 
 
 def test_reductions_meet_the_family_they_name(rows):
@@ -415,10 +442,41 @@ def test_reductions_meet_the_family_they_name(rows):
 
 def test_written_forms_and_cross_references(table, rows):
     formats = set(table["ontology"]["formats"])
-    for chart in (r for r in rows.values() if r["kind"] == "chart"):
-        assert set(chart.get("written_as", {})) <= formats
-        for x in chart.get("cross_references", []):
+    for row in rows.values():
+        assert set(row.get("written_as", {})) <= formats
+        for x in row.get("cross_references", []):
             assert x["iri"].startswith(tuple(table["ontology"]["prefixes"].values()))
+
+
+def test_an_exact_match_names_one_row(table):
+    """skos:exactMatch is transitive, so a target on two rows would make them exact matches of each other."""
+    targets = [x["target"] for r in table["rows"] for x in r.get("cross_references", [])
+               if x["predicate"] == "skos:exactMatch"]
+    assert len(targets) == len(set(targets))
+    source, digest = generate.load()
+    normal = next(f for f in source["families"] if f["name"] == "normal")
+    lognormal = next(f for f in source["families"] if f["name"] == "lognormal")
+    lognormal["cross_references"] = lognormal.get("cross_references", []) + [normal["cross_references"][0]]
+    with pytest.raises(generate.SourceError, match="exact match of both"):
+        generate.build(source, digest)
+
+
+def test_every_root_family_states_its_canonical_basis(rows):
+    for fam in (r for r in rows.values() if r["kind"] == "family" and "subfamily_of" not in r):
+        assert fam["canonical_basis"].strip(), fam["name"]
+
+
+def test_a_deprecated_form_names_a_live_replacement():
+    source, digest = generate.load()
+    chart = next(c for f in source["families"] if f["name"] == "normal" for c in f["charts"] if c["name"] == "mean-variance")
+    form = chart["written_as"]["bellman-sym"][0]
+    live = next(c for f in source["families"] if f["name"] == "uniform" for c in f["charts"])["written_as"]["bellman-sym"][0]
+    form["deprecated"] = {"since": "0.1.0-draft.5", "replaced_by": "NoSuchHead"}
+    with pytest.raises(generate.SourceError, match="does not write"):
+        generate.build(source, digest)
+    form["deprecated"] = {"since": "0.1.0-draft.5", "replaced_by": live["head"]}
+    table = generate.build(source, digest)
+    assert "owl:deprecated true" in generate.turtle(table)
 
 
 def test_the_turtle_file_parses():

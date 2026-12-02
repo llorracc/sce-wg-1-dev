@@ -3,6 +3,33 @@
 Each entry says whether a change alters a measure (a family's definition), a chart (its coordinates or conversions), or
 only labels and text.
 
+## 0.1.0-draft.5 (unreleased)
+
+The rule for canonical charts restated, a family's basis for its canonical chart recorded, links to Wikidata and STATO,
+a written form's deprecation, and a boundary that holds under a condition; no measure or chart changes, and no canonical
+chart moves. On the owner's word of 2026-12-02.
+
+- **The rule for canonical charts** no longer rests on the order of ProbOnto's parameterizations. A family's canonical
+  chart is the chart in which most numerical packages that have it construct it, a generic operator applied to a base
+  law counting; where no package has the family, the chart its sources share. Every family's canonical chart already
+  met the rule. Canonical charts may still move, on the owner's word, while the project is in alpha.
+- **`canonical_basis`,** required of every root family: the packages whose constructors take the canonical chart, or
+  the sources that share it, with a pointer to the survey of package practice (`practice.md`).
+- **Links on families and operators** (`cross_references`, allowed there as on charts), with the prefixes `wd` and
+  `obo`: Wikidata and STATO for the normal and the lognormal; Wikidata for the truncated normal, the point mass, the
+  uniform, the type I extreme value (as the law of a maximum) and the categorical law, with the Bernoulli law as a
+  narrower match of the categorical; Wikidata's Markov chain as a close match of the finite Markov kernel; and the
+  mixture and truncated distributions as related matches of the operators that make them. The generator refuses a
+  target that is an exact match of two rows.
+- **`deprecated` on a written form:** since which version a format no longer writes a form it still reads, and the head
+  of the form that replaces it, which the generator checks the format still writes. No form is deprecated yet.
+- **The truncated lognormal's boundary at σ = 0,** under a condition, `when`, which a boundary may now carry on the
+  canonical coordinates it leaves free: where l ≤ exp(μ) ≤ u, the family tends to the point mass at exp(μ), as HARK's
+  class returns at σ = 0. Outside, the limit is the point mass at the nearer bound, which is not recorded. Where a
+  family's formulas divide by the coordinate a boundary sets, the test takes the limit just inside the domain.
+- **ProbOnto's copy of record** is its OWL file at commit 9a5a702c of probonto/ontology, since its own addresses return
+  a web page and not data.
+
 ## 0.1.0-draft.4 (unreleased)
 
 Charts and an operator added, and one family's canonical chart changed; no measure changes. From a joint proposal on

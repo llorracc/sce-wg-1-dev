@@ -10,7 +10,7 @@
 
 ontology:
   title: Probability distributions
-  version: 0.1.0-draft.4
+  version: 0.1.0-draft.5
   # Provisional until a w3id.org namespace is registered; the name is the owner's to choose.
   namespace: https://example.org/provisional/ontologies/probability-distributions/
   prefix: pd
@@ -20,10 +20,12 @@ ontology:
     bellman-sym: A Bellman-SYM stage file.
   prefixes:
     probonto: http://www.probonto.org/ontology#
+    wd: http://www.wikidata.org/entity/
+    obo: http://purl.obolibrary.org/obo/
   sources:
     - name: ProbOnto
-      version: "2.5"
-      iri: http://www.probonto.org/ontology
+      version: "2.5, the OWL file of 2017-05-16, at commit 9a5a702c of probonto/ontology"
+      iri: https://github.com/probonto/ontology/blob/9a5a702c65ffdec03ea41d400f63245014a844ce/release/probonto-v2.5.owl
       license: https://creativecommons.org/licenses/by/4.0/
       citation: >-
         Swat MJ, Grenon P, Wimalaratne S (2016). ProbOnto: ontology and knowledge base of probability distributions.
@@ -103,6 +105,8 @@ operators:
   - id: PD_0000026
     name: interval-conditioning
     label: truncation to an interval
+    cross_references:
+      - {predicate: skos:relatedMatch, target: wd:Q3258630, note: "Wikidata, truncated distribution: the laws this operator makes"}
     case_of: conditioning
     arguments:
       - {name: lower, meaning: the lower bound l; -inf for none}
@@ -137,6 +141,9 @@ operators:
   - id: PD_0000041
     name: finite-mixture
     label: finite mixture
+    cross_references:
+      - {predicate: skos:relatedMatch, target: wd:Q17157111, note: "Wikidata, mixture distribution: the laws this operator makes"}
+      - {predicate: skos:relatedMatch, target: obo:STATO_0000334, note: "STATO, mixture distribution: the laws this operator makes"}
     case_of: kernel-product
     arguments:
       - {name: weights, meaning: a probability vector w}
@@ -209,6 +216,12 @@ families:
       operators:
         - {operator: affine-pushforward, location: mu, scale: sigma}
     canonical_chart: mean-sd
+    canonical_basis: >-
+      Every package surveyed constructs the normal from its mean and standard deviation (practice.md, the normal).
+      ProbOnto's Normal1 and Distributions.jl's Normal(μ, σ) agree.
+    cross_references:
+      - {predicate: skos:exactMatch, target: wd:Q133871, note: "Wikidata, normal distribution"}
+      - {predicate: skos:exactMatch, target: obo:STATO_0000227, note: "STATO, normal distribution"}
     charts:
       - id: PD_0000014
         name: mean-sd
@@ -252,6 +265,12 @@ families:
         - {operator: affine-pushforward, location: mu, scale: sigma}
         - {operator: exponential-pushforward}
     canonical_chart: meanlog-sdlog
+    canonical_basis: >-
+      Every package surveyed constructs the lognormal from the mean and standard deviation of ln X, SciPy writing the
+      mean as scale = exp(μ) (practice.md, the lognormal). ProbOnto's LogNormal1 agrees.
+    cross_references:
+      - {predicate: skos:exactMatch, target: wd:Q826116, note: "Wikidata, log-normal distribution"}
+      - {predicate: skos:exactMatch, target: obo:STATO_0000438, note: "STATO, log normal distribution"}
     charts:
       - id: PD_0000017
         name: meanlog-sdlog
@@ -302,6 +321,10 @@ families:
       two of its charts, not members of those families.
     measure: δ(x)(B) = 1 if x ∈ B, 0 otherwise
     canonical_chart: value
+    canonical_basis: >-
+      A point mass has one coordinate, its point; the other charts are the spellings of a zero spread.
+    cross_references:
+      - {predicate: skos:exactMatch, target: wd:Q262464, note: "Wikidata, degenerate distribution"}
     charts:
       - id: PD_0000021
         name: value
@@ -373,6 +396,12 @@ families:
       b: (u - mu)/sigma
       D: Phi(b) - Phi(a)
     canonical_chart: mean-sd-bounds
+    canonical_basis: >-
+      The packages surveyed take the normal's mean and standard deviation before truncation and the bounds in the
+      draw's units, by a constructor of their own or by truncating a normal; SciPy's older truncnorm, with bounds in
+      standard deviations, is the exception (practice.md, truncation). ProbOnto's TruncatedNormal1 agrees.
+    cross_references:
+      - {predicate: skos:exactMatch, target: wd:Q6123589, note: "Wikidata, truncated normal distribution"}
     charts:
       - id: PD_0000028
         name: mean-sd-bounds
@@ -416,6 +445,10 @@ families:
       b: (log(u) - mu)/sigma
       D: Phi(b) - Phi(a)
     canonical_chart: meanlog-sdlog-bounds
+    canonical_basis: >-
+      The packages that truncate a lognormal take the mean and standard deviation of ln X before truncation and the
+      bounds in the draw's units, most by truncating a lognormal; HARK's LogNormalTruncated, with bounds in standard
+      deviations of ln X, is the exception, recorded as a second chart (practice.md, truncation).
     charts:
       - id: PD_0000030
         name: meanlog-sdlog-bounds
@@ -452,6 +485,8 @@ families:
       mean: exp(mu + sigma**2/2)*(Phi(b - sigma) - Phi(a - sigma))/D
       moments: {orders: all-real, formula: exp(k*mu + k**2*sigma**2/2)*(Phi(b - k*sigma) - Phi(a - k*sigma))/D}
       log-moments: {orders: nonnegative-integers}
+    boundaries:
+      - {where: sigma = 0, when: l <= exp(mu) and exp(mu) <= u, family: point-mass, chart: lognormal-zero-spread}
     reductions:
       - {when: l == 0 and u == inf, family: lognormal, chart: meanlog-sdlog}
 
@@ -549,6 +584,9 @@ families:
     where:
       D: Phi(-bot) - Phi(bot)
     canonical_chart: meanlog-sdlog-standardized-bound
+    canonical_basis: >-
+      The one package with the family, HARK, constructs it from (μ, σ, bot), and the parameter files state its
+      mean-one subfamily by the same bound in standard deviations (practice.md, the jumpless truncated lognormal).
     charts:
       - id: PD_0000071
         name: meanlog-sdlog-standardized-bound
@@ -644,6 +682,11 @@ families:
       operators:
         - {operator: affine-pushforward, location: a, scale: b - a}
     canonical_chart: endpoints
+    canonical_basis: >-
+      Most packages surveyed construct the uniform from its endpoints; SciPy's older uniform takes the lower endpoint
+      and the width (practice.md, the uniform). ProbOnto's Uniform1 agrees.
+    cross_references:
+      - {predicate: skos:exactMatch, target: wd:Q274506, note: "Wikidata, continuous uniform distribution"}
     charts:
       - id: PD_0000035
         name: endpoints
@@ -699,6 +742,11 @@ families:
       operators:
         - {operator: affine-pushforward, location: mu, scale: s}
     canonical_chart: location-scale
+    canonical_basis: >-
+      Most packages whose Gumbel is the law of a maximum take its location, then its scale (practice.md, the Gumbel).
+      ProbOnto's Gumbel1 agrees.
+    cross_references:
+      - {predicate: skos:exactMatch, target: wd:Q113480712, note: "Wikidata, type I maximum value distribution"}
     charts:
       - id: PD_0000040
         name: location-scale
@@ -727,6 +775,9 @@ families:
     definition: The law putting mass pᵢ at each of finitely many real points vᵢ, at least two.
     measure: Σᵢ pᵢ δ(vᵢ), a finite mixture of point masses
     canonical_chart: values-probabilities
+    canonical_basis: >-
+      Most packages surveyed construct a law on finitely many real points from the points and their probabilities
+      (practice.md, finite discrete laws).
     charts:
       - id: PD_0000043
         name: values-probabilities
@@ -785,6 +836,13 @@ families:
       as the rows of a matrix, or as the one row a previous state selects; the latter is the categorical law at that row.
     measure: Σᵢ fᵢ δ(i)
     canonical_chart: weights
+    canonical_basis: >-
+      The packages surveyed construct a law on labels from the labels' probabilities (practice.md, finite discrete
+      laws).
+    cross_references:
+      - {predicate: skos:exactMatch, target: wd:Q5051810, note: "Wikidata, categorical distribution"}
+      - {predicate: skos:narrowMatch, target: wd:Q391371, note: "Wikidata, Bernoulli distribution: the categorical law on two labels"}
+      - {predicate: skos:narrowMatch, target: obo:STATO_0000262, note: "STATO, Bernoulli distribution: the categorical law on two labels"}
     charts:
       - id: PD_0000047
         name: weights
@@ -828,6 +886,11 @@ families:
     measure: κ(i, ·) = Σⱼ Πᵢⱼ δ(xⱼ)
     state: {name: i, symbol: i, meaning: the position of the current point, range: count(points)}
     canonical_chart: transitions-points
+    canonical_basis: >-
+      The packages that attach values to a finite chain's states take the transition matrix and the states' values
+      (practice.md, Markov chains).
+    cross_references:
+      - {predicate: skos:closeMatch, target: wd:Q176645, note: "Wikidata, Markov chain: the process, of which this kernel is the law of one step"}
     charts:
       - id: PD_0000050
         name: transitions-points
@@ -862,6 +925,9 @@ families:
         - {operator: affine-pushforward, location: "mu[j]", scale: "sigma[j]"}
         - {operator: exponential-pushforward}
     canonical_chart: components
+    canonical_basis: >-
+      No package names a mixture of lognormals; packages mix laws by their weights and components, which is this
+      chart: the weights and each component's parameters (practice.md, mixtures).
     charts:
       - id: PD_0000052
         name: components
@@ -944,6 +1010,9 @@ families:
       b: (log(u) - mu)/sigma
       D: Phi(b) - Phi(a)
     canonical_chart: components
+    canonical_basis: >-
+      No package names a mixture of truncated lognormals; packages mix laws by their weights and components, which is
+      this chart, each component in the truncated lognormal's canonical chart (practice.md, mixtures).
     charts:
       - id: PD_0000056
         name: components
@@ -1058,6 +1127,9 @@ families:
       operators:
         - {operator: piecewise-linear-pushforward, knots_u: u, knots_q: q}
     canonical_chart: points
+    canonical_basis: >-
+      The packages that construct a law from a table of quantiles take the probabilities and the quantiles there
+      (practice.md, quantile tables).
     charts:
       - id: PD_0000061
         name: points
