@@ -54,3 +54,25 @@ Times are EST, from the clock, the transcript, git or GitHub.
 - **11:42:43, his request here: an inventory of the distributions added to HARK's main in recent weeks.** Answered
   from a read-only copy of econ-ark/HARK ([the finding](../findings/2026-11-29_hark-s-new-distributions.md)).
 - **11:45:53, his word here: memorialize and push.**
+
+After the memorial of 11:50 ([the rulings](../rulings/2026-12-02_the-probability-ontology-harmonized.md)):
+- **12:39:07, his word here:** the ontology stays in this fork.
+- **12:41:10, his word here:** the merged branches deleted at 12:42:04. Recommendations given on the items marked
+  "ready whenever".
+- **13:24:25, his word here: the recommendations taken, then the holds revisited.**
+  - #38 [python-and-cases] (558b975) opened at 13:35, and #39 [core-tests-ci] at 13:36. Both pass CI.
+  - The comparator plan written ([the plan](../plans/2026-11-29_comparator-run-of-record-and-staleness.md)).
+- **19:17:00 and 19:19:45, his request here:** HARK's new distributions into the ontology of probability distributions,
+  as a joint proposal of three sessions. Handed off at 19:21:05, the inventory being
+  [the finding](../findings/2026-11-29_hark-s-new-distributions.md).
+- **19:22:09, his question here:** econ-ark/HARK's closed pull request #1573, a model-comparison module, is on none of
+  HARK's 69 branches or 36 tags. Its aims were compared with the core's.
+- **19:41:47 and 19:53:21, his words here:** accuracy measures and Krusell–Smith written up as suggestions, with the
+  rule of common locations ([the plan](../plans/2026-11-29_accuracy-measures-and-krusell-smith.md)).
+- **20:00:49 and 21:23:58, his words here:** the jumpless law's parameters, and "unify on bot". Draft 4 of the
+  ontology built on the branch `pd-draft-4` in a worktree, uncommitted:
+  - HARK's charts PD_0000069 to PD_0000072;
+  - the point mass at the infimum as an operator, PD_0000073;
+  - the jumpless law's canonical chart in (μ, σ, bot).
+  It agrees with HARK's classes at c9f39880 to rounding (about 3e-16).
+- **22:27:31, his question here:** whether anything was waiting on him. Answered.
