@@ -3,6 +3,31 @@
 Each entry says whether a change alters a measure (a family's definition), a chart (its coordinates or conversions), or
 only labels and text.
 
+## 0.1.0-draft.4 (unreleased)
+
+Charts and an operator added, and one family's canonical chart changed; no measure changes. From a joint proposal on
+the distributions econ-ark/HARK's main added between 2026-11-08 and 2026-11-28 (read at c9f39880); the jumpless law's
+chart settled by the owner on 2026-11-29, and the draft merged on his word of 2026-12-02. The charts and the operator are named by what they state, and no toolkit's name enters the
+ontology; HARK's class names are to be recorded against these identifiers in HARK's Rosetta Stone, in the buffer-stock
+model's repository.
+
+- **The jumpless truncated lognormal is unified on `bot`,** on the owner's word of 2026-11-29: its canonical chart is
+  now (μ, σ, bot) (`PD_0000071`), bot being the number of standard deviations of the normal below its center at which
+  the density reaches zero, as the parameter files and HARK state it. The chart (μ, σ, l) (`PD_0000066`), with the
+  infimum in the draw's units, stays, with its conversions to (μ, σ, bot) and back. The family's measure, support and
+  moments are written in bot, and the mean-one charts (`PD_0000068`, `PD_0000072`) convert to it.
+  At σ = 0 the family meets the point mass at exp(μ), recorded as a boundary, as the lognormal's is, so that a law
+  written with σ = 0 has a meaning, while the ontology's charts keep σ > 0.
+- Four charts that state a truncation's bounds in standard deviations of the normal before truncation, rather than in
+  the draw's units, and a mean-one law by the scale before truncation, rather than the standard deviation after it:
+  - (μ, σ, bot, top) on the truncated lognormal (`PD_0000069`);
+  - (σ, bot, top) on its subfamily of mean one (`PD_0000070`), σ the scale before truncation;
+  - (μ, σ, bot) on the jumpless truncated lognormal (`PD_0000071`), now its canonical chart;
+  - (σ, bot) on its subfamily of mean one (`PD_0000072`).
+- A point mass at the infimum, the rest scaled (`PD_0000073`), a case of the finite mixture: for a law with infimum
+  0 < m ≤ 1 and a probability p, the infimum with probability p and the law's draws times (1 − p·m)/(1 − p) otherwise,
+  which keeps a mean of one. No family is built with it yet.
+
 ## 0.1.0-draft.3 (unreleased)
 
 A measure added, and with it an operator and a coordinate domain; no existing measure or chart changes.

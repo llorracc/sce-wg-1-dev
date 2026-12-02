@@ -10,7 +10,7 @@
 
 ontology:
   title: Probability distributions
-  version: 0.1.0-draft.3
+  version: 0.1.0-draft.4
   # Provisional until a w3id.org namespace is registered; the name is the owner's to choose.
   namespace: https://example.org/provisional/ontologies/probability-distributions/
   prefix: pd
@@ -147,6 +147,20 @@ operators:
     definition: >-
       Σⱼ wⱼ μⱼ: draw a label j with probability wⱼ, then a value from μⱼ. It is the product of the categorical law on the
       labels with the kernel sending j to μⱼ, projected onto the value.
+  - id: PD_0000073
+    name: infimum-atom
+    label: a point mass at the infimum, the rest scaled
+    case_of: finite-mixture
+    arguments:
+      - {name: prb, meaning: "the probability p of the infimum, strictly between 0 and 1"}
+    definition: >-
+      For a law μ whose infimum m satisfies 0 < m ≤ 1: p·δ_m + (1 − p)·(c·)∗μ, with c = (1 − p·m)/(1 − p). With
+      probability p the draw is m; otherwise it is a draw from μ times c. It is the finite mixture, with weights
+      (p, 1 − p), of the point mass at m and the affine pushforward of μ with location 0 and scale c. Its mean is
+      p·m + (1 − p)·c·E_μ(X), so a law with mean one keeps mean one, and its moments are p·m^k + (1 − p)·c^k·E_μ(X^k).
+      Since c ≥ 1 when m ≤ 1, the infimum stays m, now with mass p, and no probability lies in (m, c·m). It gives a
+      shock's worst value positive probability, as the theory of buffer stock saving requires of the permanent shock
+      when income in the zero-income event is positive.
 
 properties:
   - id: PD_0000007
@@ -415,6 +429,24 @@ families:
         written_as:
           bellman-sym:
             - {spelling: "TruncatedLogNormal(μ, σ, l, u)", head: TruncatedLogNormal, arguments: [mu, sigma, l, u]}
+      - id: PD_0000069
+        name: meanlog-sdlog-standardized-bounds
+        label: the mean and standard deviation of the logarithm before truncation, and the bounds in standard deviations
+        coordinates:
+          - {name: mu, symbol: μ, meaning: the mean of ln X before truncation, domain: real}
+          - {name: sigma, symbol: σ, meaning: the standard deviation of ln X before truncation, domain: positive}
+          - name: bot
+            symbol: bot
+            meaning: the lower bound, in standard deviations of the normal before truncation; -inf for none
+            domain: extended-real
+          - name: top
+            symbol: top
+            meaning: the upper bound, in standard deviations of the normal before truncation; inf for none
+            domain: extended-real
+        domain_conditions: ["bot < top"]
+        to_canonical: {mu: mu, sigma: sigma, l: exp(mu + sigma*bot), u: exp(mu + sigma*top)}
+        from_canonical: {mu: mu, sigma: sigma, bot: (log(l) - mu)/sigma, top: (log(u) - mu)/sigma}
+        conversion: irrational
     properties:
       support: {infimum: l, supremum: u, mass_at_infimum: "0"}
       mean: exp(mu + sigma**2/2)*(Phi(b - sigma) - Phi(a - sigma))/D
@@ -473,45 +505,78 @@ families:
               arguments: {sd_log: sd_log, bot: bot, top: top}
               defaults: {bot: "-3", top: "3"}
               none: {token: "null", values: {bot: "-inf", top: inf}}
+      - id: PD_0000070
+        name: sdlog-before-standardized-bounds
+        label: the standard deviation of the logarithm before truncation, and the bounds in standard deviations
+        coordinates:
+          - {name: sigma, symbol: σ, meaning: the standard deviation of ln X before truncation, domain: positive}
+          - name: bot
+            symbol: bot
+            meaning: the lower bound, in standard deviations of the normal before truncation; -inf for none
+            domain: extended-real
+          - name: top
+            symbol: top
+            meaning: the upper bound, in standard deviations of the normal before truncation; inf for none
+            domain: extended-real
+        domain_conditions:
+          - bot < top
+          - bot > -inf or top < inf
+        to_canonical_where:
+          D: Phi(top) - Phi(bot)
+          m: -sigma**2/2 - log((Phi(top - sigma) - Phi(bot - sigma))/D)
+        to_canonical: {mu: m, sigma: sigma, l: exp(m + sigma*bot), u: exp(m + sigma*top)}
+        from_canonical: {sigma: sigma, bot: (log(l) - mu)/sigma, top: (log(u) - mu)/sigma}
+        conversion: irrational
 
   - id: PD_0000065
     name: jumpless-truncated-lognormal
     label: jumpless truncated lognormal
-    stated_set: "[l, ∞)"
+    stated_set: "[exp(μ + σ·bot), ∞)"
     definition: >-
-      The law of exp(μ + σZ), where Z, on z ≥ b = (ln l − μ)/σ, has the standard normal density less its reflection in
-      b: a lognormal truncated below at l < exp(μ) whose density has no jump there, being zero at l and rising linearly
-      from it, and which has no bound above.
+      The law of exp(μ + σZ), where Z, on z ≥ bot < 0, has the standard normal density less its reflection in bot: a
+      lognormal whose density reaches zero bot standard deviations below the center, at its infimum exp(μ + σ·bot), and
+      rises linearly from it, with no jump there and no bound above.
     measure: >-
-      JumplessTruncatedLogNormal(μ, σ, l) = exp∗ aff(μ, σ)∗ θ_b(N(0, 1)|[b, ∞)), with b = (ln l − μ)/σ and θ_b the
-      thinning by the reflection in b
+      JumplessTruncatedLogNormal(μ, σ, bot) = exp∗ aff(μ, σ)∗ θ_bot(N(0, 1)|[bot, ∞)), with θ_bot the thinning by the
+      reflection in bot
     built_from:
       base: standard-normal
       operators:
-        - {operator: interval-conditioning, lower: b, upper: inf}
-        - {operator: reflection-thinning, bound: b}
+        - {operator: interval-conditioning, lower: bot, upper: inf}
+        - {operator: reflection-thinning, bound: bot}
         - {operator: affine-pushforward, location: mu, scale: sigma}
         - {operator: exponential-pushforward}
     where:
-      b: (log(l) - mu)/sigma
-      D: Phi(-b) - Phi(b)
-    canonical_chart: meanlog-sdlog-bound
+      D: Phi(-bot) - Phi(bot)
+    canonical_chart: meanlog-sdlog-standardized-bound
     charts:
-      - id: PD_0000066
-        name: meanlog-sdlog-bound
-        label: the location and scale of the normal whose reflection is taken away, and the bound
+      - id: PD_0000071
+        name: meanlog-sdlog-standardized-bound
+        label: the location and scale of the normal whose reflection is taken away, and where the density reaches zero
         coordinates:
           - {name: mu, symbol: μ, meaning: the location of the normal in logs, domain: real}
           - {name: sigma, symbol: σ, meaning: the scale of the normal in logs, domain: positive}
-          - {name: l, symbol: l, meaning: "the bound, in the draw's units: the law's infimum", domain: positive}
+          - {name: bot, symbol: bot, meaning: "the number of standard deviations of the normal below its center at which the density reaches zero", domain: negative}
+      - id: PD_0000066
+        name: meanlog-sdlog-bound
+        label: the location and scale of the normal whose reflection is taken away, and the infimum in the draw's units
+        coordinates:
+          - {name: mu, symbol: μ, meaning: the location of the normal in logs, domain: real}
+          - {name: sigma, symbol: σ, meaning: the scale of the normal in logs, domain: positive}
+          - {name: l, symbol: l, meaning: "the infimum, in the draw's units, where the density reaches zero", domain: positive}
         domain_conditions: ["l < exp(mu)"]
+        to_canonical: {mu: mu, sigma: sigma, bot: (log(l) - mu)/sigma}
+        from_canonical: {mu: mu, sigma: sigma, l: exp(mu + sigma*bot)}
+        conversion: irrational
     properties:
-      support: {infimum: l, supremum: inf, mass_at_infimum: "0"}
-      mean: exp(mu + sigma**2/2)*(Phi(sigma - b) - exp(2*b*sigma)*Phi(sigma + b))/D
+      support: {infimum: exp(mu + sigma*bot), supremum: inf, mass_at_infimum: "0"}
+      mean: exp(mu + sigma**2/2)*(Phi(sigma - bot) - exp(2*bot*sigma)*Phi(sigma + bot))/D
       moments:
         orders: all-real
-        formula: exp(k*mu + k**2*sigma**2/2)*(Phi(k*sigma - b) - exp(2*b*k*sigma)*Phi(k*sigma + b))/D
+        formula: exp(k*mu + k**2*sigma**2/2)*(Phi(k*sigma - bot) - exp(2*bot*k*sigma)*Phi(k*sigma + bot))/D
       log-moments: {orders: nonnegative-integers}
+    boundaries:
+      - {where: sigma = 0, family: point-mass, chart: lognormal-zero-spread}
 
   - id: PD_0000067
     name: mean-one-jumpless-truncated-lognormal
@@ -520,12 +585,12 @@ families:
     constraints: [mean-one]
     definition: >-
       The jumpless truncated lognormal laws whose mean is one. Their chart is the parameter files'
-      JumplessTruncatedLogNormal: the standard deviation of the logarithm, and the bound in standard deviations of the
-      normal below its center.
+      JumplessTruncatedLogNormal: the standard deviation of the logarithm, and the number of standard deviations of the
+      normal below its center at which the density reaches zero.
     charts:
       - id: PD_0000068
         name: sd-log-standardized-bound
-        label: the standard deviation of the logarithm, and the bound in standard deviations
+        label: the standard deviation of the logarithm, and where the density reaches zero
         coordinates:
           - name: sd_log
             symbol: σ
@@ -534,7 +599,7 @@ families:
             as_expectation: sqrt(E(log(X)**2) - E(log(X))**2)
           - name: bot
             symbol: bot
-            meaning: the bound, in standard deviations of the normal below its center
+            meaning: "the number of standard deviations of the normal below its center at which the density reaches zero"
             domain: negative
         to_canonical_where:
           D: Phi(-bot) - Phi(bot)
@@ -542,13 +607,12 @@ families:
           v: 1 - (2*xphi(bot) + 4*bot**2*Phi(bot))/D - ez**2
           s: sd_log/sqrt(v)
           m: -s**2/2 - log((Phi(s - bot) - exp(2*bot*s)*Phi(s + bot))/D)
-        to_canonical: {mu: m, sigma: s, l: exp(m + s*bot)}
+        to_canonical: {mu: m, sigma: s, bot: bot}
         from_canonical_where:
-          b: (log(l) - mu)/sigma
-          D: Phi(-b) - Phi(b)
-          ez: -2*b*Phi(b)/D
-          v: 1 - (2*xphi(b) + 4*b**2*Phi(b))/D - ez**2
-        from_canonical: {sd_log: sigma*sqrt(v), bot: b}
+          D: Phi(-bot) - Phi(bot)
+          ez: -2*bot*Phi(bot)/D
+          v: 1 - (2*xphi(bot) + 4*bot**2*Phi(bot))/D - ez**2
+        from_canonical: {sd_log: sigma*sqrt(v), bot: bot}
         conversion: irrational
         written_as:
           parameter-file:
@@ -556,6 +620,18 @@ families:
               head: JumplessTruncatedLogNormal
               arguments: {sd_log: sd_log, bot: bot}
               defaults: {bot: "-3"}
+      - id: PD_0000072
+        name: sdlog-before-standardized-bound
+        label: the scale of the normal in logs, and where the density reaches zero
+        coordinates:
+          - {name: sigma, symbol: σ, meaning: the scale of the normal in logs, domain: positive}
+          - {name: bot, symbol: bot, meaning: "the number of standard deviations of the normal below its center at which the density reaches zero", domain: negative}
+        to_canonical_where:
+          D: Phi(-bot) - Phi(bot)
+          m: -sigma**2/2 - log((Phi(sigma - bot) - exp(2*bot*sigma)*Phi(sigma + bot))/D)
+        to_canonical: {mu: m, sigma: sigma, bot: bot}
+        from_canonical: {sigma: sigma, bot: bot}
+        conversion: irrational
 
   - id: PD_0000034
     name: uniform
