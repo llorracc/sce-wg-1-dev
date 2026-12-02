@@ -118,6 +118,7 @@
         "name": { "$ref": "#/$defs/Name" },
         "label": { "$ref": "#/$defs/Text" },
         "case_of": { "$ref": "#/$defs/Name" },
+        "cross_references": { "type": "array", "items": { "$ref": "#/$defs/CrossReference" } },
         "arguments": {
           "type": "array",
           "items": {
@@ -188,7 +189,7 @@
     "RootFamily": {
       "description": "A named map from a parameter space into measures, with one canonical chart.",
       "type": "object",
-      "required": ["id", "name", "label", "stated_set", "definition", "measure", "canonical_chart", "charts", "properties"],
+      "required": ["id", "name", "label", "stated_set", "definition", "measure", "canonical_chart", "canonical_basis", "charts", "properties"],
       "additionalProperties": false,
       "properties": {
         "id": { "$ref": "#/$defs/Id" },
@@ -218,6 +219,11 @@
           "$ref": "#/$defs/Definitions"
         },
         "canonical_chart": { "$ref": "#/$defs/Name" },
+        "canonical_basis": {
+          "description": "Why the canonical chart is this one, under the README's rule: the packages whose constructors take it, or the sources that share it where no package has the family.",
+          "$ref": "#/$defs/Text"
+        },
+        "cross_references": { "type": "array", "items": { "$ref": "#/$defs/CrossReference" } },
         "charts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Chart" } },
         "properties": { "$ref": "#/$defs/FamilyProperties" },
         "boundaries": { "type": "array", "items": { "$ref": "#/$defs/Boundary" } },
@@ -243,6 +249,7 @@
         "subfamily_of": { "$ref": "#/$defs/Name" },
         "constraints": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Name" } },
         "definition": { "$ref": "#/$defs/Text" },
+        "cross_references": { "type": "array", "items": { "$ref": "#/$defs/CrossReference" } },
         "charts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Chart" } }
       }
     },
@@ -379,6 +386,17 @@
             "token": { "$ref": "#/$defs/Text" },
             "values": { "$ref": "#/$defs/Definitions" }
           }
+        },
+        "deprecated": {
+          "description": "The format still reads this form but no longer writes it: since which version of the ontology, and the head of the form that replaces it in the same format.",
+          "type": "object",
+          "required": ["since"],
+          "additionalProperties": false,
+          "properties": {
+            "since": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.]+)?$" },
+            "replaced_by": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+            "note": { "$ref": "#/$defs/Text" }
+          }
         }
       }
     },
@@ -455,12 +473,16 @@
     },
 
     "Boundary": {
-      "description": "Where the canonical chart's domain ends at a member of another family: the condition, and that family's chart, whose coordinates are the canonical coordinates that remain free.",
+      "description": "Where the canonical chart's domain ends at a member of another family: the condition, and that family's chart, whose coordinates are the canonical coordinates that remain free. With when, the boundary holds only where that condition on the other canonical coordinates holds.",
       "type": "object",
       "required": ["where", "family", "chart"],
       "additionalProperties": false,
       "properties": {
         "where": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]* = .+$" },
+        "when": {
+          "description": "A condition on the canonical coordinates other than the one where sets, outside which the limit is not this member of the other family.",
+          "$ref": "#/$defs/Formula"
+        },
         "family": { "$ref": "#/$defs/Name" },
         "chart": { "$ref": "#/$defs/Name" }
       }

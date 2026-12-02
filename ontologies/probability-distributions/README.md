@@ -7,7 +7,7 @@ compared, a toolkit's laws can be checked against one standard, and the provenan
 The ontology gives definitions, charts and conversion formulas. It provides no routines for sampling or evaluating a
 distribution.
 
-**Status: draft, version 0.1.0-draft.4.** The design below is settled, and [the catalog](#the-catalog) holds every
+**Status: draft, version 0.1.0-draft.5.** The design below is settled, and [the catalog](#the-catalog) holds every
 family the schemas' parameter files and Bellman-SYM's stage files write.
 
 ## The kinds
@@ -75,16 +75,28 @@ Three questions are settled one way throughout:
 - **The point mass is a family of its own.** The normal with zero variance, `N(μ, 0)`, the lognormal with zero spread,
   `LogNormal(μ, 0)`, and the parameter files' `{Degenerate: {}}` are charts of it, not members of the normal and lognormal
   families, whose canonical charts require a positive spread. Each family's `boundaries` record where its domain meets
-  the point mass.
+  the point mass. A boundary may hold only in part of the domain, under a condition on the other canonical coordinates
+  (`when`). The truncated lognormal with bounds in the draw's units tends, as σ → 0, to the point mass at exp(μ) only
+  where l ≤ exp(μ) ≤ u; outside, it tends to the point mass at the nearer bound, which no boundary records, since a
+  boundary names the other family's chart by the coordinates that remain free.
 
 ## Canonical charts
 
-A family's canonical chart is the chart ProbOnto lists first for that family, where ProbOnto has the family. That is also
-the chart of the family's constructor in Distributions.jl: the normal's mean and standard deviation, and the mean and
-standard deviation of the lognormal's logarithm. For a family ProbOnto lacks, the canonical chart is the one the family's
-sources share. The charts of the parameter files and of Bellman-SYM get no special status: they are charts like the
-others, each with its conversions. Bellman-SYM's `N(μ, v)`, for instance, takes the variance, and is the normal's
-mean-and-variance chart.
+A family's canonical chart is the chart in which most numerical packages that have the family construct it: the
+arguments their constructors take. A package that builds the family by applying a generic operator to a base law, such
+as SciPy's `truncate` or Distributions.jl's `truncated` applied to a lognormal, counts as constructing it. For the normal
+the arguments are the mean and the standard deviation; for the lognormal, the mean and the standard deviation of its
+logarithm. Where no package has the family, the canonical chart is the one the family's sources share.
+
+Each root family states the basis of its choice in `canonical_basis`: the packages whose constructors take the chart, or
+the sources that share it, with a pointer to the row of [the survey of package practice](practice.md) it rests on. A
+bare count would go stale without notice. Distributions.jl's constructors and ProbOnto's first parameterization are
+recorded as checks where they agree.
+
+The project is in its alpha phase, and a canonical chart may still move, on the owner's word, with the move recorded in
+[the changelog](CHANGELOG.md). The charts of the parameter files and of Bellman-SYM get no special status: they are
+charts like the others, each with its conversions. Bellman-SYM's `N(μ, v)`, for instance, takes the variance, and is the
+normal's mean-and-variance chart.
 
 ## Written forms and defaults
 
@@ -96,6 +108,11 @@ in the chart's coordinates. A keyed form may give `defaults` for fields left out
 absent bound with the value it stands for in each field, as the parameter files' `null` is −∞ in `bot` and ∞ in `top`; and a mixture's form may write its fields once per component (`per_component`), each field's formula then a vector
 over the components.
 
+A format may stop writing a form it still reads. Such a form stays, marked `deprecated`, with the version of the ontology
+since which it is deprecated and, in `replaced_by`, the head of the form that replaces it in the same format; the
+generator checks that the format still writes that head. A file written with a deprecated form keeps its meaning, and a
+reader can find the form that replaces it.
+
 A default belongs to a written form, not to the law. The parameter files' rule that an omitted truncation bound means
 three standard deviations is one. Defaults are filled before two laws are compared and before a file is hashed. A
 parameter file writes `null` for no bound on a side, as Distributions.jl writes `nothing` and PyMC and NumPyro write
@@ -106,6 +123,7 @@ parameter file writes `null` for no bound on a side, as Distributions.jl writes 
 | file | what it is |
 |---|---|
 | `source.yaml` | the one source: every row, by kind |
+| `practice.md` | the survey of how packages construct the families, which each family's `canonical_basis` points to |
 | `source.schema.json` | the JSON Schema the source must satisfy |
 | `formulas.py` | the formula syntax, and an evaluator for the generator's checks and the tests |
 | `generate.py` | writes the two files below from the source, or checks that they are current |
@@ -133,9 +151,11 @@ by identifier.
 
 - A **family** gives its `stated_set`; its `measure` in the operator notation above; `built_from`, its measure as operators
   applied in order to a named measure, with the arguments as formulas in the canonical coordinates; `where`, auxiliary
-  quantities those formulas may use; its `canonical_chart`; its `charts`; its `properties`, as formulas in the canonical
-  coordinates; its `boundaries`, where its domain meets another family; and its `reductions`, where a point of its domain
-  is a member of another family. A subfamily gives instead the family it is a `subfamily_of` and its `constraints`.
+  quantities those formulas may use; its `canonical_chart`, with its `canonical_basis`; its `charts`; its `properties`, as formulas in the canonical
+  coordinates; its `boundaries`, where its domain meets another family, some under a condition; and its `reductions`,
+  where a point of its domain is a member of another family. A subfamily gives instead the family it is a
+  `subfamily_of` and its `constraints`. A family of either kind, like an operator, may give `cross_references` to
+  Wikidata and STATO.
 - A **chart** gives its `family`, whether it is `canonical`, its `coordinates`, each with a name, a symbol, a meaning and a
   domain, and its `domain_conditions` on the coordinates jointly. A coordinate that is an expectation under the law says
   so in `as_expectation`, so that its meaning can be checked: the standard deviation of the logarithm after truncation
@@ -189,11 +209,26 @@ and it gives nothing for a law as a measure or for operators. So this ontology d
 chart to ProbOnto's parameterization: `skos:exactMatch` for the same chart of the same family, `skos:closeMatch`
 otherwise. It does not use `owl:sameAs`, which would merge every statement made about the two identifiers.
 
+ProbOnto's own addresses resolve to a web page rather than to data, so the copy of record is its OWL file at a fixed
+commit, [`release/probonto-v2.5.owl` at 9a5a702c](https://github.com/probonto/ontology/blob/9a5a702c65ffdec03ea41d400f63245014a844ce/release/probonto-v2.5.owl),
+of 2017-05-16.
+
 This ontology contains material from ProbOnto 2.5, © 2016 Maciej J Swat, Pierre Grenon and Sarala M Wimalaratne, licensed
 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the identifiers of its parameterizations, as
 cross-references, and the parameterizations and conversion formulas a chart's `provenance` names, rewritten in this
 ontology's notation. ProbOnto is described in Swat, Grenon and Wimalaratne (2016), "ProbOnto: ontology and knowledge base
 of probability distributions", *Bioinformatics* 32(17):2719–2721, doi:10.1093/bioinformatics/btw170.
+
+## Wikidata and STATO
+
+A family or an operator may also link to [Wikidata](https://www.wikidata.org/) and to
+[STATO](https://www.ebi.ac.uk/ols4/ontologies/stato), the statistical methods ontology of the OBO Foundry. Both name a
+family and say nothing of its parameters, so their links sit on the family, while ProbOnto's, which name a
+parameterization, sit on the chart. The level matters because `skos:exactMatch` is transitive: a family's identifier on
+two of its charts would make the charts exact matches of each other. The generator refuses a target that is an exact
+match of two rows. A link identifies a concept and imports nothing: Wikidata is open to anyone's edits, and STATO defines
+the normal by pointing to MathWorld. The operators' links are `skos:relatedMatch`, since the items they point to name the
+laws an operator makes, not the operator.
 
 ## The catalog
 
