@@ -4,7 +4,8 @@ The [rule for canonical charts](README.md#canonical-charts) takes a family's can
 numerical packages construct it with, a generic operator applied to a base law counting. This page is the evidence a
 family's `canonical_basis` points to. Each row was checked on 2026-12-02 against the package's own documentation or
 source, at the address given. MathWorks refuses plain downloads, so MATLAB's pages were read through a fetching tool
-that quoted their syntax lines; every other page or source file was read as text. Where a page states a version, it is
+that quoted their syntax lines, and where a MATLAB page is silent, GNU Octave's MATLAB-compatible statistics package is
+cited, as Octave's reading; every other page or source file was read as text. Where a page states a version, it is
 given.
 
 The surveyed packages: SciPy 1.18.0, NumPy 2.5, PyTorch 2.15, TensorFlow Probability (TFP) 0.25.0, PyMC 6.4.0,
@@ -75,6 +76,12 @@ Bounds in the draw's units, by truncating any base law, a lognormal included:
 NumPyro's `TruncatedDistribution(base_dist, low, high)`, in the draw's units, admits only normal-like bases, so it has
 no truncated lognormal. MATLAB's
 `truncate(pd, lower, upper)` applies to its normal and lognormal objects, but its page does not state the bounds' units.
+GNU Octave's statistics package, which reimplements MATLAB's distribution objects behind the same interface, takes them
+in the draw's units: its normal and lognormal objects set the density to zero outside [lower, upper] and divide by the
+distribution function's difference there
+([NormalDistribution.m](https://github.com/gnu-octave/statistics/blob/d27286c7d5/inst/Distribution_Classes/%2Bprob/NormalDistribution.m),
+[LognormalDistribution.m](https://github.com/gnu-octave/statistics/blob/d27286c7d5/inst/Distribution_Classes/%2Bprob/LognormalDistribution.m)).
+That is Octave's reading of the interface, not MATLAB's documentation.
 
 Bounds in standard deviations: SciPy's older `truncnorm(a, b, loc, scale)`, "truncated at a and b standard deviations
 from loc" ([truncnorm](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.truncnorm.html)), and HARK's
