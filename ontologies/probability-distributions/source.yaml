@@ -134,13 +134,13 @@ operators:
         - spelling: "Truncated(D, bot=bot, top=top)"
           head: Truncated
           arguments: {bot: lower, top: upper}
-          defaults: {bot: "-inf", top: inf}
+          defaults: {bot: "-3", top: inf}
     definition: >-
       Conditioning on the interval [l, u], which must have positive measure. Written Truncated(D, l, u), the word most
       packages that truncate by an operation use, the bounds in the draw's units (practice.md, truncation). Written
       Truncated(D, bot=…, top=…), for D a normal or a lognormal, the interval is on the standard normal that D is built
-      from, before its affine map: the bounds in standard deviations, as HARK and the parameter files state them; a
-      bound left out is none.
+      from, before its affine map: the bounds in standard deviations, as HARK and the parameter files state them. Left
+      out, bot is three standard deviations below the center and top is none.
   - id: PD_0000059
     name: piecewise-linear-pushforward
     label: piecewise-linear map

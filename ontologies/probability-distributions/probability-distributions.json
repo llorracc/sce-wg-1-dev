@@ -31,7 +31,7 @@
         "citation": "Project Bellman. Shock distributions, a reference page of Bellman-SYM's documentation: the families a stage file declares a shock's law by, and their arguments. The source of the bellman-sym written forms."
       }
     ],
-    "source_sha256": "f724a861a42d0e345643a35d13a85b593ed46f1984ade1878f436fc3d5a312ad"
+    "source_sha256": "6785761f5f5a05abe345f8d8d1a775f8d36e489abbeb16ec58de05908706fe87"
   },
   "retired": [],
   "rows": [
@@ -734,7 +734,7 @@
               "top": "upper"
             },
             "defaults": {
-              "bot": "-inf",
+              "bot": "-3",
               "top": "inf"
             }
           }
@@ -748,7 +748,7 @@
           "note": "Wikidata, truncated distribution: the laws this operator makes"
         }
       ],
-      "definition": "Conditioning on the interval [l, u], which must have positive measure. Written Truncated(D, l, u), the word most packages that truncate by an operation use, the bounds in the draw's units (practice.md, truncation). Written Truncated(D, bot=…, top=…), for D a normal or a lognormal, the interval is on the standard normal that D is built from, before its affine map: the bounds in standard deviations, as HARK and the parameter files state them; a bound left out is none."
+      "definition": "Conditioning on the interval [l, u], which must have positive measure. Written Truncated(D, l, u), the word most packages that truncate by an operation use, the bounds in the draw's units (practice.md, truncation). Written Truncated(D, bot=…, top=…), for D a normal or a lognormal, the interval is on the standard normal that D is built from, before its affine map: the bounds in standard deviations, as HARK and the parameter files state them. Left out, bot is three standard deviations below the center and top is none."
     },
     {
       "id": "PD_0000027",

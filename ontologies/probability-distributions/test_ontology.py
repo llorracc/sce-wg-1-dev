@@ -362,7 +362,9 @@ def compose(rows: dict, text: str, env: dict, factor: float | None = None) -> tu
         if row["name"] == "interval-conditioning":
             if named:
                 assert inner["standard"] and not inner["thinning"], "bounds in standard deviations are a normal's"
-                lo, hi = named.get("bot", -INF), named.get("top", INF)
+                keyed = next(f for f in row["written_as"]["ontology"] if isinstance(f.get("arguments"), dict))
+                left_out = {k: formulas.evaluate(v, {}) for k, v in keyed.get("defaults", {}).items()}
+                lo, hi = named.get("bot", left_out["bot"]), named.get("top", left_out["top"])
             else:
                 lo, hi = numbers
                 for g in reversed(inner["inverse"]):
@@ -889,6 +891,17 @@ def test_a_named_head_is_its_composition_read_from_the_inside(rows):
                 else:
                     assert not form["head"].endswith("MeanOne"), (fam["name"], form["head"], "has no composition")
     assert checked == 6
+
+
+def test_a_bound_left_out(rows):
+    """In Truncated(D, bot=…, top=…), bot left out is three standard deviations below the center, and top left out is
+    none."""
+    for text, same in (("Truncated(LogNormal(0, 0.5), top=2)", "Truncated(LogNormal(0, 0.5), bot=-3, top=2)"),
+                       ("Truncated(LogNormal(0, 0.5), bot=-2)", "Truncated(LogNormal(0, 0.5), bot=-2, top=inf)"),
+                       ("Truncated(Normal(1, 2), top=1)", "Truncated(Normal(1, 2), 1 - 3*2, 1 + 1*2)")):
+        assert close(expectations(*compose(rows, text, {})), expectations(*compose(rows, same, {}))), text
+    assert not close(expectations(*compose(rows, "Truncated(LogNormal(0, 0.5), top=2)", {})),
+                     expectations(*compose(rows, "Truncated(LogNormal(0, 0.5), bot=-inf, top=2)", {})))
 
 
 def test_a_composition_calls_what_the_ontology_spells():

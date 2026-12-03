@@ -157,7 +157,7 @@ the packages surveyed give it ([practice.md](practice.md)), on its canonical cha
 | spelling | operator | what it does |
 |---|---|---|
 | `Truncated(D, l, u)` | truncation to an interval | conditions D on [l, u], the bounds in the draw's units; `Truncated` is the word most packages that truncate by an operation use |
-| `Truncated(D, bot=…, top=…)` | the same | for D a normal or a lognormal, conditions the standard normal it is built from on [bot, top]: the bounds in standard deviations, as HARK and the parameter files state them; a bound left out is none |
+| `Truncated(D, bot=…, top=…)` | the same | for D a normal or a lognormal, conditions the standard normal it is built from on [bot, top]: the bounds in standard deviations, as HARK and the parameter files state them; left out, bot is −3 and top is none |
 | `Jumpless(D)` | thinning by a bound's reflection | for D a normal or a lognormal truncated below its center and not above, takes away the reflection of its density in the bound, which then rises linearly from zero |
 | `MeanOne(D)` | scaling to mean one | divides every draw of D, a distribution on (0, ∞), by its mean |
 | `Mixture(w, C)` | finite mixture | mixes the components C, which name j, for j from 1 to the count of w, the weights first |

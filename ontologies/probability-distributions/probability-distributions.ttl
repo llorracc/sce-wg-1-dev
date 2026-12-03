@@ -19,7 +19,7 @@
     dcterms:bibliographicCitation "Swat MJ, Grenon P, Wimalaratne S (2016). ProbOnto: ontology and knowledge base of probability distributions. Bioinformatics 32(17):2719-2721. doi:10.1093/bioinformatics/btw170"@en ;
     dcterms:source <https://bellman.io/Bellman-Sym/reference/laws/> ;
     dcterms:bibliographicCitation "Project Bellman. Shock distributions, a reference page of Bellman-SYM's documentation: the families a stage file declares a shock's law by, and their arguments. The source of the bellman-sym written forms."@en ;
-    pd:sourceDigest "sha256:f724a861a42d0e345643a35d13a85b593ed46f1984ade1878f436fc3d5a312ad" .
+    pd:sourceDigest "sha256:6785761f5f5a05abe345f8d8d1a775f8d36e489abbeb16ec58de05908706fe87" .
 
 skos:definition a owl:AnnotationProperty .
 skos:notation a owl:AnnotationProperty .
@@ -536,13 +536,13 @@ pd:PD_0000026
     a owl:NamedIndividual, pd:Operator ;
     rdfs:label "truncation to an interval"@en ;
     skos:notation "interval-conditioning" ;
-    skos:definition "Conditioning on the interval [l, u], which must have positive measure. Written Truncated(D, l, u), the word most packages that truncate by an operation use, the bounds in the draw's units (practice.md, truncation). Written Truncated(D, bot=…, top=…), for D a normal or a lognormal, the interval is on the standard normal that D is built from, before its affine map: the bounds in standard deviations, as HARK and the parameter files state them; a bound left out is none."@en ;
+    skos:definition "Conditioning on the interval [l, u], which must have positive measure. Written Truncated(D, l, u), the word most packages that truncate by an operation use, the bounds in the draw's units (practice.md, truncation). Written Truncated(D, bot=…, top=…), for D a normal or a lognormal, the interval is on the standard normal that D is built from, before its affine map: the bounds in standard deviations, as HARK and the parameter files state them. Left out, bot is three standard deviations below the center and top is none."@en ;
     pd:caseOf pd:PD_0000003 ;
     pd:argument [ pd:position 1 ; pd:name "lower" ; pd:meaning "the lower bound l; -inf for none"@en ] ;
     pd:argument [ pd:position 2 ; pd:name "upper" ; pd:meaning "the upper bound u; inf for none"@en ] ;
     pd:set "lower <= z <= upper" ;
     pd:writtenAs [ pd:format "ontology" ; pd:spelling "Truncated(D, l, u)" ; pd:head "Truncated" ; pd:argument [ pd:position 1 ; pd:formula "lower" ] ; pd:argument [ pd:position 2 ; pd:formula "upper" ] ] ;
-    pd:writtenAs [ pd:format "ontology" ; pd:spelling "Truncated(D, bot=bot, top=top)" ; pd:head "Truncated" ; pd:argument [ pd:position 1 ; pd:name "bot" ; pd:formula "lower" ] ; pd:argument [ pd:position 2 ; pd:name "top" ; pd:formula "upper" ] ; pd:default "bot = -inf" ; pd:default "top = inf" ] ;
+    pd:writtenAs [ pd:format "ontology" ; pd:spelling "Truncated(D, bot=bot, top=top)" ; pd:head "Truncated" ; pd:argument [ pd:position 1 ; pd:name "bot" ; pd:formula "lower" ] ; pd:argument [ pd:position 2 ; pd:name "top" ; pd:formula "upper" ] ; pd:default "bot = -3" ; pd:default "top = inf" ] ;
     skos:relatedMatch <http://www.wikidata.org/entity/Q3258630> .
 
 pd:PD_0000027

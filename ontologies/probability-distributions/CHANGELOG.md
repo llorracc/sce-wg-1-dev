@@ -12,7 +12,8 @@ Bellman-SYM written form, or identifier changes. On the owner's words of 2026-12
 - **A format, `ontology`:** the ontology's own spellings. A base family's is on its canonical chart: `Normal(μ, σ)`,
   `LogNormal(μ, σ)` and `Uniform(a, b)`, the names every package surveyed gives them. An operator's is on the operator.
 - **Spellings of three operators:** truncation to an interval as `Truncated(D, l, u)`, the bounds in the draw's units,
-  and as `Truncated(D, bot=…, top=…)`, the bounds in standard deviations of a normal or a lognormal; the thinning by a
+  and as `Truncated(D, bot=…, top=…)`, the bounds in standard deviations of a normal or a lognormal, bot three standard
+  deviations below the center when left out and top none, on the owner's word of 17:24:20; the thinning by a
   bound's reflection as `Jumpless(D)`; the finite mixture as `Mixture(w, C)`.
 - **A new operator, scaling to mean one** (PD_0000085), `MeanOne(D)`: the pushforward under x ↦ x/E[X] for a measure on
   (0, ∞) with a finite mean. The families with mean one are its images. `Jumpless` and `MeanOne` are HARK's words; no
