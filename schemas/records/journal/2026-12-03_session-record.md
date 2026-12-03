@@ -214,3 +214,36 @@ Times are EST, from the clock, the transcript, git or GitHub
   repositories are in step.
 - **With the owner in the other sessions:** HARK's #1913 [changelog-heading], its fixes and its release; the
   buffer-stock repository's retake of its copy at draft 8 and its pin on HARK.
+
+## After the memorial of 16:03
+
+- **16:03:41, from Bellman's session: an account of what Bellman's package does with distributions beyond its eleven
+  family names,** set against the ontology at draft 8, read in the package's code against the fork's main at
+  16:02:43 (a correction of that time followed at 16:04:23). Nothing was asked.
+  - Checked here against Bellman's public package at d0aef6b: the joint normal's conditional distributions in
+    `conditionals.py`, with a positive definite block required only for the shocks conditioned on; `product_law` in
+    `families.py`; an edge's shocks in dependency order in `edges.py`; `Invariant` in three declarations of two
+    public stage files; the categorical's row selected by a previous state in `families.py` and a stage file among
+    the package's test inputs.
+  - Put to the owner with the three things Bellman uses that draft 8 lacks, and the expectation of a function, which
+    both sessions take to be outside the ontology. It is in
+    [the joint plan](../plans/2026-12-02_harmonize-probability-distributions.md).
+- **16:08:13, his word here: he strongly dislikes "law" for a probability distribution.** The word was counted in the
+  fork's live documents at 16:08: about 560 lines across the two ontologies, the core and the schemas, and the names
+  `schemas/shock-laws.*`, `core/wg1core/laws.py` and the buffer-stock ontology's fields `law` and `law_property`. No
+  parameter file has a key that contains it. Put to him: the text and the names, with the names' consequences.
+- **16:10:00, his question here: whether the work was on the shared branch or on main.** On the shared branch: the
+  shell had been left in the checkout of main by read-only commands. Nothing was edited or committed on main or on the
+  shared branch after 12:24, and the shared branch is behind main only by #46's paragraph in the core's README.
+- **16:11:45, his word here: the change made later, in one pull request of its own, and "distribution" in this
+  session from then on.** Added to [the deferred list](../deferred.md) and committed at 16:12:06 (986b802)
+  ([the rule](../memory/feedback_distribution-not-law.md)).
+- **16:12:41, his word here: memorialize and push.**
+
+**State at the fifth memorial, 16:14.**
+- **Mains:** the fork's at 82aae8b, unchanged since 12:24. The working group's unchanged at ef69b77.
+- **Open here:** no pull request. Nothing uncommitted in any worktree.
+- **With the owner here:** whether the shared branch in Bellman's development repository goes on, to hold the list of
+  what Bellman needs; the change of "law" to "distribution", at a later date; the comparator plan's decisions and the
+  suggestions, left until the four repositories are in step.
+- **With the owner in the other sessions:** as at the fourth memorial.

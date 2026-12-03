@@ -6,7 +6,8 @@ HARK's tag had been pushed at 11:12:29, so the stage Safekeeping is complete in 
 current at the fourth, 16:03: by the owner's word of 15:56:50, conflicts between the ontology and the way Bellman
 reads laws now are left until the ontology's design is settled, so the stage Bellman's names holds up nothing here;
 by his word of 16:00:48, a change that would remove something Bellman needs is checked with Bellman's session first
-([the memory](../memory/feedback_bellman-conflicts-wait.md)).
+([the memory](../memory/feedback_bellman-conflicts-wait.md)). Brought current at the fifth, 16:14: Bellman's session's account
+of what Bellman needs from the ontology, checked against Bellman's public package.
 - **The owner's decisions:**
   - on 2026-12-02, four of the first plan's recommendations at 15:43:15 and all the rest at 15:51:37
     ([the rulings](../rulings/2026-12-02_the-probability-ontology-harmonized.md));
@@ -206,7 +207,7 @@ HARK has no branch of the shared name: the ontology describes what HARK does, an
 | Its page's line on the ontology's version corrected to draft 6 | Safekeeping | done on 2026-12-03 |
 | The public commit and two facts for the fork's test | Draft 7 | done on 2026-12-03 |
 | Its families' names, with a spelling for the stationary distribution or none | Bellman's names | the owner there; the fork does not wait on it |
-| What Bellman needs from the ontology, its laws and operations, stated for the check before a removal | outside the stages | the owner's word on whether it is written on the shared branch |
+| What Bellman needs from the ontology, its distributions and operations, stated for the check before a removal | outside the stages | sent in a message on 2026-12-03 at 16:03; where it is kept, the owner's word |
 | Word to the fork's and the buffer-stock repository's sessions at the next export | Bellman's names | the export |
 
 ## Points that cross repositories
@@ -245,9 +246,34 @@ HARK has no branch of the shared name: the ontology describes what HARK does, an
 - **What Bellman needs from the ontology.** Every family in Bellman's table at d0aef6b (`Bernoulli`, `Categorical`,
   `DiscreteMarkov`, `LogNormal`, `MarkovChain`, `Mixture`, `N`, `TruncatedLogNormal`, `TruncatedNormal`,
   `TypeIExtremeValue`, `Uniform`) has at least one form in the ontology at draft 8, checked on 2026-12-03 at 16:01.
-  That covers names, not operations: a product of one law over an index set, the joint law of a tuple subject, and
-  a kernel conditioned on a parent shock or a state are what Bellman's reference page on laws also uses. Which of
-  them Bellman needs is for Bellman's session to say.
+  That covers names, not operations. Bellman's session sent, at 16:03, its account of what Bellman's package does
+  with distributions, read in its code against the fork's main at 16:02:43; this session checked it against the
+  public package at d0aef6b, in `packages/bellman/bellman/distributions/`.
+  - **In the ontology, and needed by Bellman as they stand,** the list a removal or a narrowing is checked against:
+    - the pushforward (PD_0000002) and the product with a kernel (PD_0000004): the shocks drawn on one edge have the
+      product of their distributions, each conditional on the shocks its arguments name, in dependency order
+      (`edges.py`);
+    - truncation to an interval (PD_0000026), for `TruncatedNormal` and `TruncatedLogNormal`;
+    - the finite mixture (PD_0000041), the finite discrete distribution, the categorical, and the finite Markov
+      kernel with its state;
+    - the normal and lognormal at zero spread, read as point masses;
+    - the support (PD_0000007), from which Bellman decides a condition at calibration;
+    - the multivariate normal and lognormal, and the marginals of the multivariate normal (`conditionals.py`);
+    - the stationary distribution (PD_0000084), written `Invariant` in three declarations of two public stage
+      files though Bellman's table lacks it;
+    - the categorical's weights as the one row a previous state selects (`families.py`).
+  - **Used by Bellman, and not in the ontology at draft 8:**
+    - the distribution of some coordinates of a joint normal given the values of the others, which an expectation
+      selects from the edge's joint distribution (`conditionals.py`); the ontology's conditioning (PD_0000003) is
+      on a set of positive probability and does not cover it;
+    - one scalar distribution applied independently to each member of an index set (`product_law` in
+      `families.py`), which the product with a constant kernel can build but nothing names;
+    - a singular covariance matrix, which Bellman admits for a joint normal, requiring a positive definite block
+      only for the shocks conditioned on; draft 8 excludes it ([deferred](../deferred.md)).
+  - **The expectation of a function under a distribution,** which Bellman computes, both sessions take to be outside
+    an ontology of distributions.
+  - Under the owner's word of 15:56:50 the three that are missing are inputs to the ontology's design, with no work
+    now. Where the list is kept is open ([deferred](../deferred.md)).
 - **The chain of model, solution and simulation,** which has a repository and a session of its own, is outside the
   move: its session reports that it uses neither the core nor a changed spelling.
 

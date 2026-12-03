@@ -72,6 +72,11 @@ checked here, and none approved a step in this repository.
   removes from the ontology an operation Bellman needs.** He asked whether that argues for continuing the work on
   the shared branch in Bellman's development repository; the question is open. Bellman's session was sent his
   words at 16:01:52.
+- **16:08:13 and 16:11:45, here: "distribution", not "law", for a probability distribution, in this session from
+  then on; the fork's documents and names changed at a later date, in one pull request of its own.** The item was
+  added to [the deferred list](../deferred.md) and committed at 16:12:06 (986b802)
+  ([the memory](../memory/feedback_distribution-not-law.md)).
+- **16:12:41, here: memorialize and push.**
 
 **What it supersedes:**
 - **"Draft 6" as the chain forms and the multivariate families,** in the rulings of 2026-12-02 at 15:51:37. Draft 6
@@ -83,12 +88,14 @@ checked here, and none approved a step in this repository.
   Bellman publishing its names, by the word of 15:56:50. They wait instead on the ontology's design being settled.
 - **A move of the test's pin at each export of Bellman,** in the design of draft 7. The test stays at d0aef6b.
 
-**What stays open,** as of the fourth memorial of 2026-12-03:
+**What stays open,** as of the fifth memorial of 2026-12-03:
 - **With the owner here:**
   - the comparator plan's three decisions, and the suggestions on accuracy measures and Krusell–Smith, left by his
     word of 12:05:15 until the four repositories are in step;
   - whether the shared branch in Bellman's development repository goes on, to state what Bellman needs from the
-    ontology ([deferred](../deferred.md)).
+    ontology ([deferred](../deferred.md)); Bellman's session sent its account of that at 16:03, in a message;
+  - the change of "law" to "distribution" in the fork's documents and names, in one pull request of its own, at a
+    later date.
 - **Left until the ontology's design is settled:** Bellman's names, and the conflicts between the ontology and the
   way Bellman reads laws now.
 - **Settled without a decision:** the buffer-stock repository's rename found no fault in the core 0.3.0, so no fix
