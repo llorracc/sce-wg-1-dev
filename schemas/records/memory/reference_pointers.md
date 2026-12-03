@@ -5,7 +5,16 @@ metadata:
   type: reference
 ---
 
-- The fork's pull requests, https://github.com/llorracc/sce-wg-1-dev/pulls, none open as of 11:50 on 2026-11-29:
+- The fork's pull requests, https://github.com/llorracc/sce-wg-1-dev/pulls, none open as of 11:17 on 2026-12-03:
+  - #43 [law-names-0.3.0], merged at 23:34 on 2026-12-02 (main at 4cb7345): the parameter files' laws of mean one
+    renamed, the ontology of probability distributions at draft 6, the core at 0.3.0;
+  - #38 [python-and-cases], merged at 23:29 on 2026-12-02 (7d466f9): the Python each step ran under, and four fixes to
+    cases from the review of #34;
+  - #39 [core-tests-ci], merged at 23:29 on 2026-12-02 (118f0bf): the core's tests in CI, on Python 3.11 and 3.13;
+  - #42 [kept-start-test], merged at 23:28 on 2026-12-02 (7e03021): the test of the jobs a solve keeps no longer turns
+    on the clock;
+  - #41 [pd-draft-5], merged at 16:21 on 2026-12-02 (b8f25bc), and #40 [pd-draft-4], merged at 15:45 (3113412): drafts
+    5 and 4 of the ontology of probability distributions;
   - #37, merged at 11:31 on 2026-11-29 (main at a9f2cfe): the route that solved the unemployment event as a one-state
     Markov chain no longer named; the examples of a mode of solution and the buffer-stock ontology's text;
   - #34, merged at 23:24 on 2026-11-28 (d8c71de): cases in the core, a study file compiled to cases named by digests
@@ -223,3 +232,15 @@ metadata:
 - Bellman's maintainer's issue 64, posted on 2026-11-27 at 23:32:53 on the owner's word in the Bellman session: a
   Bellman-SYM family for the jumpless truncated lognormal, the name left open.
 - Collaborators on the fork, which is public: two with write access besides the owner (checked 2026-11-29).
+- The core at 0.3.0, not tagged, since 2026-12-02: a model repository pins the fork's commit,
+  `wg1-core @ git+https://github.com/llorracc/sce-wg-1-dev@4cb7345b3c8a139ad0bd555cd3c1c0d65d0821c6#subdirectory=core`,
+  until the working group's repository has the tag `v0.3.0`. Checked by installing it.
+- Bellman's public repository, econ-ark/bellman, at d0aef6b (2026-11-18), still its main at 11:03 on 2026-12-03: the
+  pin for the fork's test of Bellman's spellings.
+- HARK's main at 900744d3 on 2026-12-03, taking its version from git since #1890 [version-from-git]* (7ea1f2e7); the
+  tag `0.18.0.dev0` not pushed then. Nothing in the fork pins HARK.
+- The buffer-stock repository (private) on 2026-12-03: its shared branch pushed at a477b9e, with its draft #5
+  [harmonize-laws]; its main at c2ecd80, with its #2 [comparator-on-cases].
+- Sessions, as of 2026-12-03: Bellman's session, a HARK session and the buffer-stock repository's session run on the
+  machine of the fork's session and are reached directly. The order of work among them is in
+  [the joint plan](../plans/2026-12-02_harmonize-probability-distributions.md).

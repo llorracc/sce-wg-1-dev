@@ -292,9 +292,10 @@ Faults found in this project's own work, with their status.
   that file records `python` as null, and nothing records the interpreter that actually ran. The perfect-foresight
   repository's run of record of 2026-11-20 was measured by its bench under Python 3.13.11, the interpreter uv found,
   where its toolkits' environments state 3.12.3 and its CI and image use 3.12; no number changed. Found on 2026-11-20 at
-  23:07 by that repository's session. **Status:** open in the core. That repository added the file on 2026-11-25
-  (ad68e54, unpushed then). The core change proposed, recording the interpreter each step ran under (read from the
-  environment after uv builds it) and perhaps refusing a bench environment without the file, waits on the owner's word.
+  23:07 by that repository's session. **Status:** fixed in the core on 2026-12-02 at 23:29:28, by #38
+  [python-and-cases] (7d466f9), on the owner's words of 2026-11-29 and of 2026-12-02: each record names the Python that
+  ran, with the version its environment states, and the runner prints a note, rather than refusing, when an environment
+  states no version or one that did not run. That repository added the file on 2026-11-25 (ad68e54, unpushed then).
 - **Schema drafts sorted as text.** `status.py` listed the registry schema's drafts in the order of their names'
   characters, so `0.1.0-draft.10` came before `0.1.0-draft.9`. Found by the Bellman session's overnight build of cases
   in the core, reported here on 2026-11-28 at 02:55. **Status:** fixed before draft 10 reached main, by
@@ -307,3 +308,15 @@ Faults found in this project's own work, with their status.
   `runner.py`. **Status:** fixed before the merge (d77b760): `solve` refuses to replace another case's solution unless
   `--replace` is given, a job run again starts from an emptied folder, the earlier manifest's jobs not run stay listed
   with `kept_from`, and the exit status counts only the jobs run; three tests; merged with #34 (d8c71de).
+- **A test that turned on the clock.** `test_the_jobs_a_solve_does_not_run_stay_listed`, added with the fix of
+  2026-11-28 (d77b760), asserted that every job kept from an earlier solve names the first solve's start. That holds
+  only when the first two solves start within one clock second, since a manifest's start is kept to the second. Found
+  on 2026-12-02 between 23:14 and 23:17, while the evening's merges were tried in a scratch clone: it failed in three runs of
+  seven. **Status:** fixed in the test alone, the runner unchanged, by #42 [kept-start-test] (b799116), merged on
+  2026-12-02 at 23:28:41 (7e03021): the three solves start in different seconds, and each kept job's start is checked
+  for itself.
+- **The ontologies' tests are not run in CI.** The fork's CI runs the core's tests, since #39 [core-tests-ci], and
+  builds the pages. The tests of the ontology of probability distributions and of the ontology of buffer-stock models
+  run only by hand, so a pull request that breaks them shows no failing check. Found on 2026-12-03 at about 11:02,
+  while draft 7 was prepared. **Status:** open. Adding them is proposed as a part of draft 7
+  ([the plan](plans/2026-12-02_harmonize-probability-distributions.md)).

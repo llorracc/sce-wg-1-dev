@@ -12,9 +12,14 @@ the name marks the changes that belong to one move, to a revised ontology of pro
 HARK's part.
 
 In this fork the branch is the former `pd-draft-4`, in `.worktrees/harmonize-probability-distributions`. It merges
-into `main` step by step, each step as its own pull request: draft 4 as #40 [pd-draft-4], draft 5 as #41 [pd-draft-5].
-The branch is kept open after each merge. A step merges early when nothing elsewhere breaks, since the buffer-stock
-repository reads its own pinned copy of the ontology, not the fork's `main`.
+into `main` step by step, each step as its own pull request: draft 4 as #40 [pd-draft-4], draft 5 as #41 [pd-draft-5],
+and draft 6 with the rename and the core at 0.3.0 as #43 [law-names-0.3.0] (2026-12-02). It is at 0c83f51, all of it in
+`main`. The branch is kept open after each merge. A step merges early when nothing elsewhere breaks, since the
+buffer-stock repository reads its own pinned copy of the ontology, not the fork's `main`. A step the owner wants shown
+before it is pushed, as the multivariate families are, is built on a branch of its own.
+
+The buffer-stock repository's branch has been pushed since 2026-12-03, with a draft pull request there. The order of
+work across the repositories is in the plan, in named stages.
 
 **How to apply:**
 - Change only this fork's branch.
