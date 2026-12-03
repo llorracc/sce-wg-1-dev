@@ -6,7 +6,8 @@ family's `canonical_basis` points to. Each row was checked on 2026-12-02 against
 source, at the address given. MathWorks refuses plain downloads, so MATLAB's pages were read through a fetching tool
 that quoted their syntax lines, and where a MATLAB page is silent, GNU Octave's MATLAB-compatible statistics package is
 cited, as Octave's reading; every other page or source file was read as text. Where a page states a version, it is
-given.
+given. The multivariate normal's other constructors were read on 2026-12-03, in each package's source at the tag of its
+version and in Stan's functions reference.
 
 The surveyed packages: SciPy 1.18.0, NumPy 2.5, PyTorch 2.15, TensorFlow Probability (TFP) 0.25.0, PyMC 6.4.0,
 NumPyro 0.22.0, Distributions.jl 0.25.136, R (stats, and the CRAN packages named), Stan 2.40, MATLAB R2026b, the
@@ -165,13 +166,29 @@ weights, and SciPy's `rv_histogram((contents, edges), density=False)` the increm
 [PiecewiseLinear](https://www.mathworks.com/help/stats/prob.piecewiselineardistribution.html)).
 
 ## The multivariate normal and lognormal
+By the mean vector and the covariance matrix: SciPy's `multivariate_normal(mean, cov)`, NumPy's
+`multivariate_normal(mean, cov)`, PyTorch's and NumPyro's `MultivariateNormal(loc, covariance_matrix=…)`, PyMC's
+`MvNormal(mu, cov)`, Distributions.jl's `MvNormal(μ, Σ)`, R mvtnorm's `dmvnorm(x, mean, sigma)`, Stan's
+`multi_normal(mu, Sigma)`, MATLAB's `mvnrnd(mu, Sigma)`, Wolfram's `MultinormalDistribution[μ, Σ]` and HARK's
+`MultivariateNormal(mu, Sigma)`; dolo's `Normal(Σ, Μ)` puts the covariance first. TFP's
+`MultivariateNormalFullCovariance(loc, covariance_matrix)` takes them too, and has been deprecated since 2019 in favor
+of its Cholesky form.
 
-No family of the ontology has these yet. By the mean vector and the covariance matrix: SciPy's
-`multivariate_normal(mean, cov)`, NumPy's `multivariate_normal(mean, cov)`, PyTorch's and NumPyro's
-`MultivariateNormal(loc, covariance_matrix=…)`, TFP's `MultivariateNormalFullCovariance`, PyMC's `MvNormal(mu, cov)`,
-Distributions.jl's `MvNormal(μ, Σ)`, R mvtnorm's `dmvnorm(x, mean, sigma)`, Stan's `multi_normal(mu, Sigma)`, MATLAB's
-`mvnrnd(mu, Sigma)`, Wolfram's `MultinormalDistribution[μ, Σ]` and HARK's `MultivariateNormal(mu, Sigma)`; dolo's
-`Normal(Σ, Μ)` puts the covariance first. A named multivariate lognormal, by the mean vector and the covariance matrix
+Several packages also take a Cholesky factor of the covariance matrix, or the precision matrix:
+
+| package | by a Cholesky factor | by the precision matrix | source |
+|---|---|---|---|
+| PyTorch | `MultivariateNormal(loc, scale_tril=L)`, L lower triangular with a positive diagonal | `MultivariateNormal(loc, precision_matrix=P)` | [multivariate_normal.py](https://github.com/pytorch/pytorch/blob/v2.15.0/torch/distributions/multivariate_normal.py) |
+| NumPyro | `MultivariateNormal(loc, scale_tril=L)` | `MultivariateNormal(loc, precision_matrix=P)` | [continuous.py](https://github.com/pyro-ppl/numpyro/blob/0.22.0/numpyro/distributions/continuous.py) |
+| TFP | `MultivariateNormalTriL(loc, scale_tril)`, which the deprecation of its covariance form points to | | [mvn_tril.py](https://github.com/tensorflow/probability/blob/v0.25.0/tensorflow_probability/python/distributions/mvn_tril.py), [mvn_full_covariance.py](https://github.com/tensorflow/probability/blob/v0.25.0/tensorflow_probability/python/distributions/mvn_full_covariance.py) |
+| PyMC | `MvNormal(mu, chol=L)`, L lower triangular unless `lower=False` | `MvNormal(mu, tau=P)` | [multivariate.py](https://github.com/pymc-devs/pymc/blob/v6.4.0/pymc/distributions/multivariate.py) |
+| Stan | `multi_normal_cholesky(mu, L)`, the diagonal of L strictly positive | `multi_normal_prec(mu, Omega)` | [functions reference](https://mc-stan.org/docs/functions-reference/distributions_over_unbounded_vectors.html) |
+| Distributions.jl | | `MvNormalCanon(h, J)`, with the precision J and the potential vector h = J·μ in place of the mean | [mvnormalcanon.jl](https://github.com/JuliaStats/Distributions.jl/blob/v0.25.136/src/multivariate/mvnormalcanon.jl) |
+
+PyTorch and PyMC take exactly one of the three matrices. So the mean vector and the covariance matrix are the
+canonical chart, and the Cholesky factor and the precision matrix are charts of their own.
+
+A named multivariate lognormal, by the mean vector and the covariance matrix
 of log X: Distributions.jl's `MvLogNormal`, Wolfram's `LogMultinormalDistribution[μ, Σ]`, HARK's
 `MultivariateLogNormal(mu, Sigma)` and chaospy's `MvLogNormal(mu, sigma)`; PyTorch, TFP and NumPyro build it as the
 exponential of a multivariate normal

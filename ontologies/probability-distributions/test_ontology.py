@@ -9,6 +9,9 @@ current, and the Turtle file parses as RDF. Points are drawn from each coordinat
 joint conditions hold; agreement is to the relative tolerance of irrational conversions, 1e-12. A point at which a
 truncation keeps less than MIN_MASS of the base measure is skipped: there a difference of two values of Φ loses the
 precision that tolerance asks for, though the formulas remain right.
+
+A family on ℝⁿ is integrated by the tensor product of a rule on the line, at its sample points of dimension two: its
+mean and covariance, its coordinates' meanings, and its marginals against the families on the line that they name.
 """
 
 from __future__ import annotations
@@ -42,10 +45,16 @@ SAMPLES = {
     "probability-vector": ([0.5, 0.5], [0.25, 0.5, 0.25], [0.75, 0.25], [0.0, 1.0]),
     "positive-probability-vector": ([0.5, 0.5], [0.25, 0.5, 0.25], [0.75, 0.25]),
     "stochastic-matrix": ([[0.9, 0.1], [0.2, 0.8]], [[0.5, 0.25, 0.25], [0.1, 0.8, 0.1], [0.0, 0.5, 0.5]]),
+    # square matrices of two and three rows; the first of each size is not diagonal, and one of two rows is
+    "positive-definite-matrix": ([[0.25, 0.1], [0.1, 0.5]], [[0.3, 0.0], [0.0, 0.2]],
+                                 [[0.4, -0.15, 0.05], [-0.15, 0.3, 0.1], [0.05, 0.1, 0.5]]),
+    "cholesky-factor": ([[0.5, 0.0], [0.2, 0.6]], [[0.7, 0.0, 0.0], [-0.2, 0.5, 0.0], [0.1, 0.3, 0.6]]),
 }
 MIN_MASS = 1e-3  # the least mass a truncation may keep at a tested point
 CUTOFF = 40.0  # a base measure's mass beyond ±CUTOFF is negligible: the normal's and the Gumbel's both
 PANEL, NODES = 0.5, 16  # composite Gauss-Legendre: panel width and nodes per panel
+VECTOR_CUTOFF = 12.0  # on ℝⁿ each entry is integrated over ±VECTOR_CUTOFF: a standard normal's mass beyond is below 1e-32
+MAX_DIMENSION = 2  # the tensor rule's size is the line's to the power n, so laws on ℝⁿ are integrated for n = 2 alone
 
 
 @pytest.fixture(scope="module")
@@ -146,6 +155,25 @@ def base_rule(measure: dict, lower: float, upper: float, breaks=()) -> tuple[np.
     return z, weights
 
 
+def vector_rule(measure: dict, n: int) -> tuple[np.ndarray, np.ndarray]:
+    """Nodes and weights for a named measure on ℝⁿ: the tensor product of composite Gauss-Legendre rules on
+    [−VECTOR_CUTOFF, VECTOR_CUTOFF], weighted by the density the row states. The nodes are n arrays of points, entry
+    first. The weights must sum to one, which checks the density."""
+    if n > MAX_DIMENSION:
+        raise Degenerate
+    lo = max(formulas.evaluate(measure["support"]["lower"], {}), -VECTOR_CUTOFF)
+    hi = min(formulas.evaluate(measure["support"]["upper"], {}), VECTOR_CUTOFF)
+    edges = np.linspace(lo, hi, math.ceil((hi - lo) / PANEL) + 1)
+    x, w = np.polynomial.legendre.leggauss(NODES)
+    mid, half = (edges[:-1] + edges[1:]) / 2, (edges[1:] - edges[:-1]) / 2
+    line = (mid[:, None] + half[:, None] * x[None, :]).ravel()
+    volume = (half[:, None] * w[None, :]).ravel()
+    z = np.stack([g.ravel() for g in np.meshgrid(*([line] * n), indexing="ij")])
+    cell = np.prod(np.stack([g.ravel() for g in np.meshgrid(*([volume] * n), indexing="ij")]), axis=0)
+    density = np.asarray(formulas.evaluate(measure["density"], {"z": z}), dtype=float)
+    return z, cell * density
+
+
 def states(family: dict, point: dict) -> list:
     """The states at which to test a kernel, or one empty state for a law."""
     if "state" not in family:
@@ -179,7 +207,26 @@ def quadrature(rows: dict, family: dict, point: dict, state: dict | None = None)
     return _construct(rows, built, env)
 
 
+def _construct_vector(rows: dict, built: dict, env: dict) -> tuple[np.ndarray, np.ndarray]:
+    """The same for a family on ℝⁿ: the base's tensor rule, carried through each operator by the map its row states.
+    A location is evaluated as a column, so that it adds to every point at once."""
+    steps = [(rows[step["operator"]], {k: np.asarray(formulas.evaluate(f, env), dtype=float)
+                                       for k, f in step["arguments"].items()}) for step in built["operators"]]
+    assert steps and steps[0][0]["name"] == "matrix-affine-pushforward", "a law on ℝⁿ starts from an affine map"
+    z, w = vector_rule(rows[built["base"]], len(steps[0][1]["location"]))
+    for op, args in steps:
+        if op["name"] == "matrix-affine-pushforward":
+            assert abs(np.linalg.det(args["scale"])) > 0
+            args = {**args, "location": args["location"][:, None]}
+        elif op["name"] != "exponential-pushforward":
+            raise AssertionError(f"no quadrature rule on ℝⁿ for the operator {op['name']}")
+        z = np.asarray(formulas.evaluate(op["map"], {**args, "z": z}), dtype=float)
+    return z, w
+
+
 def _construct(rows: dict, built: dict, env: dict) -> tuple[np.ndarray, np.ndarray]:
+    if "dimension" in rows[built["base"]]:
+        return _construct_vector(rows, built, env)
     forward, inverse = [], []  # the increasing maps applied so far, and their inverses
     lower, upper = -INF, INF  # the base's conditioning interval
     breaks = []  # points where a map has a kink, at which the base's panels must break
@@ -286,7 +333,12 @@ def test_means_and_moments_agree_with_the_measures(rows):
             env = {**family_env(fam, p), **state}
             assert close(float(w.sum()), 1.0), (fam["name"], p)
             if "mean" in props:
-                assert close(float(w @ x), formulas.evaluate(props["mean"], env)), (fam["name"], p)
+                assert close(x @ w, formulas.evaluate(props["mean"], env)), (fam["name"], p)
+                checked += 1
+            if "covariance" in props:
+                mean = x @ w
+                covariance = (x * w) @ x.T - np.outer(mean, mean)
+                assert close(covariance, formulas.evaluate(props["covariance"], env)), (fam["name"], p)
                 checked += 1
             moments = props.get("moments", {})
             if "formula" in moments:
@@ -321,7 +373,7 @@ def test_coordinates_mean_what_they_say(rows):
                     x, w = quadrature(rows, top, to_canonical(chart, p))
                 except Degenerate:
                     continue
-                expect = {"E": lambda g: float(w @ g(x))}
+                expect = {"E": lambda g: np.asarray(g(x), dtype=float) @ w}  # a number, a vector or a matrix
                 for c in stated:
                     value = formulas.evaluate(c["as_expectation"], expect)
                     assert close(value, p[c["name"]]), (chart["qualified_name"], c["name"], p, value)
@@ -529,6 +581,119 @@ def test_a_kernel_s_form_may_name_its_state(rows):
     normal = next(c for f in source["families"] if f["name"] == "normal" for c in f["charts"] if c["name"] == "mean-variance")
     normal["written_as"]["bellman-sym"][0]["arguments"] = ["mu", "v", state]
     with pytest.raises(generate.SourceError, match="are allowed here"):
+        generate.build(source, digest)
+
+
+def families_on_rn(rows):
+    return [f for f in root_families(rows) if "dimension" in rows[f.get("built_from", {}).get("base", f["id"])]]
+
+
+def test_the_matrix_samples_are_in_their_domains():
+    for m in map(np.array, SAMPLES["positive-definite-matrix"]):
+        assert np.array_equal(m, m.T) and np.all(np.linalg.eigvalsh(m) > 0)
+    for m in map(np.array, SAMPLES["cholesky-factor"]):
+        assert np.array_equal(m, np.tril(m)) and np.all(np.diag(m) > 0)
+    assert any(np.count_nonzero(m - np.diag(np.diag(m))) == 0 for m in map(np.array, SAMPLES["positive-definite-matrix"]))
+
+
+def test_matrix_formulas():
+    env = {"A": np.array([[2.0, 1.0], [1.0, 3.0]]), "u": np.array([1.0, -2.0]), "v": np.array([0.5, 4.0])}
+    assert close(formulas.evaluate("matmul(A, inverse(A))", env), np.eye(2))
+    assert close(formulas.evaluate("matmul(cholesky(A), transpose(cholesky(A)))", env), env["A"])
+    assert close(formulas.evaluate("matmul(A, u)", env), [0.0, -5.0])
+    assert close(formulas.evaluate("diag(A)", env), [2.0, 3.0])
+    assert close(formulas.evaluate("outer(u, v)", env), [[0.5, 4.0], [-1.0, -8.0]])
+    assert close(formulas.evaluate("sum(A)", env), [3.0, 4.0])  # a matrix is a vector of its rows
+    assert formulas.evaluate("count(A)", env) == 2
+    lower = formulas.evaluate("cholesky(A)", env)
+    assert np.array_equal(lower, np.tril(lower)) and np.all(np.diag(lower) > 0)
+    assert formulas.is_exact("matmul(L, transpose(L))") and formulas.is_exact("inverse(P)")
+    assert not formulas.is_exact("cholesky(Sigma)")
+
+
+def test_a_map_on_rn_acts_point_by_point(rows):
+    """The map an operator on ℝⁿ states gives, at many points at once, what it gives at each."""
+    by_name = {r["name"]: r for r in rows.values() if r["kind"] == "operator"}
+    a, scale = np.array([0.5, -1.0]), np.array([[0.5, 0.0], [0.2, 0.6]])
+    z = np.array([[0.3, -1.2, 2.0], [0.0, 0.7, -0.4]])  # three points of ℝ², entry first
+    together = formulas.evaluate(by_name["matrix-affine-pushforward"]["map"], {"location": a[:, None], "scale": scale, "z": z})
+    for i in range(z.shape[1]):
+        alone = formulas.evaluate(by_name["matrix-affine-pushforward"]["map"], {"location": a, "scale": scale, "z": z[:, i]})
+        assert close(together[:, i], alone) and close(alone, a + scale @ z[:, i])
+    assert close(formulas.evaluate(by_name["coordinate-projection"]["map"], {"entry": 2, "z": z}), z[1])
+    assert close(formulas.evaluate(by_name["exponential-pushforward"]["map"], {"z": z}), np.exp(z))
+
+
+def test_marginals_are_the_families_they_name(rows):
+    """Each entry of a draw of a family on ℝⁿ has the law of the family on the line its marginals name: by the tensor
+    rule, the entry's first four moments are those of that family's own rule, the coordinates of that family's chart
+    mean what they say under the entry's law, and its mean and moments are the ones that family states."""
+    checked = 0
+    for fam in families_on_rn(rows):
+        other, chart = rows[fam["marginals"]["family"]], rows[fam["marginals"]["chart"]]
+        for p in points(rows[fam["canonical_chart"]]):
+            try:
+                x, w = quadrature(rows, fam, p)
+            except Degenerate:
+                continue
+            env = family_env(fam, p)
+            values = {k: np.asarray(formulas.evaluate(f, env), dtype=float) for k, f in fam["marginals"]["coordinates"].items()}
+            for j in range(x.shape[0]):
+                there = {k: float(v[j]) for k, v in values.items()}
+                assert all(holds(c, there) for c in chart.get("domain_conditions", []))
+                at = to_canonical(chart, there)
+                x1, w1 = quadrature(rows, other, at)
+                for k in (1, 2, 3, 4):
+                    assert close(x[j]**k @ w, x1**k @ w1), (fam["name"], p, j, k)
+                expect = {"E": lambda g, j=j: np.asarray(g(x[j]), dtype=float) @ w}
+                for c in (c for c in chart["coordinates"] if "as_expectation" in c):
+                    assert close(formulas.evaluate(c["as_expectation"], expect), there[c["name"]]), (fam["name"], p, j, c["name"])
+                theirs = family_env(other, at)
+                assert close(x[j] @ w, formulas.evaluate(other["properties"]["mean"], theirs)), (fam["name"], p, j)
+                moments = other["properties"].get("moments", {}).get("formula")
+                for k in ((1, 2, 3) if moments else ()):
+                    assert close(x[j]**k @ w, formulas.evaluate(moments, {**theirs, "k": k})), (fam["name"], p, j, k)
+                checked += 1
+    assert checked > 0
+
+
+def test_a_diagonal_covariance_is_a_product(rows):
+    """Where the covariance matrix of the underlying normal is diagonal, the entries are independent: a mixed moment
+    is the product of the entries' moments. Where it is not, the stated covariance of the first two entries is not
+    zero."""
+    products = correlated = 0
+    for fam in families_on_rn(rows):
+        for p in points(rows[fam["canonical_chart"]]):
+            try:
+                x, w = quadrature(rows, fam, p)
+            except Degenerate:
+                continue
+            sigma = p["Sigma"]
+            if np.count_nonzero(sigma - np.diag(np.diag(sigma))) == 0:
+                for a, b in ((1, 1), (1, 2), (2, 1), (2, 2)):
+                    assert close((x[0]**a * x[1]**b) @ w, (x[0]**a @ w) * (x[1]**b @ w)), (fam["name"], p, a, b)
+                products += 1
+            else:
+                covariance = formulas.evaluate(fam["properties"]["covariance"], family_env(fam, p))
+                assert abs(covariance[0][1]) > 1e-3, (fam["name"], p)
+                correlated += 1
+    assert products > 0 and correlated > 0
+
+
+def test_marginals_and_covariance_belong_to_a_family_on_rn():
+    source, digest = generate.load()
+    normal = next(f for f in source["families"] if f["name"] == "normal")
+    joint = next(f for f in source["families"] if f["name"] == "multivariate-normal")
+    normal["marginals"] = dict(joint["marginals"])
+    with pytest.raises(generate.SourceError, match="marginals are of a family on ℝⁿ"):
+        generate.build(source, digest)
+    del normal["marginals"]
+    normal["properties"]["covariance"] = "sigma**2"
+    with pytest.raises(generate.SourceError, match="a covariance is a property of a family on ℝⁿ"):
+        generate.build(source, digest)
+    del normal["properties"]["covariance"]
+    joint["marginals"]["coordinates"] = {"mu": "mu"}
+    with pytest.raises(generate.SourceError, match="must give exactly"):
         generate.build(source, digest)
 
 
