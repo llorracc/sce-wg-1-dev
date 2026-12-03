@@ -7,8 +7,9 @@ compared, a toolkit's laws can be checked against one standard, and the provenan
 The ontology gives definitions, charts and conversion formulas. It provides no routines for sampling or evaluating a
 distribution.
 
-**Status: draft, version 0.1.0-draft.7.** The design below is settled, and [the catalog](#the-catalog) holds every
-family the schemas' parameter files and Bellman-SYM's stage files write.
+**Status: draft, version 0.1.0-draft.8.** The design below is settled, and [the catalog](#the-catalog) holds every
+family the schemas' parameter files and Bellman-SYM's stage files write, and the multivariate normal and lognormal,
+for which neither format has a recorded spelling yet.
 
 ## The kinds
 
@@ -16,13 +17,15 @@ Everything in the ontology is one of six kinds.
 
 - A **measure** is the object: a probability measure on a stated set. A few measures are named because families are built
   from them, such as the standard normal N(0, 1); each states its density and support, from which the tests integrate.
+  A measure on ℝⁿ states its `dimension`, n, and its density in a vector z.
 - A **family** is a named map from a parameter space into measures. A kernel, such as a Markov transition, is a family one
   of whose arguments is a state.
 - A **chart** is a coordinate system on a family's parameters: the normal's mean and standard deviation, or its mean and
   variance. A chart changes no measure. Each family has one **canonical chart**, in which two laws are compared; every
   other chart carries formulas converting to the canonical chart and back.
 - An **operator** maps measures to measures.
-- A **property** maps a measure to a value: its support, mean, moments, the moments of its logarithm, its atoms.
+- A **property** maps a measure to a value: its support, mean, moments, the moments of its logarithm, its atoms; for
+  a law on ℝⁿ, its mean vector and its covariance matrix.
 - A **constraint** is a property set equal to, or bounded by, a value. A constraint on a family defines a **subfamily**,
   whose charts are the reduced parameterizations the constraint induces.
 
@@ -43,6 +46,11 @@ the product with its transition kernel. Censoring is the pushforward under a cla
 family is built from it; this release has the affine and the exponential maps, the piecewise-linear map, and the
 thinning by a bound's reflection, a case of conditioning: keep a draw at z with probability 1 − exp(2b(z − b)), which
 is conditioning the product of the law with a uniform on [0, 1] and projecting onto z.
+
+On ℝⁿ the affine map takes a vector location and an invertible matrix scale, aff(a, B), z ↦ a + B·z; the exponential
+map acts on each entry; and the projection onto an entry gives a marginal. The standard normal on ℝⁿ is the product of
+n standard normals. Under aff(a, B) its law depends on B only through B·Bᵀ, so a multivariate normal is stated by its
+covariance matrix, and the construction takes that matrix's Cholesky factor as one square root among many.
 
 One operator acts on a kernel, not on a measure. The stationary distribution of a kernel from a set to itself is the
 law that the product with the kernel carries to itself. It is defined where that law is unique.
@@ -173,8 +181,10 @@ by identifier.
 - A **family** gives its `stated_set`; its `measure` in the operator notation above; `built_from`, its measure as operators
   applied in order to a named measure, with the arguments as formulas in the canonical coordinates; `where`, auxiliary
   quantities those formulas may use; its `canonical_chart`, with its `canonical_basis`; its `charts`; its `properties`, as formulas in the canonical
-  coordinates; its `boundaries`, where its domain meets another family, some under a condition; and its `reductions`,
-  where a point of its domain is a member of another family. A subfamily gives instead the family it is a
+  coordinates; its `boundaries`, where its domain meets another family, some under a condition; its `reductions`,
+  where a point of its domain is a member of another family; and, for a family on ℝⁿ, its `marginals`, the family on
+  the line and the chart that write the law of each entry of a draw, each coordinate a formula whose entry j is the
+  coordinate for entry j. A subfamily gives instead the family it is a
   `subfamily_of` and its `constraints`. A family of either kind, like an operator, may give `cross_references` to
   Wikidata and STATO.
 - A **chart** gives its `family`, whether it is `canonical`, its `coordinates`, each with a name, a symbol, a meaning and a
@@ -201,7 +211,13 @@ A coordinate may be a vector or a matrix. Arithmetic and comparisons on vectors 
 when it holds at every entry; `x[j]` is entry j, counted from one; `[a, b]` is a vector; and `sum`, `min`, `max`,
 `count`, `first`, `last`, `index` (1, 2, …, n), `increasing` (strictly), `lex_increasing`, `any`, `all`, `diff`
 (successive differences), `heads` and `tails` (all entries but the last, or the first), `row(M, i)` and `interp` (the
-piecewise-linear function through given points) act on vectors and matrices. In
+piecewise-linear function through given points) act on vectors and matrices. A matrix is a vector of its rows, so
+`count`, `first`, `last` and `sum` act on its rows. For matrices there are also `matmul` (the matrix product, of two
+matrices or of a matrix and a vector), `transpose`, `inverse`, `cholesky` (of a symmetric positive-definite matrix, the
+lower-triangular factor L with a positive diagonal and L·Lᵀ equal to it), `diag` (a square matrix's diagonal, as a
+vector) and `outer` (the outer product of two vectors). A conversion that takes a Cholesky factor is `irrational`; one
+that takes an inverse is `exact`. A draw in ℝⁿ is a vector, so in the density of a measure on ℝⁿ, in a map on ℝⁿ and
+in an expectation under a law on ℝⁿ, `z` and `X` are vectors. In
 a mixture's construction `j` is the component; in a kernel's properties the state's name is the current position. Nothing else parses, so any consumer can read a formula without running code
 from the source.
 
@@ -272,6 +288,8 @@ laws an operator makes, not the operator.
 | quantile table, the pushforward of the unit uniform under a piecewise-linear quantile function, and its subfamily of mean one, written by the parameter files' `Tabulated` | in this release |
 | jumpless truncated lognormal, the exponential of a normal truncated below and thinned by its reflection in the bound, so that its density is zero at the bound and rises linearly from it, with no bound above; its canonical chart is (μ, σ, bot), bot being the number of standard deviations below the center at which the density reaches zero, as the parameter files and HARK state it (since version 0.1.0-draft.4; before, the infimum l in the draw's units); and its subfamily of mean one, written by the parameter files' `JumplessTruncatedLogNormal` (the standard deviation of the logarithm, and the bound in standard deviations below the center, an omitted bound meaning three), and since version 0.1.0-draft.4 by (σ, bot), σ the scale before the reflection | in version 0.1.0-draft.3 |
 | a point mass at the infimum, the rest scaled, an operator: for a law with infimum 0 < m ≤ 1, the infimum with probability p and the law's draws times (1 − p·m)/(1 − p) otherwise, which keeps a mean of one; no family is built with it yet | in version 0.1.0-draft.4 |
+| multivariate normal on ℝⁿ, the standard normal on ℝⁿ under an affine map, with charts mean vector and covariance matrix (canonical), mean vector and Cholesky factor, and mean vector and precision matrix; its marginals are normal; a singular covariance matrix is outside it; no written form yet | in version 0.1.0-draft.8 |
+| multivariate lognormal on (0, ∞)ⁿ, the exponential of a multivariate normal entry by entry, by the mean vector and covariance matrix of the logarithm; its marginals are lognormal; no written form yet | in version 0.1.0-draft.8 |
 
 Families outside this list, such as the gamma, Weibull and beta, enter when a schema or a toolkit needs them.
 

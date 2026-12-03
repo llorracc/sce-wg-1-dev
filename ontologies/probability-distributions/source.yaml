@@ -10,7 +10,7 @@
 
 ontology:
   title: Probability distributions
-  version: 0.1.0-draft.7
+  version: 0.1.0-draft.8
   # Provisional until a w3id.org namespace is registered; the name is the owner's to choose.
   namespace: https://example.org/provisional/ontologies/probability-distributions/
   prefix: pd
@@ -65,6 +65,18 @@ measures:
     density: exp(-(z + exp(-z)))
     support: {lower: "-inf", upper: inf}
     definition: The measure on ℝ with distribution function exp(−exp(−z)), and so density exp(−z − exp(−z)).
+  - id: PD_0000074
+    name: multivariate-standard-normal
+    label: standard normal on ℝⁿ
+    stated_set: ℝⁿ
+    notation: N(0, Iₙ)
+    dimension: n
+    density: exp(-sum(z**2)/2)/(2*pi)**(count(z)/2)
+    support: {lower: "-inf", upper: inf}
+    definition: >-
+      The product of n standard normals, for any whole number n from one: the measure on ℝⁿ with density
+      (2π)^(−n/2)·exp(−|z|²/2) with respect to Lebesgue measure. The entries of a draw are independent, each standard
+      normal. A family built from it fixes n by the length of its location.
 
 operators:
   - id: PD_0000002
@@ -101,7 +113,7 @@ operators:
     case_of: pushforward
     arguments: []
     map: exp(z)
-    definition: The pushforward under z ↦ exp(z).
+    definition: The pushforward under z ↦ exp(z); on ℝⁿ, the exponential of each entry.
   - id: PD_0000026
     name: interval-conditioning
     label: truncation to an interval
@@ -124,6 +136,26 @@ operators:
     definition: >-
       The pushforward under the nondecreasing piecewise-linear function through the knots; an abscissa listed twice is a
       jump.
+  - id: PD_0000075
+    name: matrix-affine-pushforward
+    label: affine map on ℝⁿ
+    case_of: pushforward
+    arguments:
+      - {name: location, meaning: a vector a in ℝⁿ}
+      - {name: scale, meaning: an invertible n × n matrix B}
+    map: location + matmul(scale, z)
+    definition: >-
+      The pushforward under z ↦ a + B·z on ℝⁿ. Applied to the standard normal on ℝⁿ, it gives a law that depends on B
+      only through B·Bᵀ, so every square root of one matrix gives the same measure. The affine map on the line is the
+      case n = 1 with a positive scale.
+  - id: PD_0000076
+    name: coordinate-projection
+    label: projection onto an entry
+    case_of: pushforward
+    arguments:
+      - {name: entry, meaning: "the position j of an entry, from 1 to n"}
+    map: z[entry]
+    definition: The pushforward under z ↦ zⱼ on ℝⁿ, the marginal law of entry j of the draw.
   - id: PD_0000064
     name: reflection-thinning
     label: thinning by a bound's reflection
@@ -189,7 +221,12 @@ properties:
   - id: PD_0000008
     name: mean
     label: mean
-    definition: E[X], where it is finite.
+    definition: E[X], where it is finite; for a draw in ℝⁿ, the vector of its entries' means.
+  - id: PD_0000077
+    name: covariance
+    label: covariance
+    definition: >-
+      E[(X − E[X])·(X − E[X])ᵀ], for a draw in ℝⁿ: the matrix of the covariances of its entries, where they are finite.
   - id: PD_0000009
     name: moments
     label: moments
@@ -1222,3 +1259,105 @@ families:
         written_as:
           parameter-file:
             - {spelling: "{Tabulated: {points: [[u₁, Q₁], …, [uₙ, Qₙ]]}}", head: Tabulated}
+
+  - id: PD_0000078
+    name: multivariate-normal
+    label: multivariate normal
+    stated_set: ℝⁿ
+    definition: >-
+      The law of μ + B·Z on ℝⁿ, Z standard normal on ℝⁿ and B any matrix with B·Bᵀ = Σ, for a symmetric
+      positive-definite Σ. Its entries are jointly normal, and independent exactly when Σ is diagonal. A singular Σ,
+      whose law has no density on ℝⁿ, is outside the family.
+    measure: N(μ, Σ) = aff(μ, chol Σ)∗ N(0, Iₙ)
+    built_from:
+      base: multivariate-standard-normal
+      operators:
+        - {operator: matrix-affine-pushforward, location: mu, scale: cholesky(Sigma)}
+    canonical_chart: mean-covariance
+    canonical_basis: >-
+      Every package surveyed constructs the multivariate normal from its mean vector and covariance matrix; several
+      also take a Cholesky factor or a precision matrix (practice.md, the multivariate normal and lognormal).
+      ProbOnto's MultivariateNormal1 agrees.
+    cross_references:
+      - {predicate: skos:exactMatch, target: wd:Q1149000, note: "Wikidata, multivariate normal distribution"}
+    charts:
+      - id: PD_0000079
+        name: mean-covariance
+        label: mean vector and covariance matrix
+        coordinates:
+          - {name: mu, symbol: μ, meaning: the mean vector, domain: real-vector, as_expectation: E(X)}
+          - {name: Sigma, symbol: Σ, meaning: "the covariance matrix, symmetric and positive definite", domain: positive-definite-matrix, as_expectation: "E(outer(X, X)) - outer(E(X), E(X))"}
+        domain_conditions:
+          - count(mu) == count(Sigma)
+        cross_references:
+          - {predicate: skos:exactMatch, target: probonto:PROB_k0000719, note: "MultivariateNormal1 (mean, covarianceMatrix)"}
+      - id: PD_0000080
+        name: mean-cholesky
+        label: mean vector and Cholesky factor of the covariance matrix
+        coordinates:
+          - {name: mu, symbol: μ, meaning: the mean vector, domain: real-vector, as_expectation: E(X)}
+          - {name: L, symbol: L, meaning: "the lower-triangular matrix with a positive diagonal and L·Lᵀ = Σ", domain: cholesky-factor, as_expectation: "cholesky(E(outer(X, X)) - outer(E(X), E(X)))"}
+        domain_conditions:
+          - count(mu) == count(L)
+        to_canonical: {mu: mu, Sigma: "matmul(L, transpose(L))"}
+        from_canonical: {mu: mu, L: cholesky(Sigma)}
+        conversion: irrational
+        cross_references:
+          - {predicate: skos:closeMatch, target: probonto:PROB_k0000765, note: "MultivariateNormal3 (mean, choleskyFactor), whose lower-triangular factor need not have a positive diagonal"}
+      - id: PD_0000081
+        name: mean-precision
+        label: mean vector and precision matrix
+        coordinates:
+          - {name: mu, symbol: μ, meaning: the mean vector, domain: real-vector, as_expectation: E(X)}
+          - {name: P, symbol: P, meaning: "the precision matrix, the inverse of the covariance matrix", domain: positive-definite-matrix, as_expectation: "inverse(E(outer(X, X)) - outer(E(X), E(X)))"}
+        domain_conditions:
+          - count(mu) == count(P)
+        to_canonical: {mu: mu, Sigma: inverse(P)}
+        from_canonical: {mu: mu, P: inverse(Sigma)}
+        conversion: exact
+        cross_references:
+          - {predicate: skos:exactMatch, target: probonto:PROB_k0000742, note: "MultivariateNormal2 (mean, precisionMatrix)"}
+    properties:
+      mean: mu
+      covariance: Sigma
+    marginals:
+      family: normal
+      chart: mean-sd
+      coordinates: {mu: mu, sigma: sqrt(diag(Sigma))}
+
+  - id: PD_0000082
+    name: multivariate-lognormal
+    label: multivariate lognormal
+    stated_set: (0, ∞)ⁿ
+    definition: >-
+      The law of exp(μ + B·Z) on (0, ∞)ⁿ, the exponential taken entry by entry, Z standard normal on ℝⁿ and
+      B·Bᵀ = Σ: the draws whose logarithms are jointly normal with mean vector μ and covariance matrix Σ.
+    measure: LogNormal(μ, Σ) = exp∗ aff(μ, chol Σ)∗ N(0, Iₙ)
+    built_from:
+      base: multivariate-standard-normal
+      operators:
+        - {operator: matrix-affine-pushforward, location: mu, scale: cholesky(Sigma)}
+        - {operator: exponential-pushforward}
+    where:
+      m: exp(mu + diag(Sigma)/2)
+    canonical_chart: meanlog-covariancelog
+    canonical_basis: >-
+      The packages surveyed that name a multivariate lognormal construct it from the mean vector and covariance
+      matrix of ln X, and the others build it as the exponential of a multivariate normal so parameterized
+      (practice.md, the multivariate normal and lognormal).
+    charts:
+      - id: PD_0000083
+        name: meanlog-covariancelog
+        label: mean vector and covariance matrix of the logarithm
+        coordinates:
+          - {name: mu, symbol: μ, meaning: the mean vector of ln X, domain: real-vector, as_expectation: E(log(X))}
+          - {name: Sigma, symbol: Σ, meaning: "the covariance matrix of ln X, symmetric and positive definite", domain: positive-definite-matrix, as_expectation: "E(outer(log(X), log(X))) - outer(E(log(X)), E(log(X)))"}
+        domain_conditions:
+          - count(mu) == count(Sigma)
+    properties:
+      mean: m
+      covariance: outer(m, m)*(exp(Sigma) - 1)
+    marginals:
+      family: lognormal
+      chart: meanlog-sdlog
+      coordinates: {mu: mu, sigma: sqrt(diag(Sigma))}
