@@ -30,9 +30,11 @@ through it.
   write ([the names before](../schemas/shock-laws.md#names-before-the-cores-version-030)), so a model repository
   renames the laws in its parameter files, and every renamed file has a new hash. Also since 0.2.0: a study of cases,
   with the commands `plan`, `solve` and `find`, a case's digest by content and the case form of the adapter's command,
-  with draft 10 of the registry schema; and the agreement check `within_own_convergence`. Not yet tagged: the working
-  group's repository takes this version once the development repository, llorracc/sce-wg-1-dev, has stabilized, and
-  until then a model repository pins the commit of that repository's main that holds it.
+  with draft 10 of the registry schema; the agreement check `within_own_convergence`; the Python each step ran under,
+  named in its record; and `register` keeping each case's file beside its record. A study names a program for each
+  toolkit, and one that names none for some toolkit is refused; its settings may be `true` or `false`. Not yet tagged:
+  the working group's repository takes this version once the development repository, llorracc/sce-wg-1-dev, has
+  stabilized, and until then a model repository pins the commit of that repository's main that holds it.
 - **0.2.0**, 2026-11-27: an adapter started by the command its registry entry states, in any language; the
   contract's second form, in which the adapter writes the toolkit's solution, given the level's suggestions, and the
   model's bench measures it outside the toolkit's container, with draft 9 of the registry schema; levels named by the
