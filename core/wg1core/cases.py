@@ -33,8 +33,9 @@ ABSENT = "-"  # how the table of what varies shows a key a case does not have
 
 
 def load(path: Path) -> dict:
-    """A study file, in the strict YAML subset."""
-    return canonical.load_strict(Path(path).read_text(encoding="utf-8"))
+    """A study file, in the strict YAML subset with booleans admitted (`canonical.load_strict`), since a toolkit's
+    settings are its own and some are true or false."""
+    return canonical.load_strict(Path(path).read_text(encoding="utf-8"), booleans=True)
 
 
 def level_in_force(study: dict, toolkit: str) -> str | None:

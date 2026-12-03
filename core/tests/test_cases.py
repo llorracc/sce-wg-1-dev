@@ -14,16 +14,18 @@ run where it now is; and a case job's record carries its digests under the regis
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import shutil
 import textwrap
+import time
 from pathlib import Path
 
 import pytest
 import yaml
 
 from test_core import git, make_model
-from wg1core import canonical, cases, records, runner
+from wg1core import canonical, cases, records, runner, status
 
 CASE_PROGRAM = textwrap.dedent('''
     """A stand-in case program: it takes the case form of the adapter's command, checks the case file as a case
@@ -59,6 +61,8 @@ CASE_PROGRAM = textwrap.dedent('''
         "parameter_file_sha256": canonical.model_hash(member), "request_file_sha256": canonical.model_hash(request)}))
     (out / "methods.yaml").write_text("policy: time-iteration\\n")
     (out / "settings.yaml").write_text(json.dumps({"level_arg": case["level_arg"], **s}) + "\\n")
+    if s.get("write_solution") is True:  # a boolean setting, as a study may now state one
+        (out / "solution.json").write_text(json.dumps({"kink": t["kink"]}))
     (out / "received.json").write_text(json.dumps({"argv": sys.argv[1:], "level_arg": case["level_arg"], "settings": s,
                                                    "shared": case["shared"]}))
 ''')
@@ -209,6 +213,10 @@ def add_a_key_the_schema_lacks(study, registry):
     study["toolkits"]["twin"]["grid"] = 3
 
 
+def name_no_program(study, registry):
+    del study["toolkits"]["twin"]["program"]
+
+
 PROBLEMS = {
     "a member the experiment lacks": (add_member_the_experiment_lacks, "the experiment has no member m9"),
     "a toolkit the registry lacks": (add_toolkit_the_registry_lacks, "ghost is not in the registry file"),
@@ -225,6 +233,7 @@ PROBLEMS = {
     "shared settings without the level in force": (leave_the_level_in_force_out_of_shared,
                                                    "shared: no settings for low, the level in force of twin"),
     "a key the schema does not know": (add_a_key_the_schema_lacks, "'grid' was unexpected"),
+    "a toolkit without a program": (name_no_program, "'program' is a required property"),
 }
 
 
@@ -321,12 +330,20 @@ def test_a_job_run_again_leaves_nothing_of_its_earlier_run_beside_a_failure(tmp_
     assert json.loads((d / "job.json").read_text())["status"] == "failed"
 
 
+def next_second() -> None:
+    """Wait for the clock's next second. A manifest states its start to the second, so two solves in one second
+    state the same start, and a test that tells their starts apart needs them in different seconds."""
+    time.sleep(1.0 - time.time() % 1.0 + 0.01)
+
+
 def test_the_jobs_a_solve_does_not_run_stay_listed(tmp_path, capsys):
     model = make_study(tmp_path)
     assert solve(model) == 0
     first = manifest(model)
+    next_second()
     assert solve(model, "--members", "m1") == 0
     m = manifest(model)
+    assert m["started"] != first["started"]
     listed = {f"{j['toolkit']}/{j['member']}/{j['level']}": j.get("kept_from") for j in m["jobs"]}
     assert listed == {"stub/m1/medium": None, "twin/m1/low": None,
                       "stub/m2/medium": first["started"], "twin/m2/low": first["started"]}
@@ -334,8 +351,15 @@ def test_the_jobs_a_solve_does_not_run_stay_listed(tmp_path, capsys):
     by_name = {f"{j['toolkit']}/{j['member']}/{j['level']}": j for j in first["jobs"]}
     assert all(j["case_sha256"] == by_name[k]["case_sha256"] and j["run_sha256"] == by_name[k]["run_sha256"]
                for k, j in ((f"{j['toolkit']}/{j['member']}/{j['level']}", j) for j in m["jobs"]))
-    assert solve(model, "--toolkits", "twin", "--members", "m1") == 0  # a kept job keeps the start it was first listed
-    assert {j["kept_from"] for j in manifest(model)["jobs"] if "kept_from" in j} == {first["started"]}
+    # A kept job keeps the start of the run that ran it: the first solve for m2's two jobs, kept twice, and the
+    # second for stub's m1, which the second solve ran and the third keeps.
+    next_second()
+    assert solve(model, "--toolkits", "twin", "--members", "m1") == 0
+    third = manifest(model)
+    assert len({first["started"], m["started"], third["started"]}) == 3
+    assert {f"{j['toolkit']}/{j['member']}/{j['level']}": j.get("kept_from") for j in third["jobs"]} == {
+        "twin/m1/low": None, "stub/m1/medium": m["started"],
+        "stub/m2/medium": first["started"], "twin/m2/low": first["started"]}
     capsys.readouterr()
     assert wg1core(model, "find", "stub/m2/medium", "--in", str(model["out"])) == 0
     assert capsys.readouterr().out.splitlines()[0].split()[2:5] == ["stub", "m2", "medium"]
@@ -456,4 +480,50 @@ def test_a_case_record_carries_its_digests_under_draft_ten_and_a_draft_nine_reco
     assert wg1core(model, "run", str(model["experiment"]), "--toolkits", "stub", "--levels", "low",
                    "--out", str(out)) == 0
     earlier = json.loads((out / "stub" / "m1" / "low" / "record.json").read_text())
+    assert earlier["extensions"]["sce-wg-1"].pop("interpreter")  # added to draft 10 on 2026-11-29; draft 9 lacks it
     records.validate({**earlier, "$schema": ninth}, ninth)
+
+
+def set_twin(model: dict, **settings) -> None:
+    study = yaml.safe_load(model["study"].read_text())
+    study["toolkits"]["twin"]["levels"]["low"].update(settings)
+    write(model["study"], study)
+
+
+def test_a_boolean_setting_is_a_boolean_and_a_case_s_solution_file_is_hashed(tmp_path):
+    model = make_study(tmp_path)
+    set_twin(model, write_solution=True)
+    assert solve(model, "--members", "m1") == 0
+    d = model["out"] / "twin" / "m1" / "low"
+    case = json.loads((d / "case.json").read_text())
+    assert case["settings"]["write_solution"] is True
+    assert case["case_sha256"] != cases.digest({**case, "settings": {**case["settings"], "write_solution": 1}})
+    record = json.loads((d / "record.json").read_text())
+    fields = record["extensions"]["sce-wg-1"]
+    assert fields["solution_sha256"] == hashlib.sha256((d / "solution.json").read_bytes()).hexdigest()
+    assert "solution.json" in {o["path"] for o in record["outcome"]["outputs"]}
+    records.validate(record)
+    # a bare yes would be a boolean to YAML 1.1, and is refused
+    model["study"].write_text(model["study"].read_text().replace("write_solution: true", "write_solution: yes"))
+    with pytest.raises(canonical.StrictYAMLError, match="a bare yes"):
+        wg1core(model, "plan", str(model["study"]))
+
+
+def test_register_keeps_each_case_file_beside_the_records_and_refuses_one_changed_since(tmp_path):
+    model = make_study(tmp_path)
+    assert solve(model, "--members", "m1") == 0
+    assert wg1core(model, "register", str(model["out"])) == 0
+    (folder,) = (model["root"] / "harness" / "runs.registry").iterdir()
+    held = sorted(p.name for p in (folder / "cases").iterdir())
+    assert held == ["stub_m1_medium.json", "twin_m1_low.json"]
+    for name in held:
+        toolkit, member, level = name.removesuffix(".json").split("_")
+        assert (folder / "cases" / name).read_bytes() == (model["out"] / toolkit / member / level / "case.json").read_bytes()
+    found = status.read(model["root"])["data"]
+    assert not [p for p in found["problems"] if "cases" in p]  # the case files are not read as records
+    shutil.rmtree(folder)
+    d = model["out"] / "twin" / "m1" / "low"
+    (d / "case.json").write_text((d / "case.json").read_text().replace('"shift": 0.0', '"shift": 1.0'))
+    with pytest.raises(SystemExit, match="is not the file its record hashed"):
+        wg1core(model, "register", str(model["out"]))
+    assert not list((model["root"] / "harness" / "runs.registry").iterdir())  # nothing copied before the refusal

@@ -87,8 +87,9 @@ The core's reader ([`status.py`](../core/wg1core/status.py), the `wg1core status
 records it names and runs nothing. For each experiment and toolkit it reports the run of record with the
 repository's commit, the toolkit's version, the members and levels covered, the verification's verdicts and the
 largest distance from the reference at each level with the reference's error beside it; and it notes what a reader
-should weigh: a run from a dirty tree, a job that did not end cleanly, an experiment whose hash is no longer the
-run's, a newer run in the registry, a toolkit with no run of record. Each record is checked against the draft of the
+should weigh: a run from a dirty tree, a job that did not end cleanly, an environment that states no Python version
+or states one that did not run (from the interpreter each record names, since 2026-11-29), an experiment whose hash
+is no longer the run's, a newer run in the registry, a toolkit with no run of record. Each record is checked against the draft of the
 schema it names: the core keeps every earlier draft a published core wrote beside its own, so a record of a run made
 under one is valid or invalid under it. A record naming a draft the core does not hold is reported as unchecked. It
 reports no duration, and nothing that scores or ranks.

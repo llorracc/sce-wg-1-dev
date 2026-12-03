@@ -4,6 +4,11 @@ A parameter file is YAML in a strict subset: no anchors, aliases, tags or merge 
 infinities or NaN. Null appears only where a validator admits it, which is a truncation bound's "no bound". Its hash is the SHA-256 of a canonical JSON serialization of the parsed values: keys sorted, no white space, every
 number written as the shortest decimal that reads back to the same double. So `0.10` and `0.1` hash alike, as do `1`
 and `1.0`, while two files that differ in any value differ in their hash.
+
+A study is read with `booleans=True`, since a toolkit's settings are its own names and values and some are true or
+false. It admits a boolean written `true` or `false` (as YAML 1.2 writes one, in any of its three capitalizations), and
+refuses a bare `yes`, `no`, `on` or `off`, which the YAML 1.1 that PyYAML reads would take for a boolean too; quoted,
+each is a string. A boolean's canonical form is JSON's `true` or `false`, so it never hashes as a number.
 """
 
 from __future__ import annotations
@@ -32,8 +37,12 @@ class _StrictLoader(yaml.SafeLoader):
         return super().construct_mapping(node, deep=deep)
 
 
-def load_strict(text: str):
-    """Parse YAML text in the strict subset, or raise StrictYAMLError."""
+YAML11_BOOLEANS = {w for word in ("yes", "no", "on", "off") for w in (word, word.capitalize(), word.upper())}
+
+
+def load_strict(text: str, booleans: bool = False):
+    """Parse YAML text in the strict subset, or raise StrictYAMLError. With `booleans`, true and false are admitted
+    and a bare yes, no, on or off is refused."""
     for token in yaml.scan(text):
         if isinstance(token, yaml.AnchorToken):
             raise StrictYAMLError(f"anchor at line {token.start_mark.line + 1}")
@@ -43,24 +52,28 @@ def load_strict(text: str):
             raise StrictYAMLError(f"tag at line {token.start_mark.line + 1}")
         if isinstance(token, yaml.ScalarToken) and token.value == "<<":
             raise StrictYAMLError(f"merge key at line {token.start_mark.line + 1}")
+        if booleans and isinstance(token, yaml.ScalarToken) and token.plain and token.value in YAML11_BOOLEANS:
+            raise StrictYAMLError(f"a bare {token.value} at line {token.start_mark.line + 1}; write true or false for a "
+                                  f"boolean, or quote it for a string")
     data = yaml.load(text, Loader=_StrictLoader)
-    _check_values(data, "")
+    _check_values(data, "", booleans)
     return data
 
 
-def _check_values(value, path: str) -> None:
+def _check_values(value, path: str, booleans: bool = False) -> None:
     if isinstance(value, dict):
         for key, item in value.items():
             if not isinstance(key, str):
                 raise StrictYAMLError(f"a key that is not a string at {path or '/'}: {key!r}")
-            _check_values(item, f"{path}/{key}")
+            _check_values(item, f"{path}/{key}", booleans)
     elif isinstance(value, list):
         for index, item in enumerate(value):
-            _check_values(item, f"{path}/{index}")
+            _check_values(item, f"{path}/{index}", booleans)
     elif value is None:
         return  # admitted only where a validator says so: a truncation bound's "no bound"
     elif isinstance(value, bool):
-        raise StrictYAMLError(f"a boolean at {path or '/'}; the schemas use numbers, strings and null only")
+        if not booleans:
+            raise StrictYAMLError(f"a boolean at {path or '/'}; the schemas use numbers, strings and null only")
     elif isinstance(value, float) and not math.isfinite(value):
         raise StrictYAMLError(f"an infinite or undefined number at {path or '/'}")
     elif not isinstance(value, (int, float, str)):
@@ -68,7 +81,8 @@ def _check_values(value, path: str) -> None:
 
 
 def canonical_json(value) -> str:
-    """The canonical serialization: sorted keys, no white space, every number as a double."""
+    """The canonical serialization: sorted keys, no white space, every number as a double, a boolean as true or
+    false."""
     return json.dumps(_numbers_as_floats(value), sort_keys=True, separators=(",", ":"),
                       ensure_ascii=False, allow_nan=False)
 
@@ -79,7 +93,7 @@ def _numbers_as_floats(value):
     if isinstance(value, list):
         return [_numbers_as_floats(item) for item in value]
     if isinstance(value, bool):
-        raise StrictYAMLError("a boolean has no canonical form")
+        return value  # before int, which bool is a subclass of: true stays true, never 1.0
     if isinstance(value, (int, float)):
         return float(value)
     return value
