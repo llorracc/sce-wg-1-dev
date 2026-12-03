@@ -242,7 +242,8 @@ metadata:
   `wg1-core @ git+https://github.com/llorracc/sce-wg-1-dev@4cb7345b3c8a139ad0bd555cd3c1c0d65d0821c6#subdirectory=core`,
   until the working group's repository has the tag `v0.3.0`. Checked by installing it.
 - Bellman's public repository, econ-ark/bellman, at d0aef6bb2abd8c2b049a55926fbf2b2b1e25d3cb (2026-11-18), still its
-  main at 11:03 on 2026-12-03: the pin of the fork's test of Bellman's spellings,
+  main at 11:03 and 15:45 on 2026-12-03: the pin of the fork's test of Bellman's spellings, kept there until the
+  ontology's design is settled ([the rule](feedback_bellman-conflicts-wait.md)),
   `ontologies/probability-distributions/test_bellman_reads.py`, and of its CI job. The package installs alone, from
   the repository's `packages/bellman`, under Python 3.12 or later.
 - HARK's main at 900744d3 on 2026-12-03, taking its version from git since #1890 [version-from-git]* (7ea1f2e7),

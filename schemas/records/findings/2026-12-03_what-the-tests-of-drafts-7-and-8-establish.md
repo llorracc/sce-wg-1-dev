@@ -30,7 +30,9 @@ d0aef6bb2abd8c2b049a55926fbf2b2b1e25d3cb of 2026-11-18, under Python 3.12. The p
   previous point's value, and not its position, is read from Bellman's reference page and its public stage files.
 
 The last two assertions fail by design when Bellman gains a refusal of unknown names or a spelling for the stationary
-distribution. They are there so that a move of the pin is noticed.
+distribution. They are there so that a move of the pin is noticed. Since the owner's word of 2026-12-03 at
+15:56:50 the pin is not moved before the ontology's design is settled
+([the memory](../memory/feedback_bellman-conflicts-wait.md)), so both keep passing at d0aef6b.
 
 ## The tests of the laws on ℝⁿ
 

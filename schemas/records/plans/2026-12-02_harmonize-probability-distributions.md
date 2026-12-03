@@ -2,7 +2,11 @@
 
 **Status: ACTIVE**, since 2026-12-02. Corrected on 2026-12-03 at 11:17 EST, with the order of work compiled that
 morning folded in, and brought current at the second memorial of that day, 12:28. Corrected at the third, 15:48:
-HARK's tag had been pushed at 11:12:29, so the stage Safekeeping is complete in all four repositories.
+HARK's tag had been pushed at 11:12:29, so the stage Safekeeping is complete in all four repositories. Brought
+current at the fourth, 16:03: by the owner's word of 15:56:50, conflicts between the ontology and the way Bellman
+reads laws now are left until the ontology's design is settled, so the stage Bellman's names holds up nothing here;
+by his word of 16:00:48, a change that would remove something Bellman needs is checked with Bellman's session first
+([the memory](../memory/feedback_bellman-conflicts-wait.md)).
 - **The owner's decisions:**
   - on 2026-12-02, four of the first plan's recommendations at 15:43:15 and all the rest at 15:51:37
     ([the rulings](../rulings/2026-12-02_the-probability-ontology-harmonized.md));
@@ -38,7 +42,9 @@ HARK's tag had been pushed at 11:12:29, so the stage Safekeeping is complete in 
   and 15:45: the tag `0.18.0.dev0` on 7ea1f2e7, pushed at 11:12:29. Its #1913 [changelog-heading] is open and waits
   on his word there.
 - **Next in the buffer-stock repository,** on the owner's word there: its copy retaken at draft 8; its pin on HARK.
-- **Next here:** Bellman's new spellings, once they are in its public repository.
+- **Next here:** nothing that waits on another repository. Bellman's names, and the conflicts between the ontology
+  and the way Bellman reads laws now, are left until the ontology's design is settled. A change that would remove
+  from the ontology a law or an operation Bellman needs is checked with Bellman's session first.
 
 Compiled by the fork's session. The first plan, of 2026-12-02, came from its own side and the sides sent by the
 buffer-stock repository's session, Bellman's session and HARK's session. The order of work of 2026-12-03 was compiled
@@ -80,7 +86,7 @@ As of the second memorial.
 | the core | 0.3.0 on the fork's `main`, not tagged, which the buffer-stock repository pins at 4cb7345 | the working group's repository at 0.2.0 (ef69b77) |
 | the names in parameter files | `LogNormalMeanOne` and five more, in the core and in the buffer-stock repository's parameter files | none |
 | HARK | `main` at 900744d3, taking its version from git since 7ea1f2e7, which the tag `0.18.0.dev0` names since 2026-12-03; the latest release 0.17.2 | the buffer-stock repository's pin at c9f39880 of 2026-11-28 |
-| Bellman | its public repository at d0aef6b of 2026-11-18, its families' names unchanged; the fork's CI tests the ontology's stage-file forms against it | its new names, a draft proposal in Bellman's session |
+| Bellman | its public repository at d0aef6b of 2026-11-18, its families' names unchanged; the fork's CI tests the ontology's stage-file forms against it | its new names, a draft proposal in Bellman's session; left until the ontology's design is settled |
 
 ## The target
 
@@ -88,8 +94,9 @@ As of the second memorial.
   document that cites a draft.
 - **One core:** version 0.3.0, pinned by the buffer-stock repository, whose parameter files write its names.
 - **One commit of HARK that reports its version,** pinned by the buffer-stock repository.
-- **One set of names in Bellman:** in its public repository, recorded by the ontology and tested there against the
-  public package.
+- **Bellman:** left until the ontology's design is settled. Until then the ontology records the spellings that
+  Bellman's public package reads at d0aef6b, the fork's test stays at that pin, and nothing Bellman needs is removed
+  from the ontology without its session's word.
 - **Everything recorded:** each branch committed, pushed and merged, and each repository's records current.
 
 ## The order of work
@@ -127,7 +134,9 @@ Nothing here is decided by being listed: each step needs the owner's word in the
 - The buffer-stock repository then retakes its copy, at the fork's 8048ab0 or later, on the owner's word there. No run of record is needed: the copy enters no parameter file's
   hash and no solve, and its quick tests and its test of HARK's classes cover a retake.
 
-**Bellman's names.** This stage runs by Bellman's own process, in Bellman's session, and holds up none of the stages
+**Bellman's names.** **Left until the ontology's design is settled,** by the owner's word of 2026-12-03 at
+15:56:50: conflicts between the ontology and the way Bellman reads laws now are not fixed before then. The steps
+below are kept as they were planned. This stage runs by Bellman's own process, in Bellman's session, and holds up none of the stages
 above, since drafts 4 to 6 change no stage-file spelling.
 - Bellman decides its families' names and exports them to its public repository.
 - Bellman's session sends the fork's session the exact spellings and the public commit, and tells the buffer-stock
@@ -157,9 +166,10 @@ above, since drafts 4 to 6 change no stage-file spelling.
 | The test of Bellman's spellings against the public package at d0aef6b, and the ontologies' tests in CI | Draft 7 | done on 2026-12-03, #44 [pd-draft-7] |
 | The multivariate normal and lognormal, as draft 8 | Draft 7 | done on 2026-12-03, #45 [pd-multivariate] |
 | A fix, if the buffer-stock repository's rename finds a fault in the core 0.3.0 | The rename | not needed: its report of 2026-12-03 found none |
-| Bellman's new spellings recorded, the old ones deprecated, and the core's Bellman output | Bellman's names | Bellman's public repository; the owner |
+| Bellman's new spellings recorded, the old ones deprecated, and the core's Bellman output | Bellman's names | the ontology's design settled |
+| Each change that would remove or narrow a law or an operation, checked with Bellman's session before it is proposed | every stage | nothing |
 | One pull request to the working group's repository, and the tag `v0.3.0` | Releases | his word that the fork has stabilized |
-| Deleting three merged branches | Releases | done on 2026-12-03; `pin-sync-note` remains, on the owner's word |
+| Deleting the merged branches `kept-start-test`, `python-and-cases`, `core-tests-ci` and `pin-sync-note` | Releases | done on 2026-12-03, the last at 15:52:54 |
 
 **The buffer-stock repository's session.**
 
@@ -195,7 +205,8 @@ HARK has no branch of the shared name: the ontology describes what HARK does, an
 |---|---|---|
 | Its page's line on the ontology's version corrected to draft 6 | Safekeeping | done on 2026-12-03 |
 | The public commit and two facts for the fork's test | Draft 7 | done on 2026-12-03 |
-| Its families' names, with a spelling for the stationary distribution or none | Bellman's names | Bellman's own process |
+| Its families' names, with a spelling for the stationary distribution or none | Bellman's names | the owner there; the fork does not wait on it |
+| What Bellman needs from the ontology, its laws and operations, stated for the check before a removal | outside the stages | the owner's word on whether it is written on the shared branch |
 | Word to the fork's and the buffer-stock repository's sessions at the next export | Bellman's names | the export |
 
 ## Points that cross repositories
@@ -220,11 +231,23 @@ HARK has no branch of the shared name: the ontology describes what HARK does, an
   stage Bellman's names.
 - **A chain's kernel with two arguments.** Bellman's reference page lets the first argument be the one row the
   previous state selects, as a stage file among its package's test inputs writes it. The ontology records the kernel
-  with the state as a third argument, and not this form. Recording it would be a proposal of its own, checked first
-  by the test at the pin.
+  with the state as a third argument, and not this form. **Dropped on 2026-12-03 at 15:56:50,** by the owner's word:
+  a conflict with the way Bellman reads laws now, left until the ontology's design is settled. Checked that day
+  against Bellman's public package at d0aef6b, in its two-node example: it reads the row written out,
+  `DiscreteMarkov((0.9, 0.1), (1, 2))`, and written in the state, `DiscreteMarkov((1 - 0.1*k_d, 0.1*k_d), (1, 2))`;
+  it refuses a named matrix selected at the state, `DiscreteMarkov(Π[k_d], (1, 2))`, unless Π is declared on a
+  product set. The ontology's recorded form `DiscreteMarkov(Π, points)` has the same name and number of arguments,
+  its first the whole matrix.
 - **The test's pin.** The fork's test names four objects of Bellman's package. Bellman's session checks them, and the
   test's two assertions about Bellman's behavior, against each export of the public repository, and says so when it
-  reports the export.
+  reports the export. Since 2026-12-03 at 15:56:50 the pin stays at d0aef6b until the ontology's design is settled,
+  so the fork needs no such check before then.
+- **What Bellman needs from the ontology.** Every family in Bellman's table at d0aef6b (`Bernoulli`, `Categorical`,
+  `DiscreteMarkov`, `LogNormal`, `MarkovChain`, `Mixture`, `N`, `TruncatedLogNormal`, `TruncatedNormal`,
+  `TypeIExtremeValue`, `Uniform`) has at least one form in the ontology at draft 8, checked on 2026-12-03 at 16:01.
+  That covers names, not operations: a product of one law over an index set, the joint law of a tuple subject, and
+  a kernel conditioned on a parent shock or a state are what Bellman's reference page on laws also uses. Which of
+  them Bellman needs is for Bellman's session to say.
 - **The chain of model, solution and simulation,** which has a repository and a session of its own, is outside the
   move: its session reports that it uses neither the core nor a changed spelling.
 

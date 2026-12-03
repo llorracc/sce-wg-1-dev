@@ -60,6 +60,18 @@ checked here, and none approved a step in this repository.
     four repositories are in step.
 - **15:44:32 and 15:44:51, here: memorialize and push, with all the records updated.** The correction on HARK's
   tag recorded.
+- **15:52:27, here: delete the merged branch `pin-sync-note`.** Done at 15:52:54, on the fork and here with its
+  worktree, after checking that every commit of it is in main.
+- **15:56:50, here: conflicts between the ontology and the way Bellman reads laws now are not fixed until the
+  ontology's design is settled.** Said in answer to the explanation of a chain's kernel written with two arguments,
+  its first the one row the previous state selects; that proposal is dropped
+  ([the memory](../memory/feedback_bellman-conflicts-wait.md)).
+- **15:58:25, here: two recommendations taken, on how these records state the decision above and on word of it to
+  Bellman's session; then memorialize and push.** Bellman's session was sent his words at 15:58:55, as information.
+- **16:00:48, here, while this memorial was written: Bellman's session is still checked with, so that no change
+  removes from the ontology an operation Bellman needs.** He asked whether that argues for continuing the work on
+  the shared branch in Bellman's development repository; the question is open. Bellman's session was sent his
+  words at 16:01:52.
 
 **What it supersedes:**
 - **"Draft 6" as the chain forms and the multivariate families,** in the rulings of 2026-12-02 at 15:51:37. Draft 6
@@ -67,19 +79,22 @@ checked here, and none approved a step in this repository.
   multivariate families a draft of their own after it.
 - **The joint plan's order in which Bellman accepts its new spellings before the core's 0.3.0.** The core's 0.3.0
   came first, with its Bellman output unchanged; that output follows Bellman's names when Bellman publishes them.
+- **The stage Bellman's names as one the fork waits on,** in the joint plan, and the deferred items that waited on
+  Bellman publishing its names, by the word of 15:56:50. They wait instead on the ontology's design being settled.
+- **A move of the test's pin at each export of Bellman,** in the design of draft 7. The test stays at d0aef6b.
 
-**What stays open,** as of the third memorial of 2026-12-03:
+**What stays open,** as of the fourth memorial of 2026-12-03:
 - **With the owner here:**
   - the comparator plan's three decisions, and the suggestions on accuracy measures and Krusell–Smith, left by his
     word of 12:05:15 until the four repositories are in step;
-  - deleting the merged branch `pin-sync-note`;
-  - a proposal on a chain's kernel written with two arguments ([deferred](../deferred.md)).
-- **Waiting on another repository:**
-  - Bellman's new spellings, once they are in Bellman's public repository.
+  - whether the shared branch in Bellman's development repository goes on, to state what Bellman needs from the
+    ontology ([deferred](../deferred.md)).
+- **Left until the ontology's design is settled:** Bellman's names, and the conflicts between the ontology and the
+  way Bellman reads laws now.
 - **Settled without a decision:** the buffer-stock repository's rename found no fault in the core 0.3.0, so no fix
   was needed here.
 - **Waiting on his word that the fork has stabilized:** the working group's repository and the tag `v0.3.0`.
 - **In the other sessions,** each on his word there: the buffer-stock repository's pin on HARK, kept at c9f39880
   through its rename, and its retake of the ontology's copy at draft 8; HARK's #1913 [changelog-heading], its fixes
-  and its release; Bellman's names. HARK's tag `0.18.0.dev0`, listed here until the third memorial, had been pushed
+  and its release; Bellman's own names. HARK's tag `0.18.0.dev0`, listed here until the third memorial, had been pushed
   at 11:12:29.

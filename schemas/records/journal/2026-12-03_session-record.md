@@ -175,3 +175,42 @@ Times are EST, from the clock, the transcript, git or GitHub
 - **With the owner in the other sessions:** HARK's #1913, its fixes and its release; the buffer-stock repository's
   retake of its copy at draft 8 and its pin on HARK; Bellman's names.
 - **Waiting on others:** Bellman's names in its public repository, for their spellings.
+
+## After the memorial of 15:48
+
+- **15:52:27, his word here: delete the merged branch.** At 15:52:38 `pin-sync-note` was at 7d47f31 on the fork and
+  here, every commit of it in main, no pull request open on it, its worktree clean. Deleted on the fork at 15:52:50
+  with its worktree, and here at 15:52:54. Git's own check compares a branch with the one checked out, `records`, so
+  the local deletion was forced after the check against main. The fork's branches now are `main`, `records`, the
+  shared branch and ten older branches.
+- **15:53:06, his request here: an explanation of the open item on a chain's kernel written with two arguments.**
+  Bellman's reference page lets the first argument of `DiscreteMarkov` and `MarkovChain` be the one row the previous
+  state selects; a stage file among its package's test inputs writes it so. It has the name and number of arguments
+  of the recorded form `DiscreteMarkov(Π, points)`, whose first argument is the whole matrix. Checked against
+  Bellman's public package at d0aef6b, in its two-node example: the row written out and the row written in the state
+  elaborate and calibrate, and a named matrix selected at the state is refused unless declared on a product set. This
+  session recommended leaving it for the draft that records Bellman's names.
+- **15:56:50, his word here: conflicts between the ontology and the way Bellman reads laws now are not fixed until the
+  ontology's design is settled.** The proposal is dropped ([the rulings](../rulings/2026-12-03_the-rename-first-and-four-repositories-in-step.md),
+  [the memory](../memory/feedback_bellman-conflicts-wait.md)).
+- **15:58:25, his word here: two recommendations taken, then memorialize and push.** The decision is stated in these
+  records as above. Bellman's session was sent his words at 15:58:55, as information, its own work left to his word
+  there.
+- **16:00:48, his word here, while this memorial was written: Bellman's session is still checked with, so that no
+  change removes from the ontology an operation Bellman needs;** and his question whether that argues for continuing
+  the work on the shared branch in Bellman's development repository.
+  - Checked at 16:01: every family in Bellman's table at d0aef6b has at least one form in the ontology at draft 8.
+    That covers names, not operations ([the joint plan](../plans/2026-12-02_harmonize-probability-distributions.md)).
+  - Bellman's session was sent his words at 16:01:52, with that check, as information.
+
+**State at the fourth memorial, 16:03.**
+- **Mains:** the fork's at 82aae8b, unchanged since 12:24. The working group's unchanged at ef69b77.
+- **The order of work:** Safekeeping and The rename complete; Draft 7 done in the fork, the buffer-stock
+  repository's retake of its copy remaining; Bellman's names left until the ontology's design is settled; Releases
+  ahead.
+- **Open here:** no pull request. Nothing uncommitted in any worktree.
+- **With the owner here:** whether the shared branch in Bellman's development repository goes on, to state what
+  Bellman needs from the ontology; the comparator plan's decisions and the suggestions, left until the four
+  repositories are in step.
+- **With the owner in the other sessions:** HARK's #1913 [changelog-heading], its fixes and its release; the
+  buffer-stock repository's retake of its copy at draft 8 and its pin on HARK.
