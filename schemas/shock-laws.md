@@ -11,7 +11,7 @@ The law belongs to the model. How a toolkit takes expectations under it (its qua
 the toolkit's choice.
 
 Each law here is a chart of a subfamily of mean one in the [ontology of probability distributions](../ontologies/probability-distributions/),
-version 0.1.0-draft.3, whose identifier is given with the law. The ontology defines each law as a measure, converts its
+version 0.1.0-draft.6, whose identifier is given with the law. The ontology defines each law as a measure, converts its
 coordinates to its family's canonical chart and to Bellman-SYM's, and decides when two written laws are the same law.
 The checker, the core's program that checks what a validator cannot express, reads every law through a copy of the
 ontology's table and compares the ontology's formulas with its own closed forms.
@@ -25,16 +25,21 @@ ontology's table and compares the ontology's formulas with its own closed forms.
   that fails. It never rescales.
 - **Defaults, and no bound.** A truncation bound left out is three standard deviations of the normal before truncation:
   −3 below, 3 above. No bound on a side is written `null`, as Distributions.jl writes `nothing` and PyMC and NumPyro
-  `None`; `JumplessTruncatedLogNormal`, whose one bound is always finite, has no `null`. A file holds no infinity, which JSON cannot write. The hash is taken over the filled form, with every omitted
+  `None`; `LogNormalTruncatedJumplessMeanOne`, whose one bound is always finite, has no `null`. A file holds no infinity, which JSON cannot write. The hash is taken over the filled form, with every omitted
   bound written in, so a law written with its defaults and the same law written without them are one model; a `null`
   stays `null`.
+- **Names.** A name states the base law, then each modification in the order it is applied, `Truncated` then
+  `Jumpless`, then `MeanOne` where the general family bears the same name elsewhere: a stage file's `LogNormal(μ, σ)`
+  is any lognormal, and `LogNormalMeanOne` is the one with mean one. `Degenerate`, `Discrete` and `Tabulated` name no
+  general family and say no more. The names a file wrote before the core's version 0.3.0 are in
+  [Names before the core's version 0.3.0](#names-before-the-cores-version-030).
 - **Who checks what.** The validator, [`shock-laws.schema.json`](shock-laws.schema.json), checks names, types and ranges.
   The checker checks the rest: orderings, sums, means, and the rules for tables.
 
 In a parameter file a law is a mapping with one key, the law's name, whose value holds its parameters:
 
 ```yaml
-permanent_shock: {TruncatedLogNormal: {sd_log: 0.0548, bot: -3.0, top: 3.0}}
+permanent_shock: {LogNormalTruncatedMeanOne: {sd_log: 0.0548, bot: -3.0, top: 3.0}}
 ```
 
 ## The laws
@@ -48,20 +53,20 @@ permanent_shock: {TruncatedLogNormal: {sd_log: 0.0548, bot: -3.0, top: 3.0}}
 {Degenerate: {}}
 ```
 
-### LogNormal
+### LogNormalMeanOne
 
 ln ψ ~ N(−σ²/2, σ²), with `sd_log` σ > 0. The support is unbounded. Ontology: `PD_0000019`, the lognormal with mean
 one.
 
 ```yaml
-{LogNormal: {sd_log: 0.1}}
+{LogNormalMeanOne: {sd_log: 0.1}}
 ```
 
-### TruncatedLogNormal
+### LogNormalTruncatedMeanOne
 
 ln ψ = μ + sZ, where Z is a standard normal conditioned on `bot` ≤ Z ≤ `top`. The bounds are in standard deviations of
 the normal before truncation, so ±3 means three of them either side. A bound left out is three; `null` is no bound on that
-side, but not on both: a lognormal with no bound on either side is `LogNormal`. The checker requires `bot` < `top`.
+side, but not on both: a lognormal with no bound on either side is `LogNormalMeanOne`. The checker requires `bot` < `top`.
 Ontology: `PD_0000032`, the truncated lognormal with mean one.
 
 `sd_log` is the standard deviation of ln ψ itself, after the truncation. An estimated standard deviation is therefore entered
@@ -82,12 +87,12 @@ The moments have closed forms:
     E[ψ^k] = exp(kμ + k²s²/2) · [Φ(top − ks) − Φ(bot − ks)] / [Φ(top) − Φ(bot)]
 
 ```yaml
-{TruncatedLogNormal: {sd_log: 0.0548, bot: -3.0, top: 3.0}}
-{TruncatedLogNormal: {sd_log: 0.0548}}                        # the same law: each bound three
-{TruncatedLogNormal: {sd_log: 0.0548, top: null}}            # truncated below only, at three
+{LogNormalTruncatedMeanOne: {sd_log: 0.0548, bot: -3.0, top: 3.0}}
+{LogNormalTruncatedMeanOne: {sd_log: 0.0548}}                        # the same law: each bound three
+{LogNormalTruncatedMeanOne: {sd_log: 0.0548, top: null}}            # truncated below only, at three
 ```
 
-### JumplessTruncatedLogNormal
+### LogNormalTruncatedJumplessMeanOne
 
 A lognormal truncated below whose density has no jump at the bound, and which has no bound above. ln ψ = μ + sZ, where Z,
 on z ≥ `bot`, has the standard normal density less its reflection in the bound:
@@ -101,10 +106,10 @@ below the bound, folded over it: the law leaves out 2Φ(bot) of the normal's pro
 value at time one of a Brownian motion from zero conditioned on staying above `bot`.
 
 `bot` is in standard deviations of the normal, below its center: `bot` < 0, finite. Left out, it is −3; it may not be
-`null`, since a lognormal with no bound is `LogNormal`, and the law has no `top`. Ontology: `PD_0000068`, the jumpless
+`null`, since a lognormal with no bound is `LogNormalMeanOne`, and the law has no `top`. Ontology: `PD_0000068`, the jumpless
 truncated lognormal with mean one.
 
-`sd_log` is the standard deviation of ln ψ itself, as in `TruncatedLogNormal`, and the scale s is larger:
+`sd_log` is the standard deviation of ln ψ itself, as in `LogNormalTruncatedMeanOne`, and the scale s is larger:
 
     s = sd_log / √v,   v = Var(Z) = 1 − [2·bot·φ(bot) + 4·bot²·Φ(bot)] / D − E[Z]²,   E[Z] = −2·bot·Φ(bot) / D
 
@@ -113,17 +118,17 @@ At a bound of −3, 1/√v is 1.011253. μ is set so that E[ψ] = 1, and the mom
     E[ψ^k] = exp(kμ + t²/2) · [Φ(t − bot) − exp(2·bot·t) · Φ(t + bot)] / D
 
 ```yaml
-{JumplessTruncatedLogNormal: {sd_log: 0.1, bot: -3.0}}
-{JumplessTruncatedLogNormal: {sd_log: 0.1}}               # the same law: the bound three below
+{LogNormalTruncatedJumplessMeanOne: {sd_log: 0.1, bot: -3.0}}
+{LogNormalTruncatedJumplessMeanOne: {sd_log: 0.1}}               # the same law: the bound three below
 ```
 
-### Uniform
+### UniformMeanOne
 
 ψ ~ U[1 − w, 1 + w] in levels, with `half_width` w and 0 < w < 1. The mean is one by construction, and the lowest
 value stays positive. Ontology: `PD_0000037`, the uniform with mean one.
 
 ```yaml
-{Uniform: {half_width: 0.2}}
+{UniformMeanOne: {half_width: 0.2}}
 ```
 
 ### Discrete
@@ -139,37 +144,38 @@ Ontology: `PD_0000045`, the finite discrete law with mean one.
 {Discrete: {values: [0.8, 1.2], probs: [0.5, 0.5]}}
 ```
 
-### LogNormalMixture
+### LogNormalMixtureMeanOne
 
 ln ψ = c + X, where X is drawn from component j with probability `weight`_j, a normal with mean `mean_log`_j and standard
 deviation `sd_log`_j. One common shift c makes E[ψ] = 1. Ontology: `PD_0000054`, the lognormal mixture with mean one.
 
-- At least two components; one component would be a `LogNormal`.
+- At least two components; one component would be a `LogNormalMeanOne`.
 - Weights positive, summing to one.
 - The stated means are relative: the checker requires Σ weight_j · mean_log_j = 0, since adding the same amount to every
   mean would describe the same law.
 - Components in increasing order of `mean_log`, ties broken by increasing `sd_log`.
 
 ```yaml
-{LogNormalMixture: {components: [
+{LogNormalMixtureMeanOne: {components: [
     {weight: 0.1, mean_log: -0.9, sd_log: 0.30},
     {weight: 0.9, mean_log: 0.1, sd_log: 0.05}]}}
 ```
 
-### TruncatedLogNormalMixture
+### LogNormalTruncatedMixtureMeanOne
 
-As `LogNormalMixture`, but component j is a normal truncated at `bot`_j and `top`_j, in standard deviations of that
-normal before truncation, with mean `mean_log`_j and standard deviation `sd_log`_j after truncation. Its scale is set
-from `sd_log`_j exactly as for `TruncatedLogNormal`, and it is centered so that its mean after truncation is `mean_log`_j.
+As `LogNormalMixtureMeanOne`, but component j is a normal truncated at `bot`_j and `top`_j, in standard deviations of
+that normal before truncation, with mean `mean_log`_j and standard deviation `sd_log`_j after truncation. Its scale is set
+from `sd_log`_j exactly as for `LogNormalTruncatedMeanOne`, and it is centered so that its mean after truncation is
+`mean_log`_j.
 A bound left out is three; `null` is no bound. Ontology: `PD_0000058`, the truncated lognormal mixture with mean one.
 
-- The rules of `LogNormalMixture`, with ties in `mean_log` and `sd_log` broken by increasing `bot`, then `top`.
+- The rules of `LogNormalMixtureMeanOne`, with ties in `mean_log` and `sd_log` broken by increasing `bot`, then `top`.
 - `bot`_j < `top`_j in every component.
-- Some component has a bound: with none, the law is a `LogNormalMixture`. A component with `null` on both sides is a
+- Some component has a bound: with none, the law is a `LogNormalMixtureMeanOne`. A component with `null` on both sides is a
   lognormal among truncated ones.
 
 ```yaml
-{TruncatedLogNormalMixture: {components: [
+{LogNormalTruncatedMixtureMeanOne: {components: [
     {weight: 0.1, mean_log: -0.9, sd_log: 0.30},                    # truncated at three either side
     {weight: 0.9, mean_log: 0.1, sd_log: 0.05, bot: null, top: 2.0}]}}
 ```
@@ -193,7 +199,7 @@ Rules:
 - Q never falls, and the first Q, the lowest value of ψ, is positive. The support is bounded, from the first Q to the
   last.
 - At least one stretch where both u and Q rise. A table of steps alone is a `Discrete` law, and a single rising stretch
-  is a `Uniform` law; both must be written as such.
+  is a `UniformMeanOne` law; both must be written as such.
 - No interior point lies exactly on the line through its neighbors. Such a point adds nothing, and would give the same
   law a second written form. The checker tests this on the parsed numbers, in exact rational arithmetic.
 - The mean, Σ (u₊ − u)(Q + Q₊)/2 over consecutive points, must equal one to within 10⁻¹².
@@ -220,17 +226,43 @@ file writes needs a stage file of its own.
 | law | in Bellman-SYM |
 |---|---|
 | Degenerate | `LogNormal(0, 0)`, a point mass at one |
-| LogNormal | `LogNormal(−σ²/2, σ)` |
-| TruncatedLogNormal | `TruncatedLogNormal(μ, s, l, u)`, with s = sd_log/√v, μ = −ln E[exp(sZ) \| bot ≤ Z ≤ top], l = exp(μ + s·bot) and u = exp(μ + s·top), and 0 and `inf` for no bound; Bellman-SYM lists the family among its [shock distributions](https://bellman.io/Bellman-Sym/reference/laws/#2-the-families) |
-| JumplessTruncatedLogNormal | none: Bellman-SYM has no family for it, and its `Mixture` takes no negative weight |
-| Uniform | `Uniform(1 − w, 1 + w)` |
+| LogNormalMeanOne | `LogNormal(−σ²/2, σ)` |
+| LogNormalTruncatedMeanOne | `TruncatedLogNormal(μ, s, l, u)`, with s = sd_log/√v, μ = −ln E[exp(sZ) \| bot ≤ Z ≤ top], l = exp(μ + s·bot) and u = exp(μ + s·top), and 0 and `inf` for no bound; Bellman-SYM lists the family among its [shock distributions](https://bellman.io/Bellman-Sym/reference/laws/#2-the-families) |
+| LogNormalTruncatedJumplessMeanOne | none: Bellman-SYM has no family for it, and its `Mixture` takes no negative weight |
+| UniformMeanOne | `Uniform(1 − w, 1 + w)` |
 | Discrete | `Mixture((p₁, v₁), …)`, point masses with weights; Bellman-SYM checks no mean |
-| LogNormalMixture | `Mixture((w₁, LogNormal(c + m₁, s₁)), …)`, the common shift folded into each location |
-| TruncatedLogNormalMixture | `Mixture((w₁, TruncatedLogNormal(μ₁, s₁, l₁, u₁)), …)`, each component as for `TruncatedLogNormal` with the common shift folded in, and a component with no bound written `LogNormal` |
+| LogNormalMixtureMeanOne | `Mixture((w₁, LogNormal(c + m₁, s₁)), …)`, the common shift folded into each location |
+| LogNormalTruncatedMixtureMeanOne | `Mixture((w₁, TruncatedLogNormal(μ₁, s₁, l₁, u₁)), …)`, each component as for `LogNormalTruncatedMeanOne` with the common shift folded in, and a component with no bound written as Bellman-SYM's `LogNormal` |
 | Tabulated | none |
 
 Bellman-SYM's `Mixture` has no common shift and its grammar writes no Φ, so the mixtures reach a stage file only as the
 numbers the converter computes. A family for a mixture in logarithms with a common shift may come to Bellman-SYM later.
+
+Bellman-SYM's `LogNormal`, `TruncatedLogNormal` and `Uniform` are its general families, with a location or endpoints
+of their own. That is why this format's names for the laws of mean one say `MeanOne`.
+
+## Names before the core's version 0.3.0
+
+Until the core's version 0.3.0, six laws had other names. The renaming was one step, on the owner's decision of
+2026-12-02. The fields, the defaults and the laws are the same; only the name changed.
+
+| before | from the core's version 0.3.0 |
+|---|---|
+| `LogNormal` | `LogNormalMeanOne` |
+| `TruncatedLogNormal` | `LogNormalTruncatedMeanOne` |
+| `JumplessTruncatedLogNormal` | `LogNormalTruncatedJumplessMeanOne` |
+| `Uniform` | `UniformMeanOne` |
+| `LogNormalMixture` | `LogNormalMixtureMeanOne` |
+| `TruncatedLogNormalMixture` | `LogNormalTruncatedMixtureMeanOne` |
+
+- **No version reads both.** A parameter file's hash covers each law's name, so two accepted spellings would give one
+  model two hashes. The validator and the core from 0.3.0 refuse an earlier name, and the core's message gives the
+  name to write. The core at 0.2.0 reads only the earlier names.
+- **A renamed file is a new file.** Its hash changes though its model does not, so a results file made before does
+  not answer for it; that results file stays valid for the parameter file it names.
+- **The earlier names keep their meaning.** The ontology of probability distributions holds each as a deprecated
+  written form on the chart of the name that replaces it, so a file written before 0.3.0 can still be read for what
+  it states.
 
 ## Reserved for a later version
 
