@@ -7,7 +7,7 @@ compared, a toolkit's laws can be checked against one standard, and the provenan
 The ontology gives definitions, charts and conversion formulas. It provides no routines for sampling or evaluating a
 distribution.
 
-**Status: draft, version 0.1.0-draft.6.** The design below is settled, and [the catalog](#the-catalog) holds every
+**Status: draft, version 0.1.0-draft.7.** The design below is settled, and [the catalog](#the-catalog) holds every
 family the schemas' parameter files and Bellman-SYM's stage files write.
 
 ## The kinds
@@ -43,6 +43,9 @@ the product with its transition kernel. Censoring is the pushforward under a cla
 family is built from it; this release has the affine and the exponential maps, the piecewise-linear map, and the
 thinning by a bound's reflection, a case of conditioning: keep a draw at z with probability 1 − exp(2b(z − b)), which
 is conditioning the product of the law with a uniform on [0, 1] and projecting onto z.
+
+One operator acts on a kernel, not on a measure. The stationary distribution of a kernel from a set to itself is the
+law that the product with the kernel carries to itself. It is defined where that law is unique.
 
 Conditioning commutes with an injective pushforward, since f⁻¹(f(A)) = A. So a lognormal truncated to [l, u] is the
 exponential of a normal truncated to [ln l, ln u], and bounds stated in standard deviations of the normal convert exactly
@@ -104,7 +107,9 @@ Two formats are declared: `parameter-file`, the YAML parameter files of the work
 Bellman-SYM stage files, whose laws are its documentation's [shock distributions](https://bellman.io/Bellman-Sym/reference/laws/). A chart's `written_as` gives each format's spellings of a point of the chart, more than one where
 a format has synonyms. Each spelling is given twice: as a reader sees it (`spelling`), and as a writer builds it, by its
 `head` (a stage file's family call, a parameter file's key) and its `arguments` (positional, or by field), each a formula
-in the chart's coordinates. A keyed form may give `defaults` for fields left out, and `none`: the token for an
+in the chart's coordinates. A form of a kernel's chart may also name the kernel's state, and then writes the kernel at
+that state: in `MarkovChain(Π, points, z_pre)` the third argument is a field of the stage holding the previous point,
+the point in the state's position. A keyed form may give `defaults` for fields left out, and `none`: the token for an
 absent bound with the value it stands for in each field, as the parameter files' `null` is −∞ in `bot` and ∞ in `top`; and a mixture's form may write its fields once per component (`per_component`), each field's formula then a vector
 over the components.
 
@@ -139,6 +144,7 @@ parameter file writes `null` for no bound on a side, as Distributions.jl writes 
 | `probability-distributions.ttl` | the ontology in OWL 2, Turtle syntax (generated) |
 | `probability-distributions.json` | a flat table, one row per measure, operator, property, constraint, family and chart (generated) |
 | `test_ontology.py` | the tests |
+| `test_bellman_reads.py` | a test that Bellman's public package, at a pinned commit, reads every stage-file form the table records |
 | `CHANGELOG.md` | what each version changed |
 | `LICENSE` | Creative Commons Attribution 4.0 International |
 
@@ -151,6 +157,12 @@ uv run --with pyyaml --with jsonschema python generate.py            # write the
 uv run --with pyyaml --with jsonschema python generate.py --check    # exit 1 if either is out of date
 uv run --with pyyaml --with jsonschema --with numpy --with rdflib --with pytest pytest -q
 ```
+
+The test of Bellman's spellings is skipped unless Bellman's package is installed. Its first lines give the command
+that installs the package at the pinned commit of econ-ark/bellman and runs it. A written form says what a format
+reads, so the test checks each stage-file form against Bellman itself: that its name is in Bellman's table of
+families, since Bellman reads an unknown name without a word, and that declarations written from the form elaborate
+and calibrate. Both test files run in the fork's CI on every pull request that touches an ontology.
 
 ## How a row reads
 
@@ -252,7 +264,8 @@ laws an operator makes, not the operator.
 | type I extreme value (Gumbel), with Bellman-SYM's `TypeIExtremeValue(μ, s)` as its canonical chart | in this release |
 | finite discrete law on real points, written by Bellman-SYM as a `Mixture` of numbers, and its subfamily of mean one, written by the parameter files' `Discrete` | in this release |
 | categorical law on labels, Bellman-SYM's `Categorical`, with `Bernoulli(p)` as its chart for two labels | in this release |
-| finite Markov kernel, Bellman-SYM's `DiscreteMarkov` and `MarkovChain`, two spellings of one chart | in this release |
+| finite Markov kernel, Bellman-SYM's `DiscreteMarkov` and `MarkovChain`, two spellings of one chart; since version 0.1.0-draft.7 each also with a third argument, the field holding the previous point, which writes the kernel at that state | in this release |
+| stationary distribution of a kernel, an operator: the law the product with the kernel carries to itself, where it is unique; no format writes it | in version 0.1.0-draft.7 |
 | finite mixture, an operator, Bellman-SYM's `Mixture` | in this release |
 | lognormal mixture, Bellman-SYM's `Mixture` of `LogNormal` components, and its subfamily of mean one, written by the parameter files' `LogNormalMixtureMeanOne` | in this release |
 | truncated lognormal mixture, Bellman-SYM's `Mixture` of `TruncatedLogNormal` components, and its subfamily of mean one, written by the parameter files' `LogNormalTruncatedMixtureMeanOne` | in this release |

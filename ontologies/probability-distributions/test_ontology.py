@@ -510,6 +510,28 @@ def test_a_renamed_head_writes_the_same_form(rows):
     assert len(heads) == len(set(heads))  # a parameter file's head names one chart
 
 
+def test_a_kernel_s_form_may_name_its_state(rows):
+    """A written form of a kernel's chart may name the kernel's state, and then writes the kernel at that state: its
+    third argument is the point in the state's position. A form of a law's chart names its coordinates alone."""
+    kernel = next(r for r in rows.values() if r["kind"] == "family" and r["name"] == "finite-markov-kernel")
+    state = kernel["state"]["name"]
+    chart = rows[kernel["canonical_chart"]]
+    naming = [f for f in chart["written_as"]["bellman-sym"] if any(state in formulas.names(a) for a in f["arguments"])]
+    assert sorted(f["head"] for f in naming) == ["DiscreteMarkov", "MarkovChain"]
+    checked = 0
+    for p in points(chart):
+        for s in states(kernel, p):
+            for f in naming:
+                assert formulas.evaluate(f["arguments"][2], {**p, **s}) == p["points"][s[state] - 1]
+                checked += 1
+    assert checked > 0
+    source, digest = generate.load()
+    normal = next(c for f in source["families"] if f["name"] == "normal" for c in f["charts"] if c["name"] == "mean-variance")
+    normal["written_as"]["bellman-sym"][0]["arguments"] = ["mu", "v", state]
+    with pytest.raises(generate.SourceError, match="are allowed here"):
+        generate.build(source, digest)
+
+
 def test_the_turtle_file_parses():
     rdflib = pytest.importorskip("rdflib")
     graph = rdflib.Graph()

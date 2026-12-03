@@ -10,7 +10,7 @@
 
 ontology:
   title: Probability distributions
-  version: 0.1.0-draft.6
+  version: 0.1.0-draft.7
   # Provisional until a w3id.org namespace is registered; the name is the owner's to choose.
   namespace: https://example.org/provisional/ontologies/probability-distributions/
   prefix: pd
@@ -168,6 +168,16 @@ operators:
       Since c ≥ 1 when m ≤ 1, the infimum stays m, now with mass p, and no probability lies in (m, c·m). It gives a
       shock's worst value positive probability, as the theory of buffer stock saving requires of the permanent shock
       when income in the zero-income event is positive.
+  - id: PD_0000084
+    name: stationary-distribution
+    label: stationary distribution of a kernel
+    arguments: []
+    definition: >-
+      For a Markov kernel κ from a set to itself: the law π that the product with the kernel carries to itself, so
+      that the second marginal of π ⊗ κ is π. For a finite Markov kernel with transition matrix Π it is the
+      probability vector with π·Π = π on the kernel's points: a finite discrete law on the points it gives positive
+      mass, or a point mass where there is one such point. It is defined where that law is unique, which for a finite
+      kernel is where the chain has one recurrent class. No format writes it.
 
 properties:
   - id: PD_0000007
@@ -900,8 +910,8 @@ families:
     stated_set: "{x₁, …, xₙ}, the points"
     definition: >-
       A Markov kernel on finitely many real points: from the point in position i, the next draw is xⱼ with probability
-      Πᵢⱼ. Bellman-SYM writes it with either of two names; given a third argument, the previous state, a declaration is
-      the kernel at that state.
+      Πᵢⱼ. Bellman-SYM writes it with either of two names. Given a third argument, a field of the stage that holds the
+      previous point, a declaration is the kernel at that point: the row of Π for the point's position.
     measure: κ(i, ·) = Σⱼ Πᵢⱼ δ(xⱼ)
     state: {name: i, symbol: i, meaning: the position of the current point, range: count(points)}
     canonical_chart: transitions-points
@@ -924,6 +934,8 @@ families:
           bellman-sym:
             - {spelling: "DiscreteMarkov(Π, points)", head: DiscreteMarkov, arguments: [Pi, points]}
             - {spelling: "MarkovChain(Π, points)", head: MarkovChain, arguments: [Pi, points]}
+            - {spelling: "DiscreteMarkov(Π, points, z_pre)", head: DiscreteMarkov, arguments: [Pi, points, "points[i]"]}
+            - {spelling: "MarkovChain(Π, points, z_pre)", head: MarkovChain, arguments: [Pi, points, "points[i]"]}
     properties:
       mean: sum(row(Pi, i)*points)
       moments: {orders: nonnegative-integers, formula: "sum(row(Pi, i)*points**k)"}

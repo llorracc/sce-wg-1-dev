@@ -357,10 +357,11 @@ def build(source: dict, digest: str) -> dict:
                 for fmt, forms in chart["written_as"].items():
                     if fmt not in formats:
                         raise SourceError(f"{cwhere}: the format {fmt!r} is not declared")
+                    in_a_form = set(own) | ({root["state"]["name"]} if "state" in root else set())
                     for form in forms:
                         args = form.get("arguments", [])
                         for a in (args.values() if isinstance(args, dict) else args):
-                            _check_formula(a, set(own), f"{cwhere}, {fmt} argument")
+                            _check_formula(a, in_a_form, f"{cwhere}, {fmt} argument")
                         for k, v in form.get("defaults", {}).items():
                             if not isinstance(args, dict) or k not in args:
                                 raise SourceError(f"{cwhere}: a default for {k!r}, which is not a field of {fmt}")
