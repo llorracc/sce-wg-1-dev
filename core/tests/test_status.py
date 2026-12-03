@@ -120,7 +120,9 @@ def test_a_record_of_an_earlier_draft_is_checked_against_that_draft(registered):
     draft would take it."""
     name_runs(registered, of_record(registered))
     seventh = "https://github.com/econ-ark/sce-wg-1/schemas/runs.registry/0.1.0-draft.7.json"
-    rewrite(registered, registered["run"], lambda r: r.update({"$schema": seventh}))
+    # a record of draft 7 has none of what later drafts added, among them the interpreter
+    rewrite(registered, registered["run"], lambda r: (r.update({"$schema": seventh}),
+                                                       r["extensions"]["sce-wg-1"].pop("interpreter", None)))
     found = status.read(registered["root"])
     assert found["data"]["cells"][0]["schema"] | {"errors": []} == {"valid": 2, "invalid": 0, "unchecked": 0,
                                                                      "drafts": ["0.1.0-draft.7"], "errors": []}
@@ -198,3 +200,17 @@ def test_drafts_are_listed_in_the_order_of_their_numbers():
     base = "https://github.com/econ-ark/sce-wg-1/schemas/runs.registry/"
     named = [{"$schema": f"{base}0.1.0-draft.{n}.json"} for n in (10, 9, 2)] + [{}]
     assert status.checked(named)["drafts"] == ["0.1.0-draft.2", "0.1.0-draft.9", "0.1.0-draft.10", "none named"]
+
+
+def test_status_names_the_python_that_ran_and_notes_one_the_environment_does_not_state(registered):
+    name_runs(registered, of_record(registered))
+    (cell,) = status.read(registered["root"])["data"]["cells"]
+    assert len(cell["interpreters"]) == 1 and cell["notes"] == []  # the core's own Python: nothing stated, no note
+    stated = {"implementation": "CPython", "version": "3.13.11", "stated": "3.12"}
+    rewrite(registered, registered["run"], lambda r: r["extensions"]["sce-wg-1"].update(interpreter=stated))
+    (cell,) = status.read(registered["root"])["data"]["cells"]
+    assert cell["interpreters"] == ["CPython 3.13.11"] and cell["schema"]["invalid"] == 0
+    assert cell["notes"] == ["its environment states Python 3.12; it ran under CPython 3.13.11"]
+    rewrite(registered, registered["run"], lambda r: r["extensions"]["sce-wg-1"]["interpreter"].update(stated=None))
+    (cell,) = status.read(registered["root"])["data"]["cells"]
+    assert cell["notes"] == ["its environment states no Python version; it ran under CPython 3.13.11"]

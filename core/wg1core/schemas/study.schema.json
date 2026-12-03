@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/econ-ark/sce-wg-1/schemas/study.schema.json",
   "title": "A study of an experiment",
-  "description": "Draft, 2026-11-28 (core/README.md, the commands plan, solve and find). A study names one experiment, the toolkits that run it, the settings of each toolkit at each level the experiment declares, the settings every toolkit's case holds at a level, and the level in force: the level whose settings a toolkit uses for every member. It compiles to a list of cases, one for each toolkit and member at the toolkit's level in force. A toolkit's settings and the shared settings are the toolkit's own names and values, which the core does not read; a case's digest covers them.",
+  "description": "Draft, 2026-11-28 (core/README.md, the commands plan, solve and find). A study names one experiment, the toolkits that run it, the settings of each toolkit at each level the experiment declares, the settings every toolkit's case holds at a level, and the level in force: the level whose settings a toolkit uses for every member. It compiles to a list of cases, one for each toolkit and member at the toolkit's level in force. A toolkit's settings and the shared settings are the toolkit's own names and values, which the core does not read; a case's digest covers them. They may hold true and false, written so; a bare yes, no, on or off is refused (2026-11-29). Each toolkit names its program (2026-11-29).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -83,10 +83,11 @@
       "type": "object"
     },
     "Toolkit": {
-      "description": "One toolkit of the study: its level in force where it is not the study's, the program it runs for a case where that is not the registry file's adapter, the further files its runs depend on, and its settings at each level.",
+      "description": "One toolkit of the study: its level in force where it is not the study's, the program it runs for a case, the further files its runs depend on, and its settings at each level.",
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "program",
         "levels"
       ],
       "properties": {
@@ -95,7 +96,7 @@
           "$ref": "#/$defs/Level"
         },
         "program": {
-          "description": "The program the toolkit runs for a case, relative to the registry file's folder, as an adapter is; the registry file's adapter when the study names none.",
+          "description": "The program the toolkit runs for a case, relative to the registry file's folder, as an adapter is. Required since 2026-11-29, so that a toolkit whose program does not take the case form of the command is caught before anything runs, not at solve: a registry file's adapter that takes it is named here by its path.",
           "$ref": "#/$defs/RelativePath"
         },
         "code": {

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import platform
 import subprocess
 import sys
 import textwrap
@@ -524,3 +525,41 @@ def test_a_command_without_the_adapter_as_a_word_is_refused(model, stated):
     model["registry"].write_text(yaml.safe_dump(registry))
     with pytest.raises(SystemExit, match="command is a list of words"):
         runner.Model(model["registry"])
+
+
+def test_each_step_records_the_python_it_ran_under(model):
+    """The stand-in toolkit states no environment, so its steps run in the core's own Python, which the record names
+    without a `stated` version."""
+    assert run(model, "--levels", "low") == 0
+    found = record(model, "m1")["extensions"]["sce-wg-1"]["interpreter"]
+    assert found == {"implementation": platform.python_implementation(), "version": platform.python_version()}
+
+
+def test_the_python_a_command_runs_is_asked_of_it_and_compared_with_the_stated_version():
+    ran = runner.interpreter([sys.executable, "-I"], "3.0", True)  # asked of a process, as an environment's would be
+    assert ran == {"implementation": platform.python_implementation(), "version": platform.python_version(),
+                   "stated": "3.0"}
+    assert runner.stated_version_differs(ran)
+    assert runner.interpreter([sys.executable, "-c", "raise SystemExit(3)", "--"], None, True) is None
+    found = {"implementation": "CPython", "version": "3.12.3"}
+    for stated, differs in (("3.12", False), ("3.12.3", False), ("cpython@3.12", False), ("pypy", False),
+                            ("3.13", True), ("3.12.4", True), ("3", False)):
+        assert runner.stated_version_differs({**found, "stated": stated}) is differs, stated
+    assert runner.interpreter_note("hark", "env", {**found, "stated": "3.12"}) is None
+    assert runner.interpreter_note("hark", "env", {**found, "stated": "3.13"}) == (
+        "note: hark: env states Python 3.13; its steps run under CPython 3.12.3")
+    assert runner.interpreter_note("hark", "env", {**found, "stated": None}) == (
+        "note: hark: env states no Python version (.python-version); its steps run under CPython 3.12.3")
+    assert runner.interpreter_note("stub", None, found) is None  # the core's own Python: nothing stated, nothing noted
+
+
+def test_a_parameter_file_refuses_booleans_and_a_study_admits_true_and_false_alone():
+    with pytest.raises(canonical.StrictYAMLError, match="a boolean"):
+        canonical.load_strict("cubic: true\n")
+    assert canonical.load_strict("cubic: true\nexact: False\n", booleans=True) == {"cubic": True, "exact": False}
+    assert canonical.load_strict("answer: 'yes'\n", booleans=True) == {"answer": "yes"}
+    for bare in ("yes", "No", "ON", "off"):
+        with pytest.raises(canonical.StrictYAMLError, match=f"a bare {bare}"):
+            canonical.load_strict(f"cubic: {bare}\n", booleans=True)
+    assert canonical.canonical_json({"cubic": True, "n": 1}) == '{"cubic":true,"n":1.0}'
+    assert canonical.model_hash({"cubic": True}) != canonical.model_hash({"cubic": 1})

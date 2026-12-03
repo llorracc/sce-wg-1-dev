@@ -25,10 +25,11 @@ A cell is an experiment, a toolkit and, where the records carry one, a mode of s
 every cell: every toolkit of the registry file on every experiment the repository holds, and every cell the records
 or the file name besides. A row with a run of record says what that run's records say: the repository's commit, the
 toolkit's version, whether it ran in a container, the members and levels it covers, which draft of the registry
-schema the records name and whether they are valid under it, the verification's verdicts, and the largest distance
-from the reference at each level with the reference's error beside it. It notes a run from a tree with uncommitted
-changes, a job that did not end cleanly, an experiment whose hash is no longer the run's, and a newer run of the same
-cell in the registry. A row without one says so, and names the newest run the registry holds for the cell.
+schema the records name and whether they are valid under it, the verification's verdicts, the Python the steps ran
+under where the records name it, and the largest distance from the reference at each level with the reference's error
+beside it. It notes a run from a tree with uncommitted changes, a job that did not end cleanly, an environment that
+states no Python version or states one that did not run, an experiment whose hash is no longer the run's, and a newer
+run of the same cell in the registry. A row without one says so, and names the newest run the registry holds for the cell.
 
 A record is checked against the draft of the schema it names: this core's own, or an earlier one the core holds. A
 record that names a draft the core does not hold is reported as unchecked, never as invalid. An experiment's hash is
@@ -52,7 +53,7 @@ from pathlib import Path
 import yaml
 
 from . import canonical, records
-from .runner import REGISTRY_FILES, Model
+from .runner import REGISTRY_FILES, Model, stated_version_differs
 
 KIND = "canonical-model"
 OF_RECORD = "runs-of-record.yaml"
@@ -242,8 +243,28 @@ def describe(cell_records: list[dict], build: dict | None, experiment: dict | No
         "comparison": {"statuses": dict(comparison), "reasons": reasons,
                        "largest_distance_by_level": {lv: largest[lv] for lv in in_order(largest, order)}},
         "experiment_sha256": sorted({f["experiment"]["sha256"] for f in fields}),
+        "interpreters": sorted({f"{f['interpreter']['implementation']} {f['interpreter']['version']}"
+                                for f in fields if f.get("interpreter")}),
+        "interpreter_notes": interpreter_notes(fields),
     }
     return out
+
+
+def interpreter_notes(fields: list[dict]) -> list[str]:
+    """Notes on the Python a run's steps ran under, from the records that name it: an environment that stated no
+    version, and a stated version that is not the one that ran. A record that names no interpreter, as every record
+    made before 2026-11-29 does, gives no note."""
+    out = set()
+    for f in fields:
+        found = f.get("interpreter")
+        if not found or "stated" not in found:
+            continue
+        ran = f"{found['implementation']} {found['version']}"
+        if found["stated"] is None:
+            out.add(f"its environment states no Python version; it ran under {ran}")
+        elif stated_version_differs(found):
+            out.add(f"its environment states Python {found['stated']}; it ran under {ran}")
+    return sorted(out)
 
 
 def read_cell(cell: tuple, named: dict | None, runs: dict, exps: dict, toolkits: list[str], problems: list[str]) -> dict:
@@ -289,6 +310,7 @@ def read_cell(cell: tuple, named: dict | None, runs: dict, exps: dict, toolkits:
         out["notes"].append("its records name more than one commit")
     if out["jobs_not_ended_cleanly"]:
         out["notes"].append(f"{out['jobs_not_ended_cleanly']} of its jobs did not end cleanly")
+    out["notes"] += out["interpreter_notes"]
     if experiment in exps:
         out["experiment_changed"] = out["experiment_sha256"] != [exps[experiment]["sha256"]]
         if out["experiment_changed"]:
