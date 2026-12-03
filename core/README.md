@@ -22,6 +22,12 @@ installation's own metadata, since the version alone does not identify a develop
 Python 3.11 or later, so that it can be installed in every adapter's environment, whose adapters read the model
 through it.
 
+When the pin moves, every environment that installs the package is synchronized again before anything runs in it.
+`uv run` does that itself. A program that starts an environment's Python by its path does not: it runs the version
+that environment last installed. So after moving the pin, run `uv sync --frozen` in each such environment. A model
+repository met this at its move to 0.3.0: one environment still held 0.2.0, and refused every law's new name until it
+was synchronized.
+
 ## Versions
 
 - **0.3.0**, 2026-12-02: the laws of mean one named in one order, the base law, then each modification, then
