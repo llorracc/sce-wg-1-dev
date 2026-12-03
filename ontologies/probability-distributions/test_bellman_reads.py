@@ -11,8 +11,9 @@ package, econ-ark/bellman, at the commit PIN. For each form:
 - declarations built from the form, at sample points of its chart, elaborate and calibrate in the package's own
   two-node example stage.
 
-The table is checked because Bellman elaborates and calibrates a declaration whose family it does not know without a
-word, and refuses it only when the forward measures are built. So a spelling that Bellman does not have would pass the
+The table is checked because Bellman elaborates a declaration whose family it does not know without a word (at the
+commit PIN it calibrates it too; later versions mark its definition unresolved), and refuses it only when the forward
+measures are built. So a spelling that Bellman does not have would pass the
 second check alone.
 
 The tests are skipped where the package is not installed, unless REQUIRE_BELLMAN is set, as it is in the fork's CI:
@@ -174,10 +175,11 @@ def test_every_form_elaborates_and_calibrates(rows):
 
 
 def test_the_check_of_the_table_is_needed():
-    """A family Bellman does not know elaborates and calibrates all the same, so the table is what tells them apart.
-    When this fails, Bellman has begun to refuse or to warn, and the note above can go."""
+    """A family Bellman does not know elaborates without a refusal all the same: at the commit PIN it also calibrates,
+    and later versions of the package mark its definition unresolved. So the table is what tells them apart. When
+    this fails, Bellman has begun to refuse or to warn, and the note above can go."""
     assert "LogNormel" not in FAMILY_ARGUMENTS
-    assert outcome("LogNormel(0, 1)") == "elaborates and calibrates"
+    assert outcome("LogNormel(0, 1)") in ("elaborates and calibrates", "elaborates, its definition unresolved")
 
 
 def test_the_stationary_distribution_has_no_spelling_to_record(rows):

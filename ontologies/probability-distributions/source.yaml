@@ -10,7 +10,7 @@
 
 ontology:
   title: Probability distributions
-  version: 0.1.0-draft.8
+  version: 0.1.0-draft.9
   # Provisional until a w3id.org namespace is registered; the name is the owner's to choose.
   namespace: https://example.org/provisional/ontologies/probability-distributions/
   prefix: pd
@@ -18,6 +18,10 @@ ontology:
   formats:
     parameter-file: A parameter file of the working group's schemas, in YAML.
     bellman-sym: A Bellman-SYM stage file.
+    ontology: >-
+      The ontology's own spellings: a base distribution by the name most of the packages surveyed give it, and a
+      variant as the ontology's operations applied to a base distribution, as packages write one. A format that takes
+      its spellings from the ontology writes these.
   prefixes:
     probonto: http://www.probonto.org/ontology#
     wd: http://www.wikidata.org/entity/
@@ -124,7 +128,19 @@ operators:
       - {name: lower, meaning: the lower bound l; -inf for none}
       - {name: upper, meaning: the upper bound u; inf for none}
     set: lower <= z <= upper
-    definition: Conditioning on the interval [l, u], which must have positive measure.
+    written_as:
+      ontology:
+        - {spelling: "Truncated(D, l, u)", head: Truncated, arguments: [lower, upper]}
+        - spelling: "Truncated(D, bot=bot, top=top)"
+          head: Truncated
+          arguments: {bot: lower, top: upper}
+          defaults: {bot: "-inf", top: inf}
+    definition: >-
+      Conditioning on the interval [l, u], which must have positive measure. Written Truncated(D, l, u), the word most
+      packages that truncate by an operation use, the bounds in the draw's units (practice.md, truncation). Written
+      Truncated(D, bot=…, top=…), for D a normal or a lognormal, the interval is on the standard normal that D is built
+      from, before its affine map: the bounds in standard deviations, as HARK and the parameter files state them; a
+      bound left out is none.
   - id: PD_0000059
     name: piecewise-linear-pushforward
     label: piecewise-linear map
@@ -169,6 +185,12 @@ operators:
       onto z. Applied to the standard normal truncated to [b, ∞), it gives the density (φ(z) − φ(2b − z))/(Φ(−b) − Φ(b)),
       the standard normal less its reflection in b: the law at time one of a Brownian motion from zero conditioned on
       staying above b, since 1 − exp(2b(z − b)) is the probability that a Brownian bridge from zero to z stays above b.
+      Written Jumpless(D), HARK's word, for D a normal or a lognormal truncated below its center and not above,
+      Truncated(…, bot=bot) with bot < 0: the bound b is D's, bot. No package has the operation (practice.md, the
+      jumpless truncated lognormal).
+    written_as:
+      ontology:
+        - {spelling: "Jumpless(D)", head: Jumpless, arguments: []}
 
   - id: PD_0000041
     name: finite-mixture
@@ -183,9 +205,13 @@ operators:
     written_as:
       bellman-sym:
         - {spelling: "Mixture((w₁, J₁), …, (wₙ, Jₙ))", head: Mixture}
+      ontology:
+        - {spelling: "Mixture(w, C)", head: Mixture, arguments: [weights]}
     definition: >-
       Σⱼ wⱼ μⱼ: draw a label j with probability wⱼ, then a value from μⱼ. It is the product of the categorical law on the
-      labels with the kernel sending j to μⱼ, projected onto the value.
+      labels with the kernel sending j to μⱼ, projected onto the value. In a composition, Mixture(w, C) mixes the
+      components C, which name j, for j from 1 to the count of w: the weights first, as most packages take them
+      (practice.md, mixtures).
   - id: PD_0000073
     name: infimum-atom
     label: a point mass at the infimum, the rest scaled
@@ -210,6 +236,21 @@ operators:
       probability vector with π·Π = π on the kernel's points: a finite discrete law on the points it gives positive
       mass, or a point mass where there is one such point. It is defined where that law is unique, which for a finite
       kernel is where the chain has one recurrent class. No format writes it.
+
+  - id: PD_0000085
+    name: mean-one-scaling
+    label: scaling to mean one
+    case_of: pushforward
+    arguments: []
+    written_as:
+      ontology:
+        - {spelling: "MeanOne(D)", head: MeanOne, arguments: []}
+    definition: >-
+      The pushforward under x ↦ x/E[X], X a draw of the measure it applies to, which must lie in (0, ∞) and have a
+      finite mean: the member with mean one of that measure's scale family. Written MeanOne(D), HARK's word; no package
+      has the operation. Every draw is divided by the mean, a bound in the draw's units with it, so a lognormal's
+      location cancels under it only where its bounds are none or are given in standard deviations,
+      Truncated(…, bot=…, top=…). The ontology's families with mean one are its images.
 
 properties:
   - id: PD_0000007
@@ -276,6 +317,9 @@ families:
         coordinates:
           - {name: mu, symbol: μ, meaning: the mean, domain: real, as_expectation: E(X)}
           - {name: sigma, symbol: σ, meaning: the standard deviation, domain: positive, as_expectation: sqrt(E(X**2) - E(X)**2)}
+        written_as:
+          ontology:
+            - {spelling: "Normal(μ, σ)", head: Normal, arguments: [mu, sigma]}
         cross_references:
           - {predicate: skos:exactMatch, target: probonto:PROB_k0000239, note: "Normal1 (mean, stdev)"}
       - id: PD_0000015
@@ -326,6 +370,8 @@ families:
           - {name: mu, symbol: μ, meaning: the mean of ln X, domain: real, as_expectation: E(log(X))}
           - {name: sigma, symbol: σ, meaning: the standard deviation of ln X, domain: positive, as_expectation: sqrt(E(log(X)**2) - E(log(X))**2)}
         written_as:
+          ontology:
+            - {spelling: "LogNormal(μ, σ)", head: LogNormal, arguments: [mu, sigma]}
           bellman-sym:
             - {spelling: "LogNormal(μ, σ)", head: LogNormal, arguments: [mu, sigma]}
         cross_references:
@@ -341,6 +387,7 @@ families:
   - id: PD_0000018
     name: mean-one-lognormal
     label: lognormal with mean one
+    composition: "MeanOne(LogNormal(mu, sigma))"
     subfamily_of: lognormal
     constraints: [mean-one]
     definition: The lognormal laws whose mean is one.
@@ -434,6 +481,7 @@ families:
   - id: PD_0000027
     name: truncated-normal
     label: truncated normal
+    composition: "Truncated(Normal(mu, sigma), l, u)"
     stated_set: "[l, u] ∩ ℝ"
     definition: The law of μ + σZ given l ≤ μ + σZ ≤ u, Z standard normal.
     measure: TruncatedNormal(μ, σ, l, u) = (aff(μ, σ)∗ N(0, 1))|[l, u]
@@ -480,6 +528,7 @@ families:
   - id: PD_0000029
     name: truncated-lognormal
     label: truncated lognormal
+    composition: "Truncated(LogNormal(mu, sigma), l, u)"
     stated_set: "[l, u] ∩ (0, ∞)"
     definition: >-
       The law of exp(μ + σZ) given l ≤ exp(μ + σZ) ≤ u, Z standard normal: the exponential of a normal truncated to
@@ -544,6 +593,7 @@ families:
   - id: PD_0000031
     name: mean-one-truncated-lognormal
     label: truncated lognormal with mean one
+    composition: "MeanOne(Truncated(LogNormal(mu, sigma), bot=a, top=b))"
     subfamily_of: truncated-lognormal
     constraints: [mean-one]
     definition: >-
@@ -623,6 +673,7 @@ families:
   - id: PD_0000065
     name: jumpless-truncated-lognormal
     label: jumpless truncated lognormal
+    composition: "Jumpless(Truncated(LogNormal(mu, sigma), bot=bot))"
     stated_set: "[exp(μ + σ·bot), ∞)"
     definition: >-
       The law of exp(μ + σZ), where Z, on z ≥ bot < 0, has the standard normal density less its reflection in bot: a
@@ -676,6 +727,7 @@ families:
   - id: PD_0000067
     name: mean-one-jumpless-truncated-lognormal
     label: jumpless truncated lognormal with mean one
+    composition: "MeanOne(Jumpless(Truncated(LogNormal(mu, sigma), bot=bot)))"
     subfamily_of: jumpless-truncated-lognormal
     constraints: [mean-one]
     definition: >-
@@ -758,6 +810,8 @@ families:
           - {name: b, symbol: b, meaning: the upper endpoint, domain: real}
         domain_conditions: ["a < b"]
         written_as:
+          ontology:
+            - {spelling: "Uniform(a, b)", head: Uniform, arguments: [a, b]}
           bellman-sym:
             - {spelling: "Uniform(a, b)", head: Uniform, arguments: [a, b]}
         cross_references:
@@ -770,6 +824,7 @@ families:
   - id: PD_0000036
     name: mean-one-uniform
     label: uniform with mean one
+    composition: "MeanOne(Uniform(a, b))"
     subfamily_of: uniform
     constraints: [mean-one]
     definition: >-
@@ -981,6 +1036,7 @@ families:
   - id: PD_0000051
     name: lognormal-mixture
     label: lognormal mixture
+    composition: "Mixture(weights, LogNormal(mu[j], sigma[j]))"
     stated_set: (0, ∞)
     definition: >-
       A finite mixture of lognormal laws, at least two. Its components are compared as a set: the same components in
@@ -1018,6 +1074,7 @@ families:
   - id: PD_0000053
     name: mean-one-lognormal-mixture
     label: lognormal mixture with mean one
+    composition: "MeanOne(Mixture(weights, LogNormal(mu[j], sigma[j])))"
     subfamily_of: lognormal-mixture
     constraints: [mean-one]
     definition: >-
@@ -1066,6 +1123,7 @@ families:
   - id: PD_0000055
     name: truncated-lognormal-mixture
     label: truncated lognormal mixture
+    composition: "Mixture(weights, Truncated(LogNormal(mu[j], sigma[j]), l[j], u[j]))"
     stated_set: (0, ∞)
     definition: >-
       A finite mixture of truncated lognormal laws, at least two. Its components are compared as a set; a component
@@ -1117,6 +1175,7 @@ families:
   - id: PD_0000057
     name: mean-one-truncated-lognormal-mixture
     label: truncated lognormal mixture with mean one
+    composition: "MeanOne(Mixture(weights, Truncated(LogNormal(mu[j], sigma[j]), bot=a[j], top=b[j])))"
     subfamily_of: truncated-lognormal-mixture
     constraints: [mean-one]
     definition: >-

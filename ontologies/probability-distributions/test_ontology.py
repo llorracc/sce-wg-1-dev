@@ -12,10 +12,14 @@ precision that tolerance asks for, though the formulas remain right.
 
 A family on ℝⁿ is integrated by the tensor product of a rule on the line, at its sample points of dimension two: its
 mean and covariance, its coordinates' meanings, and its marginals against the families on the line that they name.
+
+A family's composition, the ontology's spellings nested, is integrated by carrying each call through the rule of the
+operator it spells, and compared with the family's own measure at every sample point.
 """
 
 from __future__ import annotations
 
+import ast
 import itertools
 import math
 
@@ -272,6 +276,131 @@ def _construct(rows: dict, built: dict, env: dict) -> tuple[np.ndarray, np.ndarr
 
 def root_families(rows):
     return [r for r in rows.values() if r["kind"] == "family" and "subfamily_of" not in r]
+
+
+def spellings(rows: dict) -> dict:
+    """The ontology's spellings: each head, and the family or operator it writes."""
+    out = {}
+    for r in rows.values():
+        for form in r.get("written_as", {}).get("ontology", []):
+            out[form["head"]] = rows[r["family"]] if r["kind"] == "chart" else r
+    return out
+
+
+def _pending(rows: dict, family: dict, args: list) -> dict:
+    """A base family's call, not yet integrated: its base measure, the increasing maps of its construction, and the
+    base's conditioning interval and thinnings, which the operators around the call change."""
+    canonical = rows[family["canonical_chart"]]
+    env = family_env(family, dict(zip((c["name"] for c in canonical["coordinates"]), args)))
+    built = family["built_from"]
+    forward, inverse = [], []
+    for step in built["operators"]:
+        op = rows[step["operator"]]["name"]
+        a = {k: formulas.evaluate(f, env) for k, f in step["arguments"].items()}
+        if op == "affine-pushforward":
+            assert a["scale"] > 0
+            forward.append(lambda z, a=a["location"], b=a["scale"]: a + b * z)
+            inverse.append(lambda y, a=a["location"], b=a["scale"]: (y - a) / b)
+        elif op == "exponential-pushforward":
+            forward.append(np.exp)
+            inverse.append(lambda y: formulas.FUNCTIONS["log"](y))
+        else:
+            raise AssertionError(f"a base family's call is built by increasing maps, not by {op}")
+    standard = rows[built["base"]]["name"] == "standard-normal"  # bounds in standard deviations are on this base
+    return {"base": rows[built["base"]], "forward": forward, "inverse": inverse, "lower": -INF, "upper": INF,
+            "thinning": [], "standard": standard}
+
+
+def _integrate(d) -> tuple[np.ndarray, np.ndarray]:
+    if isinstance(d, tuple):
+        return d
+    z, w = base_rule(d["base"], d["lower"], d["upper"])
+    for keep in d["thinning"]:
+        w = w * keep(z)
+        mass = float(w.sum())
+        if mass < MIN_MASS:
+            raise Degenerate
+        w = w / mass
+    for f in d["forward"]:
+        z = f(z)
+    return z, w
+
+
+# How a factor c scales the draw of a base family's call, through its arguments.
+SCALED = {"LogNormal": lambda a, c: [a[0] + math.log(c), a[1]], "Uniform": lambda a, c: [c * a[0], c * a[1]]}
+
+
+def compose(rows: dict, text: str, env: dict, factor: float | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """Nodes and weights for a composition at a point: each call carried through the rule of what it spells. With a
+    factor, every base family's draw is first multiplied by it."""
+    heads = spellings(rows)
+
+    def is_distribution(node):
+        return isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in heads
+
+    def value(node, env):
+        return formulas.evaluate(ast.unparse(node), env)
+
+    def ev(node, env):
+        row = heads[node.func.id]
+        operands = [a for a in node.args if is_distribution(a)]
+        numbers = [value(a, env) for a in node.args if not is_distribution(a)]
+        named = {k.arg: value(k.value, env) for k in node.keywords}
+        if row["kind"] == "family":
+            return _pending(rows, row, numbers if factor is None else SCALED[node.func.id](numbers, factor))
+        if row["name"] == "finite-mixture":
+            weights = np.atleast_1d(numbers[0])
+            parts = [_integrate(ev(operands[0], {**env, "j": j})) for j in range(1, len(weights) + 1)]
+            return (np.concatenate([x for x, _ in parts]),
+                    np.concatenate([wj * w for wj, (_, w) in zip(weights, parts)]))
+        inner = ev(operands[0], env)
+        if row["name"] == "mean-one-scaling":
+            x, w = _integrate(inner)
+            assert np.all(x > 0), "MeanOne applies to a distribution on (0, ∞)"
+            return x / float(w @ x), w
+        assert isinstance(inner, dict), f"{node.func.id} applies to a distribution before any MeanOne or Mixture"
+        if row["name"] == "interval-conditioning":
+            if named:
+                assert inner["standard"] and not inner["thinning"], "bounds in standard deviations are a normal's"
+                lo, hi = named.get("bot", -INF), named.get("top", INF)
+            else:
+                lo, hi = numbers
+                for g in reversed(inner["inverse"]):
+                    lo, hi = g(lo), g(hi)
+            return {**inner, "lower": max(inner["lower"], lo), "upper": min(inner["upper"], hi)}
+        if row["name"] == "reflection-thinning":
+            bound = inner["lower"]
+            assert inner["standard"] and inner["upper"] == INF and -INF < bound < 0, \
+                "Jumpless applies to a normal or a lognormal truncated below its center and not above"
+            keep = lambda z, b=bound: np.asarray(formulas.evaluate(row["weight"], {"bound": b, "z": z}), dtype=float)
+            return {**inner, "thinning": inner["thinning"] + [keep]}
+        raise AssertionError(f"no rule for the operator {row['name']}")
+
+    return _integrate(ev(ast.parse(text, mode="eval").body, env))
+
+
+def expectations(x: np.ndarray, w: np.ndarray) -> list[float]:
+    """Expectations that tell two distributions on the line apart: bounded ones, the first two moments, and the mean
+    of the logarithm where the draw is positive."""
+    out = [float(w @ np.arctan(x)), float(w @ np.exp(-np.abs(x))), float(w @ x), float(w @ x**2)]
+    if np.all(x > 0):
+        out.append(float(w @ np.log(x)))
+    return out
+
+
+def compositions(rows):
+    return [r for r in rows.values() if r["kind"] == "family" and "composition" in r]
+
+
+def family_points(rows: dict, fam: dict):
+    """Points of the root's canonical chart in the family: its sample points, carried there from each of its charts."""
+    top = root(rows, fam)
+    if fam is top:
+        yield from points(rows[top["canonical_chart"]])
+        return
+    for chart in charts_of(rows, fam):
+        for p in points(chart):
+            yield to_canonical(chart, p)
 
 
 def test_generated_files_are_current():
@@ -695,6 +824,85 @@ def test_marginals_and_covariance_belong_to_a_family_on_rn():
     joint["marginals"]["coordinates"] = {"mu": "mu"}
     with pytest.raises(generate.SourceError, match="must give exactly"):
         generate.build(source, digest)
+
+
+def test_compositions_are_the_families_they_name(rows):
+    """A family's composition, the ontology's spellings nested, is the family's own measure at every sample point."""
+    checked = set()
+    for fam in compositions(rows):
+        top = root(rows, fam)
+        for c in family_points(rows, fam):
+            try:
+                expected = quadrature(rows, top, c)
+                got = compose(rows, fam["composition"], family_env(top, c))
+            except Degenerate:
+                continue
+            assert close(expectations(*got), expectations(*expected)), (fam["name"], c)
+            checked.add(fam["name"])
+    assert checked == {f["name"] for f in compositions(rows)}
+
+
+def test_mean_one_leaves_out_the_scale_of_what_it_is_given(rows):
+    """MeanOne divides every draw by the mean, so the scale of its argument cancels: multiplying the base family's draw
+    by a factor changes nothing. For a lognormal that is its location, which cancels only where the bounds are none
+    or in standard deviations; the compositions with mean one give them so."""
+    with_mean_one = [f for f in compositions(rows) if f["composition"].startswith("MeanOne(")]
+    checked = set()
+    for fam in with_mean_one:
+        top = root(rows, fam)
+        for c in family_points(rows, fam):
+            env = family_env(top, c)
+            try:
+                here = expectations(*compose(rows, fam["composition"], env))
+                for factor in (0.5, 3.0):
+                    moved = expectations(*compose(rows, fam["composition"], env, factor))
+                    assert close(moved, here), (fam["name"], c, factor)
+            except Degenerate:
+                continue
+            checked.add(fam["name"])
+    assert checked == {f["name"] for f in with_mean_one}
+
+
+def test_a_named_head_is_its_composition_read_from_the_inside(rows):
+    """A parameter file's head for a family is its composition's spellings read from the inside out:
+    LogNormalTruncatedJumplessMeanOne is MeanOne(Jumpless(Truncated(LogNormal(…)))). Every head ending in MeanOne
+    belongs to a family with a composition."""
+    heads = set(spellings(rows))
+
+    def chain(text):
+        node, out = ast.parse(text, mode="eval").body, []
+        while node is not None:
+            out.append(node.func.id)
+            node = next((a for a in node.args if isinstance(a, ast.Call) and isinstance(a.func, ast.Name)
+                         and a.func.id in heads), None)
+        return out
+
+    checked = 0
+    for fam in (r for r in rows.values() if r["kind"] == "family"):
+        for chart in charts_of(rows, fam):
+            for form in chart.get("written_as", {}).get("parameter-file", []):
+                if "deprecated" in form:
+                    continue
+                if "composition" in fam:
+                    assert form["head"] == "".join(reversed(chain(fam["composition"]))), (fam["name"], form["head"])
+                    checked += 1
+                else:
+                    assert not form["head"].endswith("MeanOne"), (fam["name"], form["head"], "has no composition")
+    assert checked == 6
+
+
+def test_a_composition_calls_what_the_ontology_spells():
+    source, digest = generate.load()
+    fam = next(f for f in source["families"] if f["name"] == "mean-one-jumpless-truncated-lognormal")
+    for broken, refusal in (("MeanOne(Jumpless(Truncated(LogNormel(mu, sigma), bot=bot)))", "not a call of one"),
+                            ("MeanOne(Jumpless(Truncated(LogNormal(mu, sigma), bot=bot, low=bot)))", "no argument named"),
+                            ("MeanOne(LogNormal(mu, sigma), LogNormal(mu, sigma))", "applies to 1 distribution"),
+                            ("MeanOne(Jumpless(Truncated(LogNormal(mu), bot=bot)))", "takes 2 argument"),
+                            ("MeanOne(Jumpless(Truncated(LogNormal(mu, sigma), bot=d)))", "are allowed here"),
+                            ("MeanOne(Jumpless(Truncated(LogNormal(mu, sigma), mu, bot=bot)))", "not both")):
+        fam["composition"] = broken
+        with pytest.raises(generate.SourceError, match=refusal):
+            generate.build(source, digest)
 
 
 def test_the_turtle_file_parses():

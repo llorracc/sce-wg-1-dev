@@ -3,6 +3,36 @@
 Each entry says whether a change alters a measure (a family's definition), a chart (its coordinates or conversions), or
 only labels and text.
 
+## 0.1.0-draft.9 (unreleased)
+
+The ontology's own spellings, as most packages write distributions: a base distribution by its common name, a variant as
+an operation applied to it. One new operator and new fields: no existing measure, chart, conversion, parameter-file or
+Bellman-SYM written form, or identifier changes. On the owner's words of 2026-12-03.
+
+- **A format, `ontology`:** the ontology's own spellings. A base family's is on its canonical chart: `Normal(μ, σ)`,
+  `LogNormal(μ, σ)` and `Uniform(a, b)`, the names every package surveyed gives them. An operator's is on the operator.
+- **Spellings of three operators:** truncation to an interval as `Truncated(D, l, u)`, the bounds in the draw's units,
+  and as `Truncated(D, bot=…, top=…)`, the bounds in standard deviations of a normal or a lognormal; the thinning by a
+  bound's reflection as `Jumpless(D)`; the finite mixture as `Mixture(w, C)`.
+- **A new operator, scaling to mean one** (PD_0000085), `MeanOne(D)`: the pushforward under x ↦ x/E[X] for a measure on
+  (0, ∞) with a finite mean. The families with mean one are its images. `Jumpless` and `MeanOne` are HARK's words; no
+  package has either operation.
+- **Compositions:** each family built from these states its member at a point of its root's canonical chart as the
+  spellings nested: the truncated normal and lognormal, the jumpless truncated lognormal, the two mixtures, and the
+  six families with mean one that the parameter files name, such as
+  `MeanOne(Jumpless(Truncated(LogNormal(mu, sigma), bot=bot)))`. Under `MeanOne` the bounds are in standard deviations,
+  since a bound in the draw's units would be divided by the mean and the result would depend on μ.
+- **A parameter file's head is its family's composition read from the inside out,** so `LogNormalTruncatedJumplessMeanOne`
+  is `MeanOne(Jumpless(Truncated(LogNormal(…))))`. The heads and their fields are unchanged, and no hash changes.
+- **The generator** checks that a composition calls only the format's spellings, with the arguments their forms give,
+  and that an operator's written forms name only its arguments.
+- **Four tests:** each composition is its family's own measure at every sample point; under `MeanOne` the scale of the
+  argument cancels; each parameter-file head is its composition read from the inside out; a composition that calls an
+  unknown spelling, an unknown argument or too few is refused. Nine deliberate errors in the new rows were each caught.
+- **The test of Bellman's spellings** accepts either way Bellman reports a name it does not know: at the pinned commit
+  it calibrates the declaration, and later versions mark its definition unresolved.
+- **Not in this draft:** names for the other families, which wait on the survey of what most packages call them.
+
 ## 0.1.0-draft.8 (unreleased)
 
 The ontology extended to draws in ℝⁿ, with the multivariate normal and the multivariate lognormal. New rows only: no

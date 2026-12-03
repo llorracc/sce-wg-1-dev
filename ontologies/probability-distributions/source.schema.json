@@ -232,7 +232,8 @@
         "properties": { "$ref": "#/$defs/FamilyProperties" },
         "boundaries": { "type": "array", "items": { "$ref": "#/$defs/Boundary" } },
         "reductions": { "type": "array", "items": { "$ref": "#/$defs/Reduction" } },
-        "marginals": { "$ref": "#/$defs/Marginals" }
+        "marginals": { "$ref": "#/$defs/Marginals" },
+        "composition": { "$ref": "#/$defs/Composition" }
       }
     },
 
@@ -255,8 +256,15 @@
         "constraints": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Name" } },
         "definition": { "$ref": "#/$defs/Text" },
         "cross_references": { "type": "array", "items": { "$ref": "#/$defs/CrossReference" } },
-        "charts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Chart" } }
+        "charts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Chart" } },
+        "composition": { "$ref": "#/$defs/Composition" }
       }
+    },
+
+    "Composition": {
+      "description": "The family's member at a point of its root family's canonical chart, written in the format ontology: the ontology's spellings of base families and operators, nested, as packages write a variant of a distribution. A call whose head is one of those spellings is a distribution; every other argument is a number, a formula in the root's canonical coordinates and its where quantities. An operator's call takes the distribution it applies to among its arguments; Mixture(w, C) is the mixture of the components C, which may name j, for j from 1 to the count of w.",
+      "type": "string",
+      "minLength": 1
     },
 
     "BuiltFrom": {
@@ -369,7 +377,7 @@
           "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
         },
         "arguments": {
-          "description": "A positional format's arguments, in order, or a keyed format's fields, each a formula in the chart's coordinates. A form of a kernel's chart may also name the kernel's state; it then writes the kernel at that state.",
+          "description": "A positional format's arguments, in order, or a keyed format's fields, each a formula in the chart's coordinates. A form of a kernel's chart may also name the kernel's state; it then writes the kernel at that state. An operator's form gives the formulas in the operator's arguments; the distribution it applies to is written among them, and is not listed.",
           "oneOf": [
             { "type": "array", "items": { "$ref": "#/$defs/Formula" } },
             { "$ref": "#/$defs/Definitions" }
