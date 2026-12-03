@@ -6,16 +6,16 @@
   "$ref": "#/$defs/ShockLaw",
   "$defs": {
     "ShockLaw": {
-      "$comment": "The accepted laws. Formula and Code, defined below, are reserved for a later version and deliberately left out of this list, so a file that uses either fails validation.",
+      "$comment": "The accepted laws. Formula and Code, defined below, are reserved for a later version and deliberately left out of this list, so a file that uses either fails validation. Since the core's version 0.3.0 a law of mean one whose general family bears the same name elsewhere says MeanOne, after the base law and its modifications; the earlier heads LogNormal, TruncatedLogNormal, JumplessTruncatedLogNormal, Uniform, LogNormalMixture and TruncatedLogNormalMixture are not accepted.",
       "oneOf": [
         { "$ref": "#/$defs/Degenerate" },
-        { "$ref": "#/$defs/LogNormal" },
-        { "$ref": "#/$defs/TruncatedLogNormal" },
-        { "$ref": "#/$defs/JumplessTruncatedLogNormal" },
-        { "$ref": "#/$defs/Uniform" },
+        { "$ref": "#/$defs/LogNormalMeanOne" },
+        { "$ref": "#/$defs/LogNormalTruncatedMeanOne" },
+        { "$ref": "#/$defs/LogNormalTruncatedJumplessMeanOne" },
+        { "$ref": "#/$defs/UniformMeanOne" },
         { "$ref": "#/$defs/Discrete" },
-        { "$ref": "#/$defs/LogNormalMixture" },
-        { "$ref": "#/$defs/TruncatedLogNormalMixture" },
+        { "$ref": "#/$defs/LogNormalMixtureMeanOne" },
+        { "$ref": "#/$defs/LogNormalTruncatedMixtureMeanOne" },
         { "$ref": "#/$defs/Tabulated" }
       ]
     },
@@ -37,13 +37,13 @@
       }
     },
 
-    "LogNormal": {
+    "LogNormalMeanOne": {
       "description": "ln psi ~ N(-sd_log^2/2, sd_log^2).",
       "type": "object",
-      "required": ["LogNormal"],
+      "required": ["LogNormalMeanOne"],
       "additionalProperties": false,
       "properties": {
-        "LogNormal": {
+        "LogNormalMeanOne": {
           "type": "object",
           "required": ["sd_log"],
           "additionalProperties": false,
@@ -52,14 +52,14 @@
       }
     },
 
-    "TruncatedLogNormal": {
+    "LogNormalTruncatedMeanOne": {
       "description": "ln psi = mu + s * Z, with Z standard normal conditioned on bot <= Z <= top. sd_log is the standard deviation of ln psi after truncation, so s = sd_log / sqrt(Var(Z | bot <= Z <= top)); mu is set so that E[psi] = 1 after truncation.",
-      "$comment": "An omitted bound is three standard deviations; null is no bound. The checker refuses null on both sides, which is LogNormal, and requires bot < top. The ontology's chart: PD_0000032.",
+      "$comment": "An omitted bound is three standard deviations; null is no bound. The checker refuses null on both sides, which is LogNormalMeanOne, and requires bot < top. The ontology's chart: PD_0000032.",
       "type": "object",
-      "required": ["TruncatedLogNormal"],
+      "required": ["LogNormalTruncatedMeanOne"],
       "additionalProperties": false,
       "properties": {
-        "TruncatedLogNormal": {
+        "LogNormalTruncatedMeanOne": {
           "type": "object",
           "required": ["sd_log"],
           "additionalProperties": false,
@@ -72,14 +72,14 @@
       }
     },
 
-    "JumplessTruncatedLogNormal": {
+    "LogNormalTruncatedJumplessMeanOne": {
       "description": "ln psi = mu + s * Z, with Z on z >= bot having the standard normal density less its reflection in the bound, (phi(z) - phi(2 bot - z)) / (Phi(-bot) - Phi(bot)): truncated below with no jump in the density, and no bound above. sd_log is the standard deviation of ln psi, so s = sd_log / sqrt(Var(Z)); mu is set so that E[psi] = 1.",
-      "$comment": "An omitted bound is three standard deviations below the center; it may not be null, which would be LogNormal, and there is no top. The ontology's chart: PD_0000068.",
+      "$comment": "An omitted bound is three standard deviations below the center; it may not be null, which would be LogNormalMeanOne, and there is no top. The ontology's chart: PD_0000068.",
       "type": "object",
-      "required": ["JumplessTruncatedLogNormal"],
+      "required": ["LogNormalTruncatedJumplessMeanOne"],
       "additionalProperties": false,
       "properties": {
-        "JumplessTruncatedLogNormal": {
+        "LogNormalTruncatedJumplessMeanOne": {
           "type": "object",
           "required": ["sd_log"],
           "additionalProperties": false,
@@ -95,13 +95,13 @@
       }
     },
 
-    "Uniform": {
+    "UniformMeanOne": {
       "description": "psi ~ U[1 - half_width, 1 + half_width], in levels.",
       "type": "object",
-      "required": ["Uniform"],
+      "required": ["UniformMeanOne"],
       "additionalProperties": false,
       "properties": {
-        "Uniform": {
+        "UniformMeanOne": {
           "type": "object",
           "required": ["half_width"],
           "additionalProperties": false,
@@ -131,14 +131,14 @@
       }
     },
 
-    "LogNormalMixture": {
+    "LogNormalMixtureMeanOne": {
       "description": "ln psi = c + X, with X drawn from normal components, component j with probability weight_j, mean mean_log_j and standard deviation sd_log_j, and one common shift c making E[psi] = 1.",
       "$comment": "The checker requires weights summing to one, the weighted mean of mean_log equal to zero, and components in increasing order of mean_log, then of sd_log. The ontology's chart: PD_0000054.",
       "type": "object",
-      "required": ["LogNormalMixture"],
+      "required": ["LogNormalMixtureMeanOne"],
       "additionalProperties": false,
       "properties": {
-        "LogNormalMixture": {
+        "LogNormalMixtureMeanOne": {
           "type": "object",
           "required": ["components"],
           "additionalProperties": false,
@@ -162,14 +162,14 @@
       }
     },
 
-    "TruncatedLogNormalMixture": {
-      "description": "ln psi = c + X, with X drawn from truncated normal components, each with its mean_log and sd_log stated after truncation and its bounds in standard deviations of its normal before truncation, as for TruncatedLogNormal, and one common shift c making E[psi] = 1.",
-      "$comment": "An omitted bound is three standard deviations; null is no bound. The checker requires weights summing to one, the weighted mean of mean_log equal to zero, components in increasing order of mean_log, then sd_log, bot and top, bot < top in each, and some component truncated: with none, the law is LogNormalMixture. The ontology's chart: PD_0000058.",
+    "LogNormalTruncatedMixtureMeanOne": {
+      "description": "ln psi = c + X, with X drawn from truncated normal components, each with its mean_log and sd_log stated after truncation and its bounds in standard deviations of its normal before truncation, as for LogNormalTruncatedMeanOne, and one common shift c making E[psi] = 1.",
+      "$comment": "An omitted bound is three standard deviations; null is no bound. The checker requires weights summing to one, the weighted mean of mean_log equal to zero, components in increasing order of mean_log, then sd_log, bot and top, bot < top in each, and some component truncated: with none, the law is LogNormalMixtureMeanOne. The ontology's chart: PD_0000058.",
       "type": "object",
-      "required": ["TruncatedLogNormalMixture"],
+      "required": ["LogNormalTruncatedMixtureMeanOne"],
       "additionalProperties": false,
       "properties": {
-        "TruncatedLogNormalMixture": {
+        "LogNormalTruncatedMixtureMeanOne": {
           "type": "object",
           "required": ["components"],
           "additionalProperties": false,
@@ -197,7 +197,7 @@
 
     "Tabulated": {
       "description": "A user's own law, given as its quantile function: points (u, Q(u)) for u from 0 to 1, with Q linear in u between consecutive points. The table is the law, not an approximation of one.",
-      "$comment": "The checker requires: first u 0 and last u 1, neither repeated; u never falling, an interior value at most twice and consecutively; Q never falling; at least one stretch where u and Q both rise, and not a single rising stretch (Uniform); no interior point exactly collinear with its neighbors; mean one to within 1e-12.",
+      "$comment": "The checker requires: first u 0 and last u 1, neither repeated; u never falling, an interior value at most twice and consecutively; Q never falling; at least one stretch where u and Q both rise, and not a single rising stretch (UniformMeanOne); no interior point exactly collinear with its neighbors; mean one to within 1e-12.",
       "type": "object",
       "required": ["Tabulated"],
       "additionalProperties": false,

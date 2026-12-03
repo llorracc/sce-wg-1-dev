@@ -8,8 +8,13 @@ well formed. `bellman` returns the law's Bellman-SYM call, the converter's outpu
 family for it.
 
 A truncation bound left out of a parameter file is three standard deviations; null is no bound, except in
-JumplessTruncatedLogNormal, whose one bound is always finite. `filled` writes the defaults in, and the hash is taken over
-the filled form, so a law written with its defaults and without them hash alike.
+LogNormalTruncatedJumplessMeanOne, whose one bound is always finite. `filled` writes the defaults in, and the hash is
+taken over the filled form, so a law written with its defaults and without them hash alike.
+
+A name states the base law, then each modification in the order it is applied, then MeanOne where the general family
+bears the same name elsewhere: Bellman-SYM's LogNormal(μ, σ) is any lognormal, and LogNormalMeanOne is the one with
+mean one. Since version 0.3.0 these are the only names read. `RENAMED` holds the names of version 0.2.0 they replaced,
+which `law_from_mapping` refuses by naming the replacement; the hash covers the name, so no version reads both.
 Each law is a chart of a subfamily of mean one in the ontology of probability distributions, whose identifier the law's
 class names; the conversions to Bellman-SYM's charts are the ontology's. Bellman-SYM's laws are its documentation's
 shock distributions, https://bellman.io/Bellman-Sym/reference/laws/.
@@ -208,10 +213,10 @@ class Degenerate:
         return "LogNormal(0, 0)"
 
 
-class TruncatedLogNormal:
-    """Also serves LogNormal, with no bound on either side."""
+class LogNormalTruncatedMeanOne:
+    """Also serves LogNormalMeanOne, with no bound on either side."""
 
-    name = "TruncatedLogNormal"
+    name = "LogNormalTruncatedMeanOne"
     ontology = "PD_0000032"  # the truncated lognormal with mean one, chart sd-log-standardized-bounds
 
     def __init__(self, params: dict, require_bound: bool = True):
@@ -229,7 +234,7 @@ class TruncatedLogNormal:
         if self.params["sd_log"] <= 0:
             problems.append("sd_log must be positive")
         if self.require_bound and math.isinf(self.bot) and math.isinf(self.top):
-            problems.append("a lognormal with no bound on either side is LogNormal")
+            problems.append("a lognormal with no bound on either side is LogNormalMeanOne")
         if not self.bot < self.top:
             problems.append("bot must be below top")
         return problems
@@ -270,8 +275,8 @@ class TruncatedLogNormal:
         return f"TruncatedLogNormal({_num(n.location)}, {_num(n.scale)}, {_num(self.infimum)}, {_num(self.supremum)})"
 
 
-class LogNormal(TruncatedLogNormal):
-    name = "LogNormal"
+class LogNormalMeanOne(LogNormalTruncatedMeanOne):
+    name = "LogNormalMeanOne"
     ontology = "PD_0000019"  # the lognormal with mean one, chart sd-log
 
     def __init__(self, params: dict):
@@ -283,11 +288,11 @@ class LogNormal(TruncatedLogNormal):
         return f"LogNormal({_num(-sd * sd / 2)}, {_num(sd)})"
 
 
-class JumplessTruncatedLogNormal:
+class LogNormalTruncatedJumplessMeanOne:
     """ln X = μ + sZ, with Z on z >= bot having the standard normal density less its reflection in the bound: truncated
     below with no jump in the density, and no bound above."""
 
-    name = "JumplessTruncatedLogNormal"
+    name = "LogNormalTruncatedJumplessMeanOne"
     ontology = "PD_0000068"  # the jumpless truncated lognormal with mean one, chart sd-log-standardized-bound
 
     def __init__(self, params: dict):
@@ -304,7 +309,7 @@ class JumplessTruncatedLogNormal:
         if self.params["sd_log"] <= 0:
             problems.append("sd_log must be positive")
         if self.bot is None:
-            problems.append("the bound may not be null: a lognormal with no bound is LogNormal")
+            problems.append("the bound may not be null: a lognormal with no bound is LogNormalMeanOne")
         elif not -INF < self.bot < 0:
             problems.append("bot must be finite and below zero, the center of the normal")
         if "top" in self.params:
@@ -337,8 +342,8 @@ class JumplessTruncatedLogNormal:
         return None  # Bellman-SYM has no family for it
 
 
-class Uniform:
-    name = "Uniform"
+class UniformMeanOne:
+    name = "UniformMeanOne"
     ontology = "PD_0000037"  # the uniform with mean one, chart half-width
 
     def __init__(self, params: dict):
@@ -469,7 +474,7 @@ class _MixtureInLogs:
     def check(self):
         problems = []
         if len(self.components) < 2:
-            problems.append("at least two components; one component is LogNormal or TruncatedLogNormal")
+            problems.append("at least two components; one component is LogNormalMeanOne or LogNormalTruncatedMeanOne")
         for i, (c, (bot, top)) in enumerate(zip(self.components, self.bounds)):
             if c["sd_log"] <= 0:
                 problems.append(f"component {i}: sd_log must be positive")
@@ -535,14 +540,14 @@ class _MixtureInLogs:
         return "Mixture(" + ", ".join(parts) + ")"
 
 
-class LogNormalMixture(_MixtureInLogs):
-    name = "LogNormalMixture"
+class LogNormalMixtureMeanOne(_MixtureInLogs):
+    name = "LogNormalMixtureMeanOne"
     ontology = "PD_0000054"  # the lognormal mixture with mean one, chart relative-means
     order_rule = "components must be in increasing order of mean_log, then sd_log, with no repeat"
 
 
-class TruncatedLogNormalMixture(_MixtureInLogs):
-    name = "TruncatedLogNormalMixture"
+class LogNormalTruncatedMixtureMeanOne(_MixtureInLogs):
+    name = "LogNormalTruncatedMixtureMeanOne"
     ontology = "PD_0000058"  # the truncated lognormal mixture with mean one, chart relative-means-standardized-bounds
     truncated = True
     order_rule = "components must be in increasing order of mean_log, then sd_log, bot and top, with no repeat"
@@ -553,7 +558,7 @@ class TruncatedLogNormalMixture(_MixtureInLogs):
     def check(self):
         problems = super().check()
         if all(math.isinf(bot) and math.isinf(top) for bot, top in self.bounds):
-            problems.append("no component has a bound: the law is LogNormalMixture")
+            problems.append("no component has a bound: the law is LogNormalMixtureMeanOne")
         return problems
 
 
@@ -589,7 +594,7 @@ class Tabulated:
         if not rising:
             problems.append("no stretch where both u and Q rise: a table of steps is Discrete")
         if len(pts) == 2:
-            problems.append("a single rising stretch is Uniform")
+            problems.append("a single rising stretch is UniformMeanOne")
         for i in range(1, len(pts) - 1):
             u0, q0 = pts[i - 1]
             u1, q1 = pts[i]
@@ -661,21 +666,34 @@ class Tabulated:
         return None  # Bellman-SYM has no quantile table
 
 
-LAWS = {cls.name: cls for cls in (Degenerate, LogNormal, TruncatedLogNormal, JumplessTruncatedLogNormal, Uniform, Discrete,
-                                  LogNormalMixture, TruncatedLogNormalMixture, Tabulated)}
+LAWS = {cls.name: cls for cls in (Degenerate, LogNormalMeanOne, LogNormalTruncatedMeanOne,
+                                  LogNormalTruncatedJumplessMeanOne, UniformMeanOne, Discrete,
+                                  LogNormalMixtureMeanOne, LogNormalTruncatedMixtureMeanOne, Tabulated)}
+
+# The names of version 0.2.0 that version 0.3.0 replaced, each with its replacement. None is read: a file that writes
+# one is refused with the name to write instead. The ontology of probability distributions keeps them as deprecated
+# written forms, so that a file written before keeps its meaning.
+RENAMED = {
+    "LogNormal": "LogNormalMeanOne",
+    "TruncatedLogNormal": "LogNormalTruncatedMeanOne",
+    "JumplessTruncatedLogNormal": "LogNormalTruncatedJumplessMeanOne",
+    "Uniform": "UniformMeanOne",
+    "LogNormalMixture": "LogNormalMixtureMeanOne",
+    "TruncatedLogNormalMixture": "LogNormalTruncatedMixtureMeanOne",
+}
 
 
 def filled(value):
     """The value with every omitted truncation bound written in, wherever a law that takes bounds appears: the form the
     hash is taken over. A null bound stays null."""
     if isinstance(value, dict):
-        if len(value) == 1 and next(iter(value)) in ("TruncatedLogNormal", "JumplessTruncatedLogNormal",
-                                                     "TruncatedLogNormalMixture"):
+        if len(value) == 1 and next(iter(value)) in ("LogNormalTruncatedMeanOne", "LogNormalTruncatedJumplessMeanOne",
+                                                     "LogNormalTruncatedMixtureMeanOne"):
             (name, params), = value.items()
             if isinstance(params, dict):
-                if name == "TruncatedLogNormal":
+                if name == "LogNormalTruncatedMeanOne":
                     return {name: {"bot": -DEFAULT_BOUND, "top": DEFAULT_BOUND, **params}}
-                if name == "JumplessTruncatedLogNormal":
+                if name == "LogNormalTruncatedJumplessMeanOne":
                     return {name: {"bot": -DEFAULT_BOUND, **params}}
                 if isinstance(params.get("components"), list):
                     return {name: {**params, "components": [
@@ -688,10 +706,12 @@ def filled(value):
 
 
 def law_from_mapping(mapping: dict):
-    """The law object for a single-key mapping such as {"LogNormal": {"sd_log": 0.1}}."""
+    """The law object for a single-key mapping such as {"LogNormalMeanOne": {"sd_log": 0.1}}."""
     if not isinstance(mapping, dict) or len(mapping) != 1:
         raise ValueError("a law is a mapping with one key, the law's name")
     (name, params), = mapping.items()
+    if name in RENAMED:
+        raise ValueError(f"the law {name!r} is written {RENAMED[name]!r} since the core's version 0.3.0")
     if name not in LAWS:
         raise ValueError(f"unknown or reserved law {name!r}")
     return LAWS[name](params)
