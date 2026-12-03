@@ -3,6 +3,28 @@
 Each entry says whether a change alters a measure (a family's definition), a chart (its coordinates or conversions), or
 only labels and text.
 
+## 0.1.0-draft.6 (unreleased)
+
+Written forms only: the parameter files' heads for the laws of mean one renamed, and the heads they replace marked
+deprecated. No measure, chart, conversion or identifier changes. On the owner's word of 2026-12-02, with the core's
+version 0.3.0.
+
+- **Six heads of the parameter files** now follow one rule for a name's order: the base law, then each modification
+  in the order it is applied, then `MeanOne`. They are `LogNormalMeanOne`, `LogNormalTruncatedMeanOne`,
+  `LogNormalTruncatedJumplessMeanOne`, `UniformMeanOne`, `LogNormalMixtureMeanOne` and
+  `LogNormalTruncatedMixtureMeanOne`. `Degenerate`, `Discrete` and `Tabulated` keep their names.
+- **The heads they replace** (`LogNormal`, `TruncatedLogNormal`, `JumplessTruncatedLogNormal`, `Uniform`,
+  `LogNormalMixture` and `TruncatedLogNormalMixture`) stay on the same charts as deprecated written forms, each with
+  the fields, defaults and token for no bound of the form that replaces it. A file written with one keeps its meaning.
+  The schemas' validator refuses them from the core's version 0.3.0.
+- **Bellman-SYM's written forms are untouched.** A stage file's `LogNormal`, `TruncatedLogNormal` and `Uniform` are its
+  spellings of the general families, which is why the parameter files' heads now say `MeanOne`.
+- **The test** checks that each deprecated form and its replacement differ in the head alone, and that a parameter
+  file's head names one chart.
+
+The forms for a finite chain and the multivariate families, planned earlier under this number, follow in a later
+draft.
+
 ## 0.1.0-draft.5 (unreleased)
 
 The rule for canonical charts restated, a family's basis for its canonical chart recorded, links to Wikidata and STATO,

@@ -7,7 +7,7 @@ compared, a toolkit's laws can be checked against one standard, and the provenan
 The ontology gives definitions, charts and conversion formulas. It provides no routines for sampling or evaluating a
 distribution.
 
-**Status: draft, version 0.1.0-draft.5.** The design below is settled, and [the catalog](#the-catalog) holds every
+**Status: draft, version 0.1.0-draft.6.** The design below is settled, and [the catalog](#the-catalog) holds every
 family the schemas' parameter files and Bellman-SYM's stage files write.
 
 ## The kinds
@@ -112,6 +112,15 @@ A format may stop writing a form it still reads. Such a form stays, marked `depr
 since which it is deprecated and, in `replaced_by`, the head of the form that replaces it in the same format; the
 generator checks that the format still writes that head. A file written with a deprecated form keeps its meaning, and a
 reader can find the form that replaces it.
+
+The first deprecated forms are the parameter files' own. Since version 0.1.0-draft.6 a parameter file's head for a law
+of mean one says so, in one order: the base law, then each modification in the order it is applied, then `MeanOne`.
+So `LogNormalMeanOne`, `LogNormalTruncatedMeanOne`, `LogNormalTruncatedJumplessMeanOne`, `UniformMeanOne`,
+`LogNormalMixtureMeanOne` and `LogNormalTruncatedMixtureMeanOne` replace `LogNormal`, `TruncatedLogNormal`,
+`JumplessTruncatedLogNormal`, `Uniform`, `LogNormalMixture` and `TruncatedLogNormalMixture`, which in a stage file
+name the general families. Each old head stays on its chart as a deprecated form with the same fields. The schemas'
+validator refuses the old heads from the core's version 0.3.0, so the two spellings of one law are never both
+written, and a parameter file's hash keeps identifying its model.
 
 A default belongs to a written form, not to the law. The parameter files' rule that an omitted truncation bound means
 three standard deviations is one. Defaults are filled before two laws are compared and before a file is hashed. A
@@ -239,14 +248,14 @@ laws an operator makes, not the operator.
 | point mass, with its subfamily at one | in this release |
 | truncated normal, with Bellman-SYM's `TruncatedNormal(μ, σ, l, u)` as its canonical chart | in this release |
 | truncated lognormal, with Bellman-SYM's `TruncatedLogNormal(μ, σ, l, u)` as its canonical chart, and its subfamily of mean one, written by the parameter files' chart (the standard deviation of the logarithm after truncation, bounds in standard deviations, an omitted bound meaning three and `null` none); since version 0.1.0-draft.4 also the charts with the bounds in standard deviations, (μ, σ, bot, top), and for mean one (σ, bot, top), σ the scale before truncation | in this release |
-| uniform, with Bellman-SYM's `Uniform(a, b)` as its canonical chart, and its subfamily of mean one, written by the parameter files' `{Uniform: {half_width: w}}` | in this release |
+| uniform, with Bellman-SYM's `Uniform(a, b)` as its canonical chart, and its subfamily of mean one, written by the parameter files' `{UniformMeanOne: {half_width: w}}` | in this release |
 | type I extreme value (Gumbel), with Bellman-SYM's `TypeIExtremeValue(μ, s)` as its canonical chart | in this release |
 | finite discrete law on real points, written by Bellman-SYM as a `Mixture` of numbers, and its subfamily of mean one, written by the parameter files' `Discrete` | in this release |
 | categorical law on labels, Bellman-SYM's `Categorical`, with `Bernoulli(p)` as its chart for two labels | in this release |
 | finite Markov kernel, Bellman-SYM's `DiscreteMarkov` and `MarkovChain`, two spellings of one chart | in this release |
 | finite mixture, an operator, Bellman-SYM's `Mixture` | in this release |
-| lognormal mixture, Bellman-SYM's `Mixture` of `LogNormal` components, and its subfamily of mean one, written by the parameter files' `LogNormalMixture` | in this release |
-| truncated lognormal mixture, Bellman-SYM's `Mixture` of `TruncatedLogNormal` components, and its subfamily of mean one, written by the parameter files' `TruncatedLogNormalMixture` | in this release |
+| lognormal mixture, Bellman-SYM's `Mixture` of `LogNormal` components, and its subfamily of mean one, written by the parameter files' `LogNormalMixtureMeanOne` | in this release |
+| truncated lognormal mixture, Bellman-SYM's `Mixture` of `TruncatedLogNormal` components, and its subfamily of mean one, written by the parameter files' `LogNormalTruncatedMixtureMeanOne` | in this release |
 | quantile table, the pushforward of the unit uniform under a piecewise-linear quantile function, and its subfamily of mean one, written by the parameter files' `Tabulated` | in this release |
 | jumpless truncated lognormal, the exponential of a normal truncated below and thinned by its reflection in the bound, so that its density is zero at the bound and rises linearly from it, with no bound above; its canonical chart is (μ, σ, bot), bot being the number of standard deviations below the center at which the density reaches zero, as the parameter files and HARK state it (since version 0.1.0-draft.4; before, the infimum l in the draw's units); and its subfamily of mean one, written by the parameter files' `JumplessTruncatedLogNormal` (the standard deviation of the logarithm, and the bound in standard deviations below the center, an omitted bound meaning three), and since version 0.1.0-draft.4 by (σ, bot), σ the scale before the reflection | in version 0.1.0-draft.3 |
 | a point mass at the infimum, the rest scaled, an operator: for a law with infimum 0 < m ≤ 1, the infimum with probability p and the law's draws times (1 − p·m)/(1 − p) otherwise, which keeps a mean of one; no family is built with it yet | in version 0.1.0-draft.4 |

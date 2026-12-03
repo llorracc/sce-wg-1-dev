@@ -1,7 +1,7 @@
 {
   "ontology": {
     "title": "Probability distributions",
-    "version": "0.1.0-draft.5",
+    "version": "0.1.0-draft.6",
     "namespace": "https://example.org/provisional/ontologies/probability-distributions/",
     "prefix": "pd",
     "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -30,7 +30,7 @@
         "citation": "Project Bellman. Shock distributions, a reference page of Bellman-SYM's documentation: the families a stage file declares a shock's law by, and their arguments. The source of the bellman-sym written forms."
       }
     ],
-    "source_sha256": "7cc94c79c40b156989e5d4385c144165a6e02935dbfd233c6d59acd7d6940a49"
+    "source_sha256": "b5b38b0f3687b94ea290b1f3389088cb98debd35da59fdb7232a0436492bef9e"
   },
   "retired": [],
   "rows": [
@@ -461,10 +461,22 @@
       "written_as": {
         "parameter-file": [
           {
+            "spelling": "{LogNormalMeanOne: {sd_log: σ}}",
+            "head": "LogNormalMeanOne",
+            "arguments": {
+              "sd_log": "sigma"
+            }
+          },
+          {
             "spelling": "{LogNormal: {sd_log: σ}}",
             "head": "LogNormal",
             "arguments": {
               "sd_log": "sigma"
+            },
+            "deprecated": {
+              "since": "0.1.0-draft.6",
+              "replaced_by": "LogNormalMeanOne",
+              "note": "Renamed at the core's 0.3.0, whose validator refuses this head; the fields and the law they state are unchanged."
             }
           }
         ],
@@ -1014,6 +1026,26 @@
       "written_as": {
         "parameter-file": [
           {
+            "spelling": "{LogNormalTruncatedMeanOne: {sd_log: σ, bot: bot, top: top}}",
+            "head": "LogNormalTruncatedMeanOne",
+            "arguments": {
+              "sd_log": "sd_log",
+              "bot": "bot",
+              "top": "top"
+            },
+            "defaults": {
+              "bot": "-3",
+              "top": "3"
+            },
+            "none": {
+              "token": "null",
+              "values": {
+                "bot": "-inf",
+                "top": "inf"
+              }
+            }
+          },
+          {
             "spelling": "{TruncatedLogNormal: {sd_log: σ, bot: bot, top: top}}",
             "head": "TruncatedLogNormal",
             "arguments": {
@@ -1031,6 +1063,11 @@
                 "bot": "-inf",
                 "top": "inf"
               }
+            },
+            "deprecated": {
+              "since": "0.1.0-draft.6",
+              "replaced_by": "LogNormalTruncatedMeanOne",
+              "note": "Renamed at the core's 0.3.0, whose validator refuses this head; the fields and the law they state are unchanged."
             }
           }
         ]
@@ -1187,10 +1224,22 @@
       "written_as": {
         "parameter-file": [
           {
+            "spelling": "{UniformMeanOne: {half_width: w}}",
+            "head": "UniformMeanOne",
+            "arguments": {
+              "half_width": "w"
+            }
+          },
+          {
             "spelling": "{Uniform: {half_width: w}}",
             "head": "Uniform",
             "arguments": {
               "half_width": "w"
+            },
+            "deprecated": {
+              "since": "0.1.0-draft.6",
+              "replaced_by": "UniformMeanOne",
+              "note": "Renamed at the core's 0.3.0, whose validator refuses this head; the fields and the law they state are unchanged."
             }
           }
         ],
@@ -1848,6 +1897,16 @@
       "written_as": {
         "parameter-file": [
           {
+            "spelling": "{LogNormalMixtureMeanOne: {components: [{weight: w₁, mean_log: m₁, sd_log: s₁}, …]}}",
+            "head": "LogNormalMixtureMeanOne",
+            "arguments": {
+              "weight": "weights",
+              "mean_log": "mean_log",
+              "sd_log": "sd_log"
+            },
+            "per_component": true
+          },
+          {
             "spelling": "{LogNormalMixture: {components: [{weight: w₁, mean_log: m₁, sd_log: s₁}, …]}}",
             "head": "LogNormalMixture",
             "arguments": {
@@ -1855,7 +1914,12 @@
               "mean_log": "mean_log",
               "sd_log": "sd_log"
             },
-            "per_component": true
+            "per_component": true,
+            "deprecated": {
+              "since": "0.1.0-draft.6",
+              "replaced_by": "LogNormalMixtureMeanOne",
+              "note": "Renamed at the core's 0.3.0, whose validator refuses this head; the fields and the law they state are unchanged."
+            }
           }
         ],
         "bellman-sym": [
@@ -2084,6 +2148,29 @@
       "written_as": {
         "parameter-file": [
           {
+            "spelling": "{LogNormalTruncatedMixtureMeanOne: {components: [{weight: w₁, mean_log: m₁, sd_log: s₁, bot: b₁, top: t₁}, …]}}",
+            "head": "LogNormalTruncatedMixtureMeanOne",
+            "arguments": {
+              "weight": "weights",
+              "mean_log": "mean_log",
+              "sd_log": "sd_log",
+              "bot": "bot",
+              "top": "top"
+            },
+            "defaults": {
+              "bot": "-3",
+              "top": "3"
+            },
+            "none": {
+              "token": "null",
+              "values": {
+                "bot": "-inf",
+                "top": "inf"
+              }
+            },
+            "per_component": true
+          },
+          {
             "spelling": "{TruncatedLogNormalMixture: {components: [{weight: w₁, mean_log: m₁, sd_log: s₁, bot: b₁, top: t₁}, …]}}",
             "head": "TruncatedLogNormalMixture",
             "arguments": {
@@ -2104,7 +2191,12 @@
                 "top": "inf"
               }
             },
-            "per_component": true
+            "per_component": true,
+            "deprecated": {
+              "since": "0.1.0-draft.6",
+              "replaced_by": "LogNormalTruncatedMixtureMeanOne",
+              "note": "Renamed at the core's 0.3.0, whose validator refuses this head; the fields and the law they state are unchanged."
+            }
           }
         ],
         "bellman-sym": [
@@ -2454,6 +2546,17 @@
       "written_as": {
         "parameter-file": [
           {
+            "spelling": "{LogNormalTruncatedJumplessMeanOne: {sd_log: σ, bot: bot}}",
+            "head": "LogNormalTruncatedJumplessMeanOne",
+            "arguments": {
+              "sd_log": "sd_log",
+              "bot": "bot"
+            },
+            "defaults": {
+              "bot": "-3"
+            }
+          },
+          {
             "spelling": "{JumplessTruncatedLogNormal: {sd_log: σ, bot: bot}}",
             "head": "JumplessTruncatedLogNormal",
             "arguments": {
@@ -2462,6 +2565,11 @@
             },
             "defaults": {
               "bot": "-3"
+            },
+            "deprecated": {
+              "since": "0.1.0-draft.6",
+              "replaced_by": "LogNormalTruncatedJumplessMeanOne",
+              "note": "Renamed at the core's 0.3.0, whose validator refuses this head; the fields and the law they state are unchanged."
             }
           }
         ]

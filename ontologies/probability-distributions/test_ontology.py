@@ -479,6 +479,37 @@ def test_a_deprecated_form_names_a_live_replacement():
     assert "owl:deprecated true" in generate.turtle(table)
 
 
+# The parameter files' heads renamed at draft 6, each on the chart of the head it replaces.
+RENAMED_HEADS = {
+    "LogNormal": "LogNormalMeanOne",
+    "TruncatedLogNormal": "LogNormalTruncatedMeanOne",
+    "JumplessTruncatedLogNormal": "LogNormalTruncatedJumplessMeanOne",
+    "Uniform": "UniformMeanOne",
+    "LogNormalMixture": "LogNormalMixtureMeanOne",
+    "TruncatedLogNormalMixture": "LogNormalTruncatedMixtureMeanOne",
+}
+
+
+def test_a_renamed_head_writes_the_same_form(rows):
+    """A deprecated parameter-file form and the form that replaces it sit on one chart and differ in the head alone:
+    the same fields, formulas, defaults and token for no bound. So a file written with the old head states the law it
+    stated, and only its spelling, and with it its hash, is another."""
+    found = {}
+    for row in rows.values():
+        forms = row.get("written_as", {}).get("parameter-file", [])
+        live = {f["head"]: f for f in forms if "deprecated" not in f}
+        for old in (f for f in forms if "deprecated" in f):
+            new = live[old["deprecated"]["replaced_by"]]  # on the same chart
+            found[old["head"]] = new["head"]
+            assert old["deprecated"]["since"] == "0.1.0-draft.6"
+            assert new["spelling"] == old["spelling"].replace(old["head"], new["head"], 1)
+            same = lambda f: {k: v for k, v in f.items() if k not in ("spelling", "head", "deprecated")}
+            assert same(new) == same(old), row["id"]
+    assert found == RENAMED_HEADS
+    heads = [f["head"] for row in rows.values() for f in row.get("written_as", {}).get("parameter-file", [])]
+    assert len(heads) == len(set(heads))  # a parameter file's head names one chart
+
+
 def test_the_turtle_file_parses():
     rdflib = pytest.importorskip("rdflib")
     graph = rdflib.Graph()
