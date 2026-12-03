@@ -5,7 +5,13 @@ metadata:
   type: reference
 ---
 
-- The fork's pull requests, https://github.com/llorracc/sce-wg-1-dev/pulls, none open as of 11:17 on 2026-12-03:
+- The fork's pull requests, https://github.com/llorracc/sce-wg-1-dev/pulls, none open as of 12:28 on 2026-12-03:
+  - #46 [pin-sync-note], merged at 12:23 on 2026-12-03 (main at 82aae8b): the core's README on synchronizing an
+    environment after its pin moves;
+  - #45 [pd-multivariate], merged at 12:19 on 2026-12-03 (8048ab0): draft 8 of the ontology of probability
+    distributions, the multivariate normal and lognormal;
+  - #44 [pd-draft-7], merged at 12:15 on 2026-12-03 (e3bc859): draft 7, the chain forms, the stationary distribution,
+    the test of Bellman's spellings, the ontologies' tests in CI;
   - #43 [law-names-0.3.0], merged at 23:34 on 2026-12-02 (main at 4cb7345): the parameter files' laws of mean one
     renamed, the ontology of probability distributions at draft 6, the core at 0.3.0;
   - #38 [python-and-cases], merged at 23:29 on 2026-12-02 (7d466f9): the Python each step ran under, and four fixes to
@@ -235,12 +241,15 @@ metadata:
 - The core at 0.3.0, not tagged, since 2026-12-02: a model repository pins the fork's commit,
   `wg1-core @ git+https://github.com/llorracc/sce-wg-1-dev@4cb7345b3c8a139ad0bd555cd3c1c0d65d0821c6#subdirectory=core`,
   until the working group's repository has the tag `v0.3.0`. Checked by installing it.
-- Bellman's public repository, econ-ark/bellman, at d0aef6b (2026-11-18), still its main at 11:03 on 2026-12-03: the
-  pin for the fork's test of Bellman's spellings.
+- Bellman's public repository, econ-ark/bellman, at d0aef6bb2abd8c2b049a55926fbf2b2b1e25d3cb (2026-11-18), still its
+  main at 11:03 on 2026-12-03: the pin of the fork's test of Bellman's spellings,
+  `ontologies/probability-distributions/test_bellman_reads.py`, and of its CI job. The package installs alone, from
+  the repository's `packages/bellman`, under Python 3.12 or later.
 - HARK's main at 900744d3 on 2026-12-03, taking its version from git since #1890 [version-from-git]* (7ea1f2e7); the
   tag `0.18.0.dev0` not pushed then. Nothing in the fork pins HARK.
-- The buffer-stock repository (private) on 2026-12-03: its shared branch pushed at a477b9e, with its draft #5
-  [harmonize-laws]; its main at c2ecd80, with its #2 [comparator-on-cases].
+- The buffer-stock repository (private) on 2026-12-03: its shared branch at 750c86b, with its draft #5
+  [harmonize-laws]; its main at c2ecd80, with its #2 [comparator-on-cases]. Its finding on its rename at the core's
+  0.3.0 is `schemas/records/findings/2026-12-03_the-laws-renamed-with-the-core-s-0.3.0/README.md` there.
 - Sessions, as of 2026-12-03: Bellman's session, a HARK session and the buffer-stock repository's session run on the
   machine of the fork's session and are reached directly. The order of work among them is in
   [the joint plan](../plans/2026-12-02_harmonize-probability-distributions.md).

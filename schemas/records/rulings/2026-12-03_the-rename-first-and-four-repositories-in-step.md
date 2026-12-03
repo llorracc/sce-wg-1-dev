@@ -43,6 +43,17 @@ checked here, and none approved a step in this repository.
 - **11:14:43, here: pursue the plan for the multivariate families,**
   [as proposed](../plans/2026-12-03_multivariate-families.md): its design, the canonical chart from a survey of
   package practice, and the built draft shown to him before it is pushed.
+- **12:04:36 and 12:05:15, here: recommendations asked for, and all six taken.**
+  - **Draft 7 built and merged first,** so that its number is the one the joint plan and Bellman's page already
+    use: [#44 [pd-draft-7]](https://github.com/llorracc/sce-wg-1-dev/pull/44) (e3bc859).
+  - **The multivariate draft merged as built, as draft 8,** with its charts by the Cholesky factor and by the
+    precision matrix: [#45 [pd-multivariate]](https://github.com/llorracc/sce-wg-1-dev/pull/45) (8048ab0).
+  - **A line in the core's README on synchronizing an environment after its pin moves,** in a pull request of its
+    own: [#46 [pin-sync-note]](https://github.com/llorracc/sce-wg-1-dev/pull/46) (82aae8b).
+  - **The three merged branches deleted,** after checking that no model repository can pin a commit only on them.
+  - **One memorial at the end, pushed.**
+  - **The comparator plan's three decisions and the suggestions on accuracy measures and Krusell–Smith left** until the
+    four repositories are in step.
 
 **What it supersedes:**
 - **"Draft 6" as the chain forms and the multivariate families,** in the rulings of 2026-12-02 at 15:51:37. Draft 6
@@ -51,14 +62,16 @@ checked here, and none approved a step in this repository.
 - **The joint plan's order in which Bellman accepts its new spellings before the core's 0.3.0.** The core's 0.3.0
   came first, with its Bellman output unchanged; that output follows Bellman's names when Bellman publishes them.
 
-**What stays open:**
+**What stays open,** as of the second memorial of 2026-12-03:
 - **With the owner here:**
-  - draft 7, as proposed in [the joint plan](../plans/2026-12-02_harmonize-probability-distributions.md);
-  - the comparator plan's three decisions, and the suggestions on accuracy measures and Krusell–Smith;
-  - deleting three merged branches.
+  - the comparator plan's three decisions, and the suggestions on accuracy measures and Krusell–Smith, left by his
+    word of 12:05:15 until the four repositories are in step;
+  - deleting the merged branch `pin-sync-note`.
 - **Waiting on another repository:**
-  - a fix here, if the buffer-stock repository's rename finds a fault in the core 0.3.0;
   - Bellman's new spellings, once they are in Bellman's public repository.
+- **Settled without a decision:** the buffer-stock repository's rename found no fault in the core 0.3.0, so no fix
+  was needed here.
 - **Waiting on his word that the fork has stabilized:** the working group's repository and the tag `v0.3.0`.
-- **In the other sessions,** each on his word there: the buffer-stock repository's pin on HARK, moved before its
-  rename or kept until HARK releases; HARK's tag `0.18.0.dev0`, its fixes and its release; Bellman's names.
+- **In the other sessions,** each on his word there: the buffer-stock repository's pin on HARK, kept at c9f39880
+  through its rename, and its retake of the ontology's copy at draft 8; HARK's tag `0.18.0.dev0`, its fixes and its
+  release; Bellman's names.

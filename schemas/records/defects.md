@@ -318,5 +318,17 @@ Faults found in this project's own work, with their status.
 - **The ontologies' tests are not run in CI.** The fork's CI runs the core's tests, since #39 [core-tests-ci], and
   builds the pages. The tests of the ontology of probability distributions and of the ontology of buffer-stock models
   run only by hand, so a pull request that breaks them shows no failing check. Found on 2026-12-03 at about 11:02,
-  while draft 7 was prepared. **Status:** open. Adding them is proposed as a part of draft 7
-  ([the plan](plans/2026-12-02_harmonize-probability-distributions.md)).
+  while draft 7 was prepared. **Status:** fixed on 2026-12-03 at 12:15:29, by #44 [pd-draft-7] (e3bc859): a
+  workflow runs both ontologies' tests, and the test of Bellman's spellings, on every pull request that touches an
+  ontology.
+- **A deprecated constructor cited as current.** The survey of package practice, at draft 5, listed TensorFlow
+  Probability's `MultivariateNormalFullCovariance` among the constructors by a covariance matrix without saying that
+  the package has deprecated it since 2019 in favor of its Cholesky form. Found on 2026-12-03 at 11:26, reading
+  the package's source at its tag 0.25.0 for draft 8. The conclusion drawn from the survey stands: every other
+  package surveyed constructs the law from its mean vector and covariance matrix. **Status:** corrected in the
+  survey by #45 [pd-multivariate] (8048ab0).
+- **A plan that proposed a survey already made.** The plan for the multivariate families, as put to the owner and
+  recorded at the first memorial of 2026-12-03, gave a survey of how packages construct the multivariate normal as
+  its first step. The survey of package practice had held that section since draft 5. Found on 2026-12-03 at 11:18,
+  on opening the page. **Status:** corrected in [the plan](plans/2026-12-03_multivariate-families.md) at the
+  second memorial; the build added the constructors the section lacked.

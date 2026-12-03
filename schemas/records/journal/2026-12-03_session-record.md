@@ -57,3 +57,82 @@ Times are EST, from the clock, the transcript, git or GitHub
 - **Taken, and starting here:** the plan for the multivariate families.
 - **With the owner here:** draft 7.
 - **Waiting on others:** the buffer-stock repository's report on the core 0.3.0, after its rerun; Bellman's names.
+
+## After the memorial of 11:17
+
+- **11:17 to 11:28: the multivariate families built,** on a local branch, `pd-multivariate`, from main at draft 6
+  (c39004f, 11:28).
+  - **The survey was already there.** The survey of package practice has listed the multivariate normal by its mean
+    vector and covariance matrix since draft 5, which the plan of that morning overlooked. What was added is the
+    constructors by a Cholesky factor and by the precision matrix, read that day in the sources of PyTorch 2.15.0,
+    NumPyro 0.22.0, TensorFlow Probability 0.25.0, PyMC 6.4.0 and Distributions.jl 0.25.136, and in Stan 2.40's
+    functions reference. TensorFlow Probability's covariance constructor turned out to be deprecated since 2019
+    ([the defects](../defects.md)).
+  - **Links checked:** ProbOnto's three parameterizations of the multivariate normal, in its file of record;
+    Wikidata's item, in its live data. STATO has no class for the family, and neither Wikidata nor ProbOnto has the
+    multivariate lognormal.
+  - **Beyond the plan as put to him:** charts by the Cholesky factor and by the precision matrix; marginals recorded
+    as data, with a projection operator; and `sum` of a matrix as the sum of its rows.
+  - **Tests:** 23 passed, 17 before. Ten deliberate errors in the new rows were each caught
+    ([the finding](../findings/2026-12-03_what-the-tests-of-drafts-7-and-8-establish.md)).
+- **11:29: the built draft put to him,** with what went beyond the plan. Not pushed.
+- **12:00, from the buffer-stock repository's session: its report on the core's 0.3.0.** On the owner's word there,
+  reported as typed at 10:52:26:
+  - the core pinned at the fork's 4cb7345 in all five of its environments, its copy of the ontology at draft 6, the
+    six laws renamed (its 3a0f935);
+  - a run of record of 36 jobs, none failed (its 750c86b), every number that of its run of record of 2026-11-29 and
+    only the parameter and request hashes differing, with its HARK adapter's version;
+  - **no fault found in the core's 0.3.0,** so no fix is needed here.
+  Checked on GitHub at 12:00: its branch at 750c86b, its draft #5 [harmonize-laws] with that head, the checks passed
+  on 3a0f935. Its three notes:
+  - an environment whose Python is started by its path needs `uv sync --frozen` after the pin moves;
+  - its test of HARK's classes now checks the σ = 0 boundary's condition at every class;
+  - its copy of the ontology of buffer-stock models is behind the fork's, in text only.
+- **12:04:36, his request here: recommendations.** Six were given.
+- **12:05:15, his word here: all six taken.**
+  - **Draft 7 built and merged first.**
+    - Bellman's reference page, in its public repository at d0aef6b, says the third argument of `MarkovChain` and
+      `DiscreteMarkov` is a field of the stage holding the previous point, on whose value the draw is conditioned. So
+      the form's third argument is the point in the state's position, not the position.
+    - The probe of 2026-12-02 was recovered from the earlier conversation and rewritten as a test that reads the
+      forms from the table. The public package installs alone, without its companion.
+    - Wikidata's item named "stationary distribution" carries no statement that identifies it, so the operator
+      links to none.
+    - 0643970 (12:12:30); [#44 [pd-draft-7]](https://github.com/llorracc/sce-wg-1-dev/pull/44) opened at 12:12:45,
+      its checks passing, the new job against Bellman among them, and merged at 12:15:29 as e3bc859.
+  - **The multivariate families merged as draft 8.** `pd-multivariate` merged onto draft 7 on the shared branch
+    (7d8466b, 12:17:01), both drafts' rows, tests and text kept;
+    [#45 [pd-multivariate]](https://github.com/llorracc/sce-wg-1-dev/pull/45) opened at 12:17:18 and merged at
+    12:19:52 as 8048ab0.
+  - **The note on synchronizing an environment,** in the core's README (7d47f31):
+    [#46 [pin-sync-note]](https://github.com/llorracc/sce-wg-1-dev/pull/46) opened at 12:21:06 and merged at 12:23:41
+    as 82aae8b.
+  - Each merge is a merge commit, and each description's session link was removed and read back first.
+  - **The merged branches deleted at 12:24,** `kept-start-test`, `python-and-cases` and `core-tests-ci`, on the fork
+    and here with their worktrees, after checking that every commit of each is in main, so that no model repository
+    can pin a commit only on them. The local branch `pd-multivariate`, never pushed and all of it in main, went too.
+    `pin-sync-note` remains.
+  - **The buffer-stock repository's and Bellman's sessions told** the three merges and what a retake of the copy
+    meets.
+  - **The comparator plan's decisions and the suggestions on accuracy measures and Krusell–Smith left** until the four
+    repositories are in step.
+- **After 12:25, from Bellman's session, while this memorial was written:**
+  - the reading of the third argument confirmed: the previous state, whose value is one of the chain's points, the
+    draw being from the row at that point's position;
+  - a further form its reference page admits, a chain's kernel with two arguments, the first the one row the previous
+    state selects, which the ontology does not record ([deferred](../deferred.md));
+  - it checks the four objects the fork's test imports, and the test's two assertions about Bellman's behavior,
+    against each export of Bellman's public repository.
+
+**State at the second memorial, 12:28.**
+- **Mains:** the fork's at 82aae8b, with the ontology of probability distributions at 0.1.0-draft.8 (84 rows) and the
+  core at 0.3.0, not tagged. The working group's unchanged at ef69b77.
+- **CI on the fork:** the core's tests, both ontologies' tests, and the test of Bellman's spellings against
+  econ-ark/bellman at d0aef6b.
+- **The shared branch:** at 7d8466b in the fork, all of it in main. In the buffer-stock repository at 750c86b, with
+  its rename and run of record, in its draft #5 [harmonize-laws].
+- **Open here:** no pull request. Nothing uncommitted in any worktree.
+- **With the owner here:** nothing from this stretch. From before: the comparator plan's decisions and the
+  suggestions.
+- **Waiting on others:** Bellman's names, for their spellings; the buffer-stock repository's retake of its copy at
+  draft 8, on his word there.

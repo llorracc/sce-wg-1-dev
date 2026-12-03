@@ -1,31 +1,40 @@
 # Plan: moving three repositories to a revised ontology of probability distributions
 
 **Status: ACTIVE**, since 2026-12-02. Corrected on 2026-12-03 at 11:17 EST, with the order of work compiled that
-morning folded in.
+morning folded in, and brought current at the second memorial of that day, 12:28.
 - **The owner's decisions:**
   - on 2026-12-02, four of the first plan's recommendations at 15:43:15 and all the rest at 15:51:37
     ([the rulings](../rulings/2026-12-02_the-probability-ontology-harmonized.md));
   - that evening, the rename and the core's 0.3.0 first, at 23:01:43, and three recommendations on merging it, at
-    23:23:47 ([the rulings](../rulings/2026-12-03_the-rename-first-and-four-repositories-in-step.md)).
+    23:23:47;
+  - on 2026-12-03, the plan for the multivariate families at 11:14:43, and at 12:05:15 six recommendations, draft 7
+    and the merge of the multivariate families as draft 8 among them
+    ([the rulings](../rulings/2026-12-03_the-rename-first-and-four-repositories-in-step.md)).
 - **The drafts, renumbered.** The decisions of 2026-12-02 called the chain forms "draft 6". The rename took that
   number:
-  - **draft 6:** the parameter files' new heads, the old ones deprecated. Merged.
-  - **draft 7:** `MarkovChain`'s state and the stationary distribution, with the test of Bellman's spellings.
-    Proposed below; it waits on his word here.
-  - **draft 8:** the multivariate normal and lognormal ([the plan](2026-12-03_multivariate-families.md), taken on
-    2026-12-03 at 11:14:43).
-  The last two take their numbers in the order they land.
-- **Done on the fork:**
-  - draft 4, merged as #40 [pd-draft-4] (3113412);
-  - draft 5, merged as #41 [pd-draft-5] (b8f25bc), with the rule for canonical charts, `canonical_basis` and the survey
+  - **draft 6:** the parameter files' new heads, the old ones deprecated;
+  - **draft 7:** `MarkovChain`'s state and the stationary distribution, with the test of Bellman's spellings;
+  - **draft 8:** the multivariate normal and lognormal ([the plan](2026-12-03_multivariate-families.md), done).
+- **Done on the fork,** each merged by a merge commit:
+  - draft 4, #40 [pd-draft-4] (3113412);
+  - draft 5, #41 [pd-draft-5] (b8f25bc), with the rule for canonical charts, `canonical_basis` and the survey
     of package practice, links to Wikidata and STATO, `deprecated` on written forms, and boundaries under a condition;
-  - draft 6, the rename and the core at 0.3.0, merged as #43 [law-names-0.3.0] (4cb7345) on 2026-12-02 at 23:34:35,
-    after #42 [kept-start-test], #39 [core-tests-ci] and #38 [python-and-cases].
-- **Done in the buffer-stock repository,** on his word there on 2026-12-03, checked on GitHub at 11:03: its staged
-  work committed (a477b9e) and its branch pushed, its #4 [distribution-names] closed, its #2 [comparator-on-cases]
-  merged into its main (c2ecd80), and its draft #5 [harmonize-laws] opened from the shared branch.
-- **Under way there:** the rename, against the fork's 4cb7345.
-- **Next here:** the multivariate families, starting with their survey; draft 7, on his word.
+  - draft 6, the rename and the core at 0.3.0, #43 [law-names-0.3.0] (4cb7345) on 2026-12-02 at 23:34:35,
+    after #42 [kept-start-test], #39 [core-tests-ci] and #38 [python-and-cases];
+  - draft 7, #44 [pd-draft-7] (e3bc859) on 2026-12-03 at 12:15:29;
+  - draft 8, #45 [pd-multivariate] (8048ab0) at 12:19:52;
+  - a paragraph in the core's README on synchronizing an environment after its pin moves, #46 [pin-sync-note]
+    (82aae8b) at 12:23:41.
+- **Done in the buffer-stock repository,** on the owner's word there on 2026-12-03, checked on GitHub at 11:03 and
+  12:00:
+  - its staged work committed (a477b9e) and its branch pushed, its #4 [distribution-names] closed, its #2
+    [comparator-on-cases] merged into its main (c2ecd80), and its draft #5 [harmonize-laws] opened;
+  - the rename (3a0f935): the core pinned at the fork's 4cb7345, its copy of the ontology at draft 6, the six laws
+    renamed;
+  - a run of record (750c86b), every number that of its run of record of 2026-11-29. It found no fault in the core's
+    0.3.0, so no fix was needed in the fork.
+- **Next there,** on the owner's word there: its copy retaken at draft 8; its pin on HARK.
+- **Next here:** Bellman's new spellings, once they are in its public repository.
 
 Compiled by the fork's session. The first plan, of 2026-12-02, came from its own side and the sides sent by the
 buffer-stock repository's session, Bellman's session and HARK's session. The order of work of 2026-12-03 was compiled
@@ -49,8 +58,8 @@ together, and each branch is changed and merged only by its own repository's ses
 
 | repository | starts from | holds | pushed |
 |---|---|---|---|
-| this fork | `main` at a9f2cfe | drafts 4, 5 and 6, the rename and the core at 0.3.0, at 0c83f51; all of it in `main`, merged as #40 [pd-draft-4], #41 [pd-draft-5] and #43 [law-names-0.3.0]; kept open for draft 7 | yes |
-| wg1-buffer-stock | `comparator-on-cases` at efa4052, the branch of its #2 [comparator-on-cases] | its #4 merged (6439e90); draft 4 and a test of HARK's classes (a477b9e); its draft #5 [harmonize-laws] | yes, since 2026-12-03 |
+| this fork | `main` at a9f2cfe | drafts 4 to 8, the rename and the core at 0.3.0, at 7d8466b; all of it in `main`, merged as #40 [pd-draft-4], #41 [pd-draft-5], #43 [law-names-0.3.0], #44 [pd-draft-7] and #45 [pd-multivariate]; kept open | yes |
+| wg1-buffer-stock | `comparator-on-cases` at efa4052, the branch of its #2 [comparator-on-cases] | its #4 merged (6439e90); draft 4 and a test of HARK's classes (a477b9e); the rename at the core's 0.3.0 with its copy at draft 6 (3a0f935); a run of record (750c86b); its draft #5 [harmonize-laws] | yes, since 2026-12-03 |
 | Bellman's development repository | private; its state is reported in Bellman's session | | |
 
 The buffer-stock branch starts from its #2's branch rather than its `main` because `main` there lacked the HARK pin,
@@ -59,13 +68,15 @@ HARK's class adapters and the core at 0.2.0, which the move builds on. Its #2 ha
 
 ## Where the repositories differ, on 2026-12-03
 
+As of the second memorial.
+
 | subject | newest state | behind it |
 |---|---|---|
-| the ontology | draft 6 on the fork's `main` (4cb7345) | the buffer-stock repository's copy at draft 4, with draft 6 coming in its rename |
-| the core | 0.3.0 on the fork's `main`, not tagged | the working group's repository at 0.2.0 (ef69b77), which the buffer-stock repository pins until its rename |
-| the names in parameter files | `LogNormalMeanOne` and five more; the core 0.3.0 and its validator refuse the old names | the buffer-stock repository's parameter files, until its rename |
+| the ontology | draft 8 on the fork's `main` (8048ab0) | the buffer-stock repository's copy, at draft 6 |
+| the core | 0.3.0 on the fork's `main`, not tagged, which the buffer-stock repository pins at 4cb7345 | the working group's repository at 0.2.0 (ef69b77) |
+| the names in parameter files | `LogNormalMeanOne` and five more, in the core and in the buffer-stock repository's parameter files | none |
 | HARK | `main` at 900744d3, taking its version from git since 7ea1f2e7; the tag `0.18.0.dev0` not pushed; the latest release 0.17.2 | the buffer-stock repository's pin at c9f39880 of 2026-11-28 |
-| Bellman | its public repository at d0aef6b of 2026-11-18, its families' names unchanged | its new names, a draft proposal in Bellman's session |
+| Bellman | its public repository at d0aef6b of 2026-11-18, its families' names unchanged; the fork's CI tests the ontology's stage-file forms against it | its new names, a draft proposal in Bellman's session |
 
 ## The target
 
@@ -92,22 +103,23 @@ Nothing here is decided by being listed: each step needs the owner's word in the
 - **Bellman:** its page's line on the ontology's version corrected. **Done on 2026-12-03,** as its session reports.
 
 **The rename,** in the buffer-stock repository, after Safekeeping. It needs nothing from another repository.
-- **HARK's pin: an open choice of the owner's, there.**
-  - The first plan has the pin move before the rename, as a step of its own, measured on HARK's jobs against the run
+**Done on 2026-12-03,** with HARK's pin kept.
+- **HARK's pin: kept at c9f39880 through the rename.** A later move stays the owner's choice, there.
+  - The first plan had the pin move before the rename, as a step of its own, measured on HARK's jobs against the run
     of record of 2026-11-29, so that a number it moves is not attributed to the rename.
-  - The buffer-stock repository's session now recommends keeping c9f39880 until HARK releases, with a measured move
+  - The buffer-stock repository's session recommended keeping c9f39880 until HARK releases, with a measured move
     after the new run of record, because HARK's #1876 [max-cycles]* changes the solve loop its adapters read.
 - **Then one commit:** its copy at draft 6, the core pinned on the fork's 4cb7345, its parameter files renamed, its
   checker's lookup by name, its case programs checked against the refusal the fork's #38 [python-and-cases] added (a
   study that names no program for some toolkit), a full rerun and a run of record.
 - **Its report to the fork's session** on whether the core 0.3.0 reads as described. A fix in the fork comes before
-  the working group's repository receives 0.3.0.
+  the working group's repository receives 0.3.0. **Received at 12:00: no fault, so no fix.**
 
-**Draft 7,** in the fork, at the same time as The rename.
-- Draft 7 and the test of Bellman's spellings, as proposed below.
+**Draft 7,** in the fork, at the same time as The rename. **Done in the fork on 2026-12-03;** the retake remains.
+- Draft 7 and the test of Bellman's spellings, as built below.
 - The multivariate normal and lognormal, in a draft of their own, draft 8
   ([the plan](2026-12-03_multivariate-families.md)).
-- The buffer-stock repository then retakes its copy. No run of record is needed: the copy enters no parameter file's
+- The buffer-stock repository then retakes its copy, at the fork's 8048ab0 or later, on the owner's word there. No run of record is needed: the copy enters no parameter file's
   hash and no solve, and its quick tests and its test of HARK's classes cover a retake.
 
 **Bellman's names.** This stage runs by Bellman's own process, in Bellman's session, and holds up none of the stages
@@ -132,24 +144,24 @@ above, since drafts 4 to 6 change no stage-file spelling.
 | item | stage | waits for |
 |---|---|---|
 | The memorial, with this plan corrected | Safekeeping | done on 2026-12-03 |
-| Draft 7: the state of `MarkovChain`, and the stationary distribution | Draft 7 | the owner |
-| The test of Bellman's spellings against the public package at d0aef6b, and the ontologies' tests in CI | Draft 7 | the owner |
-| The multivariate normal and lognormal, by their plan: the survey, then the build, shown to the owner before it is pushed | Draft 7 | taken on 2026-12-03 |
-| A fix, if the buffer-stock repository's rename finds a fault in the core 0.3.0 | The rename | that repository's report; the owner |
+| Draft 7: the state of `MarkovChain`, and the stationary distribution | Draft 7 | done on 2026-12-03, #44 [pd-draft-7] |
+| The test of Bellman's spellings against the public package at d0aef6b, and the ontologies' tests in CI | Draft 7 | done on 2026-12-03, #44 [pd-draft-7] |
+| The multivariate normal and lognormal, as draft 8 | Draft 7 | done on 2026-12-03, #45 [pd-multivariate] |
+| A fix, if the buffer-stock repository's rename finds a fault in the core 0.3.0 | The rename | not needed: its report of 2026-12-03 found none |
 | Bellman's new spellings recorded, the old ones deprecated, and the core's Bellman output | Bellman's names | Bellman's public repository; the owner |
 | One pull request to the working group's repository, and the tag `v0.3.0` | Releases | his word that the fork has stabilized |
-| Deleting three merged branches | Releases | the owner |
+| Deleting three merged branches | Releases | done on 2026-12-03; `pin-sync-note` remains, on the owner's word |
 
 **The buffer-stock repository's session.**
 
 | item | stage | waits for |
 |---|---|---|
 | Its staged files committed, its branch pushed, its #4 closed, its #2 merged, a draft pull request opened | Safekeeping | done on 2026-12-03 |
-| HARK's pin, moved in a step of its own and measured, or kept at c9f39880 | The rename | the owner there; the commit HARK's session names |
-| The rename commit, the rerun and the run of record | The rename | under way |
-| The report to the fork's session on the core 0.3.0 | The rename | the rerun |
+| HARK's pin, kept at c9f39880 through the rename; a measured move later | The rename | the owner there; the commit HARK's session names |
+| The rename commit, the rerun and the run of record | The rename | done on 2026-12-03 (3a0f935, 750c86b) |
+| The report to the fork's session on the core 0.3.0 | The rename | done on 2026-12-03: no fault |
 | Its copy of the ontology of buffer-stock models retaken, which is behind the fork's in text only (the fork's 64aa7be dropped the Markov route) | outside the rename | the owner there |
-| Its copy retaken at the fork's newest draft | Draft 7 | the fork |
+| Its copy retaken at the fork's newest draft, draft 8 at 8048ab0 | Draft 7 | the owner there |
 | Its pin on Bellman moved, if the stage files of its forward record changed | Bellman's names | Bellman's export |
 | Its pins moved to HARK's release and to the core's tag | Releases | the releases |
 
@@ -195,43 +207,46 @@ HARK has no branch of the shared name: the ontology describes what HARK does, an
   because a written form states what a format reads and Bellman's table does not read `Invariant`, which two of its
   public stage files write. So draft 7 settles nothing for Bellman: a spelling in its table is a question for the
   stage Bellman's names.
+- **A chain's kernel with two arguments.** Bellman's reference page lets the first argument be the one row the
+  previous state selects, as a stage file among its package's test inputs writes it. The ontology records the kernel
+  with the state as a third argument, and not this form. Recording it would be a proposal of its own, checked first
+  by the test at the pin.
+- **The test's pin.** The fork's test names four objects of Bellman's package. Bellman's session checks them, and the
+  test's two assertions about Bellman's behavior, against each export of the public repository, and says so when it
+  reports the export.
 - **The chain of model, solution and simulation,** which has a repository and a session of its own, is outside the
   move: its session reports that it uses neither the core nor a changed spelling.
 
-## Draft 7, as proposed
+## Draft 7, as built
 
-Put to the owner on 2026-12-03 at about 11:07 EST, with its consequences, and not yet taken.
+Put to the owner on 2026-12-03 at about 11:07 EST, with its consequences, taken at 12:05:15, and merged at 12:15:29
+as #44 [pd-draft-7] (e3bc859).
 
 - **`MarkovChain`'s state.** The finite Markov kernel's chart records two stage-file forms,
   `DiscreteMarkov(Π, points)` and `MarkovChain(Π, points)`. Draft 7 adds the state as a third argument of each: with
   it, a declaration is the kernel's law from that state.
-  - Bellman's table reads the third argument for both names today, at d0aef6b, by its session's account and the probe
-    of 2026-12-02.
-  - The family already names its state. A written form's arguments are today formulas in the chart's coordinates
-    alone, so the source's schema and the generator change to let a form name a kernel's state.
-  - To settle while building, from Bellman's public reference page: whether the third argument is the point's position
-    or its value.
-- **The stationary distribution.** A new operator with an identifier of its own: from a finite Markov kernel to the
-  law π on its points with π·Π = π.
-  - It is defined only where that law is unique.
-  - It gets no spelling in any format: Bellman's table reads none, and the parameter files have none.
-  - To settle while building: points the stationary law gives no mass, since the finite discrete family's
-    probabilities are positive.
-- **The test of Bellman's spellings.** Each stage-file form the ontology records is checked against public
-  econ-ark/bellman at d0aef6b: its name is in Bellman's table, and the spelling elaborates and calibrates.
-  - The table is checked because an unknown name elaborates and calibrates without a word
-    ([the finding](../findings/2026-12-02_how-packages-construct-the-families.md)).
-  - It is a job of its own in the fork's CI, which installs the public package at the pin, and is skipped where the
-    package is absent.
-- **The ontologies' tests in CI.** The fork's CI runs the core's tests and no ontology's
-  ([the defects](../defects.md)). Draft 7 adds them.
-- **What it changes elsewhere:**
-  - the core stays at 0.3.0;
-  - no parameter-file form changes, so the buffer-stock repository retakes its copy without a run of record;
-  - Bellman is unchanged;
-  - one new identifier, and none renumbered.
-- **How it would land:** built on the shared branch, opened as a pull request `[pd-draft-7]`, and merged by a merge
-  commit once its tests and the CI pass, as drafts 4 to 6 were.
+  - **Settled while building:** the third argument is the previous point's value, not its position. Bellman's
+    reference page, in its public repository at d0aef6b, calls it a field of the stage on whose value the draw is
+    conditioned, and its public stage files write a state there. So the form's third argument is the formula
+    `points[i]`, the point in the state's position. Bellman's session confirmed the reading that day.
+  - A written form's arguments were formulas in the chart's coordinates alone; the source's schema and the generator
+    now let a form of a kernel's chart name the kernel's state.
+- **The stationary distribution** (PD_0000084). An operator: from a kernel to the law that the product with the kernel
+  carries to itself.
+  - It is defined only where that law is unique; for a finite kernel, where the chain has one recurrent class.
+  - **Settled while building:** on a finite kernel it is a finite discrete law on the points it gives positive mass,
+    or a point mass where there is one such point.
+  - It has no spelling in any format: Bellman's table reads none, and the parameter files have none.
+- **The test of Bellman's spellings,** `test_bellman_reads.py`. Each of the 23 stage-file forms the ontology records
+  is checked against public econ-ark/bellman at d0aef6b: its name is in Bellman's table with its number of arguments,
+  and declarations written from it, 117 in all, elaborate and calibrate
+  ([the finding](../findings/2026-12-03_what-the-tests-of-drafts-7-and-8-establish.md)).
+  - It is a job of its own in the fork's CI, which installs the public package at the pin and may not skip there.
+    Elsewhere it is skipped where the package is absent.
+- **The ontologies' tests in CI,** in a new workflow: this ontology's, and the ontology of buffer-stock models'.
+- **What it changed elsewhere:** nothing. The core stays at 0.3.0, no parameter-file form changed, and Bellman is
+  unchanged.
+- **Identifiers:** one new, PD_0000084; PD_0000074 to PD_0000083 are draft 8's.
 
 ## What each side needs, as compiled on 2026-12-02
 
@@ -347,6 +362,11 @@ pinned copy, not the fork's `main`.
 
 **On 2026-12-03,** put to him here at about 11:07:
 - **The memorial:** taken at 11:08:10, with a push.
-- **Draft 7,** as proposed above: build it, and merge it once its tests and the CI pass (recommended), or build it
-  and show it first.
+- **Draft 7,** as proposed: build it, and merge it once its tests and the CI pass (recommended), or build it
+  and show it first. Taken at 12:05:15, as recommended.
 - **[The plan for the multivariate families](2026-12-03_multivariate-families.md):** taken at 11:14:43.
+
+**On 2026-12-03 at 12:04,** six recommendations, all taken at 12:05:15: draft 7 built and merged first; the
+multivariate draft merged as built, as draft 8; the README's paragraph on synchronizing an environment; the three
+merged branches deleted; one memorial at the end; and the comparator plan's decisions and the suggestions on accuracy
+measures and Krusell–Smith left until the four repositories are in step.

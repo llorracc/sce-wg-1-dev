@@ -1,14 +1,39 @@
 # Plan: the multivariate normal and lognormal in the ontology of probability distributions
 
-**Status: ACTIVE**, since 2026-12-03 at 11:14:43 EST, when the owner said to pursue it. Put to him at about 11:07
+**Status: DONE**, 2026-12-03 at 12:19:52 EST: merged as
+[#45 [pd-multivariate]](https://github.com/llorracc/sce-wg-1-dev/pull/45) (8048ab0), draft 8 of the ontology. Put to
+the owner at about 11:07, taken at 11:14:43, built by 11:28, and merged on his word of 12:05:15
 ([the rulings](../rulings/2026-12-03_the-rename-first-and-four-repositories-in-step.md)).
 - **The approach is his, of 2026-12-02 at 16:22:24 and 16:24:11:** extend the ontology properly to draws in ℝⁿ, rather
   than record the two families without a measure, or wait. He asked for a plan
   ([the rulings](../rulings/2026-12-02_the-probability-ontology-harmonized.md)). The memorial of that afternoon
   interrupted it.
-- **The build is on a branch of its own,** and takes its draft number when it lands.
-  [The joint plan](2026-12-02_harmonize-probability-distributions.md) calls it draft 8, after the chain forms; those
-  were not yet taken when this plan was, so this work starts first, with its survey.
+- **Built on a branch of its own,** from main at draft 6, and then merged onto the chain forms' draft 7, so that it
+  landed as draft 8, the number [the joint plan](2026-12-02_harmonize-probability-distributions.md) gave it.
+
+## What was built, against the plan
+
+- **As planned:** the standard normal on ℝⁿ as a measure with a `dimension`; the affine map on ℝⁿ; the two families,
+  with the mean vector and the covariance matrix as canonical charts; the covariance as a property; the domain of
+  symmetric positive-definite matrices; no written form; the tests in two dimensions; the matrix functions of the
+  formula syntax.
+- **The survey was already there.** The survey of package practice has listed the multivariate normal by its mean
+  vector and covariance matrix since draft 5, which this plan overlooked. What the build added is the constructors by
+  a Cholesky factor and by the precision matrix.
+- **Beyond the plan,** put to the owner with the built draft and kept on his word:
+  - two more charts of the multivariate normal, by the Cholesky factor and by the precision matrix, which several
+    packages construct it with and ProbOnto records;
+  - marginals as data: a family on ℝⁿ names the family on the line, and its chart, that write each entry's law, with
+    an operator for the projection onto an entry;
+  - `sum` of a matrix as the sum of its rows, a matrix being a vector of its rows. No formula of the source summed a
+    matrix.
+- **Left out, each for a later draft if it is wanted:**
+  - a support for a law on ℝⁿ, the support property being an interval's;
+  - a singular covariance matrix, and the boundary it would make;
+  - integration in three dimensions and more, where the tensor rule is too large; conversions are tested there;
+  - written forms, which wait on Bellman's names and on a joint law in the parameter files.
+
+What the tests establish is in [the finding](../findings/2026-12-03_what-the-tests-of-drafts-7-and-8-establish.md).
 
 ## What the ontology lacks today
 
@@ -18,7 +43,7 @@ Found when the planning began on 2026-12-02:
 - the properties are scalar;
 - the tests' quadrature is one-dimensional.
 
-## The design proposed
+## The design as proposed
 
 - **A survey first:** how packages construct the multivariate normal, added to the survey of package practice
   (`practice.md`). Under draft 5's rule it fixes the canonical chart. The mean vector and the covariance matrix are
