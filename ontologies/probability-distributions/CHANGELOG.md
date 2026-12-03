@@ -3,6 +3,28 @@
 Each entry says whether a change alters a measure (a family's definition), a chart (its coordinates or conversions), or
 only labels and text.
 
+## 0.1.0-draft.7 (unreleased)
+
+The forms for a finite chain: two written forms and one operator. No measure, chart or conversion changes. On the
+owner's words of 2026-12-02 and 2026-12-03.
+
+- **A kernel's written form may name its state.** The finite Markov kernel's chart (PD_0000050) gains
+  `DiscreteMarkov(Π, points, z_pre)` and `MarkovChain(Π, points, z_pre)`: with a third argument, a field of the stage
+  that holds the previous point, a declaration is the kernel at that point. Bellman's public package reads both, and
+  its reference page states them. The two forms without the argument are unchanged.
+- **The stationary distribution of a kernel** (PD_0000084), an operator: the law the product with the kernel carries
+  to itself, defined where it is unique. No format writes it: Bellman's table of families has no name for it, though
+  two stage files of its public applications write `Invariant`. Wikidata's item of that name carries no statement that identifies
+  it, so the operator links to none.
+- **A test that Bellman reads the stage-file forms,** `test_bellman_reads.py`, against econ-ark/bellman at its commit
+  d0aef6b of 2026-11-18. For each of the 23 forms the table records it checks that the name is in Bellman's table of
+  families with the form's number of arguments, and that declarations written from the form at sample points of its
+  chart, 117 in all, elaborate and calibrate. The table is checked because Bellman reads an unknown name without a
+  word. It also holds that `Invariant` is not in Bellman's table, so that a spelling added there is noticed here.
+- **The ontologies' tests run in the fork's CI,** which ran the core's alone: this ontology's, the ontology of
+  buffer-stock models', and the test of Bellman's spellings as a job of its own.
+- **Identifiers:** PD_0000074 to PD_0000083 are taken by the multivariate families, which follow as the next draft.
+
 ## 0.1.0-draft.6 (unreleased)
 
 Written forms only: the parameter files' heads for the laws of mean one renamed, and the heads they replace marked
@@ -22,8 +44,8 @@ version 0.3.0.
 - **The test** checks that each deprecated form and its replacement differ in the head alone, and that a parameter
   file's head names one chart.
 
-The forms for a finite chain and the multivariate families, planned earlier under this number, follow in a later
-draft.
+The forms for a finite chain and the multivariate families, planned earlier under this number, follow in the next
+two drafts.
 
 ## 0.1.0-draft.5 (unreleased)
 

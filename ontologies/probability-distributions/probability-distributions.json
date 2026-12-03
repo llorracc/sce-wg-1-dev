@@ -1,7 +1,7 @@
 {
   "ontology": {
     "title": "Probability distributions",
-    "version": "0.1.0-draft.6",
+    "version": "0.1.0-draft.7",
     "namespace": "https://example.org/provisional/ontologies/probability-distributions/",
     "prefix": "pd",
     "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -30,7 +30,7 @@
         "citation": "Project Bellman. Shock distributions, a reference page of Bellman-SYM's documentation: the families a stage file declares a shock's law by, and their arguments. The source of the bellman-sym written forms."
       }
     ],
-    "source_sha256": "b5b38b0f3687b94ea290b1f3389088cb98debd35da59fdb7232a0436492bef9e"
+    "source_sha256": "940d95f7d51c9ea53c258b69fed0e8b73da8a32360280a6a62172351090658a0"
   },
   "retired": [],
   "rows": [
@@ -1660,7 +1660,7 @@
       "name": "finite-markov-kernel",
       "label": "finite Markov kernel",
       "stated_set": "{x₁, …, xₙ}, the points",
-      "definition": "A Markov kernel on finitely many real points: from the point in position i, the next draw is xⱼ with probability Πᵢⱼ. Bellman-SYM writes it with either of two names; given a third argument, the previous state, a declaration is the kernel at that state.",
+      "definition": "A Markov kernel on finitely many real points: from the point in position i, the next draw is xⱼ with probability Πᵢⱼ. Bellman-SYM writes it with either of two names. Given a third argument, a field of the stage that holds the previous point, a declaration is the kernel at that point: the row of Π for the point's position.",
       "measure": "κ(i, ·) = Σⱼ Πᵢⱼ δ(xⱼ)",
       "state": {
         "name": "i",
@@ -1737,6 +1737,24 @@
             "arguments": [
               "Pi",
               "points"
+            ]
+          },
+          {
+            "spelling": "DiscreteMarkov(Π, points, z_pre)",
+            "head": "DiscreteMarkov",
+            "arguments": [
+              "Pi",
+              "points",
+              "points[i]"
+            ]
+          },
+          {
+            "spelling": "MarkovChain(Π, points, z_pre)",
+            "head": "MarkovChain",
+            "arguments": [
+              "Pi",
+              "points",
+              "points[i]"
             ]
           }
         ]
@@ -2754,6 +2772,14 @@
         }
       ],
       "definition": "For a law μ whose infimum m satisfies 0 < m ≤ 1: p·δ_m + (1 − p)·(c·)∗μ, with c = (1 − p·m)/(1 − p). With probability p the draw is m; otherwise it is a draw from μ times c. It is the finite mixture, with weights (p, 1 − p), of the point mass at m and the affine pushforward of μ with location 0 and scale c. Its mean is p·m + (1 − p)·c·E_μ(X), so a law with mean one keeps mean one, and its moments are p·m^k + (1 − p)·c^k·E_μ(X^k). Since c ≥ 1 when m ≤ 1, the infimum stays m, now with mass p, and no probability lies in (m, c·m). It gives a shock's worst value positive probability, as the theory of buffer stock saving requires of the permanent shock when income in the zero-income event is positive."
+    },
+    {
+      "id": "PD_0000084",
+      "kind": "operator",
+      "name": "stationary-distribution",
+      "label": "stationary distribution of a kernel",
+      "arguments": [],
+      "definition": "For a Markov kernel κ from a set to itself: the law π that the product with the kernel carries to itself, so that the second marginal of π ⊗ κ is π. For a finite Markov kernel with transition matrix Π it is the probability vector with π·Π = π on the kernel's points: a finite discrete law on the points it gives positive mass, or a point mass where there is one such point. It is defined where that law is unique, which for a finite kernel is where the chain has one recurrent class. No format writes it."
     }
   ]
 }

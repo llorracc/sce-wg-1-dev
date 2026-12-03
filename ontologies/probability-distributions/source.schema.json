@@ -363,7 +363,7 @@
           "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
         },
         "arguments": {
-          "description": "A positional format's arguments, in order, or a keyed format's fields, each a formula in the chart's coordinates.",
+          "description": "A positional format's arguments, in order, or a keyed format's fields, each a formula in the chart's coordinates. A form of a kernel's chart may also name the kernel's state; it then writes the kernel at that state.",
           "oneOf": [
             { "type": "array", "items": { "$ref": "#/$defs/Formula" } },
             { "$ref": "#/$defs/Definitions" }

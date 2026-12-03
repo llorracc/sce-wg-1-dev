@@ -1,0 +1,189 @@
+"""A test that Bellman reads every stage-file form the ontology records.
+
+    uv run --python 3.12 --with pyyaml --with jsonschema --with numpy --with pytest \
+        --with "bellman @ git+https://github.com/econ-ark/bellman@d0aef6bb2abd8c2b049a55926fbf2b2b1e25d3cb#subdirectory=packages/bellman" \
+        pytest -q test_bellman_reads.py
+
+A written form says what a format reads, so each `bellman-sym` form of the table is checked against Bellman's public
+package, econ-ark/bellman, at the commit PIN. For each form:
+
+- its head is in Bellman's table of families, and the table admits the form's number of arguments;
+- declarations built from the form, at sample points of its chart, elaborate and calibrate in the package's own
+  two-node example stage.
+
+The table is checked because Bellman elaborates and calibrates a declaration whose family it does not know without a
+word, and refuses it only when the forward measures are built. So a spelling that Bellman does not have would pass the
+second check alone.
+
+The tests are skipped where the package is not installed, unless REQUIRE_BELLMAN is set, as it is in the fork's CI:
+then a missing package, or one not installed from the commit PIN, fails. They import only from the package.
+"""
+
+from __future__ import annotations
+
+import importlib.metadata
+import json
+import math
+import os
+
+import numpy as np
+import pytest
+
+import formulas
+import generate
+from test_ontology import points, root, to_canonical
+
+REQUIRED = bool(os.environ.get("REQUIRE_BELLMAN"))
+if not REQUIRED:
+    pytest.importorskip("bellman", reason="Bellman's public package is not installed")
+
+from bellman.distributions.families import FAMILY_ARGUMENTS  # noqa: E402
+from bellman.refusal_examples import TWO_NODES  # noqa: E402
+from bellman.stage import elaborate_stage  # noqa: E402
+from bellman.stage.binding_verbs import calibrate  # noqa: E402
+
+PIN = "d0aef6bb2abd8c2b049a55926fbf2b2b1e25d3cb"  # econ-ark/bellman's main of 2026-11-18
+FORMAT = "bellman-sym"
+DECLARED = "y ~ N(0,1)\nz : ℝ\nz ~ N(0,1)\n"  # the example stage's two declarations; the first is replaced
+CALIBRATION = {"β": 0.96, "R": 1.03}  # the example stage's two parameters
+STATE_FIELD = "k_d"  # a state at the source perch of the shock's edge in the example stage: a kernel's previous point
+MOST = 8  # the most sample points at which one form is written
+
+
+@pytest.fixture(scope="module")
+def rows():
+    return {r["id"]: r for r in generate.build(*generate.load())["rows"]}
+
+
+def number(x) -> str:
+    x = float(x)
+    if math.isinf(x):
+        return "inf" if x > 0 else "-inf"
+    text = repr(int(x)) if x == int(x) else repr(x)
+    assert "e" not in text, f"{x!r} would be written with an exponent"
+    return text
+
+
+def written(value) -> str:
+    """A number, a vector or a matrix in a stage file's syntax: a vector is a tuple, a matrix a tuple of its rows."""
+    value = np.asarray(value, dtype=float)
+    if value.ndim == 0:
+        return number(value)
+    return "(" + ", ".join(written(v) for v in value) + ")"
+
+
+def components(head: str, *fields) -> str:
+    """A mixture of components `head(...)`, or of numbers where head is empty, with the weights first."""
+    weights, *rest = fields
+    parts = [f"({number(w)}, " + (f"{head}({', '.join(number(v) for v in values)})" if head else number(values[0])) + ")"
+             for w, *values in zip(weights, *rest)]
+    return "Mixture(" + ", ".join(parts) + ")"
+
+
+# How a form that lists no arguments is written from a point of its root family's canonical chart.
+BY_FAMILY = {
+    "finite-discrete": lambda p: components("", p["probs"], p["values"]),
+    "lognormal-mixture": lambda p: components("LogNormal", p["weights"], p["mu"], p["sigma"]),
+    "truncated-lognormal-mixture": lambda p: components("TruncatedLogNormal", p["weights"], p["mu"], p["sigma"],
+                                                        p["l"], p["u"]),
+}
+# An operator's form is written of laws, not of a chart's point.
+BY_OPERATOR = {"finite-mixture": ["Mixture((0.25, N(0, 1)), (0.75, LogNormal(0, 0.5)))"]}
+
+
+def spread(items: list, most: int) -> list:
+    """At most `most` of the items, spread over the whole list."""
+    if len(items) <= most:
+        return items
+    return [items[round(i * (len(items) - 1) / (most - 1))] for i in range(most)]
+
+
+def declarations(rows: dict, row: dict, form: dict) -> list[str]:
+    """The form written at sample points of its chart, or the operator's examples."""
+    if row["kind"] == "operator":
+        return BY_OPERATOR[row["name"]]
+    family = rows[row["family"]]
+    top = root(rows, family)
+    state = top.get("state", {}).get("name")
+    out = []
+    for p in spread(list(points(row)), MOST):
+        if "arguments" not in form:
+            out.append(BY_FAMILY[top["name"]](to_canonical(row, p)))
+            continue
+        arguments = []
+        for a in form["arguments"]:
+            if state in formulas.names(a):  # the kernel's state is a field of the stage, not a number
+                arguments.append(STATE_FIELD)
+            else:
+                arguments.append(written(formulas.evaluate(a, p)))
+        out.append(f"{form['head']}({', '.join(arguments)})")
+    return out
+
+
+def outcome(declaration: str) -> str:
+    """What the package does with the example stage whose first shock is `y ~ declaration`."""
+    assert TWO_NODES.count(DECLARED) == 1, "the package's two-node example no longer holds the expected declarations"
+    text = TWO_NODES.replace(DECLARED, f"y ~ {declaration}\nz : ℝ\nz ~ N(0,1)\n")
+    try:
+        stage = elaborate_stage({"stage": {"text": text, "origin": "ontology"}, "calibration": {}, "settings": {},
+                                 "methods": {}})
+    except Exception as refusal:  # the package's refusals are of several classes
+        return f"refused at elaboration ({getattr(refusal, 'rule', None)}): {refusal}"
+    definition = stage.definitions["two_nodes:distribution:y"]
+    if hasattr(definition, "math") and "UNRESOLVED" in str(definition.math):  # printed by later versions of the package
+        return "elaborates, its definition unresolved"
+    try:
+        calibrate(stage, CALIBRATION)
+    except Exception as refusal:
+        return f"refused at calibration ({getattr(refusal, 'rule', None)}): {refusal}"
+    return "elaborates and calibrates"
+
+
+def forms(rows: dict):
+    for row in sorted(rows.values(), key=lambda r: r["id"]):
+        for form in row.get("written_as", {}).get(FORMAT, []):
+            yield row, form
+
+
+def test_the_package_is_the_pinned_one():
+    text = importlib.metadata.distribution("bellman").read_text("direct_url.json")
+    commit = (json.loads(text) if text else {}).get("vcs_info", {}).get("commit_id")
+    if commit is None and not REQUIRED:
+        pytest.skip("the package was not installed from a commit of its repository")
+    assert commit == PIN
+
+
+def test_every_head_is_in_bellman_s_table_with_its_number_of_arguments(rows):
+    checked = 0
+    for row, form in forms(rows):
+        assert form["head"] in FAMILY_ARGUMENTS, (row["id"], form["spelling"], "not a family Bellman knows")
+        if "arguments" in form:
+            shape = FAMILY_ARGUMENTS[form["head"]]
+            count = len(form["arguments"])
+            assert shape.fewest <= count and (shape.most is None or count <= shape.most), (row["id"], form["spelling"])
+        checked += 1
+    assert checked > 0
+
+
+def test_every_form_elaborates_and_calibrates(rows):
+    for row, form in forms(rows):
+        written_at = declarations(rows, row, form)
+        assert written_at, (row["id"], form["spelling"], "no sample point to write it at")
+        for declaration in written_at:
+            assert outcome(declaration) == "elaborates and calibrates", (row["id"], form["spelling"], declaration)
+
+
+def test_the_check_of_the_table_is_needed():
+    """A family Bellman does not know elaborates and calibrates all the same, so the table is what tells them apart.
+    When this fails, Bellman has begun to refuse or to warn, and the note above can go."""
+    assert "LogNormel" not in FAMILY_ARGUMENTS
+    assert outcome("LogNormel(0, 1)") == "elaborates and calibrates"
+
+
+def test_the_stationary_distribution_has_no_spelling_to_record(rows):
+    """The ontology records no stage-file form for the stationary distribution because Bellman's table has none:
+    `Invariant`, which stage files write, is not in it. When this fails, Bellman has a spelling, and the ontology
+    should record it."""
+    operator = next(r for r in rows.values() if r["kind"] == "operator" and r["name"] == "stationary-distribution")
+    assert FORMAT not in operator.get("written_as", {})
+    assert "Invariant" not in FAMILY_ARGUMENTS
