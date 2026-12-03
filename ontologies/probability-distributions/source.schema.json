@@ -94,6 +94,10 @@
         "label": { "$ref": "#/$defs/Text" },
         "stated_set": { "$ref": "#/$defs/Text" },
         "notation": { "$ref": "#/$defs/Text" },
+        "dimension": {
+          "description": "Present when the measure lives on ℝⁿ rather than on the line: n, any whole number from one, which a family built from the measure fixes by its coordinates. Then z, in the density, is a vector of n entries, the density is with respect to Lebesgue measure on ℝⁿ, and the support's bounds are those of each entry.",
+          "const": "n"
+        },
         "density": {
           "description": "The density with respect to Lebesgue measure, a formula in z.",
           "$ref": "#/$defs/Formula"
@@ -227,7 +231,8 @@
         "charts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Chart" } },
         "properties": { "$ref": "#/$defs/FamilyProperties" },
         "boundaries": { "type": "array", "items": { "$ref": "#/$defs/Boundary" } },
-        "reductions": { "type": "array", "items": { "$ref": "#/$defs/Reduction" } }
+        "reductions": { "type": "array", "items": { "$ref": "#/$defs/Reduction" } },
+        "marginals": { "$ref": "#/$defs/Marginals" }
       }
     },
 
@@ -333,11 +338,12 @@
         "symbol": { "$ref": "#/$defs/Text" },
         "meaning": { "$ref": "#/$defs/Text" },
         "domain": {
-          "description": "real: ℝ; positive: (0, ∞); negative: (−∞, 0); nonnegative: [0, ∞); unit-interval: [0, 1]; extended-real: [−∞, ∞]; extended-nonnegative: [0, ∞]; the vector domains hold those entrywise; probability-vector: entries in [0, 1] summing to one; positive-probability-vector: entries in (0, 1] summing to one; stochastic-matrix: rows that are probability vectors.",
+          "description": "real: ℝ; positive: (0, ∞); negative: (−∞, 0); nonnegative: [0, ∞); unit-interval: [0, 1]; extended-real: [−∞, ∞]; extended-nonnegative: [0, ∞]; the vector domains hold those entrywise; probability-vector: entries in [0, 1] summing to one; positive-probability-vector: entries in (0, 1] summing to one; stochastic-matrix: rows that are probability vectors; positive-definite-matrix: a symmetric, positive-definite square matrix; cholesky-factor: a lower-triangular square matrix with a positive diagonal.",
           "enum": ["real", "positive", "negative", "nonnegative", "unit-interval", "extended-real", "extended-nonnegative",
                    "real-vector", "positive-vector", "unit-interval-vector", "extended-real-vector",
                    "extended-nonnegative-vector",
-                   "probability-vector", "positive-probability-vector", "stochastic-matrix"]
+                   "probability-vector", "positive-probability-vector", "stochastic-matrix",
+                   "positive-definite-matrix", "cholesky-factor"]
         },
         "as_expectation": {
           "description": "The coordinate's meaning as an expectation under the law at the point: a formula in E(·) of the draw X, such as sqrt(E(log(X)**2) - E(log(X))**2) for the standard deviation of the logarithm.",
@@ -430,6 +436,7 @@
           }
         },
         "mean": { "$ref": "#/$defs/Formula" },
+        "covariance": { "$ref": "#/$defs/Formula" },
         "moments": { "$ref": "#/$defs/Orders" },
         "log-moments": { "$ref": "#/$defs/Orders" },
         "atoms": {
@@ -457,6 +464,18 @@
           "enum": ["all-real", "nonnegative-integers"]
         },
         "formula": { "$ref": "#/$defs/Formula" }
+      }
+    },
+
+    "Marginals": {
+      "description": "For a family on ℝⁿ: the law of each entry of the draw, as a member of a family on the line. The chart is that family's, and each of its coordinates is given by a formula in this family's canonical coordinates whose value is a vector: its entry j is the coordinate for entry j of the draw.",
+      "type": "object",
+      "required": ["family", "chart", "coordinates"],
+      "additionalProperties": false,
+      "properties": {
+        "family": { "$ref": "#/$defs/Name" },
+        "chart": { "$ref": "#/$defs/Name" },
+        "coordinates": { "$ref": "#/$defs/Definitions" }
       }
     },
 

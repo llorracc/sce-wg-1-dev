@@ -162,6 +162,7 @@ def build(source: dict, digest: str) -> dict:
         where = f"measure {m['name']}"
         rows.append({"id": m["id"], "kind": "measure", "name": m["name"], "label": m["label"],
                      "stated_set": m["stated_set"], "notation": m["notation"],
+                     **({"dimension": m["dimension"]} if "dimension" in m else {}),
                      "density": _check_formula(m["density"], {"z"}, f"{where}, density"),
                      "support": {k: _check_formula(m["support"][k], set(), f"{where}, support") for k in ("lower", "upper")},
                      "definition": m["definition"]})
@@ -262,6 +263,10 @@ def build(source: dict, digest: str) -> dict:
                     props[name] = {k: (_check_formula(v, allowed, f"{where}, {name}.{k}") if isinstance(v, str)
                                        and k not in ("orders",) else v) for k, v in value.items()}
             row["properties"] = props
+            on_rn = "dimension" in index["measures"].get(fam.get("built_from", {}).get("base"), {})
+            if "covariance" in props and not on_rn:
+                raise SourceError(f"{where}: a covariance is a property of a family on ℝⁿ, built from a measure with a "
+                                  f"dimension")
             bounds = []
             for b in fam.get("boundaries", []):
                 coordinate, _, value = b["where"].partition(" = ")
@@ -299,6 +304,22 @@ def build(source: dict, digest: str) -> dict:
                 reductions.append({"when": r["when"], "family": target["id"], "chart": charts[r["chart"]]["id"]})
             if reductions:
                 row["reductions"] = reductions
+            if "marginals" in fam:
+                marginals = fam["marginals"]
+                if not on_rn:
+                    raise SourceError(f"{where}: marginals are of a family on ℝⁿ, built from a measure with a dimension")
+                target = families.get(marginals["family"])
+                if target is None or "subfamily_of" in target:
+                    raise SourceError(f"{where}: its marginals name {marginals['family']!r}, which is not a root family")
+                charts = {c["name"]: c for c in target["charts"]}
+                if marginals["chart"] not in charts:
+                    raise SourceError(f"{where}: family {marginals['family']} has no chart {marginals['chart']!r}")
+                theirs = coords(charts[marginals["chart"]])
+                if set(marginals["coordinates"]) != set(theirs):
+                    raise SourceError(f"{where}: its marginals must give exactly {theirs}")
+                row["marginals"] = {"family": target["id"], "chart": charts[marginals["chart"]]["id"],
+                                    "coordinates": {k: _check_formula(marginals["coordinates"][k], known,
+                                                                      f"{where}, marginals, {k}") for k in theirs}}
         rows.append(row)
 
         for chart in fam["charts"]:
@@ -426,6 +447,9 @@ VOCABULARY = {
         "boundaryChart": "The chart of the other family that writes the members at the boundary.",
         "reduction": "Where a point of the canonical chart is a member of another family.",
         "reductionChart": "The chart of the other family that writes the members a reduction names.",
+        "marginal": "For a family on ℝⁿ: the law of each entry of the draw, as a member of a family on the line.",
+        "marginalChart": "The chart of the family on the line that writes each entry's law.",
+        "entryCoordinate": "A coordinate of a marginal's chart, as a formula whose entry j is the coordinate for entry j of the draw.",
         "auxiliary": "An auxiliary quantity of the family, a formula in the canonical coordinates.",
         "toCanonicalAuxiliary": "An auxiliary quantity of the conversion to the canonical chart.",
         "fromCanonicalAuxiliary": "An auxiliary quantity of the conversion from the canonical chart.",
@@ -442,7 +466,8 @@ VOCABULARY = {
     "data": {
         "statedSet": "The set the measures live on.",
         "notation": "The mathematical notation for the measure.",
-        "density": "A measure's density with respect to Lebesgue measure, as a formula in z.",
+        "dimension": "The dimension of the set a measure lives on, when it is not the line: n, any whole number from one.",
+        "density": "A measure's density with respect to Lebesgue measure, as a formula in z; on ℝⁿ, z is a vector.",
         "measureExpression": "The family's measure in the operator notation, in the canonical coordinates.",
         "map": "The map of a case of the pushforward, as a formula in z and the arguments.",
         "set": "The set of a case of conditioning, as a condition in z and the arguments.",
@@ -588,8 +613,10 @@ def turtle(table: dict) -> str:
             pairs.append(("skos:definition", _lit(row["definition"], "en")))
         kind = row["kind"]
         if kind == "measure":
-            pairs += [(f"{pd}:statedSet", _lit(row["stated_set"])), (f"{pd}:notation", _lit(row["notation"])),
-                      (f"{pd}:density", _lit(row["density"])),
+            pairs += [(f"{pd}:statedSet", _lit(row["stated_set"])), (f"{pd}:notation", _lit(row["notation"]))]
+            if "dimension" in row:
+                pairs.append((f"{pd}:dimension", _lit(row["dimension"])))
+            pairs += [(f"{pd}:density", _lit(row["density"])),
                       (f"{pd}:support", _bnode([(f"{pd}:infimum", _lit(row["support"]["lower"])),
                                                 (f"{pd}:supremum", _lit(row["support"]["upper"]))]))]
         elif kind == "operator":
@@ -658,6 +685,10 @@ def turtle(table: dict) -> str:
             for r in row.get("reductions", []):
                 pairs.append((f"{pd}:reduction", _bnode([(f"{pd}:when", _lit(r["when"])),
                                                          (f"{pd}:reductionChart", ref(r["chart"]))])))
+            if "marginals" in row:
+                pairs.append((f"{pd}:marginal", _bnode(
+                    [(f"{pd}:marginalChart", ref(row["marginals"]["chart"]))]
+                    + [(f"{pd}:entryCoordinate", b) for b in formula_pairs(row["marginals"]["coordinates"])])))
         elif kind == "chart":
             pairs.append((f"{pd}:chartOf", ref(row["family"])))
             for i, c in enumerate(row["coordinates"], 1):

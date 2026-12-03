@@ -4,9 +4,14 @@ A formula is an arithmetic expression in Python's syntax over the coordinates of
 unary minus, comparisons, `and`/`or`, and calls to the functions in FUNCTIONS. A coordinate's meaning may also be given
 as an expectation, E(g(X)), the expected value under the law of a formula in the draw X. A coordinate may be a vector or
 a matrix: arithmetic and comparisons on vectors are elementwise, x[j] is entry j counted from one, [a, b] is a vector,
-and the functions include sums and the like. Nothing else parses, so a formula can be read by any consumer and evaluated
+and the functions include sums and the like. A matrix is a vector of its rows, so count, first, last and sum act on its
+rows; the matrix product, the transpose, the inverse, the Cholesky factor, the diagonal and the outer product are
+functions. Nothing else parses, so a formula can be read by any consumer and evaluated
 without running code from the source. The generator rejects a formula
 outside this syntax, or one naming anything but the coordinates its place allows.
+
+A draw in ℝⁿ, like a coordinate, is a vector of n entries. Evaluated at many points at once it is n arrays of points,
+entry first, just as a draw on the line is one array of points.
 
 The evaluator serves the generator's checks and the tests. The ontology provides no routines for the distributions
 themselves.
@@ -57,6 +62,37 @@ def _xphi(x):
     return 0.0 if math.isinf(x) else x * _phi(x)
 
 
+def _matrix(name: str, x):
+    if _np is None:
+        raise FormulaError(f"{name} needs numpy to be evaluated")
+    return _np.asarray(x, dtype=float)
+
+
+def _matmul(a, b):
+    return _np.matmul(_matrix("matmul", a), _matrix("matmul", b))
+
+
+def _transpose(a):
+    return _np.swapaxes(_matrix("transpose", a), 0, 1)
+
+
+def _diag(a):
+    return _np.einsum("ii...->i...", _matrix("diag", a))
+
+
+def _outer(u, v):
+    u, v = _matrix("outer", u), _matrix("outer", v)
+    return u[:, None] * v[None, :]
+
+
+def _inverse(a):
+    return _np.linalg.inv(_matrix("inverse", a))
+
+
+def _cholesky(a):
+    return _np.linalg.cholesky(_matrix("cholesky", a))
+
+
 def _increasing(x) -> bool:
     return all(a < b for a, b in zip(list(x)[:-1], list(x)[1:]))
 
@@ -74,7 +110,7 @@ FUNCTIONS = {
     "phi": _phi,  # its density
     "xphi": _xphi,  # x times phi(x), zero at an infinite x
     # vectors and matrices
-    "sum": lambda x: _np.sum(x) if _np is not None else sum(x),
+    "sum": lambda x: _np.sum(x, axis=0) if _np is not None else sum(x),  # of the entries; of a matrix, of its rows
     "min": lambda x: _np.min(x) if _np is not None else min(x),
     "max": lambda x: _np.max(x) if _np is not None else max(x),
     "count": len,  # the number of entries; of a matrix, its rows
@@ -90,10 +126,18 @@ FUNCTIONS = {
     "heads": lambda x: x[:-1],  # all entries but the last
     "tails": lambda x: x[1:],  # all entries but the first
     "interp": lambda x, xs, ys: _np.interp(x, xs, ys),  # the piecewise-linear function through the points (xs, ys)
+    # matrices
+    "matmul": _matmul,  # the matrix product, of two matrices or of a matrix and a vector
+    "transpose": _transpose,
+    "inverse": _inverse,
+    "cholesky": _cholesky,  # of a symmetric positive-definite matrix: the lower-triangular L, diagonal positive, L·Lᵀ = it
+    "diag": _diag,  # the diagonal of a square matrix, as a vector
+    "outer": _outer,  # the outer product u·vᵀ of two vectors
 }
 CONSTANTS = {"inf": math.inf, "pi": math.pi, "euler_gamma": 0.5772156649015329}  # Euler's constant γ
 EXPECTATION = "E"  # E(g(X)): the expectation of g of the draw X, allowed in a coordinate's as_expectation only
 TRANSCENDENTAL = {"sqrt", "exp", "log", "Phi", "phi", "xphi"}
+IRRATIONAL = TRANSCENDENTAL | {"cholesky"}  # a Cholesky factor takes square roots; an inverse is rational
 
 _BINARY = {
     ast.Add: lambda a, b: a + b,
@@ -165,10 +209,11 @@ def uses_expectation(text: str) -> bool:
 
 
 def is_exact(text: str) -> bool:
-    """True when the formula is rational in its names: no transcendental function and no fractional power."""
+    """True when the formula is rational in its names: no transcendental function, no Cholesky factor and no fractional
+    power."""
     tree = parse(text)
     for node in ast.walk(tree):
-        if isinstance(node, ast.Call) and node.func.id in TRANSCENDENTAL | {EXPECTATION}:
+        if isinstance(node, ast.Call) and node.func.id in IRRATIONAL | {EXPECTATION}:
             return False
         if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Pow):
             exponent = node.right

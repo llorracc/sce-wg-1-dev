@@ -3,6 +3,49 @@
 Each entry says whether a change alters a measure (a family's definition), a chart (its coordinates or conversions), or
 only labels and text.
 
+## 0.1.0-draft.8 (unreleased)
+
+The ontology extended to draws in ℝⁿ, with the multivariate normal and the multivariate lognormal. New rows only: no
+existing measure, chart, conversion, written form or identifier changes, and two definitions gain a clause for ℝⁿ. On
+the owner's words of 2026-12-02 and 2026-12-03. The number assumes the forms for a finite chain land first, as draft 7;
+it is set when this draft lands.
+
+- **A measure on ℝⁿ:** the standard normal on ℝⁿ (PD_0000074), the product of n standard normals. A measure may now
+  state a `dimension`, n; its density is then a formula in a vector z.
+- **Two operators,** both cases of the pushforward:
+  - the affine map on ℝⁿ (PD_0000075), z ↦ a + B·z, with a vector location and an invertible matrix scale. The affine
+    map on the line is unchanged, and is its case n = 1 with a positive scale;
+  - the projection onto an entry (PD_0000076), which gives a marginal.
+- **A property, the covariance** (PD_0000077), the matrix of the covariances of a draw's entries. A family on the line
+  may not state one.
+- **The multivariate normal** (PD_0000078), for a symmetric positive-definite covariance matrix. Its canonical chart
+  is the mean vector and the covariance matrix (PD_0000079), which the packages surveyed construct it with; its other
+  charts are the mean vector with the Cholesky factor of the covariance matrix (PD_0000080, an irrational conversion)
+  and with the precision matrix (PD_0000081, an exact one). A singular covariance matrix is outside the family.
+- **The multivariate lognormal** (PD_0000082), the exponential of a multivariate normal entry by entry, by the mean
+  vector and the covariance matrix of the logarithm (PD_0000083). Its mean is exp(μᵢ + Σᵢᵢ/2), and its covariance
+  exp(μᵢ + μⱼ + (Σᵢᵢ + Σⱼⱼ)/2)·(exp(Σᵢⱼ) − 1).
+- **Marginals:** a family on ℝⁿ names the family on the line, and its chart, that write the law of each entry of a
+  draw: the normal, and the lognormal.
+- **No written form** for either family. Bellman-SYM's names for them are not decided, and the parameter files have no
+  joint law.
+- **The formula syntax** gains `matmul`, `transpose`, `inverse`, `cholesky`, `diag` and `outer`. A matrix is a vector
+  of its rows, so `sum` of a matrix is now the sum of its rows; no formula of the source summed a matrix. A conversion
+  that takes a Cholesky factor is irrational, and one that takes an inverse exact.
+- **Two definitions gain a clause:** the exponential map acts on each entry of a draw in ℝⁿ, and the mean of a draw in
+  ℝⁿ is the vector of its entries' means.
+- **Links:** the family to Wikidata's item for the multivariate normal; the three charts to ProbOnto's
+  MultivariateNormal1, MultivariateNormal3 and MultivariateNormal2, the Cholesky chart as a close match, since
+  ProbOnto's factor need not have a positive diagonal. STATO has no class for the family, and neither Wikidata nor
+  ProbOnto has the multivariate lognormal.
+- **The survey of package practice** gains the constructors by a Cholesky factor and by the precision matrix, and notes
+  that TensorFlow Probability deprecated its covariance form in 2019.
+- **The tests** integrate a law on ℝⁿ by the tensor product of the rule on the line, in two dimensions: the mean and
+  the covariance, each coordinate's meaning as an expectation, each entry's first four moments against the family on
+  the line its marginals name, and independent entries under a diagonal covariance matrix. Conversions round-trip in
+  two and three dimensions. Ten deliberate errors in the new rows were each caught, nine by a test and one by the
+  generator.
+
 ## 0.1.0-draft.6 (unreleased)
 
 Written forms only: the parameter files' heads for the laws of mean one renamed, and the heads they replace marked
