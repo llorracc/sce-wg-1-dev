@@ -1,7 +1,8 @@
 # Plan: moving three repositories to a revised ontology of probability distributions
 
 **Status: ACTIVE**, since 2026-12-02. Corrected on 2026-12-03 at 11:17 EST, with the order of work compiled that
-morning folded in, and brought current at the second memorial of that day, 12:28.
+morning folded in, and brought current at the second memorial of that day, 12:28. Corrected at the third, 15:48:
+HARK's tag had been pushed at 11:12:29, so the stage Safekeeping is complete in all four repositories.
 - **The owner's decisions:**
   - on 2026-12-02, four of the first plan's recommendations at 15:43:15 and all the rest at 15:51:37
     ([the rulings](../rulings/2026-12-02_the-probability-ontology-harmonized.md));
@@ -33,7 +34,10 @@ morning folded in, and brought current at the second memorial of that day, 12:28
     renamed;
   - a run of record (750c86b), every number that of its run of record of 2026-11-29. It found no fault in the core's
     0.3.0, so no fix was needed in the fork.
-- **Next there,** on the owner's word there: its copy retaken at draft 8; its pin on HARK.
+- **Done in HARK,** on the owner's word there on 2026-12-03, as Bellman's session reports, read on GitHub at 12:29
+  and 15:45: the tag `0.18.0.dev0` on 7ea1f2e7, pushed at 11:12:29. Its #1913 [changelog-heading] is open and waits
+  on his word there.
+- **Next in the buffer-stock repository,** on the owner's word there: its copy retaken at draft 8; its pin on HARK.
 - **Next here:** Bellman's new spellings, once they are in its public repository.
 
 Compiled by the fork's session. The first plan, of 2026-12-02, came from its own side and the sides sent by the
@@ -75,7 +79,7 @@ As of the second memorial.
 | the ontology | draft 8 on the fork's `main` (8048ab0) | the buffer-stock repository's copy, at draft 6 |
 | the core | 0.3.0 on the fork's `main`, not tagged, which the buffer-stock repository pins at 4cb7345 | the working group's repository at 0.2.0 (ef69b77) |
 | the names in parameter files | `LogNormalMeanOne` and five more, in the core and in the buffer-stock repository's parameter files | none |
-| HARK | `main` at 900744d3, taking its version from git since 7ea1f2e7; the tag `0.18.0.dev0` not pushed; the latest release 0.17.2 | the buffer-stock repository's pin at c9f39880 of 2026-11-28 |
+| HARK | `main` at 900744d3, taking its version from git since 7ea1f2e7, which the tag `0.18.0.dev0` names since 2026-12-03; the latest release 0.17.2 | the buffer-stock repository's pin at c9f39880 of 2026-11-28 |
 | Bellman | its public repository at d0aef6b of 2026-11-18, its families' names unchanged; the fork's CI tests the ontology's stage-file forms against it | its new names, a draft proposal in Bellman's session |
 
 ## The target
@@ -92,14 +96,15 @@ As of the second memorial.
 
 Nothing here is decided by being listed: each step needs the owner's word in the session of its repository.
 
-**Safekeeping.** No step waits on another repository. The machine of three of the sessions stopped twice on
+**Safekeeping.** **Complete in all four repositories on 2026-12-03.** No step waited on another repository. The machine of three of the sessions stopped twice on
 2026-12-02, and the buffer-stock repository's staged work existed nowhere else.
 - **The buffer-stock repository:** its staged files committed as they were, with its copy at draft 4, and its branch
   pushed; its #4 closed; its #2 merged into its `main`; a draft pull request opened from the shared branch. Draft 5
   is not taken on its own. **Done on 2026-12-03.**
 - **The fork:** the memorial, which records the four merges of the evening of 2026-12-02, corrects this plan and
   takes in the order of work. **Done on 2026-12-03.**
-- **HARK:** the checks of its `main`, then the tag `0.18.0.dev0`. The tag waits on his word there.
+- **HARK:** the checks of its `main`, then the tag `0.18.0.dev0`. **Done on 2026-12-03:** the checks passed on
+  900744d3, and the tag was pushed at 11:12:29 on his word there, as Bellman's session reports; both read on GitHub.
 - **Bellman:** its page's line on the ontology's version corrected. **Done on 2026-12-03,** as its session reports.
 
 **The rename,** in the buffer-stock repository, after Safekeeping. It needs nothing from another repository.
@@ -133,6 +138,10 @@ above, since drafts 4 to 6 change no stage-file spelling.
 
 **Releases.** Nothing here needs a decision now.
 - HARK's release 0.18.0, at the owner's request to HARK's maintainers. The pins on HARK then name the release.
+  - Its #1913 [changelog-heading], open since 2026-12-03, names the changelog's development section for 0.18.0 and
+    waits on his word there.
+  - A patch release 0.17.3 was deferred by him there that day, as reported: a 0.18.0 that holds the sympy fix would
+    make it unnecessary.
 - One pull request from the fork to the working group's repository, and the tag `v0.3.0`, once the owner says the
   fork has stabilized. The buffer-stock repository's pin on the core moves from the fork's commit to that tag.
 - Each shared branch is merged into its repository's `main`.
@@ -169,11 +178,13 @@ above, since drafts 4 to 6 change no stage-file spelling.
 
 | item | stage | waits for |
 |---|---|---|
-| The checks of `main` at 900744d3 | Safekeeping | nothing |
-| The tag `0.18.0.dev0`, on 7ea1f2e7 | Safekeeping | the owner there |
+| The checks of `main` at 900744d3 | Safekeeping | done on 2026-12-03 |
+| The tag `0.18.0.dev0`, on 7ea1f2e7 | Safekeeping | done on 2026-12-03 at 11:12:29 |
 | The commit to pin, named to the buffer-stock repository's session | The rename | the checks |
 | Fixes to its distributions by HARK's own process, an issue first for each; the fork's and the buffer-stock repository's sessions told before a fix is proposed | The rename | the owner there |
 | #1902 [bounded-default] held until the buffer-stock repository's run of record exists | The rename | the owner there |
+| #1913 [changelog-heading], the changelog's development section named for 0.18.0 | Releases | the owner there |
+| A patch release 0.17.3 | Releases | deferred by the owner there on 2026-12-03 |
 | The release 0.18.0 | Releases | the owner's request, then HARK's maintainers |
 
 HARK has no branch of the shared name: the ontology describes what HARK does, and HARK cites no ontology.

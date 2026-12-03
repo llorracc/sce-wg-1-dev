@@ -332,3 +332,11 @@ Faults found in this project's own work, with their status.
   its first step. The survey of package practice had held that section since draft 5. Found on 2026-12-03 at 11:18,
   on opening the page. **Status:** corrected in [the plan](plans/2026-12-03_multivariate-families.md) at the
   second memorial; the build added the constructors the section lacked.
+- **HARK's tag given as waiting after it was pushed.** The memorials of 11:17 and 12:28 on 2026-12-03 state, in the
+  joint plan, the project state, the references, the deferred list and the rulings, that HARK's tag `0.18.0.dev0` was
+  not pushed and waited on the owner. HARK's session pushed it at 11:12:29, as Bellman's session reports. Each
+  memorial took HARK's state from the last report of it, of 11:01 to 11:10, while the buffer-stock repository's
+  state was read on GitHub as the record was written. Nothing in the fork pins HARK, so nothing built here was
+  affected. Found on 2026-12-03 at 12:29:17, by a correction from Bellman's session, and read on GitHub at 12:29:26.
+  **Status:** corrected at the third memorial of 2026-12-03 in those five records. At that memorial the state of
+  each of the four repositories was read on GitHub in the commands that wrote it.

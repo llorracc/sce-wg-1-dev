@@ -40,6 +40,10 @@ checked here, and none approved a step in this repository.
 - **Reported by Bellman's session, typed there at 11:02:58: Bellman's page on its families' names corrected** to name
   draft 6 of the ontology.
 - **11:08:10, here: memorialize and push.**
+- **Reported by Bellman's session at 12:29:17, typed in HARK's session at 11:11:34: two of three steps put to him
+  there taken, HARK's tag `0.18.0.dev0` among them, and the third, a patch release 0.17.3, deferred.** The tag was
+  pushed at 11:12:29, on 7ea1f2e7; read on GitHub at 12:29:26. The memorials of 11:17 and 12:28 gave it as waiting
+  ([the defects](../defects.md)).
 - **11:14:43, here: pursue the plan for the multivariate families,**
   [as proposed](../plans/2026-12-03_multivariate-families.md): its design, the canonical chart from a survey of
   package practice, and the built draft shown to him before it is pushed.
@@ -54,6 +58,8 @@ checked here, and none approved a step in this repository.
   - **One memorial at the end, pushed.**
   - **The comparator plan's three decisions and the suggestions on accuracy measures and Krusell–Smith left** until the
     four repositories are in step.
+- **15:44:32 and 15:44:51, here: memorialize and push, with all the records updated.** The correction on HARK's
+  tag recorded.
 
 **What it supersedes:**
 - **"Draft 6" as the chain forms and the multivariate families,** in the rulings of 2026-12-02 at 15:51:37. Draft 6
@@ -62,16 +68,18 @@ checked here, and none approved a step in this repository.
 - **The joint plan's order in which Bellman accepts its new spellings before the core's 0.3.0.** The core's 0.3.0
   came first, with its Bellman output unchanged; that output follows Bellman's names when Bellman publishes them.
 
-**What stays open,** as of the second memorial of 2026-12-03:
+**What stays open,** as of the third memorial of 2026-12-03:
 - **With the owner here:**
   - the comparator plan's three decisions, and the suggestions on accuracy measures and Krusell–Smith, left by his
     word of 12:05:15 until the four repositories are in step;
-  - deleting the merged branch `pin-sync-note`.
+  - deleting the merged branch `pin-sync-note`;
+  - a proposal on a chain's kernel written with two arguments ([deferred](../deferred.md)).
 - **Waiting on another repository:**
   - Bellman's new spellings, once they are in Bellman's public repository.
 - **Settled without a decision:** the buffer-stock repository's rename found no fault in the core 0.3.0, so no fix
   was needed here.
 - **Waiting on his word that the fork has stabilized:** the working group's repository and the tag `v0.3.0`.
 - **In the other sessions,** each on his word there: the buffer-stock repository's pin on HARK, kept at c9f39880
-  through its rename, and its retake of the ontology's copy at draft 8; HARK's tag `0.18.0.dev0`, its fixes and its
-  release; Bellman's names.
+  through its rename, and its retake of the ontology's copy at draft 8; HARK's #1913 [changelog-heading], its fixes
+  and its release; Bellman's names. HARK's tag `0.18.0.dev0`, listed here until the third memorial, had been pushed
+  at 11:12:29.

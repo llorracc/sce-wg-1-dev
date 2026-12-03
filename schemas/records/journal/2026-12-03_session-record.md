@@ -136,3 +136,42 @@ Times are EST, from the clock, the transcript, git or GitHub
   suggestions.
 - **Waiting on others:** Bellman's names, for their spellings; the buffer-stock repository's retake of its copy at
   draft 8, on his word there.
+
+## After the memorial of 12:28
+
+- **12:29:17, from Bellman's session: a correction of the joint plan.** HARK's tag was pushed before both of the
+  day's memorials, which gave it as waiting ([the defects](../defects.md)).
+  - The tag `0.18.0.dev0` names 7ea1f2e7, the merge commit of HARK's #1890 [version-from-git]*. HARK's session pushed
+    it at 11:12:29, on the owner's word there, reported as typed at 11:11:34.
+  - HARK's main at 900744d3 builds as `0.18.0.dev6+g900744d3`, by HARK's session's account.
+  - HARK's #1913 [changelog-heading], which names the changelog's development section for 0.18.0, is open with its
+    checks passing, and waits on his word there.
+  - A patch release 0.17.3 is deferred by him there: a release 0.18.0 that holds the sympy fix would make it
+    unnecessary.
+  - So the stage Safekeeping is complete in all four repositories.
+  The report of HARK that this session held, of 11:01 to 11:10, predated the push.
+- **12:29:26: read on GitHub.** The tag names the commit 7ea1f2e7, and #1913 is open and not a draft. Put to the
+  owner at 12:29:32, with the places in the records that the correction reaches.
+- **15:44:32 and 15:44:51, his words here: memorialize and push, and update all the records.**
+- **15:44:57 to 15:46:14: the four repositories read again on GitHub.**
+  - **HARK:** main at 900744d3, the 11 check runs on it passed; the tag on 7ea1f2e7; #1913 open since 11:13:34, its
+    4 checks passed; #1902 [bounded-default] still a draft; the latest release 0.17.2.
+  - **The buffer-stock repository:** unchanged since 12:00, its shared branch at 750c86b in its draft #5
+    [harmonize-laws], its main at c2ecd80.
+  - **Bellman's public repository:** main at d0aef6b.
+  - **The working group's repository:** main at ef69b77, with the tags `v0.1.0` and `v0.2.0`.
+  - **The fork:** main at 82aae8b, its checks passed; the shared branch at 7d8466b; no pull request open.
+  Nothing was built or merged here after 12:24. In the joint plan, #1913 and the deferred patch release are listed
+  under the stage Releases, which is this session's placing.
+
+**State at the third memorial, 15:48.**
+- **Mains:** the fork's at 82aae8b, with the ontology of probability distributions at 0.1.0-draft.8 and the core at
+  0.3.0, not tagged. The working group's unchanged at ef69b77.
+- **The order of work:** Safekeeping and The rename complete. Draft 7 done in the fork, the buffer-stock
+  repository's retake of its copy remaining. Bellman's names and Releases ahead.
+- **Open here:** no pull request. Nothing uncommitted in any worktree.
+- **With the owner here:** deleting the merged branch `pin-sync-note`; a proposal on a chain's kernel written with
+  two arguments ([deferred](../deferred.md)); from before, the comparator plan's decisions and the suggestions.
+- **With the owner in the other sessions:** HARK's #1913, its fixes and its release; the buffer-stock repository's
+  retake of its copy at draft 8 and its pin on HARK; Bellman's names.
+- **Waiting on others:** Bellman's names in its public repository, for their spellings.

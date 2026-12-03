@@ -245,8 +245,10 @@ metadata:
   main at 11:03 on 2026-12-03: the pin of the fork's test of Bellman's spellings,
   `ontologies/probability-distributions/test_bellman_reads.py`, and of its CI job. The package installs alone, from
   the repository's `packages/bellman`, under Python 3.12 or later.
-- HARK's main at 900744d3 on 2026-12-03, taking its version from git since #1890 [version-from-git]* (7ea1f2e7); the
-  tag `0.18.0.dev0` not pushed then. Nothing in the fork pins HARK.
+- HARK's main at 900744d3 on 2026-12-03, taking its version from git since #1890 [version-from-git]* (7ea1f2e7),
+  which the tag `0.18.0.dev0` names since 11:12:29 that day (the time as reported; the tag read on GitHub at 12:29
+  and 15:45). econ-ark/HARK#1913 [changelog-heading], open since 11:13:34 that day, names the changelog's
+  development section for 0.18.0. The latest release is 0.17.2. Nothing in the fork pins HARK.
 - The buffer-stock repository (private) on 2026-12-03: its shared branch at 750c86b, with its draft #5
   [harmonize-laws]; its main at c2ecd80, with its #2 [comparator-on-cases]. Its finding on its rename at the core's
   0.3.0 is `schemas/records/findings/2026-12-03_the-laws-renamed-with-the-core-s-0.3.0/README.md` there.
