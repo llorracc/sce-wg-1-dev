@@ -1,0 +1,28 @@
+# The core's tests, on every pull request and every push to main that touches the core. They build their own tiny
+# model repository in a temporary folder and need no network beyond installing the core's dependencies. The oldest
+# Python the core admits (core/pyproject.toml) and a current one.
+name: Core tests
+
+on:
+  push:
+    branches: [main]
+    paths: ["core/**", ".github/workflows/core-tests.yml"]
+  pull_request:
+    paths: ["core/**", ".github/workflows/core-tests.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Run the core's tests
+        run: uv run --project core --python ${{ matrix.python }} --with pytest pytest -q core/tests
