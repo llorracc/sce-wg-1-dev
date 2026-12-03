@@ -17,6 +17,7 @@ import copy
 import json
 import shutil
 import textwrap
+import time
 from pathlib import Path
 
 import pytest
@@ -321,12 +322,20 @@ def test_a_job_run_again_leaves_nothing_of_its_earlier_run_beside_a_failure(tmp_
     assert json.loads((d / "job.json").read_text())["status"] == "failed"
 
 
+def next_second() -> None:
+    """Wait for the clock's next second. A manifest states its start to the second, so two solves in one second
+    state the same start, and a test that tells their starts apart needs them in different seconds."""
+    time.sleep(1.0 - time.time() % 1.0 + 0.01)
+
+
 def test_the_jobs_a_solve_does_not_run_stay_listed(tmp_path, capsys):
     model = make_study(tmp_path)
     assert solve(model) == 0
     first = manifest(model)
+    next_second()
     assert solve(model, "--members", "m1") == 0
     m = manifest(model)
+    assert m["started"] != first["started"]
     listed = {f"{j['toolkit']}/{j['member']}/{j['level']}": j.get("kept_from") for j in m["jobs"]}
     assert listed == {"stub/m1/medium": None, "twin/m1/low": None,
                       "stub/m2/medium": first["started"], "twin/m2/low": first["started"]}
@@ -334,8 +343,15 @@ def test_the_jobs_a_solve_does_not_run_stay_listed(tmp_path, capsys):
     by_name = {f"{j['toolkit']}/{j['member']}/{j['level']}": j for j in first["jobs"]}
     assert all(j["case_sha256"] == by_name[k]["case_sha256"] and j["run_sha256"] == by_name[k]["run_sha256"]
                for k, j in ((f"{j['toolkit']}/{j['member']}/{j['level']}", j) for j in m["jobs"]))
-    assert solve(model, "--toolkits", "twin", "--members", "m1") == 0  # a kept job keeps the start it was first listed
-    assert {j["kept_from"] for j in manifest(model)["jobs"] if "kept_from" in j} == {first["started"]}
+    # A kept job keeps the start of the run that ran it: the first solve for m2's two jobs, kept twice, and the
+    # second for stub's m1, which the second solve ran and the third keeps.
+    next_second()
+    assert solve(model, "--toolkits", "twin", "--members", "m1") == 0
+    third = manifest(model)
+    assert len({first["started"], m["started"], third["started"]}) == 3
+    assert {f"{j['toolkit']}/{j['member']}/{j['level']}": j.get("kept_from") for j in third["jobs"]} == {
+        "twin/m1/low": None, "stub/m1/medium": m["started"],
+        "stub/m2/medium": first["started"], "twin/m2/low": first["started"]}
     capsys.readouterr()
     assert wg1core(model, "find", "stub/m2/medium", "--in", str(model["out"])) == 0
     assert capsys.readouterr().out.splitlines()[0].split()[2:5] == ["stub", "m2", "medium"]
