@@ -1,15 +1,17 @@
-# The ontologies' tests, on every pull request and every push to main that touches an ontology. Three jobs: the
-# ontology of probability distributions, the ontology of buffer-stock models, and the test that Bellman's public
-# package reads every stage-file form the first one records. That test installs econ-ark/bellman at the commit it
-# pins (PIN in test_bellman_reads.py, the same hash as below) and may not skip here.
+# The ontologies' tests, on every pull request and every push to main that touches an ontology or the core's reader of
+# a distribution. Three jobs: the ontology of probability distributions, the ontology of buffer-stock models, and the
+# test that Bellman's public package reads every stage-file form the first one records, parses every text of its
+# file of sample points to the tree recorded there, and agrees with the core's own reader on every text a parameter
+# file writes. That test installs econ-ark/bellman at the commit it pins (PIN in test_bellman_reads.py, the same hash
+# as below) and the core beside it, and may not skip here.
 name: Ontology tests
 
 on:
   push:
     branches: [main]
-    paths: ["ontologies/**", ".github/workflows/ontology-tests.yml"]
+    paths: ["ontologies/**", "core/wg1core/distributions.py", "core/wg1core/laws.py", "core/wg1core/schemas/distribution-forms.json", ".github/workflows/ontology-tests.yml"]
   pull_request:
-    paths: ["ontologies/**", ".github/workflows/ontology-tests.yml"]
+    paths: ["ontologies/**", "core/wg1core/distributions.py", "core/wg1core/laws.py", "core/wg1core/schemas/distribution-forms.json", ".github/workflows/ontology-tests.yml"]
 
 permissions:
   contents: read
@@ -50,6 +52,6 @@ jobs:
       - name: Run the test against Bellman's public package at the pinned commit
         working-directory: ontologies/probability-distributions
         run: >-
-          uv run --no-project --python 3.12 --with pyyaml --with jsonschema --with numpy --with pytest
+          uv run --no-project --python 3.12 --with pyyaml --with jsonschema --with numpy --with pytest --with ../../core
           --with "bellman @ git+https://github.com/econ-ark/bellman@d0aef6bb2abd8c2b049a55926fbf2b2b1e25d3cb#subdirectory=packages/bellman"
           pytest -q test_bellman_reads.py

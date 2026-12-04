@@ -30,6 +30,32 @@ was synchronized.
 
 ## Versions
 
+- **0.4.0**, on the owner's decisions of 2026-12-03: a parameter file writes a law as text, in the own format of the
+  ontology of probability distributions, which is text a Bellman-SYM stage file can write: operations applied to a
+  base distribution, each a call with its arguments by position, as in
+  `MeanOne(exp(Standardized(Truncated(Normal(0, 1), -3, 3), 0, 0.1)))`
+  ([shock-laws.md](../schemas/shock-laws.md)). A new module, `distributions`, holds the core's own reader of the
+  text, which imports nothing of Bellman's; what a text states, the ontology's identifier of a parameterization and
+  its numbers; and, behind it, the classes of `laws` under the names they had, so an adapter that tells the laws
+  apart by class changes nothing.
+  - **A model repository rewrites its parameter files.** A mapping of 0.3.0 is refused, with the text to write in
+    its place ([the mappings before](../schemas/shock-laws.md#the-mappings-before-the-cores-version-040)). A
+    truncation bound left out, three standard deviations until now, has no default: both bounds are written, `inf`
+    or `-inf` for none.
+  - **Every parameter file's hash moves once.** The hash that identifies a model is `distributions.member_hash`,
+    taken over the file with each law replaced by what it states, so that from here on a spelling, a space or the
+    way a number is written moves no hash. A program that took a parameter file's hash with `canonical.model_hash`
+    takes it with `member_hash`.
+  - **A request file carries a block, `distributions`:** each law's text, tree and identity, by its place in the
+    parameter file (`distributions.request_block`). A request file's hash is `distributions.request_hash`, over the
+    file without the block, and the experiment's checker refuses a block that is not what the parameter file's text
+    reads to.
+  - **Changed in `laws`:** `filled` and `DEFAULT_BOUND` are gone, `law_from_mapping` refuses every mapping, and the
+    uniform's class takes its endpoints, `a` and `b`, where it took `half_width`.
+
+  Not yet tagged: the working group's repository takes this version once the development repository,
+  llorracc/sce-wg-1-dev, has stabilized, and until then a model repository pins the commit of that repository that
+  holds it.
 - **0.3.0**, 2026-12-02: the laws of mean one named in one order, the base law, then each modification, then
   `MeanOne`: `LogNormalMeanOne`, `LogNormalTruncatedMeanOne`, `LogNormalTruncatedJumplessMeanOne`, `UniformMeanOne`,
   `LogNormalMixtureMeanOne` and `LogNormalTruncatedMixtureMeanOne`. The names of 0.2.0 are refused with the name to
@@ -38,9 +64,7 @@ was synchronized.
   with the commands `plan`, `solve` and `find`, a case's digest by content and the case form of the adapter's command,
   with draft 10 of the registry schema; the agreement check `within_own_convergence`; the Python each step ran under,
   named in its record; and `register` keeping each case's file beside its record. A study names a program for each
-  toolkit, and one that names none for some toolkit is refused; its settings may be `true` or `false`. Not yet tagged:
-  the working group's repository takes this version once the development repository, llorracc/sce-wg-1-dev, has
-  stabilized, and until then a model repository pins the commit of that repository's main that holds it.
+  toolkit, and one that names none for some toolkit is refused; its settings may be `true` or `false`. Not tagged.
 - **0.2.0**, 2026-11-27: an adapter started by the command its registry entry states, in any language; the
   contract's second form, in which the adapter writes the toolkit's solution, given the level's suggestions, and the
   model's bench measures it outside the toolkit's container, with draft 9 of the registry schema; levels named by the
@@ -251,7 +275,8 @@ and this package offers the reader for that kind, `wg1core.status:read`, as an e
 |---|---|
 | `runner` | the commands above |
 | `records` | the records: the repository's state from git, the environment's hash over what git records, the machine, the stamps and durations, the validation |
-| `canonical` | the strict YAML subset, the canonical serialization and the hash that identifies a model |
+| `canonical` | the strict YAML subset, the canonical serialization and its hash |
+| `distributions` | a law as a parameter file writes it, text in the ontology's format: the reader, what a text states, the hash that identifies a model, and a request file's block |
 | `laws` | the shock laws a parameter file states, with their moments in closed form and their counterparts in the stage files' language ([shock distributions](https://bellman.io/Bellman-Sym/reference/laws/)) |
 | `experiment` | experiment files and what their validator cannot say |
 | `metrics` | the distance between two files' numbers: the core's three metrics, and those an experiment defines |

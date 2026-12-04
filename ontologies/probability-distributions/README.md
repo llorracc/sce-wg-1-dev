@@ -7,9 +7,12 @@ compared, a toolkit's laws can be checked against one standard, and the provenan
 The ontology gives definitions, charts and conversion formulas. It provides no routines for sampling or evaluating a
 distribution.
 
-**Status: draft, version 0.1.0-draft.8.** The design below is settled, and [the catalog](#the-catalog) holds every
+**Status: draft, version 0.1.0-draft.9.** The design below is settled, and [the catalog](#the-catalog) holds every
 family the schemas' parameter files and Bellman-SYM's stage files write, and the multivariate normal and lognormal,
-for which neither format has a recorded spelling yet.
+for which neither of those formats has a recorded spelling yet. Since draft 9 the ontology also has a format of its
+own: nine base distributions and eight operations by name, and a variant of a distribution written as operations
+applied to a base distribution ([the ontology's spellings](#the-ontologys-spellings-and-compositions)). From the
+core's version 0.4.0 a parameter file writes that format.
 
 ## The kinds
 
@@ -52,6 +55,11 @@ map acts on each entry; and the projection onto an entry gives a marginal. The s
 n standard normals. Under aff(a, B) its law depends on B only through B·Bᵀ, so a multivariate normal is stated by its
 covariance matrix, and the construction takes that matrix's Cholesky factor as one square root among many.
 
+Scaling to mean one is a pushforward whose map depends on the measure: x ↦ x/E[X], for a measure on (0, ∞) with a
+finite mean. It gives the member with mean one of the measure's scale family, and the families with mean one are its
+images. Every draw is divided by the mean, and a bound in the draw's units with it, so a lognormal's location cancels
+under it only where the bounds are none or are given in standard deviations of the normal.
+
 One operator acts on a kernel, not on a measure. The stationary distribution of a kernel from a set to itself is the
 law that the product with the kernel carries to itself. It is defined where that law is unique.
 
@@ -70,8 +78,12 @@ canonical chart. Last, compare the canonical coordinates. They must be equal whe
 Where a conversion is irrational, such as a square root or a conditional moment, they must agree to a relative tolerance
 of 10⁻¹².
 
-The schemas' parameter-file hash is not this comparison. The hash is taken over the filled written form, and it binds the
-schema's version alone; no conversion formula enters it, so a revised formula here changes no hash.
+The schemas' parameter-file hash is not this comparison, and no conversion formula enters it, so a revised formula
+here changes no hash. Through the core's version 0.3.0 the hash is taken over the filled written form, the mapping
+with its head. From 0.4.0 it is taken over what a text states: the identifier of the chart whose form the text is,
+followed by that chart's coordinates, the numbers the text writes. So a spelling can change without a hash moving,
+and an identifier that has entered a hash keeps its meaning: a chart's coordinates, their order and their units do
+not change, and a change of any of them is a new chart with a new identifier.
 
 ## Settlements
 
@@ -111,8 +123,10 @@ normal's mean-and-variance chart.
 
 ## Written forms and defaults
 
-Two formats are declared: `parameter-file`, the YAML parameter files of the working group's schemas, and `bellman-sym`,
-Bellman-SYM stage files, whose laws are its documentation's [shock distributions](https://bellman.io/Bellman-Sym/reference/laws/). A chart's `written_as` gives each format's spellings of a point of the chart, more than one where
+Three formats are declared: `parameter-file`, the mappings that a parameter file of the working group's schemas wrote
+through the core's version 0.3.0; `bellman-sym`,
+Bellman-SYM stage files, whose distributions are its documentation's [shock distributions](https://bellman.io/Bellman-Sym/reference/laws/);
+and `ontology`, the ontology's own spellings, described [below](#the-ontologys-spellings-and-compositions), which a parameter file writes from the core's 0.4.0. A chart's `written_as` gives each format's spellings of a point of the chart, more than one where
 a format has synonyms. Each spelling is given twice: as a reader sees it (`spelling`), and as a writer builds it, by its
 `head` (a stage file's family call, a parameter file's key) and its `arguments` (positional, or by field), each a formula
 in the chart's coordinates. A form of a kernel's chart may also name the kernel's state, and then writes the kernel at
@@ -121,10 +135,11 @@ the point in the state's position. A keyed form may give `defaults` for fields l
 absent bound with the value it stands for in each field, as the parameter files' `null` is −∞ in `bot` and ∞ in `top`; and a mixture's form may write its fields once per component (`per_component`), each field's formula then a vector
 over the components.
 
-A format may stop writing a form it still reads. Such a form stays, marked `deprecated`, with the version of the ontology
-since which it is deprecated and, in `replaced_by`, the head of the form that replaces it in the same format; the
-generator checks that the format still writes that head. A file written with a deprecated form keeps its meaning, and a
-reader can find the form that replaces it.
+A format may stop writing a form. Such a form stays, marked `deprecated`, with the version of the ontology since which
+it is deprecated and, where another form of the same format replaced it, that form's head in `replaced_by`; the
+generator checks that the format has that head. A form with no replacement in its own format is replaced by a form of
+another format, which its note names. A file written with a deprecated form keeps its meaning, and a reader can find
+the form that replaces it.
 
 The first deprecated forms are the parameter files' own. Since version 0.1.0-draft.6 a parameter file's head for a law
 of mean one says so, in one order: the base law, then each modification in the order it is applied, then `MeanOne`.
@@ -135,10 +150,91 @@ name the general families. Each old head stays on its chart as a deprecated form
 validator refuses the old heads from the core's version 0.3.0, so the two spellings of one law are never both
 written, and a parameter file's hash keeps identifying its model.
 
-A default belongs to a written form, not to the law. The parameter files' rule that an omitted truncation bound means
-three standard deviations is one. Defaults are filled before two laws are compared and before a file is hashed. A
-parameter file writes `null` for no bound on a side, as Distributions.jl writes `nothing` and PyMC and NumPyro write
-`None`. A stage file writes `inf`. (These arrive with the truncated laws.)
+From the core's version 0.4.0 a parameter file writes a law in the ontology's own format, the text a stage file
+writes, and the core refuses a mapping with the text to write in its place. So every mapping is deprecated since
+draft 9, the nine of 0.3.0 with no replacement among the mappings. Each has a form written in its place, which a test
+checks point by point. For five it is the form of the mapping's own chart. For the other four, `UniformMeanOne`,
+`Degenerate`, `Discrete` and `Tabulated`, it is the spelling of the root family, `Uniform(a, b)`, `PointMass(1)`,
+`FiniteDiscrete(…)` and `QuantileTable(…)`, and a reader that requires a mean of one checks it: a text has one
+identity, and `Uniform(0.8, 1.2)` is the same text whether or not a mean is required of it.
+
+A default belongs to a written form, not to the law. The mappings' rule that an omitted truncation bound means three
+standard deviations is one, and it stays recorded on the deprecated mappings, so that a file written with a bound
+left out keeps its meaning; a mapping writes `null` for no bound on a side, as Distributions.jl writes `nothing` and PyMC and NumPyro
+write `None`. The ontology's own format has no default: every bound is written, `inf` or `-inf` for none, as a stage
+file writes it.
+
+## The ontology's spellings and compositions
+
+Since draft 9 the ontology spells distributions as most packages do: a base distribution by a name, and a variant as
+operations applied to a base distribution. The names follow [the survey of practice](practice.md): where most of the
+packages surveyed agree on a name, it is that name, and where none has the thing, the name is formed as names are
+elsewhere. Every argument is given by position; the format has no named argument and no default. It is text that
+Bellman-SYM's grammar parses, which a test checks against Bellman's own parser.
+
+| base distribution | spelled | on the chart |
+|---|---|---|
+| normal | `Normal(μ, σ)` | mean and standard deviation |
+| lognormal | `LogNormal(μ, σ)` | mean and standard deviation of the logarithm |
+| uniform | `Uniform(a, b)` | the endpoints |
+| point mass | `PointMass(x)` | the point |
+| finite discrete law | `FiniteDiscrete((v₁, …, vₙ), (p₁, …, pₙ))` | the points, then their probabilities |
+| quantile table | `QuantileTable((Q₁, …, Qₙ), (u₁, …, uₙ))` | the quantiles, then the probabilities there |
+| categorical law on two labels | `Bernoulli(p)` | the probability of the second label |
+| multivariate normal | `MultivariateNormal(μ, Σ)` | mean vector and covariance matrix |
+| multivariate lognormal | `MultivariateLogNormal(μ, Σ)` | mean vector and covariance matrix of the logarithm |
+
+| operation | spelled | what it does |
+|---|---|---|
+| truncation to an interval | `Truncated(D, l, u)` | conditions D on [l, u], the bounds in the draw's units, `inf` or `-inf` for none. On `Normal(0, 1)` those units are standard deviations |
+| thinning by a bound's reflection | `Jumpless(D)` | for D the standard normal truncated below zero and not above, takes away the reflection of its density in the bound, which then rises linearly from zero |
+| exponential map | `exp(D)` | the distribution of the exponential of a draw of D. Applied to a number, `exp` is the number's exponential |
+| bringing to a stated mean and standard deviation | `Standardized(D, m, s)` | moves and scales D so that its mean is m and its standard deviation s |
+| scaling by a constant | `Scaled(D, c)` | the distribution of c times a draw of D |
+| scaling to mean one | `MeanOne(D)` | divides every draw of D, a distribution on (0, ∞), by its mean |
+| finite mixture | `Mixture((w₁, D₁), …, (wₙ, Dₙ))` | with probability wⱼ, a draw of Dⱼ: each weight beside its component |
+| stationary distribution of a kernel | `Stationary(K)` | the law a kernel K carries to itself; the format does not yet spell a kernel |
+
+`Jumpless` and `MeanOne` are HARK's words, and `Standardized` the statistician's; no package has any of the three
+operations. `PointMass` is HARK's word too, taken where the seven packages that name the point mass have no majority.
+A mixture's pairs are Bellman-SYM's: all thirteen packages surveyed take the weights apart from the components, and
+the pairs are kept as a layout, not a name. A base distribution's spelling is a written form, in the format
+`ontology`, of a chart of its root family, and an operation's of its operator.
+
+A chart that is neither spells its points by a `composition`: these spellings nested, each number a formula in the
+chart's own coordinates, or a number the form fixes. The truncated lognormal with mean one, by its standard deviation
+of the logarithm after truncation and its bounds in standard deviations, is
+
+    MeanOne(exp(Standardized(Truncated(Normal(0, 1), bot, top), 0, sd_log)))
+
+The standard normal is truncated at `bot` and `top`; brought to mean zero and the stated standard deviation, so that
+the number a file writes is the standard deviation of the logarithm after truncation; exponentiated; and scaled to
+mean one. In a mixture's composition one pair that names `j` stands for a pair for every component.
+
+Three rules make a text state one thing:
+
+- **The numbers a file writes are the chart's coordinates, in the chart's order, and no others.** A number that a
+  form fixes, such as the 0 and the 1 of `Normal(0, 1)`, is written as itself.
+- **Where a number would cancel, the form fixes it.** `MeanOne` divides by the mean, so under it the location of the
+  logarithm makes no difference; the forms write it as 0, and a mixture's means of the logarithm are relative, their
+  weighted sum zero.
+- **A text is the form of one chart.** No chart repeats a base distribution's own spelling. So the uniform with mean
+  one has no form of its own: it is written `Uniform(a, b)`, a point of the uniform's chart, and whether its mean is
+  one is for the reader that requires it.
+
+What a text states is its **identity**: the identifier of its chart, then the chart's coordinates. For the text above
+at 0.1, −3 and 3 it is `["PD_0000032", 0.1, -3.0, 3.0]`, with `null` where a bound is none.
+
+The generator refuses a composition that calls what the format does not spell, calls it with the wrong number of
+arguments, or gives an argument by name. The tests check that each form is its chart's own measure at every sample
+point, as the form states it and again as the text a file writes, read back; that each such text is read back to
+the point it was written at and is the form of no other chart; and that Bellman's parser gives each the tree the
+file of sample points records.
+
+The format `ontology` is a spelling of the ontology's, not of any program. Bellman-SYM's spellings are those recorded
+in `bellman-sym`, which the test of Bellman's spellings checks against Bellman's package; at the commit that test
+pins, Bellman parses the ontology's format and gives its operations no meaning. The Gumbel, the categorical law on
+more than two labels and the Markov kernel have no spelling in the format yet.
 
 ## The files
 
@@ -151,8 +247,10 @@ parameter file writes `null` for no bound on a side, as Distributions.jl writes 
 | `generate.py` | writes the two files below from the source, or checks that they are current |
 | `probability-distributions.ttl` | the ontology in OWL 2, Turtle syntax (generated) |
 | `probability-distributions.json` | a flat table, one row per measure, operator, property, constraint, family and chart (generated) |
+| `samples.py` | the sample points of the charts; writes the file below, or checks that it is current; reads a written text back to its point |
+| `probability-distributions.samples.json` | every form of the ontology's own format at sample points of its chart: the text, the tree it parses to, its identity and the distribution's support (generated) |
 | `test_ontology.py` | the tests |
-| `test_bellman_reads.py` | a test that Bellman's public package, at a pinned commit, reads every stage-file form the table records |
+| `test_bellman_reads.py` | a test that Bellman's public package, at a pinned commit, reads every stage-file form the table records, and parses every text of the file of sample points to the tree recorded there |
 | `CHANGELOG.md` | what each version changed |
 | `LICENSE` | Creative Commons Attribution 4.0 International |
 
@@ -281,7 +379,7 @@ laws an operator makes, not the operator.
 | finite discrete law on real points, written by Bellman-SYM as a `Mixture` of numbers, and its subfamily of mean one, written by the parameter files' `Discrete` | in this release |
 | categorical law on labels, Bellman-SYM's `Categorical`, with `Bernoulli(p)` as its chart for two labels | in this release |
 | finite Markov kernel, Bellman-SYM's `DiscreteMarkov` and `MarkovChain`, two spellings of one chart; since version 0.1.0-draft.7 each also with a third argument, the field holding the previous point, which writes the kernel at that state | in this release |
-| stationary distribution of a kernel, an operator: the law the product with the kernel carries to itself, where it is unique; no format writes it | in version 0.1.0-draft.7 |
+| stationary distribution of a kernel, an operator: the law the product with the kernel carries to itself, where it is unique; spelled `Stationary(K)` since draft 9, and written by no format | in version 0.1.0-draft.7 |
 | finite mixture, an operator, Bellman-SYM's `Mixture` | in this release |
 | lognormal mixture, Bellman-SYM's `Mixture` of `LogNormal` components, and its subfamily of mean one, written by the parameter files' `LogNormalMixtureMeanOne` | in this release |
 | truncated lognormal mixture, Bellman-SYM's `Mixture` of `TruncatedLogNormal` components, and its subfamily of mean one, written by the parameter files' `LogNormalTruncatedMixtureMeanOne` | in this release |

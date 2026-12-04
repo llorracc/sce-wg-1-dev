@@ -259,6 +259,12 @@
       }
     },
 
+    "Composition": {
+      "description": "A chart's point written in the format ontology as operations applied to base distributions: the ontology's spellings, nested, each a call with its arguments by position. A call whose head is a base distribution's spelling takes numbers; an operation's call takes the distribution it applies to first, then its own numbers; Mixture takes pairs, each a weight and a distribution, and one pair that names j stands for a pair for every component, j from 1 to their count. A number is a formula in the chart's coordinates, and a number the form fixes is written as itself. The function exp applied to a distribution is the exponential map; applied to a number it is a number.",
+      "type": "string",
+      "minLength": 1
+    },
+
     "BuiltFrom": {
       "description": "The family's measure as operators applied, in order, to a named measure; the arguments are formulas in the canonical coordinates.",
       "type": "object",
@@ -363,13 +369,14 @@
       "additionalProperties": false,
       "properties": {
         "spelling": { "$ref": "#/$defs/Text" },
+        "composition": { "$ref": "#/$defs/Composition" },
         "head": {
-          "description": "The name the format gives the law: a stage file's family call, a parameter file's key.",
+          "description": "The name the format gives the law: a stage file's family call, a parameter file's key. Of a composition, its outermost call's.",
           "type": "string",
           "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
         },
         "arguments": {
-          "description": "A positional format's arguments, in order, or a keyed format's fields, each a formula in the chart's coordinates. A form of a kernel's chart may also name the kernel's state; it then writes the kernel at that state.",
+          "description": "A positional format's arguments, in order, or a keyed format's fields, each a formula in the chart's coordinates. A form of a kernel's chart may also name the kernel's state; it then writes the kernel at that state. An operator's form gives the formulas in the operator's arguments; the distribution it applies to is written among them, and is not listed.",
           "oneOf": [
             { "type": "array", "items": { "$ref": "#/$defs/Formula" } },
             { "$ref": "#/$defs/Definitions" }
@@ -394,7 +401,7 @@
           }
         },
         "deprecated": {
-          "description": "The format still reads this form but no longer writes it: since which version of the ontology, and the head of the form that replaces it in the same format.",
+          "description": "The format no longer writes this form: since which version of the ontology, and the head of the form that replaced it in the same format, where one did. A form with no replacement there is replaced by a form of another format, which its note names.",
           "type": "object",
           "required": ["since"],
           "additionalProperties": false,
