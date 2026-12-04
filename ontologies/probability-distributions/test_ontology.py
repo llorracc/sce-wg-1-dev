@@ -943,9 +943,22 @@ def test_a_form_takes_its_arguments_by_position_and_calls_what_the_ontology_spel
 
 
 def test_the_file_of_sample_points_is_current_and_reads_back(rows):
-    """The file is what the module writes today, and each of its texts parses to the tree beside it and states the
-    identity beside it."""
+    """The file is what the module writes today, its supports to the tolerance of floating point across machines, and
+    each of its texts parses to the tree beside it and states the identity beside it."""
     assert samples.main(["--check"]) == 0
+    written = json.loads(samples.FILE.read_text(encoding="utf-8"))
+    today = json.loads(samples.samples_json(generate.build(*generate.load())))
+    assert samples.differences(written, today) == []
+    # a support moved in its last digits is the same file; moved further, or a text or a number written moved, is not
+    shifted = json.loads(json.dumps(written))
+    point = next(p for f in shifted["forms"] for p in f["points"] if p.get("support", {}).get("supremum"))
+    point["support"]["supremum"] *= 1 + 1e-15
+    assert samples.differences(shifted, today) == []
+    point["support"]["supremum"] *= 1 + 1e-9
+    assert samples.differences(shifted, today) != []
+    shifted = json.loads(json.dumps(written))
+    shifted["forms"][0]["points"][0]["identity"][1] = 0.123
+    assert samples.differences(shifted, today) != []
     content = json.loads(samples.FILE.read_text(encoding="utf-8"))
     spelled = heads(rows)
     checked = 0

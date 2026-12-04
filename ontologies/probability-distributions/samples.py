@@ -16,6 +16,12 @@ can test itself against the file without running any code of the ontology.
 In the file a tree is nested lists: a call is its head, a string, followed by its arguments; a pair or a vector is the
 list of its entries. null stands for no bound: −∞ where a lower bound or an infimum is written, ∞ where an upper bound
 or a supremum is.
+
+The texts, trees and identities are written from the sample values themselves, so they are the same on every machine.
+A support is computed, by the root family's formulas in floating point, and its last digits can differ between
+machines, with their mathematical libraries and processors. So `--check` requires the file's texts, trees and
+identities to be exactly the ones written today, and its supports to agree with today's to a relative 1e-12, the
+tolerance of the ontology's tests.
 """
 
 from __future__ import annotations
@@ -344,6 +350,36 @@ def samples_json(table: dict) -> str:
     return json.dumps(samples(table), ensure_ascii=False, indent=1, allow_nan=False) + "\n"
 
 
+CHECK_TOLERANCE = 1e-12  # how far a support written in the file may be from today's, relative to the larger of the two
+
+
+def _same_number(a, b) -> bool:
+    if a is None or b is None:
+        return a is b
+    return abs(a - b) <= CHECK_TOLERANCE * max(1.0, abs(a), abs(b))
+
+
+def differences(written: dict, today: dict) -> list[str]:
+    """Where the file's content differs from today's: anything but a support exactly, a support beyond the tolerance."""
+    out = []
+    if {k: v for k, v in written.items() if k != "forms"} != {k: v for k, v in today.items() if k != "forms"}:
+        out.append("the file's head")
+    if len(written.get("forms", [])) != len(today["forms"]):
+        return out + ["the number of forms"]
+    for old, new in zip(written["forms"], today["forms"]):
+        if {k: v for k, v in old.items() if k != "points"} != {k: v for k, v in new.items() if k != "points"} \
+                or len(old["points"]) != len(new["points"]):
+            out.append(f"the form of {new['chart']}")
+            continue
+        for a, b in zip(old["points"], new["points"]):
+            if {k: v for k, v in a.items() if k != "support"} != {k: v for k, v in b.items() if k != "support"}:
+                out.append(f"{new['chart']}: {b['text']}")
+            elif set(a.get("support", {})) != set(b.get("support", {})) or not all(
+                    _same_number(a["support"][k], b["support"][k]) for k in b.get("support", {})):
+                out.append(f"{new['chart']}: the support of {b['text']}")
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="exit 1 if the file is out of date")
@@ -355,8 +391,12 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     text = samples_json(table)
     if args.check:
-        if not FILE.exists() or FILE.read_text(encoding="utf-8") != text:
-            print(f"out of date: {FILE.name}; run samples.py", file=sys.stderr)
+        if not FILE.exists():
+            print(f"missing: {FILE.name}; run samples.py", file=sys.stderr)
+            return 1
+        found = differences(json.loads(FILE.read_text(encoding="utf-8")), json.loads(text))
+        if found:
+            print(f"out of date: {FILE.name}, at {'; '.join(found[:5])}; run samples.py", file=sys.stderr)
             return 1
         return 0
     FILE.write_text(text, encoding="utf-8")

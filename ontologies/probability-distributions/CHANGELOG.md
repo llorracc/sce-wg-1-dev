@@ -58,7 +58,9 @@ default the same day, before anything was pushed. This entry describes the draft
   of the ontology's own format at sample points of its chart, 18 forms at 154 points, with the text a file writes,
   the tree it parses to, its identity and the distribution's support. A reader of the format can test itself against
   it without running the ontology's code. `samples.py` also holds the sample points the tests use, and reads a
-  written text back to its point.
+  written text back to its point. Its check of the file requires the texts, trees and identities exactly, and the
+  supports, computed in floating point, to a relative 1e-12, since their last digits differ between machines: the
+  first check, byte for byte, passed here and failed on GitHub's.
 - **The source's schema:** a written form may be a `composition`, and a family no longer carries one.
 - **The generator** refuses a composition that calls what the format does not spell, calls it with the wrong number
   of arguments or gives an argument by name; a base spelling on a subfamily's chart; and an operator with more than
