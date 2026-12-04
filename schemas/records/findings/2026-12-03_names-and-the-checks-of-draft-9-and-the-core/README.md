@@ -88,7 +88,23 @@ Run by hand before the push, as the fork's CI would run them; no pull request wa
 - That GitHub's CI passes on the branch: it runs on a pull request and on main, and no pull request was open.
 - Completeness of the survey beyond the files and pages read, or of the deliberate errors beyond the ones tried.
 
+## After the push, on GitHub, 2026-12-04
+
+- **The fork's pull request, #48 [pd-operations],** opened at 10:17:52. Its ontology job failed: the check of the file
+  of sample points compared it byte for byte, and on GitHub's runner the file's computed supports differed in their
+  last digits. Every other job passed. The check was fixed in ef7389f, which compares the texts, trees and identities
+  exactly and the supports to a relative 1e-12. Pushed at 10:56:38, every job has passed since.
+- **The dry run of its merge,** at 11:02 EST, in a scratch clone from GitHub:
+  - main at 82aae8b merged with #48's head, ef7389f, by a merge commit; the result's tree is ef7389f's;
+  - 6cb39e5, which the buffer-stock repository pins, is reachable from it, and the core is the same there;
+  - every Python suite of the fork's CI passes there: the core's 134 on Python 3.11 and on 3.13, the ontology's 32
+    and 1 skipped, the job against Bellman's public package 7, and the buffer-stock models' ontology 43.
+  - The site's jobs were not rebuilt here; #48 touches nothing they build, and they passed on GitHub on the same tree.
+- **The buffer-stock repository's move,** by its session's report: its rerun of every toolkit at every level differs
+  from its runs of record of 2026-12-03 in 72 of 57,879 values, which are the parameter file's and the request
+  file's hashes in each of its 36 results files. No number moved, and its run of record of 2026-12-04 matches that
+  rerun.
+
 ## Pending
 
-- The buffer-stock repository's move, and its rerun against its runs of record.
-- A pull request for the fork's shared branch, which the owner has not yet said to open.
+- The merges, after Bellman's maintainer approves.

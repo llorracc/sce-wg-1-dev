@@ -69,6 +69,8 @@ After the survey of 19 packages ([the finding](../findings/2026-12-03_names-and-
 - **Asked twice and not answered:** whether a draft pull request is opened for the fork's shared branch. None is.
 - **07:10:22 on 2026-12-04, here: memorialize and push.**
 
+**Continued in** [the rulings of 2026-12-04 from 07:16](2026-12-04_the-first-merge-readied-and-bellmans-migration.md).
+
 **Reported from other sessions, and not checked here by the relay check:**
 - in the buffer-stock repository's session, shortly before 23:05:59 on 2026-12-03, he had it consult other sessions
   on whether its draft pull request, #5 [harmonize-laws], is out of date. This session answered that it agrees with

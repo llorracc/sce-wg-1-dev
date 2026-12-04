@@ -25,10 +25,11 @@ when he takes it.
 new draft is built on this branch and not merged into `main` step by step: each merge is a joint one, each
 repository's pull request proven against the other two beforehand.
 
-**As of 2026-12-04 the branch is on the fork at 6cb39e5,** three commits past main's last: the names survey
-(c05b08e), draft 9 revised (1d041e6) and the core's 0.4.0 (6cb39e5), each pushed on the owner's word after he had
-seen it. No pull request is open for it, so GitHub's CI has not run on it; each job was run by hand before each
-push. The buffer-stock repository pins a commit of this branch for the first merge, which the merge commit keeps
+**As of 2026-12-04 the branch is on the fork at ef7389f,** four commits past main's last: the names survey
+(c05b08e), draft 9 revised (1d041e6), the core's 0.4.0 (6cb39e5) and a fix to the check of the file of sample points
+(ef7389f), each pushed on the owner's word. Its pull request is #48 [pd-operations], opened at 10:17:52, green on
+GitHub, and merged only after Bellman's maintainer approves, by a merge commit. Only changes directly related to
+distributions go on it ([the rule](feedback_which-branch-a-change-goes-on.md)). The buffer-stock repository pins a commit of this branch for the first merge, which the merge commit keeps
 reachable.
 
 The buffer-stock repository's branch has been pushed since 2026-12-03, with a draft pull request there that holds its

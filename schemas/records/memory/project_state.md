@@ -1,9 +1,25 @@
 ---
 name: project_state
-description: "What the schema project holds, what is settled and what is open, as of the seventh memorial, 2026-12-04: two merges, the parameter files first; the fork's part of the first built and pushed on its shared branch at 6cb39e5 (the names survey, draft 9 revised, the core's 0.4.0), none of it on main and no pull request open; the names taken; next the buffer-stock repository's move; earlier blocks below"
+description: "What the schema project holds, what is settled and what is open, as of the eighth memorial, 2026-12-04: the first merge ready, every pull request green, waiting on Bellman's maintainer's approval; #47 not to be merged; the branch rule; Bellman's spellings migrating with a nudge at every memorial; as of the seventh memorial, 2026-12-04: two merges, the parameter files first; the fork's part of the first built and pushed on its shared branch at 6cb39e5 (the names survey, draft 9 revised, the core's 0.4.0), none of it on main and no pull request open; the names taken; next the buffer-stock repository's move; earlier blocks below"
 metadata:
   type: project
 ---
+
+**As of the eighth memorial, 2026-12-04, 14:47**, what has changed since the blocks below:
+- **The first merge is ready and waits on Bellman's maintainer's approval,** by the owner's word of 10:19:59. Every
+  pull request of it is green: the fork's #48 [pd-operations] at ef7389f, opened at 10:17:52, with a dry run of its
+  merge passing every suite; the buffer-stock repository's #5 [harmonize-laws], moved to the core's 0.4.0 with a run
+  of record; Bellman's two, its notes and the note for its maintainer on its shared branch, and its pages on what
+  Bellman states to its main. When the approval comes: #48 by a merge commit, never squashed; then #5
+  ([the plan](../plans/2026-12-03_the-two-merges.md)).
+- **#47 is not to be merged:** a collaborator's pull request from `records` into `main`, which would put the records
+  into main and delete 40 files of it. Whether to close it is the owner's.
+- **Which branch a change goes on** ([the rule](feedback_which-branch-a-change-goes-on.md)).
+- **What Bellman states** gained a finite horizon's initial distribution, and a worked case of a discretization as a
+  method ([the memory](project_what-bellman-states.md)).
+- **Bellman's spellings migrate to the ontology's,** gently and persistently, with a nudge at every memorial
+  ([the memory](feedback_bellman-kept-in-step.md)). The first nudge: Bellman reads 4 of the ontology's 17 spellings.
+- **Mains:** unchanged.
 
 **As of the seventh memorial, 2026-12-04, 07:15**, what has changed since the blocks below:
 - **Two merges, not one,** by the owner's word of 21:08:58 on 2026-12-03, and a plan for them that he approved at

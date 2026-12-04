@@ -27,6 +27,14 @@ order.
 - **Terminal values.** For a finite horizon they are a third part of the problem's statement. An infinite-horizon
   problem has none. Bellman's pages said, as read that day, that terminal values are supplied when the model is
   realized; a change to the pages was drafted in Bellman's session.
+- **The initial distribution, since 2026-12-04 at 07:17:44** (his word in the chain's session, reported and checked):
+  for a finite horizon it is part of the problem's statement too, the forward counterpart of the terminal values;
+  an infinite-horizon problem states neither. Bellman's public pages already pair the two ends, as conditions on
+  "the initial arrival law" and on the terminal data; quote those, not a draft.
+- **A discretization is a method,** a worked case of 2026-12-04 at 13:37:33 (his word in the Aiyagari session,
+  reported and checked): Aiyagari's problem is the AR(1) income process, and the seven-state chain, its points and
+  its bound are a method and its settings. Bellman states an AR(1) as a law of motion with a normal draw, and puts a
+  chain in a methods file.
 - **No defaults.** Bellman has nothing numerical built in. A default is a toolkit's or a comparison's.
 - **A number in the statement is fixed.** A problem may be defined as one whose shock has a stated standard
   deviation; no solution method may then change it.

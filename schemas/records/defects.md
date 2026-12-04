@@ -411,3 +411,18 @@ Faults found in this project's own work, with their status.
 - **An estimate far from the measured pace.** The assessment gave the fork's part four to six days. It was built
   between 21:41 and 23:12 that night. The yardsticks were at hand: the core's 0.3.0 had gone from decision to merge
   in under an hour the day before. **Status:** the plan's sizes say so.
+- **A check that could not pass on another machine.** The ontology's test of its file of sample points compared the
+  file byte for byte with what the module writes. The file holds supports computed in floating point, whose last
+  digits differ between machines. It passed here every time and failed on GitHub's runner, in the ontology job of #48
+  [pd-operations], on 2026-12-04. **Status:** fixed in ef7389f: texts, trees and identities exactly, supports to a
+  relative 1e-12, with a test of both; pushed at 10:56:38 on the owner's word, and green since.
+- **A wrong reading of the owner's rule repeated to him.** On 2026-12-04 Bellman's session read his "only changes
+  about distributions" as "other changes on a branch of their own", and this session passed that reading to him as
+  his rule. He had already called it exactly wrong in Bellman's session: for anything else, a session asks him.
+  **Status:** corrected with him the same minutes, once his words were checked; the rule is
+  [a memory](memory/feedback_which-branch-a-change-goes-on.md).
+- **A claim made without reading how Bellman writes it.** On 2026-12-04 this session told the owner that a stage file
+  stating Aiyagari's AR(1) would need a spelling of an AR(1) kernel. Bellman states an AR(1) as a law of motion with
+  a normal draw, and its durables application already does. **Status:** corrected with him in the next message, from
+  Bellman's session's account.
+

@@ -1,17 +1,30 @@
 # Plan: the two merges of the three branches, the parameter files first
 
-**Status: ACTIVE. Approved by the owner at 21:37:28 on 2026-12-03, with its schema changes. The stage Names ended at
-21:51:00 with his word on the names. The stage The written forms ended at 22:55:14 with the push of the fork's shared
-branch at 1d041e6, on his word of 22:54:38: the identifiers that enter a hash are frozen from then. The stage The
-core reads the text, with the test of parity and the fork's documents, ended at 06:07:21 on 2026-12-04 with the push of
-6cb39e5, on his word of 06:07:06. The fork's part of the first merge is built and pushed; what remains of it is its
-pull request, which is not open, and the merge. The buffer-stock repository's stage is next, in its session.** The owner asked for it at 21:08:58 on 2026-12-03, with his decision that the
-three branches named `cdc/harmonize-probability-distributions` merge in two steps and not one. It is the detailed plan he
-said at 17:31:15 he would likely ask for. It carries out
+**Status: ACTIVE. The first merge is ready and waits on Bellman's maintainer's approval,** by the owner's word of
+10:19:59 on 2026-12-04 that he will not merge before it. Every pull request of it is green on GitHub:
+- the fork's #48 [pd-operations], opened at 10:17:52 on 2026-12-04, at ef7389f;
+- the buffer-stock repository's #5 [harmonize-laws], with the move and its run of record;
+- Bellman's pull request on its shared branch, holding its notes, the note that puts the design to its maintainer,
+  and a paragraph of its page on shock distributions;
+- Bellman's pull request to its main, holding the rest of its pages on what Bellman states.
+
+A dry run of #48's merge into main passed every suite. The second merge has not begun.
+
+**How it got there.** Approved by the owner at 21:37:28 on 2026-12-03, with its schema changes. The stage Names
+ended at 21:51:00 with his word on the names. The stage The written forms ended at 22:55:14 with the push of the
+fork's shared branch at 1d041e6, on his word of 22:54:38: the identifiers that enter a hash are frozen from then. The
+stage The core reads the text, with the test of parity and the fork's documents, ended at 06:07:21 on 2026-12-04 with
+the push of 6cb39e5, on his word of 06:07:06. The buffer-stock repository's stage followed in its session, with its
+push at 10:15:13 on his word there. The fork's pull request was opened at 10:17:52, and a fix to a check of the
+ontology's that failed on GitHub's machine pushed at 10:56:38.
+
+The owner asked for this plan at 21:08:58 on 2026-12-03, with his decision that the three branches named
+`cdc/harmonize-probability-distributions` merge in two steps and not one. It is the detailed plan he said at 17:31:15
+he would likely ask for. It carries out
 [the design, and the assessment of what remains](2026-12-03_distributions-as-operations.md), and is the next stage of
 [the joint plan](2026-12-02_harmonize-probability-distributions.md).
 
-- **Nothing in it is built.** The fork's shared branch still holds draft 9 as first built, unpushed.
+- **What was built** is on the shared branches, pushed; nothing of it is on any main.
 - **This session writes only in the fork.** The other repositories' parts are their sessions' accounts, sent on the
   evening of 2026-12-03 in answer to this session's questions, and are done there on the owner's word there.
 - **Sizes are estimates,** and Bellman's session says its own could be off by a factor of two.
@@ -274,6 +287,17 @@ Its session proposes, and the owner decides there:
 *In Bellman, by its session, each on the owner's word there and its maintainer's review. Corrected by its session's
 answer of 21:29 on 2026-12-03: the pages are not in the pull request on names.*
 
+**As they stand on 2026-12-04,** by Bellman's session's account, both green:
+- **On Bellman's shared branch:** its notes; the note that puts the design to its maintainer, with its page on names
+  rewritten to the names taken, which the fork's session checked against the frozen draft before the owner read it;
+  and one paragraph of its page on shock distributions, which says that a truncation written in a declaration is the
+  model's, a range a method imposes is that method's setting, and no distribution fills in an argument its
+  declaration leaves out.
+- **A pull request to Bellman's main:** the four layers, the rule for what belongs to the problem, and the two ends of
+  a finite horizon, by the owner's word of 07:49:01 that split the pages in two.
+
+The account below is as it stood on 2026-12-03:
+
 - **Its notes on names, the shared branch's draft pull request.** Three commits of notes, and no change to its
   package, its pages or a stage file. Its page states the owner's choices of 2026-12-02, which his word of 16:25:07
   reverses wherever the ontology's name differs. So it is not ready to merge: the page is rewritten to the names
@@ -309,6 +333,16 @@ Proven together at their heads, then merged in one sitting, each on the owner's 
 - **The buffer-stock repository:** its pull request, after the fork's.
 - **Bellman:** its notes on names, once its maintainer has reviewed them. Its pages merge on their own, before or
   after the other three.
+
+**The details checked on 2026-12-04, for the day the owner merges:**
+- The fork allows merge commits, squashes and rebases, and no setting forces one; GitHub's button can default to
+  whichever was used last. #48 is merged by choosing "Create a merge commit" (`gh pr merge 48 --merge`).
+- The fork deletes no branch on merging, so the shared branch survives for the second merge.
+- The session's link is removed from each description before its merge, by the owner's rule.
+- Main has not moved since the shared branch took it in, so the merged main is the branch's tree, which CI tested.
+  The buffer-stock repository's main likewise.
+- #47, opened by a collaborator from `records` into `main`, is not merged: it would put the records into main and
+  delete 40 files of it.
 
 Afterward each shared branch takes its main back in and goes on to the second merge.
 
@@ -409,7 +443,7 @@ is settled, and its session says that could be off by a factor of two.*
   `Normal(μ, σ)`, used as `Normal(0, 1)`; `Truncated(D, l, u)` on it, each bound a number, a parameter, `inf` or
   `-inf`; `Standardized(D, m, s)`, `exp(D)` and `MeanOne(D)`; a mixture of a point mass and a distribution, the point
   a number in one stage file and a parameter in the other; and the scaling of the employed draw.
-- **The jumpless form is not in it,** by the owner's word of 21:50:42 here. No file of the buffer-stock models states
+- **The jumpless form is not in it,** by the owner's word of 21:50:42 here, confirmed in Bellman's session at 08:31:33 on 2026-12-04, as reported there. No file of the buffer-stock models states
   it: the seven parameter files and the paper's two stage files state truncated lognormals. It is the one operation
   Bellman's session has not tried, so its definition is tried early, in test code, and Bellman reads it with the
   rest, below.
@@ -527,6 +561,13 @@ conditions for every composite the ontology has sample points for; the pages.
 ## Beside the two merges, and after them
 
 - **Other model repositories** that pin the core are in neither merge. Each moves to the text when it moves its pin.
+- **The chain's repository,** which builds on Bellman, evaluated on 2026-12-04 at the owner's request: nothing in the
+  first merge, since it reads no parameter file. In the second, a quarter of an hour if Bellman's buffer-stock
+  application keeps its text, an hour if it is respelled. Its one break would come if Bellman stopped reading a
+  mixture's bare number, since it copies that application byte for byte. Two fixes were passed on, on the owner's word
+  of 14:22:53: Bellman keeps reading today's spellings beside the new ones, and the chain enforces its pin of Bellman.
+- **Bellman's spellings migrate to the ontology's,** gently and persistently, by the owner's word of 14:22:53, with a
+  nudge at every memorial here ([the memory](../memory/feedback_bellman-kept-in-step.md)).
 - **HARK** is in neither merge. Its test of its classes reads eight of the ontology's identifiers, which keep their
   meaning.
 - **The change to Bellman's rule for a call,** for named arguments and a call with no argument: a pull request of its

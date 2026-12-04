@@ -277,4 +277,10 @@ metadata:
   sample points with its text, tree, identity and support. A model repository pins the core as
   `wg1-core @ git+https://github.com/llorracc/sce-wg-1-dev@<commit>#subdirectory=core`.
 - The survey behind the names: `ontologies/probability-distributions/practice.md` on that branch.
+- The first merge's pull requests, on 2026-12-04: the fork's #48 [pd-operations],
+  https://github.com/llorracc/sce-wg-1-dev/pull/48 , from the shared branch at ef7389f; the buffer-stock repository's
+  #5 [harmonize-laws] at cd120a2; Bellman's two, in its development repository. #47 on the fork, from `records`, is
+  not to be merged.
+- The nudge on Bellman's spellings: `findings/2026-12-04_bellmans-spellings-against-the-ontology/nudge.py`, run at
+  each memorial against Bellman's newest public commit.
 

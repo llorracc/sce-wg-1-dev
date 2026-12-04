@@ -79,4 +79,12 @@ The fork's own list is in [the other plan](2026-12-03_distributions-as-operation
   2026-12-03 and after 06:07 on 2026-12-04.
 - **Bellman's pages:** its session holds them as a patch, proposed to the owner there as a pull request of their
   own ([the plan of the two merges](2026-12-03_the-two-merges.md)).
+- **Since the seventh memorial, 2026-12-04:**
+  - the chain's lines are pushed, and the first is amended to name a finite horizon's initial distribution, on the
+    owner's words in that session at 07:17:44 and 07:21:03;
+  - the buffer-stock repository's lines are in a draft pull request to its main, #6 [bellman-states], which stays a
+    draft until Bellman's pages say the rule on its public site, on his word there at 10:15:18;
+  - Bellman's pages are a pull request to its main and a paragraph on its shared branch;
+  - the Aiyagari session's answer changed on his word there at 13:37:33: its problem is the AR(1) income process, and
+    the seven-state chain is its discretization, a method.
 
