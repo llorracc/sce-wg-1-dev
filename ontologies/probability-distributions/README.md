@@ -7,10 +7,10 @@ compared, a toolkit's laws can be checked against one standard, and the provenan
 The ontology gives definitions, charts and conversion formulas. It provides no routines for sampling or evaluating a
 distribution.
 
-**Status: draft, version 0.1.0-draft.9.** The design below is settled, and [the catalog](#the-catalog) holds every
+**Status: draft, version 0.1.0-draft.10.** The design below is settled, and [the catalog](#the-catalog) holds every
 family the schemas' parameter files and Bellman-SYM's stage files write, and the multivariate normal and lognormal,
 for which neither of those formats has a recorded spelling yet. Since draft 9 the ontology also has a format of its
-own: nine base distributions and eight operations by name, and a variant of a distribution written as operations
+own: base distributions and operations by name, and a variant of a distribution written as operations
 applied to a base distribution ([the ontology's spellings](#the-ontologys-spellings-and-compositions)). From the
 core's version 0.4.0 a parameter file writes that format.
 
@@ -183,6 +183,9 @@ Bellman-SYM's grammar parses, which a test checks against Bellman's own parser.
 | categorical law on two labels | `Bernoulli(p)` | the probability of the second label |
 | multivariate normal | `MultivariateNormal(μ, Σ)` | mean vector and covariance matrix |
 | multivariate lognormal | `MultivariateLogNormal(μ, Σ)` | mean vector and covariance matrix of the logarithm |
+| type I extreme value, the law of a maximum | `Gumbel(μ, s)` | location and scale |
+| categorical law on labels | `Categorical((f₁, …, fₙ))` | the probability of each label, in the labels' order |
+| finite Markov kernel | `MarkovChain(Π, points)` | the transition matrix and the points |
 
 | operation | spelled | what it does |
 |---|---|---|
@@ -193,10 +196,17 @@ Bellman-SYM's grammar parses, which a test checks against Bellman's own parser.
 | scaling by a constant | `Scaled(D, c)` | the distribution of c times a draw of D |
 | scaling to mean one | `MeanOne(D)` | divides every draw of D, a distribution on (0, ∞), by its mean |
 | finite mixture | `Mixture((w₁, D₁), …, (wₙ, Dₙ))` | with probability wⱼ, a draw of Dⱼ: each weight beside its component |
-| stationary distribution of a kernel | `Stationary(K)` | the law a kernel K carries to itself; the format does not yet spell a kernel |
+| stationary distribution of a kernel | `Stationary(K)` | the law a kernel K carries to itself, such as `Stationary(MarkovChain(Π, points))` |
 
 `Jumpless` and `MeanOne` are HARK's words, and `Standardized` the statistician's; no package has any of the three
-operations. `PointMass` is HARK's word too, taken where the seven packages that name the point mass have no majority.
+operations. The last three base distributions, added in draft 10, are Bellman-SYM's `TypeIExtremeValue`, `Categorical`
+and `DiscreteMarkov` or `MarkovChain`, under the names the packages surveyed give them.
+
+**A kernel** is not a distribution: it gives one for each current state. `MarkovChain(Π, points)` writes the kernel,
+and `MarkovChain(Π, points, x)`, with a third argument, writes it at a state: x is the current point, one of the
+points, and the text is the row of Π for its position, a distribution. Bellman-SYM's third argument is the same, a
+field of the stage that holds the previous point. The text of a kernel at a state writes one number more than its
+chart's coordinates, so its identity ends with that number, the current point. `PointMass` is HARK's word too, taken where the seven packages that name the point mass have no majority.
 A mixture's pairs are Bellman-SYM's: all thirteen packages surveyed take the weights apart from the components, and
 the pairs are kept as a layout, not a name. A base distribution's spelling is a written form, in the format
 `ontology`, of a chart of its root family, and an operation's of its operator.
@@ -233,8 +243,7 @@ file of sample points records.
 
 The format `ontology` is a spelling of the ontology's, not of any program. Bellman-SYM's spellings are those recorded
 in `bellman-sym`, which the test of Bellman's spellings checks against Bellman's package; at the commit that test
-pins, Bellman parses the ontology's format and gives its operations no meaning. The Gumbel, the categorical law on
-more than two labels and the Markov kernel have no spelling in the format yet.
+pins, Bellman parses the ontology's format and gives its operations no meaning.
 
 ## The files
 

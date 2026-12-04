@@ -3,6 +3,39 @@
 Each entry says whether a change alters a measure (a family's definition), a chart (its coordinates or conversions), or
 only labels and text.
 
+## 0.1.0-draft.10 (unreleased)
+
+Spellings in the ontology's own format for the three distributions Bellman-SYM writes that had none, under the names
+the owner took on 2026-12-04 from the survey of practice. New written forms only: no measure, chart, conversion,
+identifier or parameter-file form changes, and no parameter file's hash moves.
+
+- **`Gumbel(μ, s)`** for the type I extreme value, the law of a maximum, which Bellman-SYM writes
+  `TypeIExtremeValue(μ, s)`. 9 of the 12 packages that state it as the law of a maximum call it Gumbel.
+- **`Categorical((f₁, …, fₙ))`** for the categorical law on labels, Bellman-SYM's name too. It is the name of 4 of the
+  6 packages read. The format spells neither of Bellman-SYM's other forms of it, by the rows of a matrix or by the row a
+  previous state selects.
+- **`MarkovChain(Π, points)`** for the finite Markov kernel, which Bellman-SYM writes `DiscreteMarkov` or
+  `MarkovChain`. There is no majority: `MarkovChain` is the name of 5 of the 11 packages read, `DiscreteMarkovChain`
+  of 2. The owner was told 5 of 12 when he took the name; the survey lists 11.
+  - **A kernel is written at a state** by a third argument, the current point, as Bellman-SYM writes it:
+    `MarkovChain(Π, points, x)`. A kernel's spelling may therefore have a second form, with one more argument, the
+    last, which names the kernel's state; the generator allows that for a kernel's chart alone.
+  - **Its identity** ends with the one number more that it writes, the current point, which must be one of the
+    points.
+  - **`Stationary(MarkovChain(Π, points))`** is a text of the format. No chart's form calls it yet.
+- **The file of sample points** has 22 forms at 185 points. A kernel's form at a state is written at each state of
+  each sample point.
+- **The core's copy of the forms** follows the ontology's version. The core reads the same nine forms, so it is
+  otherwise unchanged.
+- **Tests:** each new form is its chart's own measure at every sample point: the Gumbel at 9, the categorical at 4,
+  and the kernel at 13 states of its sample points. Each text reads back to its point, the current point included,
+  and is the form of no other; a current point that is none of the points is refused. The decided spellings and
+  their arguments are pinned, the kernel's form at a state among them. Bellman's parser gives every new text the
+  tree the file records. The generator also refuses a kernel's form at a state without the kernel's own form under
+  the same head, and a state named in any argument but the last. Ten deliberate errors in the new rows and code were
+  each caught; on the first run one was caught only by a crash and one not at all, and the check and a test above
+  were added for them.
+
 ## 0.1.0-draft.9 (unreleased)
 
 The ontology's own format: a base distribution by a name, and a variant as operations applied to a base distribution,

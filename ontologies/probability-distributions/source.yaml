@@ -10,7 +10,7 @@
 
 ontology:
   title: Probability distributions
-  version: 0.1.0-draft.9
+  version: 0.1.0-draft.10
   # Provisional until a w3id.org namespace is registered; the name is the owner's to choose.
   namespace: https://example.org/provisional/ontologies/probability-distributions/
   prefix: pd
@@ -244,8 +244,9 @@ operators:
       probability vector with π·Π = π on the kernel's points: a finite discrete law on the points it gives positive
       mass, or a point mass where there is one such point. It is defined where that law is unique, which for a finite
       kernel is where the chain has one recurrent class. Written Stationary(K), K a kernel: four of the six packages
-      read that compute it call it the stationary distribution (practice.md). The format ontology does not yet spell
-      a kernel, so no composition calls it.
+      read that compute it call it the stationary distribution (practice.md). A finite Markov kernel is written
+      MarkovChain(Π, points) since draft 10, so Stationary(MarkovChain(Π, points)) is a text of the format; no chart's
+      form calls it yet.
     written_as:
       ontology:
         - {spelling: "Stationary(K)", head: Stationary, arguments: []}
@@ -931,7 +932,8 @@ families:
     stated_set: ℝ
     definition: >-
       The law of μ + sG, G standard Gumbel, with distribution function exp(−exp(−(x − μ)/s)): the taste shock of logit
-      choice.
+      choice. The law of a maximum. The ontology's own format writes it Gumbel(μ, s), the name 9 of the 12 packages that
+      state it as the law of a maximum give it (practice.md, the Gumbel).
     measure: TypeIExtremeValue(μ, s) = aff(μ, s)∗ Gumbel(0, 1)
     built_from:
       base: standard-gumbel
@@ -957,6 +959,8 @@ families:
         written_as:
           bellman-sym:
             - {spelling: "TypeIExtremeValue(μ, s)", head: TypeIExtremeValue, arguments: [mu, s]}
+          ontology:
+            - {spelling: "Gumbel(μ, s)", head: Gumbel, arguments: [mu, s]}
         cross_references:
           - {predicate: skos:exactMatch, target: probonto:PROB_k0000032, note: "Gumbel1 (location, scale)"}
     properties:
@@ -1033,6 +1037,8 @@ families:
     definition: >-
       The law drawing the label in position i of a finite set with probability fᵢ. Bellman-SYM also takes its weights
       as the rows of a matrix, or as the one row a previous state selects; the latter is the categorical law at that row.
+      The ontology's own format writes it Categorical((f₁, …, fₙ)), the name of 4 of the 6 packages read
+      (practice.md, finite discrete laws), and spells neither the matrix nor the selected row.
     measure: Σᵢ fᵢ δ(i)
     canonical_chart: weights
     canonical_basis: >-
@@ -1050,6 +1056,8 @@ families:
           - {name: f, symbol: f, meaning: the probability of each label, domain: probability-vector}
         written_as:
           bellman-sym:
+            - {spelling: "Categorical((f₁, …, fₙ))", head: Categorical, arguments: [f]}
+          ontology:
             - {spelling: "Categorical((f₁, …, fₙ))", head: Categorical, arguments: [f]}
         cross_references:
           - predicate: skos:closeMatch
@@ -1083,7 +1091,10 @@ families:
     definition: >-
       A Markov kernel on finitely many real points: from the point in position i, the next draw is xⱼ with probability
       Πᵢⱼ. Bellman-SYM writes it with either of two names. Given a third argument, a field of the stage that holds the
-      previous point, a declaration is the kernel at that point: the row of Π for the point's position.
+      previous point, a declaration is the kernel at that point: the row of Π for the point's position. The ontology's
+      own format writes it MarkovChain(Π, points), the name of 5 of the 11 packages surveyed, ahead of
+      DiscreteMarkovChain in 2 (practice.md, Markov chains); and, with a third argument, the current point, one of the
+      points, the kernel at that point.
     measure: κ(i, ·) = Σⱼ Πᵢⱼ δ(xⱼ)
     state: {name: i, symbol: i, meaning: the position of the current point, range: count(points)}
     canonical_chart: transitions-points
@@ -1108,6 +1119,9 @@ families:
             - {spelling: "MarkovChain(Π, points)", head: MarkovChain, arguments: [Pi, points]}
             - {spelling: "DiscreteMarkov(Π, points, z_pre)", head: DiscreteMarkov, arguments: [Pi, points, "points[i]"]}
             - {spelling: "MarkovChain(Π, points, z_pre)", head: MarkovChain, arguments: [Pi, points, "points[i]"]}
+          ontology:
+            - {spelling: "MarkovChain(Π, points)", head: MarkovChain, arguments: [Pi, points]}
+            - {spelling: "MarkovChain(Π, points, x)", head: MarkovChain, arguments: [Pi, points, "points[i]"]}
     properties:
       mean: sum(row(Pi, i)*points)
       moments: {orders: nonnegative-integers, formula: "sum(row(Pi, i)*points**k)"}

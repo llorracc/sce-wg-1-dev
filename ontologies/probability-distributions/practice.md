@@ -126,6 +126,10 @@ scale first. R's stats and HARK have none
 [Wolfram](https://reference.wolfram.com/language/ref/GumbelDistribution.html),
 [MATLAB](https://www.mathworks.com/help/stats/extreme-value-distribution.html)).
 
+**Names.** Of the 12 constructors that state it as the law of a maximum, 9 call it Gumbel: NumPy, PyTorch, TFP,
+NumPyro, PyMC, Distributions.jl, extraDistr, Stan and SciPy (`gumbel_r`). The other 3 call it an extreme value:
+Wolfram's `ExtremeValueDistribution`, C++'s `extreme_value_distribution` and Boost's.
+
 ## Finite discrete laws
 
 On real points, by the points and their probabilities: TFP's `FiniteDiscrete(outcomes, probs)`, Distributions.jl's
@@ -139,6 +143,9 @@ NumPy's `choice(a, p)`, R's `sample(x, prob)` and MATLAB's `randsample(populatio
 
 On labels, by the labels' probabilities: PyTorch's and NumPyro's `Categorical(probs)`, PyMC's `Categorical(p)`, Stan's
 `categorical(theta)`, extraDistr's `dcat(x, prob)` and C++'s `discrete_distribution`.
+
+**Names.** On labels, `Categorical` is the name in 4 of the 6: PyTorch, NumPyro, PyMC and Stan. extraDistr says
+`dcat` and C++ `discrete_distribution`.
 
 **Names.** The eight constructors on real points have eight names: `FiniteDiscrete`, `DiscreteNonParametric`,
 `FiniteRV`, `FiniteDistribution`, `rv_discrete`, `DiscreteDistribution`, `dist_categorical` and
@@ -154,6 +161,11 @@ MATLAB's `dtmc(P, 'StateNames', …)` and dolo's `MarkovChain(transitions, value
 ([QuantEcon.py](https://github.com/QuantEcon/QuantEcon.py/blob/main/quantecon/markov/core.py),
 [dtmc](https://www.mathworks.com/help/econ/dtmc.html),
 [DiscreteMarkovProcess](https://reference.wolfram.com/language/ref/DiscreteMarkovProcess.html)).
+
+**Names.** No name has a majority of the 11 packages above. `MarkovChain` is the name in 5: QuantEcon's in Python and
+in Julia, dolo's, TFP's, and R's markovchain. `DiscreteMarkovChain` is the name in 2, SymPy's and pymc-extras's. The
+other 4 are MATLAB's `dtmc`, HARK's `MarkovProcess`, Stan's `hmm_marginal` and Wolfram's `DiscreteMarkovProcess`. The
+owner took `MarkovChain` on 2026-12-04.
 
 ## Mixtures
 
