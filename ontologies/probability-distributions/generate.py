@@ -10,8 +10,8 @@ constraint, family and chart, references resolved to identifiers. The same sourc
 Beyond the schema, the generator refuses a source whose identifiers repeat or reuse a retired one, whose names repeat,
 whose references do not resolve, whose formulas leave the formula syntax or name what their place does not allow, whose
 charts lack a conversion to the canonical chart or label it wrongly, whose written forms and cross-references use a
-format or prefix the source does not declare, or whose compositions call what the format ontology does not spell, or call
-it with the wrong arguments.
+format or prefix the source does not declare, or whose compositions call what the format ontology does not spell, call
+it with the wrong arguments, or give an argument by name.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ TABLE = HERE / "probability-distributions.json"
 
 KINDS = {"measures": "measure", "operators": "operator", "properties": "property", "constraints": "constraint"}
 ONTOLOGY = "ontology"  # the format of the ontology's own spellings, which a composition nests
-MIXING = "finite-mixture"  # the operator whose component may name j
+MIXING = "finite-mixture"  # the operator whose call takes pairs, and whose one pair may name j
 
 
 class SourceError(ValueError):
@@ -68,49 +68,71 @@ def _check_formula(text: str, allowed: set[str], where: str, expectation: bool =
     return text
 
 
+def is_distribution(node: ast.AST, spellings: dict) -> bool:
+    """Whether a node of a composition is a distribution: a call of one of the ontology's spellings. A spelling that is
+    also a function of the formula syntax, as exp is, is a distribution where it is applied to one, and a number where
+    it is applied to a number."""
+    if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in spellings):
+        return False
+    if spellings[node.func.id]["function"]:
+        return len(node.args) == 1 and not node.keywords and is_distribution(node.args[0], spellings)
+    return True
+
+
 def _check_composition(text: str, spellings: dict, allowed: set[str], where: str) -> str:
-    """A composition: calls of the ontology's spellings, nested, whose other arguments are formulas in the allowed names.
-    A base family's call takes numbers only; an operator's call takes the one distribution it applies to and its own
-    arguments, by position or by name as its forms in the format ontology give them."""
+    """A composition: calls of the ontology's spellings, nested, every argument by position. A base distribution's call
+    takes numbers only, formulas in the allowed names. An operation's call takes the distribution it applies to first,
+    then its own numbers. Mixture takes pairs, each a weight and a distribution; one pair alone may name j, and then
+    stands for a pair for every component."""
     try:
         tree = ast.parse(text, mode="eval")
     except SyntaxError as e:
         raise SourceError(f"{where}: {text!r} does not parse: {e.msg}") from None
 
-    def is_distribution(node: ast.AST) -> bool:
-        return isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in spellings
+    def unspelled(node: ast.AST) -> bool:  # a capitalized call is meant as a distribution
+        return isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id[:1].isupper() \
+            and node.func.id not in spellings
 
     def visit(node: ast.AST, names: set[str]) -> None:
-        if not is_distribution(node):
+        if not is_distribution(node, spellings):
             raise SourceError(f"{where}: {ast.unparse(node)!r} is not a call of one of the ontology's spellings, "
                               f"{sorted(spellings)}")
         head, spec = node.func.id, spellings[node.func.id]
-        for a in [*node.args, *(k.value for k in node.keywords)]:  # a capitalized call is meant as a distribution
-            if isinstance(a, ast.Call) and isinstance(a.func, ast.Name) and a.func.id[:1].isupper() \
-                    and not is_distribution(a):
-                visit(a, names)
-        operands = [a for a in node.args if is_distribution(a)]
-        numbers = [a for a in node.args if not is_distribution(a)]
-        wanted = 0 if spec["kind"] == "family" else 1
-        if len(operands) != wanted:
-            raise SourceError(f"{where}: {head} applies to {wanted} distribution(s), not {len(operands)}")
-        if numbers and node.keywords:
-            raise SourceError(f"{where}: {head} takes its arguments by position or by name, not both")
         if node.keywords:
-            unknown = {k.arg for k in node.keywords} - spec["keywords"]
-            if unknown:
-                raise SourceError(f"{where}: {head} takes no argument named {sorted(unknown)}; it takes "
-                                  f"{sorted(spec['keywords'])}")
-        elif len(numbers) != (spec["positional"] or 0):
-            raise SourceError(f"{where}: {head} takes {spec['positional'] or 0} argument(s) besides its distribution, "
-                              f"not {len(numbers)}")
-        for a in [*numbers, *(k.value for k in node.keywords)]:
-            if is_distribution(a):
-                raise SourceError(f"{where}: {head}'s named argument is a distribution")
+            raise SourceError(f"{where}: {head} is given {sorted(k.arg or '**' for k in node.keywords)} by name; the "
+                              f"format {ONTOLOGY} takes every argument by position")
+        if spec["mixes"]:
+            if not node.args or not all(isinstance(a, ast.Tuple) and len(a.elts) == 2 for a in node.args):
+                raise SourceError(f"{where}: {head} takes pairs, each a weight and a distribution")
+            inner = names | ({"j"} if len(node.args) == 1 else set())
+            for pair in node.args:
+                weight, component = pair.elts
+                if unspelled(component):
+                    visit(component, inner)
+                if is_distribution(weight, spellings) or not is_distribution(component, spellings):
+                    raise SourceError(f"{where}: {head} takes pairs, each a weight and a distribution")
+                _check_formula(ast.unparse(weight), inner, f"{where}, {head}")
+                visit(component, inner)
+            return
+        for a in node.args:
+            if unspelled(a):
+                visit(a, names)
+        if spec["kind"] == "family":
+            operands, numbers = [], list(node.args)
+        else:
+            if not node.args or not is_distribution(node.args[0], spellings):
+                raise SourceError(f"{where}: {head} applies to a distribution, its first argument")
+            operands, numbers = [node.args[0]], list(node.args[1:])
+        if any(is_distribution(a, spellings) for a in numbers):
+            raise SourceError(f"{where}: {head} applies to {len(operands)} distribution(s), not "
+                              f"{len(operands) + sum(is_distribution(a, spellings) for a in numbers)}")
+        if len(numbers) != spec["positional"]:
+            raise SourceError(f"{where}: {head} takes {spec['positional']} argument(s) besides "
+                              f"{'its distribution' if operands else 'no distribution'}, not {len(numbers)}")
+        for a in numbers:
             _check_formula(ast.unparse(a), names, f"{where}, {head}")
-        inner = names | ({"j"} if spec.get("mixes") else set())
         for o in operands:
-            visit(o, inner)
+            visit(o, names)
 
     visit(tree.body, allowed)
     return text
@@ -204,37 +226,35 @@ def build(source: dict, digest: str) -> dict:
         for fmt, forms in holder.get("written_as", {}).items():
             live_heads.setdefault(fmt, set()).update(f["head"] for f in forms if "deprecated" not in f)
 
-    # The ontology's own spellings: a base family's, on its canonical chart, and an operator's.
+    # The ontology's own spellings: a base distribution's, on a chart of a root family, and an operator's. A chart's
+    # form that is a composition spells nothing new: it nests these.
     spellings: dict[str, dict] = {}
     for fam in source["families"]:
         for chart in fam["charts"]:
-            forms = chart.get("written_as", {}).get(ONTOLOGY, [])
-            if forms and ("subfamily_of" in fam or chart["name"] != fam["canonical_chart"]):
-                raise SourceError(f"chart {fam['name']}/{chart['name']}: the format {ONTOLOGY} spells a root family "
-                                  f"on its canonical chart; a subfamily is written by a composition")
-            for form in forms:
+            for form in chart.get("written_as", {}).get(ONTOLOGY, []):
+                cwhere = f"chart {fam['name']}/{chart['name']}"
+                if "composition" in form:
+                    if "arguments" in form:
+                        raise SourceError(f"{cwhere}: a composition's arguments are written in it, not listed")
+                    continue
+                if "subfamily_of" in fam:
+                    raise SourceError(f"{cwhere}: the format {ONTOLOGY} spells a base distribution on a chart of a root "
+                                      f"family; a subfamily's chart is written by a composition")
                 if form["head"] in spellings or not isinstance(form.get("arguments", []), list):
-                    raise SourceError(f"chart {fam['name']}/{chart['name']}: {form['head']} must be one positional "
-                                      f"spelling in {ONTOLOGY}")
+                    raise SourceError(f"{cwhere}: {form['head']} must be one positional spelling in {ONTOLOGY}")
                 spellings[form["head"]] = {"kind": "family", "positional": len(form.get("arguments", [])),
-                                           "keywords": set()}
+                                           "mixes": False, "function": False}
     for op in source["operators"]:
         forms = op.get("written_as", {}).get(ONTOLOGY, [])
         if not forms:
             continue
-        heads = {f["head"] for f in forms}
-        if len(heads) != 1 or next(iter(heads)) in spellings:
-            raise SourceError(f"operator {op['name']}: its forms in {ONTOLOGY} must share one head, used by no other row")
-        spec = {"kind": "operator", "positional": None, "keywords": set(), "mixes": op["name"] == MIXING}
-        for form in forms:
-            args = form.get("arguments", [])
-            if isinstance(args, dict):
-                spec["keywords"] |= set(args)
-            elif spec["positional"] is not None:
-                raise SourceError(f"operator {op['name']}: two positional forms in {ONTOLOGY}")
-            else:
-                spec["positional"] = len(args)
-        spellings[next(iter(heads))] = spec
+        if len(forms) != 1 or forms[0]["head"] in spellings or not isinstance(forms[0].get("arguments", []), list) \
+                or "composition" in forms[0]:
+            raise SourceError(f"operator {op['name']}: it has one spelling in {ONTOLOGY}, positional, with a head used "
+                              f"by no other row")
+        spellings[forms[0]["head"]] = {"kind": "operator", "positional": len(forms[0].get("arguments", [])),
+                                       "mixes": op["name"] == MIXING,
+                                       "function": forms[0]["head"] in formulas.FUNCTIONS}
 
     def check_deprecated(forms: list[dict], fmt: str, where: str) -> None:
         for form in forms:
@@ -413,9 +433,6 @@ def build(source: dict, digest: str) -> dict:
                 row["marginals"] = {"family": target["id"], "chart": charts[marginals["chart"]]["id"],
                                     "coordinates": {k: _check_formula(marginals["coordinates"][k], known,
                                                                       f"{where}, marginals, {k}") for k in theirs}}
-        if "composition" in fam:
-            _, root_known = _check_definitions(root.get("where", {}), set(canon), f"family {root['name']}, where")
-            row["composition"] = _check_composition(fam["composition"], spellings, root_known, f"{where}, composition")
         rows.append(row)
 
         for chart in fam["charts"]:
@@ -476,6 +493,14 @@ def build(source: dict, digest: str) -> dict:
                         raise SourceError(f"{cwhere}: the format {fmt!r} is not declared")
                     in_a_form = set(own) | ({root["state"]["name"]} if "state" in root else set())
                     for form in forms:
+                        if "composition" in form:
+                            if fmt != ONTOLOGY:
+                                raise SourceError(f"{cwhere}: a composition is a form of the format {ONTOLOGY}")
+                            text = _check_composition(form["composition"], spellings, set(own),
+                                                      f"{cwhere}, composition")
+                            if ast.parse(text, mode="eval").body.func.id != form["head"]:
+                                raise SourceError(f"{cwhere}: the head of a composition is its outermost call's, not "
+                                                  f"{form['head']!r}")
                         args = form.get("arguments", [])
                         for a in (args.values() if isinstance(args, dict) else args):
                             _check_formula(a, in_a_form, f"{cwhere}, {fmt} argument")
@@ -603,7 +628,7 @@ VOCABULARY = {
         "provenance": "Where a row's content comes from, when it is copied.",
         "range": "The number of positions a kernel's state takes, as a formula.",
         "mixtureWeights": "The weights of a construction's components, as a formula.",
-        "composition": "A family's member at a point of its root family's canonical chart, as the ontology's spellings of base families and operators, nested.",
+        "composition": "A chart's point in the ontology's own format, as operations applied to base distributions: the ontology's spellings, nested, with formulas in the chart's coordinates as their numbers.",
         "sourceDigest": "The SHA-256 of the source file the ontology was generated from.",
     },
 }
@@ -639,6 +664,8 @@ def _written_pairs(pd: str, row: dict) -> list[tuple[str, str]]:
         for form in forms:
             inner = [(f"{pd}:format", _lit(fmt)), (f"{pd}:spelling", _lit(form["spelling"])),
                      (f"{pd}:head", _lit(form["head"]))]
+            if "composition" in form:
+                inner.append((f"{pd}:composition", _lit(form["composition"])))
             args = form.get("arguments", [])
             items = args.items() if isinstance(args, dict) else ((None, a) for a in args)
             for i, (k, v) in enumerate(items, 1):
@@ -787,8 +814,6 @@ def turtle(table: dict) -> str:
                 pairs.append((f"{pd}:marginal", _bnode(
                     [(f"{pd}:marginalChart", ref(row["marginals"]["chart"]))]
                     + [(f"{pd}:entryCoordinate", b) for b in formula_pairs(row["marginals"]["coordinates"])])))
-            if "composition" in row:
-                pairs.append((f"{pd}:composition", _lit(row["composition"])))
         elif kind == "chart":
             pairs.append((f"{pd}:chartOf", ref(row["family"])))
             for i, c in enumerate(row["coordinates"], 1):

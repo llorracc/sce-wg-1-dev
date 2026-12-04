@@ -7,8 +7,9 @@ source, at the address given. MathWorks refuses plain downloads, so MATLAB's pag
 that quoted their syntax lines, and where a MATLAB page is silent, GNU Octave's MATLAB-compatible statistics package is
 cited, as Octave's reading; every other page or source file was read as text. Where a page states a version, it is
 given. The multivariate normal's other constructors were read on 2026-12-03, in each package's source at the tag of its
-version and in Stan's functions reference. The sections on the point mass, on a constant times a distribution, on the
-Bernoulli and on a chain's stationary distribution, and each paragraph headed "Names", were read on 2026-12-03, for the
+version and in Stan's functions reference. The sections on the exponential of a distribution, on the point mass, on a
+constant times a distribution, on the Bernoulli and on a chain's stationary distribution, and each paragraph headed
+"Names", were read on 2026-12-03, for the
 names the ontology's own spellings take: in each package's source at the tag of its version or on its reference page,
 with SciPy 1.18.1 and SymPy 1.14.0 run. "Not found" there means not found in the file or page named.
 
@@ -243,6 +244,27 @@ SciPy's and SymPy's names, as run; in PyTorch's list of distributions
 [discrete](https://reference.wolfram.com/language/guide/DiscreteUnivariateDistributions.html) and
 [derived](https://reference.wolfram.com/language/guide/DerivedDistributions.html) distributions; in NumPy's
 `Generator`, C++'s `<random>`, Boost.Math's list, chaospy's collection and extraDistr's exports.
+
+## The exponential of a distribution
+
+Read on 2026-12-03 in each package's documentation or source, or run. Nine have a way to write it, and all nine call
+it exp:
+
+| package | how | checked by |
+|---|---|---|
+| SciPy 1.18.1 | `stats.exp(X)` | run |
+| SymPy 1.14.0 | `exp(X)`, the same `exp` as on a number | run |
+| R distributional | `dist_transformed(d, exp, log)` | its reference page |
+| Bijectors.jl | the function `exp` as the bijector | its documentation |
+| Wolfram | `TransformedDistribution[Exp[u], …]` | its reference page |
+| OpenTURNS | the method `exp()` | its reference page |
+| TFP | `tfb.Exp()` | its reference page |
+| PyTorch 2.15.0 | `ExpTransform()` | [transforms.py](https://github.com/pytorch/pytorch/blob/v2.15.0/torch/distributions/transforms.py) |
+| NumPyro 0.22.0 | `ExpTransform()` | [transforms.py](https://github.com/pyro-ppl/numpyro/blob/0.22.0/numpyro/distributions/transforms.py) |
+
+So six write their language's own exponential function, applied to the distribution or passed with it, and three name
+a transform. None is recorded as writing a capitalized `Exp(D)` of a distribution. PyMC's page did not load that day
+and is not counted.
 
 ## A constant times a distribution, and a shift
 

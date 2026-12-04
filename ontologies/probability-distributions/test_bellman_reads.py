@@ -16,6 +16,10 @@ commit PIN it calibrates it too; later versions mark its definition unresolved),
 measures are built. So a spelling that Bellman does not have would pass the
 second check alone.
 
+The ontology's own format is checked too, as far as Bellman's grammar goes: Bellman's parser reads every text of the
+file of sample points, probability-distributions.samples.json, and gives the tree the file records. That is parsing
+alone. Bellman gives these operations no meaning at the commit PIN, and nothing here says it does.
+
 The tests are skipped where the package is not installed, unless REQUIRE_BELLMAN is set, as it is in the fork's CI:
 then a missing package, or one not installed from the commit PIN, fails. They import only from the package.
 """
@@ -32,12 +36,14 @@ import pytest
 
 import formulas
 import generate
+import samples
 from test_ontology import points, root, to_canonical
 
 REQUIRED = bool(os.environ.get("REQUIRE_BELLMAN"))
 if not REQUIRED:
     pytest.importorskip("bellman", reason="Bellman's public package is not installed")
 
+import bellman.syntax.parse as bellman_parse  # noqa: E402
 from bellman.distributions.families import FAMILY_ARGUMENTS  # noqa: E402
 from bellman.refusal_examples import TWO_NODES  # noqa: E402
 from bellman.stage import elaborate_stage  # noqa: E402
@@ -189,3 +195,44 @@ def test_the_stationary_distribution_has_no_spelling_to_record(rows):
     operator = next(r for r in rows.values() if r["kind"] == "operator" and r["name"] == "stationary-distribution")
     assert FORMAT not in operator.get("written_as", {})
     assert "Invariant" not in FAMILY_ARGUMENTS
+
+
+def bellman_tree(parser, text: str):
+    """The tree Bellman's own parser gives the right side of `y ~ text`, in the shape of the file of sample points: a
+    call is its head followed by its arguments, a tuple the list of its items, a number a number, and inf or -inf
+    None. Bellman's grammar reads a negative number as a negation applied to a number and inf as a name; a number
+    written without a point is whole."""
+    def name(node) -> str:
+        return str(node.children[0])
+
+    def walk(node):
+        if node.data == "call":
+            return [name(node.children[0]), *(walk(c) for c in node.children[1:] if c is not None)]
+        if node.data == "tuple":
+            return [walk(c) for c in node.children]
+        if node.data == "number":
+            token = str(node.children[0])
+            return float(token) if any(ch in token for ch in ".eE") else int(token)
+        if node.data == "neg":
+            inner = walk(node.children[0])
+            return None if inner is None else -inner
+        if node.data == "constant" and name(node.children[0]) == "inf":
+            return None
+        raise AssertionError(f"{text!r}: Bellman's parser gave a {node.data}")
+
+    law = parser.parse(f"y ~ {text}\n").children[0]
+    assert law.data == "law" and name(law.children[0]) == "y", text
+    return walk(law.children[1])
+
+
+def test_bellman_s_parser_gives_the_trees_of_the_file_of_sample_points():
+    """Every form of the ontology's own format, written at its sample points, is text Bellman's grammar parses, to the
+    tree the file records: the same calls, in the same nesting, with the same numbers."""
+    parser = bellman_parse.build_parser()
+    content = json.loads(samples.FILE.read_text(encoding="utf-8"))
+    checked = set()
+    for form in content["forms"]:
+        for point in form["points"]:
+            assert bellman_tree(parser, point["text"]) == point["tree"], point["text"]
+            checked.add(form["chart"])
+    assert checked == {form["chart"] for form in content["forms"]} and len(checked) >= 18

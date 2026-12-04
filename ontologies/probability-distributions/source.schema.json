@@ -232,8 +232,7 @@
         "properties": { "$ref": "#/$defs/FamilyProperties" },
         "boundaries": { "type": "array", "items": { "$ref": "#/$defs/Boundary" } },
         "reductions": { "type": "array", "items": { "$ref": "#/$defs/Reduction" } },
-        "marginals": { "$ref": "#/$defs/Marginals" },
-        "composition": { "$ref": "#/$defs/Composition" }
+        "marginals": { "$ref": "#/$defs/Marginals" }
       }
     },
 
@@ -256,13 +255,12 @@
         "constraints": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Name" } },
         "definition": { "$ref": "#/$defs/Text" },
         "cross_references": { "type": "array", "items": { "$ref": "#/$defs/CrossReference" } },
-        "charts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Chart" } },
-        "composition": { "$ref": "#/$defs/Composition" }
+        "charts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Chart" } }
       }
     },
 
     "Composition": {
-      "description": "The family's member at a point of its root family's canonical chart, written in the format ontology: the ontology's spellings of base families and operators, nested, as packages write a variant of a distribution. A call whose head is one of those spellings is a distribution; every other argument is a number, a formula in the root's canonical coordinates and its where quantities. An operator's call takes the distribution it applies to among its arguments; Mixture(w, C) is the mixture of the components C, which may name j, for j from 1 to the count of w.",
+      "description": "A chart's point written in the format ontology as operations applied to base distributions: the ontology's spellings, nested, each a call with its arguments by position. A call whose head is a base distribution's spelling takes numbers; an operation's call takes the distribution it applies to first, then its own numbers; Mixture takes pairs, each a weight and a distribution, and one pair that names j stands for a pair for every component, j from 1 to their count. A number is a formula in the chart's coordinates, and a number the form fixes is written as itself. The function exp applied to a distribution is the exponential map; applied to a number it is a number.",
       "type": "string",
       "minLength": 1
     },
@@ -371,8 +369,9 @@
       "additionalProperties": false,
       "properties": {
         "spelling": { "$ref": "#/$defs/Text" },
+        "composition": { "$ref": "#/$defs/Composition" },
         "head": {
-          "description": "The name the format gives the law: a stage file's family call, a parameter file's key.",
+          "description": "The name the format gives the law: a stage file's family call, a parameter file's key. Of a composition, its outermost call's.",
           "type": "string",
           "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
         },

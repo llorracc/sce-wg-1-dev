@@ -1,0 +1,5947 @@
+{
+ "ontology": {
+  "title": "Probability distributions",
+  "version": "0.1.0-draft.9",
+  "source_sha256": "8b3876f01500bb649db82aae30191a9aa6d2ea83fd8b7e2b9892531afda5f9b4"
+ },
+ "format": "ontology",
+ "none": "null stands for no bound: −∞ where a lower bound or an infimum is written, ∞ where an upper bound or a supremum is",
+ "forms": [
+  {
+   "chart": "PD_0000014",
+   "name": "normal/mean-sd",
+   "family": "PD_0000013",
+   "form": "Normal(mu, sigma)",
+   "coordinates": [
+    "mu",
+    "sigma"
+   ],
+   "points": [
+    {
+     "text": "Normal(-1.3, 0.05)",
+     "tree": [
+      "Normal",
+      -1.3,
+      0.05
+     ],
+     "identity": [
+      "PD_0000014",
+      -1.3,
+      0.05
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Normal(-1.3, 0.3)",
+     "tree": [
+      "Normal",
+      -1.3,
+      0.3
+     ],
+     "identity": [
+      "PD_0000014",
+      -1.3,
+      0.3
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Normal(-1.3, 0.9)",
+     "tree": [
+      "Normal",
+      -1.3,
+      0.9
+     ],
+     "identity": [
+      "PD_0000014",
+      -1.3,
+      0.9
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Normal(0, 0.05)",
+     "tree": [
+      "Normal",
+      0,
+      0.05
+     ],
+     "identity": [
+      "PD_0000014",
+      0.0,
+      0.05
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Normal(0, 0.3)",
+     "tree": [
+      "Normal",
+      0,
+      0.3
+     ],
+     "identity": [
+      "PD_0000014",
+      0.0,
+      0.3
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Normal(0, 0.9)",
+     "tree": [
+      "Normal",
+      0,
+      0.9
+     ],
+     "identity": [
+      "PD_0000014",
+      0.0,
+      0.9
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Normal(0.45, 0.05)",
+     "tree": [
+      "Normal",
+      0.45,
+      0.05
+     ],
+     "identity": [
+      "PD_0000014",
+      0.45,
+      0.05
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Normal(0.45, 0.3)",
+     "tree": [
+      "Normal",
+      0.45,
+      0.3
+     ],
+     "identity": [
+      "PD_0000014",
+      0.45,
+      0.3
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Normal(0.45, 0.9)",
+     "tree": [
+      "Normal",
+      0.45,
+      0.9
+     ],
+     "identity": [
+      "PD_0000014",
+      0.45,
+      0.9
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "chart": "PD_0000017",
+   "name": "lognormal/meanlog-sdlog",
+   "family": "PD_0000016",
+   "form": "LogNormal(mu, sigma)",
+   "coordinates": [
+    "mu",
+    "sigma"
+   ],
+   "points": [
+    {
+     "text": "LogNormal(-1.3, 0.05)",
+     "tree": [
+      "LogNormal",
+      -1.3,
+      0.05
+     ],
+     "identity": [
+      "PD_0000017",
+      -1.3,
+      0.05
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "LogNormal(-1.3, 0.3)",
+     "tree": [
+      "LogNormal",
+      -1.3,
+      0.3
+     ],
+     "identity": [
+      "PD_0000017",
+      -1.3,
+      0.3
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "LogNormal(-1.3, 0.9)",
+     "tree": [
+      "LogNormal",
+      -1.3,
+      0.9
+     ],
+     "identity": [
+      "PD_0000017",
+      -1.3,
+      0.9
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "LogNormal(0, 0.05)",
+     "tree": [
+      "LogNormal",
+      0,
+      0.05
+     ],
+     "identity": [
+      "PD_0000017",
+      0.0,
+      0.05
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "LogNormal(0, 0.3)",
+     "tree": [
+      "LogNormal",
+      0,
+      0.3
+     ],
+     "identity": [
+      "PD_0000017",
+      0.0,
+      0.3
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "LogNormal(0, 0.9)",
+     "tree": [
+      "LogNormal",
+      0,
+      0.9
+     ],
+     "identity": [
+      "PD_0000017",
+      0.0,
+      0.9
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "LogNormal(0.45, 0.05)",
+     "tree": [
+      "LogNormal",
+      0.45,
+      0.05
+     ],
+     "identity": [
+      "PD_0000017",
+      0.45,
+      0.05
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "LogNormal(0.45, 0.3)",
+     "tree": [
+      "LogNormal",
+      0.45,
+      0.3
+     ],
+     "identity": [
+      "PD_0000017",
+      0.45,
+      0.3
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "LogNormal(0.45, 0.9)",
+     "tree": [
+      "LogNormal",
+      0.45,
+      0.9
+     ],
+     "identity": [
+      "PD_0000017",
+      0.45,
+      0.9
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "chart": "PD_0000019",
+   "name": "mean-one-lognormal/sd-log",
+   "family": "PD_0000018",
+   "form": "MeanOne(LogNormal(0, sigma))",
+   "coordinates": [
+    "sigma"
+   ],
+   "points": [
+    {
+     "text": "MeanOne(LogNormal(0, 0.05))",
+     "tree": [
+      "MeanOne",
+      [
+       "LogNormal",
+       0,
+       0.05
+      ]
+     ],
+     "identity": [
+      "PD_0000019",
+      0.05
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(LogNormal(0, 0.3))",
+     "tree": [
+      "MeanOne",
+      [
+       "LogNormal",
+       0,
+       0.3
+      ]
+     ],
+     "identity": [
+      "PD_0000019",
+      0.3
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(LogNormal(0, 0.9))",
+     "tree": [
+      "MeanOne",
+      [
+       "LogNormal",
+       0,
+       0.9
+      ]
+     ],
+     "identity": [
+      "PD_0000019",
+      0.9
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "chart": "PD_0000021",
+   "name": "point-mass/value",
+   "family": "PD_0000020",
+   "form": "PointMass(x)",
+   "coordinates": [
+    "x"
+   ],
+   "points": [
+    {
+     "text": "PointMass(-1.3)",
+     "tree": [
+      "PointMass",
+      -1.3
+     ],
+     "identity": [
+      "PD_0000021",
+      -1.3
+     ],
+     "support": {
+      "infimum": -1.3,
+      "supremum": -1.3,
+      "mass_at_infimum": 1.0
+     }
+    },
+    {
+     "text": "PointMass(0)",
+     "tree": [
+      "PointMass",
+      0
+     ],
+     "identity": [
+      "PD_0000021",
+      0.0
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": 0.0,
+      "mass_at_infimum": 1.0
+     }
+    },
+    {
+     "text": "PointMass(0.45)",
+     "tree": [
+      "PointMass",
+      0.45
+     ],
+     "identity": [
+      "PD_0000021",
+      0.45
+     ],
+     "support": {
+      "infimum": 0.45,
+      "supremum": 0.45,
+      "mass_at_infimum": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "chart": "PD_0000028",
+   "name": "truncated-normal/mean-sd-bounds",
+   "family": "PD_0000027",
+   "form": "Truncated(Normal(mu, sigma), l, u)",
+   "coordinates": [
+    "mu",
+    "sigma",
+    "l",
+    "u"
+   ],
+   "points": [
+    {
+     "text": "Truncated(Normal(-1.3, 0.05), -inf, -2)",
+     "tree": [
+      "Truncated",
+      [
+       "Normal",
+       -1.3,
+       0.05
+      ],
+      null,
+      -2
+     ],
+     "identity": [
+      "PD_0000028",
+      -1.3,
+      0.05,
+      null,
+      -2.0
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": -2.0,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(Normal(-1.3, 0.05), -2, inf)",
+     "tree": [
+      "Truncated",
+      [
+       "Normal",
+       -1.3,
+       0.05
+      ],
+      -2,
+      null
+     ],
+     "identity": [
+      "PD_0000028",
+      -1.3,
+      0.05,
+      -2.0,
+      null
+     ],
+     "support": {
+      "infimum": -2.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(Normal(-1.3, 0.3), -inf, 0.5)",
+     "tree": [
+      "Truncated",
+      [
+       "Normal",
+       -1.3,
+       0.3
+      ],
+      null,
+      0.5
+     ],
+     "identity": [
+      "PD_0000028",
+      -1.3,
+      0.3,
+      null,
+      0.5
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": 0.5,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(Normal(-1.3, 0.3), 0.5, inf)",
+     "tree": [
+      "Truncated",
+      [
+       "Normal",
+       -1.3,
+       0.3
+      ],
+      0.5,
+      null
+     ],
+     "identity": [
+      "PD_0000028",
+      -1.3,
+      0.3,
+      0.5,
+      null
+     ],
+     "support": {
+      "infimum": 0.5,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(Normal(-1.3, 0.9), -inf, inf)",
+     "tree": [
+      "Truncated",
+      [
+       "Normal",
+       -1.3,
+       0.9
+      ],
+      null,
+      null
+     ],
+     "identity": [
+      "PD_0000028",
+      -1.3,
+      0.9,
+      null,
+      null
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(Normal(0, 0.05), -inf, -2)",
+     "tree": [
+      "Truncated",
+      [
+       "Normal",
+       0,
+       0.05
+      ],
+      null,
+      -2
+     ],
+     "identity": [
+      "PD_0000028",
+      0.0,
+      0.05,
+      null,
+      -2.0
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": -2.0,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(Normal(0, 0.05), -2, 0.5)",
+     "tree": [
+      "Truncated",
+      [
+       "Normal",
+       0,
+       0.05
+      ],
+      -2,
+      0.5
+     ],
+     "identity": [
+      "PD_0000028",
+      0.0,
+      0.05,
+      -2.0,
+      0.5
+     ],
+     "support": {
+      "infimum": -2.0,
+      "supremum": 0.5,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(Normal(0, 0.3), -inf, 0.5)",
+     "tree": [
+      "Truncated",
+      [
+       "Normal",
+       0,
+       0.3
+      ],
+      null,
+      0.5
+     ],
+     "identity": [
+      "PD_0000028",
+      0.0,
+      0.3,
+      null,
+      0.5
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": 0.5,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(Normal(0, 0.3), -2, inf)",
+     "tree": [
+      "Truncated",
+      [
+       "Normal",
+       0,
+       0.3
+      ],
+      -2,
+      null
+     ],
+     "identity": [
+      "PD_0000028",
+      0.0,
+      0.3,
+      -2.0,
+      null
+     ],
+     "support": {
+      "infimum": -2.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(Normal(0, 0.9), -inf, inf)",
+     "tree": [
+      "Truncated",
+      [
+       "Normal",
+       0,
+       0.9
+      ],
+      null,
+      null
+     ],
+     "identity": [
+      "PD_0000028",
+      0.0,
+      0.9,
+      null,
+      null
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(Normal(0, 0.9), 0.5, inf)",
+     "tree": [
+      "Truncated",
+      [
+       "Normal",
+       0,
+       0.9
+      ],
+      0.5,
+      null
+     ],
+     "identity": [
+      "PD_0000028",
+      0.0,
+      0.9,
+      0.5,
+      null
+     ],
+     "support": {
+      "infimum": 0.5,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(Normal(0.45, 0.05), -2, 0.5)",
+     "tree": [
+      "Truncated",
+      [
+       "Normal",
+       0.45,
+       0.05
+      ],
+      -2,
+      0.5
+     ],
+     "identity": [
+      "PD_0000028",
+      0.45,
+      0.05,
+      -2.0,
+      0.5
+     ],
+     "support": {
+      "infimum": -2.0,
+      "supremum": 0.5,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(Normal(0.45, 0.3), -inf, -2)",
+     "tree": [
+      "Truncated",
+      [
+       "Normal",
+       0.45,
+       0.3
+      ],
+      null,
+      -2
+     ],
+     "identity": [
+      "PD_0000028",
+      0.45,
+      0.3,
+      null,
+      -2.0
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": -2.0,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(Normal(0.45, 0.3), -2, inf)",
+     "tree": [
+      "Truncated",
+      [
+       "Normal",
+       0.45,
+       0.3
+      ],
+      -2,
+      null
+     ],
+     "identity": [
+      "PD_0000028",
+      0.45,
+      0.3,
+      -2.0,
+      null
+     ],
+     "support": {
+      "infimum": -2.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(Normal(0.45, 0.9), -inf, 0.5)",
+     "tree": [
+      "Truncated",
+      [
+       "Normal",
+       0.45,
+       0.9
+      ],
+      null,
+      0.5
+     ],
+     "identity": [
+      "PD_0000028",
+      0.45,
+      0.9,
+      null,
+      0.5
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": 0.5,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(Normal(0.45, 0.9), 0.5, inf)",
+     "tree": [
+      "Truncated",
+      [
+       "Normal",
+       0.45,
+       0.9
+      ],
+      0.5,
+      null
+     ],
+     "identity": [
+      "PD_0000028",
+      0.45,
+      0.9,
+      0.5,
+      null
+     ],
+     "support": {
+      "infimum": 0.5,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "chart": "PD_0000030",
+   "name": "truncated-lognormal/meanlog-sdlog-bounds",
+   "family": "PD_0000029",
+   "form": "Truncated(LogNormal(mu, sigma), l, u)",
+   "coordinates": [
+    "mu",
+    "sigma",
+    "l",
+    "u"
+   ],
+   "points": [
+    {
+     "text": "Truncated(LogNormal(-1.3, 0.05), 0, 0.6)",
+     "tree": [
+      "Truncated",
+      [
+       "LogNormal",
+       -1.3,
+       0.05
+      ],
+      0,
+      0.6
+     ],
+     "identity": [
+      "PD_0000030",
+      -1.3,
+      0.05,
+      0.0,
+      0.6
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": 0.6,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(LogNormal(-1.3, 0.05), 0.6, inf)",
+     "tree": [
+      "Truncated",
+      [
+       "LogNormal",
+       -1.3,
+       0.05
+      ],
+      0.6,
+      null
+     ],
+     "identity": [
+      "PD_0000030",
+      -1.3,
+      0.05,
+      0.6,
+      null
+     ],
+     "support": {
+      "infimum": 0.6,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(LogNormal(-1.3, 0.3), 0, 1.4)",
+     "tree": [
+      "Truncated",
+      [
+       "LogNormal",
+       -1.3,
+       0.3
+      ],
+      0,
+      1.4
+     ],
+     "identity": [
+      "PD_0000030",
+      -1.3,
+      0.3,
+      0.0,
+      1.4
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": 1.4,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(LogNormal(-1.3, 0.3), 1.4, inf)",
+     "tree": [
+      "Truncated",
+      [
+       "LogNormal",
+       -1.3,
+       0.3
+      ],
+      1.4,
+      null
+     ],
+     "identity": [
+      "PD_0000030",
+      -1.3,
+      0.3,
+      1.4,
+      null
+     ],
+     "support": {
+      "infimum": 1.4,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(LogNormal(-1.3, 0.9), 0, inf)",
+     "tree": [
+      "Truncated",
+      [
+       "LogNormal",
+       -1.3,
+       0.9
+      ],
+      0,
+      null
+     ],
+     "identity": [
+      "PD_0000030",
+      -1.3,
+      0.9,
+      0.0,
+      null
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(LogNormal(0, 0.05), 0, 0.6)",
+     "tree": [
+      "Truncated",
+      [
+       "LogNormal",
+       0,
+       0.05
+      ],
+      0,
+      0.6
+     ],
+     "identity": [
+      "PD_0000030",
+      0.0,
+      0.05,
+      0.0,
+      0.6
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": 0.6,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(LogNormal(0, 0.05), 0.6, 1.4)",
+     "tree": [
+      "Truncated",
+      [
+       "LogNormal",
+       0,
+       0.05
+      ],
+      0.6,
+      1.4
+     ],
+     "identity": [
+      "PD_0000030",
+      0.0,
+      0.05,
+      0.6,
+      1.4
+     ],
+     "support": {
+      "infimum": 0.6,
+      "supremum": 1.4,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(LogNormal(0, 0.3), 0, 1.4)",
+     "tree": [
+      "Truncated",
+      [
+       "LogNormal",
+       0,
+       0.3
+      ],
+      0,
+      1.4
+     ],
+     "identity": [
+      "PD_0000030",
+      0.0,
+      0.3,
+      0.0,
+      1.4
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": 1.4,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(LogNormal(0, 0.3), 0.6, inf)",
+     "tree": [
+      "Truncated",
+      [
+       "LogNormal",
+       0,
+       0.3
+      ],
+      0.6,
+      null
+     ],
+     "identity": [
+      "PD_0000030",
+      0.0,
+      0.3,
+      0.6,
+      null
+     ],
+     "support": {
+      "infimum": 0.6,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(LogNormal(0, 0.9), 0, inf)",
+     "tree": [
+      "Truncated",
+      [
+       "LogNormal",
+       0,
+       0.9
+      ],
+      0,
+      null
+     ],
+     "identity": [
+      "PD_0000030",
+      0.0,
+      0.9,
+      0.0,
+      null
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(LogNormal(0, 0.9), 1.4, inf)",
+     "tree": [
+      "Truncated",
+      [
+       "LogNormal",
+       0,
+       0.9
+      ],
+      1.4,
+      null
+     ],
+     "identity": [
+      "PD_0000030",
+      0.0,
+      0.9,
+      1.4,
+      null
+     ],
+     "support": {
+      "infimum": 1.4,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(LogNormal(0.45, 0.05), 0.6, 1.4)",
+     "tree": [
+      "Truncated",
+      [
+       "LogNormal",
+       0.45,
+       0.05
+      ],
+      0.6,
+      1.4
+     ],
+     "identity": [
+      "PD_0000030",
+      0.45,
+      0.05,
+      0.6,
+      1.4
+     ],
+     "support": {
+      "infimum": 0.6,
+      "supremum": 1.4,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(LogNormal(0.45, 0.3), 0, 0.6)",
+     "tree": [
+      "Truncated",
+      [
+       "LogNormal",
+       0.45,
+       0.3
+      ],
+      0,
+      0.6
+     ],
+     "identity": [
+      "PD_0000030",
+      0.45,
+      0.3,
+      0.0,
+      0.6
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": 0.6,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(LogNormal(0.45, 0.3), 0.6, inf)",
+     "tree": [
+      "Truncated",
+      [
+       "LogNormal",
+       0.45,
+       0.3
+      ],
+      0.6,
+      null
+     ],
+     "identity": [
+      "PD_0000030",
+      0.45,
+      0.3,
+      0.6,
+      null
+     ],
+     "support": {
+      "infimum": 0.6,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(LogNormal(0.45, 0.9), 0, 1.4)",
+     "tree": [
+      "Truncated",
+      [
+       "LogNormal",
+       0.45,
+       0.9
+      ],
+      0,
+      1.4
+     ],
+     "identity": [
+      "PD_0000030",
+      0.45,
+      0.9,
+      0.0,
+      1.4
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": 1.4,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Truncated(LogNormal(0.45, 0.9), 1.4, inf)",
+     "tree": [
+      "Truncated",
+      [
+       "LogNormal",
+       0.45,
+       0.9
+      ],
+      1.4,
+      null
+     ],
+     "identity": [
+      "PD_0000030",
+      0.45,
+      0.9,
+      1.4,
+      null
+     ],
+     "support": {
+      "infimum": 1.4,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "chart": "PD_0000032",
+   "name": "mean-one-truncated-lognormal/sd-log-standardized-bounds",
+   "family": "PD_0000031",
+   "form": "MeanOne(exp(Standardized(Truncated(Normal(0, 1), bot, top), 0, sd_log)))",
+   "coordinates": [
+    "sd_log",
+    "bot",
+    "top"
+   ],
+   "points": [
+    {
+     "text": "MeanOne(exp(Standardized(Truncated(Normal(0, 1), -inf, -2), 0, 0.05)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Truncated",
+         [
+          "Normal",
+          0,
+          1
+         ],
+         null,
+         -2
+        ],
+        0,
+        0.05
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000032",
+      0.05,
+      null,
+      -2.0
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": 1.0554657712008573,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Truncated(Normal(0, 1), -inf, 0.5), 0, 0.05)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Truncated",
+         [
+          "Normal",
+          0,
+          1
+         ],
+         null,
+         0.5
+        ],
+        0,
+        0.05
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000032",
+      0.05,
+      null,
+      0.5
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": 1.0737233912652564,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Truncated(Normal(0, 1), -2, 0.5), 0, 0.05)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Truncated",
+         [
+          "Normal",
+          0,
+          1
+         ],
+         -2,
+         0.5
+        ],
+        0,
+        0.05
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000032",
+      0.05,
+      -2.0,
+      0.5
+     ],
+     "support": {
+      "infimum": 0.8799626995598663,
+      "supremum": 1.078764038064091,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Truncated(Normal(0, 1), -2, inf), 0, 0.05)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Truncated",
+         [
+          "Normal",
+          0,
+          1
+         ],
+         -2,
+         null
+        ],
+        0,
+        0.05
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000032",
+      0.05,
+      -2.0,
+      null
+     ],
+     "support": {
+      "infimum": 0.8954756625499716,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Truncated(Normal(0, 1), 0.5, inf), 0, 0.05)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Truncated",
+         [
+          "Normal",
+          0,
+          1
+         ],
+         0.5,
+         null
+        ],
+        0,
+        0.05
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000032",
+      0.05,
+      0.5,
+      null
+     ],
+     "support": {
+      "infimum": 0.9388150418099119,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Truncated(Normal(0, 1), -inf, -2), 0, 0.3)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Truncated",
+         [
+          "Normal",
+          0,
+          1
+         ],
+         null,
+         -2
+        ],
+        0,
+        0.3
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000032",
+      0.3,
+      null,
+      -2.0
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": 1.3393990259055712,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Truncated(Normal(0, 1), -inf, 0.5), 0, 0.3)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Truncated",
+         [
+          "Normal",
+          0,
+          1
+         ],
+         null,
+         0.5
+        ],
+        0,
+        0.3
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000032",
+      0.3,
+      null,
+      0.5
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": 1.4809075336853714,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Truncated(Normal(0, 1), -2, 0.5), 0, 0.3)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Truncated",
+         [
+          "Normal",
+          0,
+          1
+         ],
+         -2,
+         0.5
+        ],
+        0,
+        0.3
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000032",
+      0.3,
+      -2.0,
+      0.5
+     ],
+     "support": {
+      "infimum": 0.44819286144056597,
+      "supremum": 1.5213814492792075,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Truncated(Normal(0, 1), -2, inf), 0, 0.3)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Truncated",
+         [
+          "Normal",
+          0,
+          1
+         ],
+         -2,
+         null
+        ],
+        0,
+        0.3
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000032",
+      0.3,
+      -2.0,
+      null
+     ],
+     "support": {
+      "infimum": 0.49619440950707894,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Truncated(Normal(0, 1), 0.5, inf), 0, 0.3)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Truncated",
+         [
+          "Normal",
+          0,
+          1
+         ],
+         0.5,
+         null
+        ],
+        0,
+        0.3
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000032",
+      0.3,
+      0.5,
+      null
+     ],
+     "support": {
+      "infimum": 0.6557770031394813,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Truncated(Normal(0, 1), -inf, -2), 0, 0.9)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Truncated",
+         [
+          "Normal",
+          0,
+          1
+         ],
+         null,
+         -2
+        ],
+        0,
+        0.9
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000032",
+      0.9,
+      null,
+      -2.0
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": 2.0480692188447325,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Truncated(Normal(0, 1), -inf, 0.5), 0, 0.9)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Truncated",
+         [
+          "Normal",
+          0,
+          1
+         ],
+         null,
+         0.5
+        ],
+        0,
+        0.9
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000032",
+      0.9,
+      null,
+      0.5
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": 2.671535434268392,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Truncated(Normal(0, 1), -2, 0.5), 0, 0.9)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Truncated",
+         [
+          "Normal",
+          0,
+          1
+         ],
+         -2,
+         0.5
+        ],
+        0,
+        0.9
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000032",
+      0.9,
+      -2.0,
+      0.5
+     ],
+     "support": {
+      "infimum": 0.07288211848843464,
+      "supremum": 2.8506279045945484,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Truncated(Normal(0, 1), -2, inf), 0, 0.9)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Truncated",
+         [
+          "Normal",
+          0,
+          1
+         ],
+         -2,
+         null
+        ],
+        0,
+        0.9
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000032",
+      0.9,
+      -2.0,
+      null
+     ],
+     "support": {
+      "infimum": 0.09161674080562923,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Truncated(Normal(0, 1), 0.5, inf), 0, 0.9)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Truncated",
+         [
+          "Normal",
+          0,
+          1
+         ],
+         0.5,
+         null
+        ],
+        0,
+        0.9
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000032",
+      0.9,
+      0.5,
+      null
+     ],
+     "support": {
+      "infimum": 0.18239517554411122,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "chart": "PD_0000035",
+   "name": "uniform/endpoints",
+   "family": "PD_0000034",
+   "form": "Uniform(a, b)",
+   "coordinates": [
+    "a",
+    "b"
+   ],
+   "points": [
+    {
+     "text": "Uniform(-1.3, 0)",
+     "tree": [
+      "Uniform",
+      -1.3,
+      0
+     ],
+     "identity": [
+      "PD_0000035",
+      -1.3,
+      0.0
+     ],
+     "support": {
+      "infimum": -1.3,
+      "supremum": 0.0,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Uniform(-1.3, 0.45)",
+     "tree": [
+      "Uniform",
+      -1.3,
+      0.45
+     ],
+     "identity": [
+      "PD_0000035",
+      -1.3,
+      0.45
+     ],
+     "support": {
+      "infimum": -1.3,
+      "supremum": 0.45,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Uniform(0, 0.45)",
+     "tree": [
+      "Uniform",
+      0,
+      0.45
+     ],
+     "identity": [
+      "PD_0000035",
+      0.0,
+      0.45
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": 0.45,
+      "mass_at_infimum": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "chart": "PD_0000043",
+   "name": "finite-discrete/values-probabilities",
+   "family": "PD_0000042",
+   "form": "FiniteDiscrete(values, probs)",
+   "coordinates": [
+    "values",
+    "probs"
+   ],
+   "points": [
+    {
+     "text": "FiniteDiscrete((-0.25, 0.25), (0.5, 0.5))",
+     "tree": [
+      "FiniteDiscrete",
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.5,
+       0.5
+      ]
+     ],
+     "identity": [
+      "PD_0000043",
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.5,
+       0.5
+      ]
+     ],
+     "support": {
+      "infimum": -0.25,
+      "supremum": 0.25,
+      "mass_at_infimum": 0.5
+     }
+    },
+    {
+     "text": "FiniteDiscrete((-0.25, 0.25), (0.75, 0.25))",
+     "tree": [
+      "FiniteDiscrete",
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.75,
+       0.25
+      ]
+     ],
+     "identity": [
+      "PD_0000043",
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.75,
+       0.25
+      ]
+     ],
+     "support": {
+      "infimum": -0.25,
+      "supremum": 0.25,
+      "mass_at_infimum": 0.75
+     }
+    },
+    {
+     "text": "FiniteDiscrete((-0.5, 0, 0.5), (0.25, 0.5, 0.25))",
+     "tree": [
+      "FiniteDiscrete",
+      [
+       -0.5,
+       0,
+       0.5
+      ],
+      [
+       0.25,
+       0.5,
+       0.25
+      ]
+     ],
+     "identity": [
+      "PD_0000043",
+      [
+       -0.5,
+       0.0,
+       0.5
+      ],
+      [
+       0.25,
+       0.5,
+       0.25
+      ]
+     ],
+     "support": {
+      "infimum": -0.5,
+      "supremum": 0.5,
+      "mass_at_infimum": 0.25
+     }
+    },
+    {
+     "text": "FiniteDiscrete((0.5, 1.5), (0.5, 0.5))",
+     "tree": [
+      "FiniteDiscrete",
+      [
+       0.5,
+       1.5
+      ],
+      [
+       0.5,
+       0.5
+      ]
+     ],
+     "identity": [
+      "PD_0000043",
+      [
+       0.5,
+       1.5
+      ],
+      [
+       0.5,
+       0.5
+      ]
+     ],
+     "support": {
+      "infimum": 0.5,
+      "supremum": 1.5,
+      "mass_at_infimum": 0.5
+     }
+    },
+    {
+     "text": "FiniteDiscrete((0.5, 1.5), (0.75, 0.25))",
+     "tree": [
+      "FiniteDiscrete",
+      [
+       0.5,
+       1.5
+      ],
+      [
+       0.75,
+       0.25
+      ]
+     ],
+     "identity": [
+      "PD_0000043",
+      [
+       0.5,
+       1.5
+      ],
+      [
+       0.75,
+       0.25
+      ]
+     ],
+     "support": {
+      "infimum": 0.5,
+      "supremum": 1.5,
+      "mass_at_infimum": 0.75
+     }
+    },
+    {
+     "text": "FiniteDiscrete((0.5, 1, 1.5), (0.25, 0.5, 0.25))",
+     "tree": [
+      "FiniteDiscrete",
+      [
+       0.5,
+       1,
+       1.5
+      ],
+      [
+       0.25,
+       0.5,
+       0.25
+      ]
+     ],
+     "identity": [
+      "PD_0000043",
+      [
+       0.5,
+       1.0,
+       1.5
+      ],
+      [
+       0.25,
+       0.5,
+       0.25
+      ]
+     ],
+     "support": {
+      "infimum": 0.5,
+      "supremum": 1.5,
+      "mass_at_infimum": 0.25
+     }
+    },
+    {
+     "text": "FiniteDiscrete((0.5, 0.75, 2), (0.25, 0.5, 0.25))",
+     "tree": [
+      "FiniteDiscrete",
+      [
+       0.5,
+       0.75,
+       2
+      ],
+      [
+       0.25,
+       0.5,
+       0.25
+      ]
+     ],
+     "identity": [
+      "PD_0000043",
+      [
+       0.5,
+       0.75,
+       2.0
+      ],
+      [
+       0.25,
+       0.5,
+       0.25
+      ]
+     ],
+     "support": {
+      "infimum": 0.5,
+      "supremum": 2.0,
+      "mass_at_infimum": 0.25
+     }
+    }
+   ]
+  },
+  {
+   "chart": "PD_0000048",
+   "name": "categorical/bernoulli",
+   "family": "PD_0000046",
+   "form": "Bernoulli(p)",
+   "coordinates": [
+    "p"
+   ],
+   "points": [
+    {
+     "text": "Bernoulli(0)",
+     "tree": [
+      "Bernoulli",
+      0
+     ],
+     "identity": [
+      "PD_0000048",
+      0.0
+     ]
+    },
+    {
+     "text": "Bernoulli(0.3)",
+     "tree": [
+      "Bernoulli",
+      0.3
+     ],
+     "identity": [
+      "PD_0000048",
+      0.3
+     ]
+    },
+    {
+     "text": "Bernoulli(1)",
+     "tree": [
+      "Bernoulli",
+      1
+     ],
+     "identity": [
+      "PD_0000048",
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "chart": "PD_0000052",
+   "name": "lognormal-mixture/components",
+   "family": "PD_0000051",
+   "form": "Mixture((weights[j], LogNormal(mu[j], sigma[j])))",
+   "coordinates": [
+    "weights",
+    "mu",
+    "sigma"
+   ],
+   "points": [
+    {
+     "text": "Mixture((0.5, LogNormal(-0.25, 0.5)), (0.5, LogNormal(0.25, 1.5)))",
+     "tree": [
+      "Mixture",
+      [
+       0.5,
+       [
+        "LogNormal",
+        -0.25,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       [
+        "LogNormal",
+        0.25,
+        1.5
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000052",
+      [
+       0.5,
+       0.5
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.5,
+       1.5
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.5, LogNormal(-0.25, 0.05)), (0.5, LogNormal(0.25, 0.3)))",
+     "tree": [
+      "Mixture",
+      [
+       0.5,
+       [
+        "LogNormal",
+        -0.25,
+        0.05
+       ]
+      ],
+      [
+       0.5,
+       [
+        "LogNormal",
+        0.25,
+        0.3
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000052",
+      [
+       0.5,
+       0.5
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.05,
+       0.3
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.5, LogNormal(0.5, 0.5)), (0.5, LogNormal(1.5, 1.5)))",
+     "tree": [
+      "Mixture",
+      [
+       0.5,
+       [
+        "LogNormal",
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       [
+        "LogNormal",
+        1.5,
+        1.5
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000052",
+      [
+       0.5,
+       0.5
+      ],
+      [
+       0.5,
+       1.5
+      ],
+      [
+       0.5,
+       1.5
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.5, LogNormal(0.5, 0.05)), (0.5, LogNormal(1.5, 0.3)))",
+     "tree": [
+      "Mixture",
+      [
+       0.5,
+       [
+        "LogNormal",
+        0.5,
+        0.05
+       ]
+      ],
+      [
+       0.5,
+       [
+        "LogNormal",
+        1.5,
+        0.3
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000052",
+      [
+       0.5,
+       0.5
+      ],
+      [
+       0.5,
+       1.5
+      ],
+      [
+       0.05,
+       0.3
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.25, LogNormal(-0.5, 0.5)), (0.5, LogNormal(0, 1)), (0.25, LogNormal(0.5, 1.5)))",
+     "tree": [
+      "Mixture",
+      [
+       0.25,
+       [
+        "LogNormal",
+        -0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       [
+        "LogNormal",
+        0,
+        1
+       ]
+      ],
+      [
+       0.25,
+       [
+        "LogNormal",
+        0.5,
+        1.5
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000052",
+      [
+       0.25,
+       0.5,
+       0.25
+      ],
+      [
+       -0.5,
+       0.0,
+       0.5
+      ],
+      [
+       0.5,
+       1.0,
+       1.5
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.25, LogNormal(-0.5, 0.1)), (0.5, LogNormal(0, 0.2)), (0.25, LogNormal(0.5, 0.4)))",
+     "tree": [
+      "Mixture",
+      [
+       0.25,
+       [
+        "LogNormal",
+        -0.5,
+        0.1
+       ]
+      ],
+      [
+       0.5,
+       [
+        "LogNormal",
+        0,
+        0.2
+       ]
+      ],
+      [
+       0.25,
+       [
+        "LogNormal",
+        0.5,
+        0.4
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000052",
+      [
+       0.25,
+       0.5,
+       0.25
+      ],
+      [
+       -0.5,
+       0.0,
+       0.5
+      ],
+      [
+       0.1,
+       0.2,
+       0.4
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.25, LogNormal(-0.5, 0.5)), (0.5, LogNormal(0, 0.75)), (0.25, LogNormal(0.5, 2)))",
+     "tree": [
+      "Mixture",
+      [
+       0.25,
+       [
+        "LogNormal",
+        -0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       [
+        "LogNormal",
+        0,
+        0.75
+       ]
+      ],
+      [
+       0.25,
+       [
+        "LogNormal",
+        0.5,
+        2
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000052",
+      [
+       0.25,
+       0.5,
+       0.25
+      ],
+      [
+       -0.5,
+       0.0,
+       0.5
+      ],
+      [
+       0.5,
+       0.75,
+       2.0
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.25, LogNormal(0.5, 0.5)), (0.5, LogNormal(1, 1)), (0.25, LogNormal(1.5, 1.5)))",
+     "tree": [
+      "Mixture",
+      [
+       0.25,
+       [
+        "LogNormal",
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       [
+        "LogNormal",
+        1,
+        1
+       ]
+      ],
+      [
+       0.25,
+       [
+        "LogNormal",
+        1.5,
+        1.5
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000052",
+      [
+       0.25,
+       0.5,
+       0.25
+      ],
+      [
+       0.5,
+       1.0,
+       1.5
+      ],
+      [
+       0.5,
+       1.0,
+       1.5
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.25, LogNormal(0.5, 0.5)), (0.5, LogNormal(1, 0.75)), (0.25, LogNormal(1.5, 2)))",
+     "tree": [
+      "Mixture",
+      [
+       0.25,
+       [
+        "LogNormal",
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       [
+        "LogNormal",
+        1,
+        0.75
+       ]
+      ],
+      [
+       0.25,
+       [
+        "LogNormal",
+        1.5,
+        2
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000052",
+      [
+       0.25,
+       0.5,
+       0.25
+      ],
+      [
+       0.5,
+       1.0,
+       1.5
+      ],
+      [
+       0.5,
+       0.75,
+       2.0
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.25, LogNormal(0.5, 0.5)), (0.5, LogNormal(0.75, 1)), (0.25, LogNormal(2, 1.5)))",
+     "tree": [
+      "Mixture",
+      [
+       0.25,
+       [
+        "LogNormal",
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       [
+        "LogNormal",
+        0.75,
+        1
+       ]
+      ],
+      [
+       0.25,
+       [
+        "LogNormal",
+        2,
+        1.5
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000052",
+      [
+       0.25,
+       0.5,
+       0.25
+      ],
+      [
+       0.5,
+       0.75,
+       2.0
+      ],
+      [
+       0.5,
+       1.0,
+       1.5
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.25, LogNormal(0.5, 0.1)), (0.5, LogNormal(0.75, 0.2)), (0.25, LogNormal(2, 0.4)))",
+     "tree": [
+      "Mixture",
+      [
+       0.25,
+       [
+        "LogNormal",
+        0.5,
+        0.1
+       ]
+      ],
+      [
+       0.5,
+       [
+        "LogNormal",
+        0.75,
+        0.2
+       ]
+      ],
+      [
+       0.25,
+       [
+        "LogNormal",
+        2,
+        0.4
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000052",
+      [
+       0.25,
+       0.5,
+       0.25
+      ],
+      [
+       0.5,
+       0.75,
+       2.0
+      ],
+      [
+       0.1,
+       0.2,
+       0.4
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.25, LogNormal(0.5, 0.5)), (0.5, LogNormal(0.75, 0.75)), (0.25, LogNormal(2, 2)))",
+     "tree": [
+      "Mixture",
+      [
+       0.25,
+       [
+        "LogNormal",
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       [
+        "LogNormal",
+        0.75,
+        0.75
+       ]
+      ],
+      [
+       0.25,
+       [
+        "LogNormal",
+        2,
+        2
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000052",
+      [
+       0.25,
+       0.5,
+       0.25
+      ],
+      [
+       0.5,
+       0.75,
+       2.0
+      ],
+      [
+       0.5,
+       0.75,
+       2.0
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.75, LogNormal(-0.25, 0.5)), (0.25, LogNormal(0.25, 1.5)))",
+     "tree": [
+      "Mixture",
+      [
+       0.75,
+       [
+        "LogNormal",
+        -0.25,
+        0.5
+       ]
+      ],
+      [
+       0.25,
+       [
+        "LogNormal",
+        0.25,
+        1.5
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000052",
+      [
+       0.75,
+       0.25
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.5,
+       1.5
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.75, LogNormal(-0.25, 0.05)), (0.25, LogNormal(0.25, 0.3)))",
+     "tree": [
+      "Mixture",
+      [
+       0.75,
+       [
+        "LogNormal",
+        -0.25,
+        0.05
+       ]
+      ],
+      [
+       0.25,
+       [
+        "LogNormal",
+        0.25,
+        0.3
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000052",
+      [
+       0.75,
+       0.25
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.05,
+       0.3
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.75, LogNormal(0.5, 0.5)), (0.25, LogNormal(1.5, 1.5)))",
+     "tree": [
+      "Mixture",
+      [
+       0.75,
+       [
+        "LogNormal",
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.25,
+       [
+        "LogNormal",
+        1.5,
+        1.5
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000052",
+      [
+       0.75,
+       0.25
+      ],
+      [
+       0.5,
+       1.5
+      ],
+      [
+       0.5,
+       1.5
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.75, LogNormal(0.5, 0.05)), (0.25, LogNormal(1.5, 0.3)))",
+     "tree": [
+      "Mixture",
+      [
+       0.75,
+       [
+        "LogNormal",
+        0.5,
+        0.05
+       ]
+      ],
+      [
+       0.25,
+       [
+        "LogNormal",
+        1.5,
+        0.3
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000052",
+      [
+       0.75,
+       0.25
+      ],
+      [
+       0.5,
+       1.5
+      ],
+      [
+       0.05,
+       0.3
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "chart": "PD_0000054",
+   "name": "mean-one-lognormal-mixture/relative-means",
+   "family": "PD_0000053",
+   "form": "MeanOne(Mixture((weights[j], LogNormal(mean_log[j], sd_log[j]))))",
+   "coordinates": [
+    "weights",
+    "mean_log",
+    "sd_log"
+   ],
+   "points": [
+    {
+     "text": "MeanOne(Mixture((0.5, LogNormal(-0.25, 0.5)), (0.5, LogNormal(0.25, 1.5))))",
+     "tree": [
+      "MeanOne",
+      [
+       "Mixture",
+       [
+        0.5,
+        [
+         "LogNormal",
+         -0.25,
+         0.5
+        ]
+       ],
+       [
+        0.5,
+        [
+         "LogNormal",
+         0.25,
+         1.5
+        ]
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000054",
+      [
+       0.5,
+       0.5
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.5,
+       1.5
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(Mixture((0.5, LogNormal(-0.25, 0.05)), (0.5, LogNormal(0.25, 0.3))))",
+     "tree": [
+      "MeanOne",
+      [
+       "Mixture",
+       [
+        0.5,
+        [
+         "LogNormal",
+         -0.25,
+         0.05
+        ]
+       ],
+       [
+        0.5,
+        [
+         "LogNormal",
+         0.25,
+         0.3
+        ]
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000054",
+      [
+       0.5,
+       0.5
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.05,
+       0.3
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(Mixture((0.25, LogNormal(-0.5, 0.5)), (0.5, LogNormal(0, 1)), (0.25, LogNormal(0.5, 1.5))))",
+     "tree": [
+      "MeanOne",
+      [
+       "Mixture",
+       [
+        0.25,
+        [
+         "LogNormal",
+         -0.5,
+         0.5
+        ]
+       ],
+       [
+        0.5,
+        [
+         "LogNormal",
+         0,
+         1
+        ]
+       ],
+       [
+        0.25,
+        [
+         "LogNormal",
+         0.5,
+         1.5
+        ]
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000054",
+      [
+       0.25,
+       0.5,
+       0.25
+      ],
+      [
+       -0.5,
+       0.0,
+       0.5
+      ],
+      [
+       0.5,
+       1.0,
+       1.5
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(Mixture((0.25, LogNormal(-0.5, 0.1)), (0.5, LogNormal(0, 0.2)), (0.25, LogNormal(0.5, 0.4))))",
+     "tree": [
+      "MeanOne",
+      [
+       "Mixture",
+       [
+        0.25,
+        [
+         "LogNormal",
+         -0.5,
+         0.1
+        ]
+       ],
+       [
+        0.5,
+        [
+         "LogNormal",
+         0,
+         0.2
+        ]
+       ],
+       [
+        0.25,
+        [
+         "LogNormal",
+         0.5,
+         0.4
+        ]
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000054",
+      [
+       0.25,
+       0.5,
+       0.25
+      ],
+      [
+       -0.5,
+       0.0,
+       0.5
+      ],
+      [
+       0.1,
+       0.2,
+       0.4
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(Mixture((0.25, LogNormal(-0.5, 0.5)), (0.5, LogNormal(0, 0.75)), (0.25, LogNormal(0.5, 2))))",
+     "tree": [
+      "MeanOne",
+      [
+       "Mixture",
+       [
+        0.25,
+        [
+         "LogNormal",
+         -0.5,
+         0.5
+        ]
+       ],
+       [
+        0.5,
+        [
+         "LogNormal",
+         0,
+         0.75
+        ]
+       ],
+       [
+        0.25,
+        [
+         "LogNormal",
+         0.5,
+         2
+        ]
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000054",
+      [
+       0.25,
+       0.5,
+       0.25
+      ],
+      [
+       -0.5,
+       0.0,
+       0.5
+      ],
+      [
+       0.5,
+       0.75,
+       2.0
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "chart": "PD_0000056",
+   "name": "truncated-lognormal-mixture/components",
+   "family": "PD_0000055",
+   "form": "Mixture((weights[j], Truncated(LogNormal(mu[j], sigma[j]), l[j], u[j])))",
+   "coordinates": [
+    "weights",
+    "mu",
+    "sigma",
+    "l",
+    "u"
+   ],
+   "points": [
+    {
+     "text": "Mixture((0.5, Truncated(LogNormal(-0.25, 0.5), 0, 2)), (0.5, Truncated(LogNormal(0.25, 1.5), 0.5, inf)))",
+     "tree": [
+      "Mixture",
+      [
+       0.5,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         -0.25,
+         0.5
+        ],
+        0,
+        2
+       ]
+      ],
+      [
+       0.5,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         0.25,
+         1.5
+        ],
+        0.5,
+        null
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000056",
+      [
+       0.5,
+       0.5
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.5,
+       1.5
+      ],
+      [
+       0.0,
+       0.5
+      ],
+      [
+       2.0,
+       null
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.5, Truncated(LogNormal(-0.25, 0.5), 0, inf)), (0.5, Truncated(LogNormal(0.25, 1.5), 0, inf)))",
+     "tree": [
+      "Mixture",
+      [
+       0.5,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         -0.25,
+         0.5
+        ],
+        0,
+        null
+       ]
+      ],
+      [
+       0.5,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         0.25,
+         1.5
+        ],
+        0,
+        null
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000056",
+      [
+       0.5,
+       0.5
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.5,
+       1.5
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       null,
+       null
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.5, Truncated(LogNormal(-0.25, 0.05), 0, inf)), (0.5, Truncated(LogNormal(0.25, 0.3), 0.5, inf)))",
+     "tree": [
+      "Mixture",
+      [
+       0.5,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         -0.25,
+         0.05
+        ],
+        0,
+        null
+       ]
+      ],
+      [
+       0.5,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         0.25,
+         0.3
+        ],
+        0.5,
+        null
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000056",
+      [
+       0.5,
+       0.5
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.05,
+       0.3
+      ],
+      [
+       0.0,
+       0.5
+      ],
+      [
+       null,
+       null
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.5, Truncated(LogNormal(0.5, 0.5), 0, 2)), (0.5, Truncated(LogNormal(1.5, 1.5), 0.5, inf)))",
+     "tree": [
+      "Mixture",
+      [
+       0.5,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         0.5,
+         0.5
+        ],
+        0,
+        2
+       ]
+      ],
+      [
+       0.5,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         1.5,
+         1.5
+        ],
+        0.5,
+        null
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000056",
+      [
+       0.5,
+       0.5
+      ],
+      [
+       0.5,
+       1.5
+      ],
+      [
+       0.5,
+       1.5
+      ],
+      [
+       0.0,
+       0.5
+      ],
+      [
+       2.0,
+       null
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.5, Truncated(LogNormal(0.5, 0.5), 0, inf)), (0.5, Truncated(LogNormal(1.5, 1.5), 0, inf)))",
+     "tree": [
+      "Mixture",
+      [
+       0.5,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         0.5,
+         0.5
+        ],
+        0,
+        null
+       ]
+      ],
+      [
+       0.5,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         1.5,
+         1.5
+        ],
+        0,
+        null
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000056",
+      [
+       0.5,
+       0.5
+      ],
+      [
+       0.5,
+       1.5
+      ],
+      [
+       0.5,
+       1.5
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       null,
+       null
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.5, Truncated(LogNormal(0.5, 0.05), 0, inf)), (0.5, Truncated(LogNormal(1.5, 0.3), 0.5, inf)))",
+     "tree": [
+      "Mixture",
+      [
+       0.5,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         0.5,
+         0.05
+        ],
+        0,
+        null
+       ]
+      ],
+      [
+       0.5,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         1.5,
+         0.3
+        ],
+        0.5,
+        null
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000056",
+      [
+       0.5,
+       0.5
+      ],
+      [
+       0.5,
+       1.5
+      ],
+      [
+       0.05,
+       0.3
+      ],
+      [
+       0.0,
+       0.5
+      ],
+      [
+       null,
+       null
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.25, Truncated(LogNormal(-0.5, 0.5), 0, 3)), (0.5, Truncated(LogNormal(0, 1), 0.2, 2)), (0.25, Truncated(LogNormal(0.5, 1.5), 0.5, inf)))",
+     "tree": [
+      "Mixture",
+      [
+       0.25,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         -0.5,
+         0.5
+        ],
+        0,
+        3
+       ]
+      ],
+      [
+       0.5,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         0,
+         1
+        ],
+        0.2,
+        2
+       ]
+      ],
+      [
+       0.25,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         0.5,
+         1.5
+        ],
+        0.5,
+        null
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000056",
+      [
+       0.25,
+       0.5,
+       0.25
+      ],
+      [
+       -0.5,
+       0.0,
+       0.5
+      ],
+      [
+       0.5,
+       1.0,
+       1.5
+      ],
+      [
+       0.0,
+       0.2,
+       0.5
+      ],
+      [
+       3.0,
+       2.0,
+       null
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.25, Truncated(LogNormal(0.5, 0.5), 0, 3)), (0.5, Truncated(LogNormal(1, 1), 0.2, 2)), (0.25, Truncated(LogNormal(1.5, 1.5), 0.5, inf)))",
+     "tree": [
+      "Mixture",
+      [
+       0.25,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         0.5,
+         0.5
+        ],
+        0,
+        3
+       ]
+      ],
+      [
+       0.5,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         1,
+         1
+        ],
+        0.2,
+        2
+       ]
+      ],
+      [
+       0.25,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         1.5,
+         1.5
+        ],
+        0.5,
+        null
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000056",
+      [
+       0.25,
+       0.5,
+       0.25
+      ],
+      [
+       0.5,
+       1.0,
+       1.5
+      ],
+      [
+       0.5,
+       1.0,
+       1.5
+      ],
+      [
+       0.0,
+       0.2,
+       0.5
+      ],
+      [
+       3.0,
+       2.0,
+       null
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.25, Truncated(LogNormal(0.5, 0.5), 0, 3)), (0.5, Truncated(LogNormal(1, 0.75), 0.2, 2)), (0.25, Truncated(LogNormal(1.5, 2), 0.5, inf)))",
+     "tree": [
+      "Mixture",
+      [
+       0.25,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         0.5,
+         0.5
+        ],
+        0,
+        3
+       ]
+      ],
+      [
+       0.5,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         1,
+         0.75
+        ],
+        0.2,
+        2
+       ]
+      ],
+      [
+       0.25,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         1.5,
+         2
+        ],
+        0.5,
+        null
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000056",
+      [
+       0.25,
+       0.5,
+       0.25
+      ],
+      [
+       0.5,
+       1.0,
+       1.5
+      ],
+      [
+       0.5,
+       0.75,
+       2.0
+      ],
+      [
+       0.0,
+       0.2,
+       0.5
+      ],
+      [
+       3.0,
+       2.0,
+       null
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.25, Truncated(LogNormal(0.5, 0.5), 0, 3)), (0.5, Truncated(LogNormal(0.75, 0.75), 0.2, 2)), (0.25, Truncated(LogNormal(2, 2), 0.5, inf)))",
+     "tree": [
+      "Mixture",
+      [
+       0.25,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         0.5,
+         0.5
+        ],
+        0,
+        3
+       ]
+      ],
+      [
+       0.5,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         0.75,
+         0.75
+        ],
+        0.2,
+        2
+       ]
+      ],
+      [
+       0.25,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         2,
+         2
+        ],
+        0.5,
+        null
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000056",
+      [
+       0.25,
+       0.5,
+       0.25
+      ],
+      [
+       0.5,
+       0.75,
+       2.0
+      ],
+      [
+       0.5,
+       0.75,
+       2.0
+      ],
+      [
+       0.0,
+       0.2,
+       0.5
+      ],
+      [
+       3.0,
+       2.0,
+       null
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.75, Truncated(LogNormal(-0.25, 0.5), 0, 2)), (0.25, Truncated(LogNormal(0.25, 1.5), 0, inf)))",
+     "tree": [
+      "Mixture",
+      [
+       0.75,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         -0.25,
+         0.5
+        ],
+        0,
+        2
+       ]
+      ],
+      [
+       0.25,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         0.25,
+         1.5
+        ],
+        0,
+        null
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000056",
+      [
+       0.75,
+       0.25
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.5,
+       1.5
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       2.0,
+       null
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.75, Truncated(LogNormal(-0.25, 0.05), 0, 2)), (0.25, Truncated(LogNormal(0.25, 0.3), 0.5, inf)))",
+     "tree": [
+      "Mixture",
+      [
+       0.75,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         -0.25,
+         0.05
+        ],
+        0,
+        2
+       ]
+      ],
+      [
+       0.25,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         0.25,
+         0.3
+        ],
+        0.5,
+        null
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000056",
+      [
+       0.75,
+       0.25
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.05,
+       0.3
+      ],
+      [
+       0.0,
+       0.5
+      ],
+      [
+       2.0,
+       null
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.75, Truncated(LogNormal(-0.25, 0.05), 0, inf)), (0.25, Truncated(LogNormal(0.25, 0.3), 0, inf)))",
+     "tree": [
+      "Mixture",
+      [
+       0.75,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         -0.25,
+         0.05
+        ],
+        0,
+        null
+       ]
+      ],
+      [
+       0.25,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         0.25,
+         0.3
+        ],
+        0,
+        null
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000056",
+      [
+       0.75,
+       0.25
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.05,
+       0.3
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       null,
+       null
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.75, Truncated(LogNormal(0.5, 0.5), 0, 2)), (0.25, Truncated(LogNormal(1.5, 1.5), 0, inf)))",
+     "tree": [
+      "Mixture",
+      [
+       0.75,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         0.5,
+         0.5
+        ],
+        0,
+        2
+       ]
+      ],
+      [
+       0.25,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         1.5,
+         1.5
+        ],
+        0,
+        null
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000056",
+      [
+       0.75,
+       0.25
+      ],
+      [
+       0.5,
+       1.5
+      ],
+      [
+       0.5,
+       1.5
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       2.0,
+       null
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.75, Truncated(LogNormal(0.5, 0.05), 0, 2)), (0.25, Truncated(LogNormal(1.5, 0.3), 0.5, inf)))",
+     "tree": [
+      "Mixture",
+      [
+       0.75,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         0.5,
+         0.05
+        ],
+        0,
+        2
+       ]
+      ],
+      [
+       0.25,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         1.5,
+         0.3
+        ],
+        0.5,
+        null
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000056",
+      [
+       0.75,
+       0.25
+      ],
+      [
+       0.5,
+       1.5
+      ],
+      [
+       0.05,
+       0.3
+      ],
+      [
+       0.0,
+       0.5
+      ],
+      [
+       2.0,
+       null
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Mixture((0.75, Truncated(LogNormal(0.5, 0.05), 0, inf)), (0.25, Truncated(LogNormal(1.5, 0.3), 0, inf)))",
+     "tree": [
+      "Mixture",
+      [
+       0.75,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         0.5,
+         0.05
+        ],
+        0,
+        null
+       ]
+      ],
+      [
+       0.25,
+       [
+        "Truncated",
+        [
+         "LogNormal",
+         1.5,
+         0.3
+        ],
+        0,
+        null
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000056",
+      [
+       0.75,
+       0.25
+      ],
+      [
+       0.5,
+       1.5
+      ],
+      [
+       0.05,
+       0.3
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       null,
+       null
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "chart": "PD_0000058",
+   "name": "mean-one-truncated-lognormal-mixture/relative-means-standardized-bounds",
+   "family": "PD_0000057",
+   "form": "MeanOne(Mixture((weights[j], exp(Standardized(Truncated(Normal(0, 1), bot[j], top[j]), mean_log[j], sd_log[j])))))",
+   "coordinates": [
+    "weights",
+    "mean_log",
+    "sd_log",
+    "bot",
+    "top"
+   ],
+   "points": [
+    {
+     "text": "MeanOne(Mixture((0.5, exp(Standardized(Truncated(Normal(0, 1), -2, 2), -0.25, 0.5))), (0.5, exp(Standardized(Truncated(Normal(0, 1), -inf, inf), 0.25, 1.5)))))",
+     "tree": [
+      "MeanOne",
+      [
+       "Mixture",
+       [
+        0.5,
+        [
+         "exp",
+         [
+          "Standardized",
+          [
+           "Truncated",
+           [
+            "Normal",
+            0,
+            1
+           ],
+           -2,
+           2
+          ],
+          -0.25,
+          0.5
+         ]
+        ]
+       ],
+       [
+        0.5,
+        [
+         "exp",
+         [
+          "Standardized",
+          [
+           "Truncated",
+           [
+            "Normal",
+            0,
+            1
+           ],
+           null,
+           null
+          ],
+          0.25,
+          1.5
+         ]
+        ]
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000058",
+      [
+       0.5,
+       0.5
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.5,
+       1.5
+      ],
+      [
+       -2.0,
+       null
+      ],
+      [
+       2.0,
+       null
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(Mixture((0.5, exp(Standardized(Truncated(Normal(0, 1), -2, 2), -0.25, 0.05))), (0.5, exp(Standardized(Truncated(Normal(0, 1), -inf, inf), 0.25, 0.3)))))",
+     "tree": [
+      "MeanOne",
+      [
+       "Mixture",
+       [
+        0.5,
+        [
+         "exp",
+         [
+          "Standardized",
+          [
+           "Truncated",
+           [
+            "Normal",
+            0,
+            1
+           ],
+           -2,
+           2
+          ],
+          -0.25,
+          0.05
+         ]
+        ]
+       ],
+       [
+        0.5,
+        [
+         "exp",
+         [
+          "Standardized",
+          [
+           "Truncated",
+           [
+            "Normal",
+            0,
+            1
+           ],
+           null,
+           null
+          ],
+          0.25,
+          0.3
+         ]
+        ]
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000058",
+      [
+       0.5,
+       0.5
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       0.05,
+       0.3
+      ],
+      [
+       -2.0,
+       null
+      ],
+      [
+       2.0,
+       null
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(Mixture((0.25, exp(Standardized(Truncated(Normal(0, 1), -3, 3), -0.5, 0.5))), (0.5, exp(Standardized(Truncated(Normal(0, 1), -2, 2), 0, 1))), (0.25, exp(Standardized(Truncated(Normal(0, 1), -inf, inf), 0.5, 1.5)))))",
+     "tree": [
+      "MeanOne",
+      [
+       "Mixture",
+       [
+        0.25,
+        [
+         "exp",
+         [
+          "Standardized",
+          [
+           "Truncated",
+           [
+            "Normal",
+            0,
+            1
+           ],
+           -3,
+           3
+          ],
+          -0.5,
+          0.5
+         ]
+        ]
+       ],
+       [
+        0.5,
+        [
+         "exp",
+         [
+          "Standardized",
+          [
+           "Truncated",
+           [
+            "Normal",
+            0,
+            1
+           ],
+           -2,
+           2
+          ],
+          0,
+          1
+         ]
+        ]
+       ],
+       [
+        0.25,
+        [
+         "exp",
+         [
+          "Standardized",
+          [
+           "Truncated",
+           [
+            "Normal",
+            0,
+            1
+           ],
+           null,
+           null
+          ],
+          0.5,
+          1.5
+         ]
+        ]
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000058",
+      [
+       0.25,
+       0.5,
+       0.25
+      ],
+      [
+       -0.5,
+       0.0,
+       0.5
+      ],
+      [
+       0.5,
+       1.0,
+       1.5
+      ],
+      [
+       -3.0,
+       -2.0,
+       null
+      ],
+      [
+       3.0,
+       2.0,
+       null
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(Mixture((0.25, exp(Standardized(Truncated(Normal(0, 1), -3, 3), -0.5, 0.1))), (0.5, exp(Standardized(Truncated(Normal(0, 1), -2, 2), 0, 0.2))), (0.25, exp(Standardized(Truncated(Normal(0, 1), -inf, inf), 0.5, 0.4)))))",
+     "tree": [
+      "MeanOne",
+      [
+       "Mixture",
+       [
+        0.25,
+        [
+         "exp",
+         [
+          "Standardized",
+          [
+           "Truncated",
+           [
+            "Normal",
+            0,
+            1
+           ],
+           -3,
+           3
+          ],
+          -0.5,
+          0.1
+         ]
+        ]
+       ],
+       [
+        0.5,
+        [
+         "exp",
+         [
+          "Standardized",
+          [
+           "Truncated",
+           [
+            "Normal",
+            0,
+            1
+           ],
+           -2,
+           2
+          ],
+          0,
+          0.2
+         ]
+        ]
+       ],
+       [
+        0.25,
+        [
+         "exp",
+         [
+          "Standardized",
+          [
+           "Truncated",
+           [
+            "Normal",
+            0,
+            1
+           ],
+           null,
+           null
+          ],
+          0.5,
+          0.4
+         ]
+        ]
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000058",
+      [
+       0.25,
+       0.5,
+       0.25
+      ],
+      [
+       -0.5,
+       0.0,
+       0.5
+      ],
+      [
+       0.1,
+       0.2,
+       0.4
+      ],
+      [
+       -3.0,
+       -2.0,
+       null
+      ],
+      [
+       3.0,
+       2.0,
+       null
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(Mixture((0.25, exp(Standardized(Truncated(Normal(0, 1), -3, 3), -0.5, 0.5))), (0.5, exp(Standardized(Truncated(Normal(0, 1), -2, 2), 0, 0.75))), (0.25, exp(Standardized(Truncated(Normal(0, 1), -inf, inf), 0.5, 2)))))",
+     "tree": [
+      "MeanOne",
+      [
+       "Mixture",
+       [
+        0.25,
+        [
+         "exp",
+         [
+          "Standardized",
+          [
+           "Truncated",
+           [
+            "Normal",
+            0,
+            1
+           ],
+           -3,
+           3
+          ],
+          -0.5,
+          0.5
+         ]
+        ]
+       ],
+       [
+        0.5,
+        [
+         "exp",
+         [
+          "Standardized",
+          [
+           "Truncated",
+           [
+            "Normal",
+            0,
+            1
+           ],
+           -2,
+           2
+          ],
+          0,
+          0.75
+         ]
+        ]
+       ],
+       [
+        0.25,
+        [
+         "exp",
+         [
+          "Standardized",
+          [
+           "Truncated",
+           [
+            "Normal",
+            0,
+            1
+           ],
+           null,
+           null
+          ],
+          0.5,
+          2
+         ]
+        ]
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000058",
+      [
+       0.25,
+       0.5,
+       0.25
+      ],
+      [
+       -0.5,
+       0.0,
+       0.5
+      ],
+      [
+       0.5,
+       0.75,
+       2.0
+      ],
+      [
+       -3.0,
+       -2.0,
+       null
+      ],
+      [
+       3.0,
+       2.0,
+       null
+      ]
+     ],
+     "support": {
+      "infimum": 0.0,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "chart": "PD_0000061",
+   "name": "quantile-table/points",
+   "family": "PD_0000060",
+   "form": "QuantileTable(q, u)",
+   "coordinates": [
+    "u",
+    "q"
+   ],
+   "points": [
+    {
+     "text": "QuantileTable((-0.5, 0, 0.5), (0, 0.25, 1))",
+     "tree": [
+      "QuantileTable",
+      [
+       -0.5,
+       0,
+       0.5
+      ],
+      [
+       0,
+       0.25,
+       1
+      ]
+     ],
+     "identity": [
+      "PD_0000061",
+      [
+       0.0,
+       0.25,
+       1.0
+      ],
+      [
+       -0.5,
+       0.0,
+       0.5
+      ]
+     ],
+     "support": {
+      "infimum": -0.5,
+      "supremum": 0.5,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "QuantileTable((0.5, 1, 1.5), (0, 0.25, 1))",
+     "tree": [
+      "QuantileTable",
+      [
+       0.5,
+       1,
+       1.5
+      ],
+      [
+       0,
+       0.25,
+       1
+      ]
+     ],
+     "identity": [
+      "PD_0000061",
+      [
+       0.0,
+       0.25,
+       1.0
+      ],
+      [
+       0.5,
+       1.0,
+       1.5
+      ]
+     ],
+     "support": {
+      "infimum": 0.5,
+      "supremum": 1.5,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "QuantileTable((0.5, 0.75, 2), (0, 0.25, 1))",
+     "tree": [
+      "QuantileTable",
+      [
+       0.5,
+       0.75,
+       2
+      ],
+      [
+       0,
+       0.25,
+       1
+      ]
+     ],
+     "identity": [
+      "PD_0000061",
+      [
+       0.0,
+       0.25,
+       1.0
+      ],
+      [
+       0.5,
+       0.75,
+       2.0
+      ]
+     ],
+     "support": {
+      "infimum": 0.5,
+      "supremum": 2.0,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "QuantileTable((0.5, 0.75, 2), (0, 0.5, 1))",
+     "tree": [
+      "QuantileTable",
+      [
+       0.5,
+       0.75,
+       2
+      ],
+      [
+       0,
+       0.5,
+       1
+      ]
+     ],
+     "identity": [
+      "PD_0000061",
+      [
+       0.0,
+       0.5,
+       1.0
+      ],
+      [
+       0.5,
+       0.75,
+       2.0
+      ]
+     ],
+     "support": {
+      "infimum": 0.5,
+      "supremum": 2.0,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "QuantileTable((0.5, 0.5, 1, 2), (0, 0.5, 0.5, 1))",
+     "tree": [
+      "QuantileTable",
+      [
+       0.5,
+       0.5,
+       1,
+       2
+      ],
+      [
+       0,
+       0.5,
+       0.5,
+       1
+      ]
+     ],
+     "identity": [
+      "PD_0000061",
+      [
+       0.0,
+       0.5,
+       0.5,
+       1.0
+      ],
+      [
+       0.5,
+       0.5,
+       1.0,
+       2.0
+      ]
+     ],
+     "support": {
+      "infimum": 0.5,
+      "supremum": 2.0,
+      "mass_at_infimum": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "chart": "PD_0000068",
+   "name": "mean-one-jumpless-truncated-lognormal/sd-log-standardized-bound",
+   "family": "PD_0000067",
+   "form": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), bot, inf)), 0, sd_log)))",
+   "coordinates": [
+    "sd_log",
+    "bot"
+   ],
+   "points": [
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -3, inf)), 0, 0.05)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -3,
+          null
+         ]
+        ],
+        0,
+        0.05
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000068",
+      0.05,
+      -3.0
+     ],
+     "support": {
+      "infimum": 0.8578297527306018,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -1.3, inf)), 0, 0.05)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -1.3,
+          null
+         ]
+        ],
+        0,
+        0.05
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000068",
+      0.05,
+      -1.3
+     ],
+     "support": {
+      "infimum": 0.9032722778271056,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -0.25, inf)), 0, 0.05)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -0.25,
+          null
+         ]
+        ],
+        0,
+        0.05
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000068",
+      0.05,
+      -0.25
+     ],
+     "support": {
+      "infimum": 0.9076235077542509,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -3, inf)), 0, 0.3)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -3,
+          null
+         ]
+        ],
+        0,
+        0.3
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000068",
+      0.3,
+      -3.0
+     ],
+     "support": {
+      "infimum": 0.38373479147213346,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -1.3, inf)), 0, 0.3)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -1.3,
+          null
+         ]
+        ],
+        0,
+        0.3
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000068",
+      0.3,
+      -1.3
+     ],
+     "support": {
+      "infimum": 0.5220145031300187,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -0.25, inf)), 0, 0.3)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -0.25,
+          null
+         ]
+        ],
+        0,
+        0.3
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000068",
+      0.3,
+      -0.25
+     ],
+     "support": {
+      "infimum": 0.536929790326973,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -3, inf)), 0, 0.9)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -3,
+          null
+         ]
+        ],
+        0,
+        0.9
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000068",
+      0.9,
+      -3.0
+     ],
+     "support": {
+      "infimum": 0.042975416737929865,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -1.3, inf)), 0, 0.9)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -1.3,
+          null
+         ]
+        ],
+        0,
+        0.9
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000068",
+      0.9,
+      -1.3
+     ],
+     "support": {
+      "infimum": 0.10317618909325695,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -0.25, inf)), 0, 0.9)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -0.25,
+          null
+         ]
+        ],
+        0,
+        0.9
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000068",
+      0.9,
+      -0.25
+     ],
+     "support": {
+      "infimum": 0.10991320518071335,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "chart": "PD_0000079",
+   "name": "multivariate-normal/mean-covariance",
+   "family": "PD_0000078",
+   "form": "MultivariateNormal(mu, Sigma)",
+   "coordinates": [
+    "mu",
+    "Sigma"
+   ],
+   "points": [
+    {
+     "text": "MultivariateNormal((-0.25, 0.25), ((0.25, 0.1), (0.1, 0.5)))",
+     "tree": [
+      "MultivariateNormal",
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       [
+        0.25,
+        0.1
+       ],
+       [
+        0.1,
+        0.5
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000079",
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       [
+        0.25,
+        0.1
+       ],
+       [
+        0.1,
+        0.5
+       ]
+      ]
+     ]
+    },
+    {
+     "text": "MultivariateNormal((-0.25, 0.25), ((0.3, 0), (0, 0.2)))",
+     "tree": [
+      "MultivariateNormal",
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       [
+        0.3,
+        0
+       ],
+       [
+        0,
+        0.2
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000079",
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       [
+        0.3,
+        0.0
+       ],
+       [
+        0.0,
+        0.2
+       ]
+      ]
+     ]
+    },
+    {
+     "text": "MultivariateNormal((-0.5, 0, 0.5), ((0.4, -0.15, 0.05), (-0.15, 0.3, 0.1), (0.05, 0.1, 0.5)))",
+     "tree": [
+      "MultivariateNormal",
+      [
+       -0.5,
+       0,
+       0.5
+      ],
+      [
+       [
+        0.4,
+        -0.15,
+        0.05
+       ],
+       [
+        -0.15,
+        0.3,
+        0.1
+       ],
+       [
+        0.05,
+        0.1,
+        0.5
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000079",
+      [
+       -0.5,
+       0.0,
+       0.5
+      ],
+      [
+       [
+        0.4,
+        -0.15,
+        0.05
+       ],
+       [
+        -0.15,
+        0.3,
+        0.1
+       ],
+       [
+        0.05,
+        0.1,
+        0.5
+       ]
+      ]
+     ]
+    },
+    {
+     "text": "MultivariateNormal((0.5, 1.5), ((0.25, 0.1), (0.1, 0.5)))",
+     "tree": [
+      "MultivariateNormal",
+      [
+       0.5,
+       1.5
+      ],
+      [
+       [
+        0.25,
+        0.1
+       ],
+       [
+        0.1,
+        0.5
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000079",
+      [
+       0.5,
+       1.5
+      ],
+      [
+       [
+        0.25,
+        0.1
+       ],
+       [
+        0.1,
+        0.5
+       ]
+      ]
+     ]
+    },
+    {
+     "text": "MultivariateNormal((0.5, 1.5), ((0.3, 0), (0, 0.2)))",
+     "tree": [
+      "MultivariateNormal",
+      [
+       0.5,
+       1.5
+      ],
+      [
+       [
+        0.3,
+        0
+       ],
+       [
+        0,
+        0.2
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000079",
+      [
+       0.5,
+       1.5
+      ],
+      [
+       [
+        0.3,
+        0.0
+       ],
+       [
+        0.0,
+        0.2
+       ]
+      ]
+     ]
+    },
+    {
+     "text": "MultivariateNormal((0.5, 1, 1.5), ((0.4, -0.15, 0.05), (-0.15, 0.3, 0.1), (0.05, 0.1, 0.5)))",
+     "tree": [
+      "MultivariateNormal",
+      [
+       0.5,
+       1,
+       1.5
+      ],
+      [
+       [
+        0.4,
+        -0.15,
+        0.05
+       ],
+       [
+        -0.15,
+        0.3,
+        0.1
+       ],
+       [
+        0.05,
+        0.1,
+        0.5
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000079",
+      [
+       0.5,
+       1.0,
+       1.5
+      ],
+      [
+       [
+        0.4,
+        -0.15,
+        0.05
+       ],
+       [
+        -0.15,
+        0.3,
+        0.1
+       ],
+       [
+        0.05,
+        0.1,
+        0.5
+       ]
+      ]
+     ]
+    },
+    {
+     "text": "MultivariateNormal((0.5, 0.75, 2), ((0.4, -0.15, 0.05), (-0.15, 0.3, 0.1), (0.05, 0.1, 0.5)))",
+     "tree": [
+      "MultivariateNormal",
+      [
+       0.5,
+       0.75,
+       2
+      ],
+      [
+       [
+        0.4,
+        -0.15,
+        0.05
+       ],
+       [
+        -0.15,
+        0.3,
+        0.1
+       ],
+       [
+        0.05,
+        0.1,
+        0.5
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000079",
+      [
+       0.5,
+       0.75,
+       2.0
+      ],
+      [
+       [
+        0.4,
+        -0.15,
+        0.05
+       ],
+       [
+        -0.15,
+        0.3,
+        0.1
+       ],
+       [
+        0.05,
+        0.1,
+        0.5
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "chart": "PD_0000083",
+   "name": "multivariate-lognormal/meanlog-covariancelog",
+   "family": "PD_0000082",
+   "form": "MultivariateLogNormal(mu, Sigma)",
+   "coordinates": [
+    "mu",
+    "Sigma"
+   ],
+   "points": [
+    {
+     "text": "MultivariateLogNormal((-0.25, 0.25), ((0.25, 0.1), (0.1, 0.5)))",
+     "tree": [
+      "MultivariateLogNormal",
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       [
+        0.25,
+        0.1
+       ],
+       [
+        0.1,
+        0.5
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000083",
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       [
+        0.25,
+        0.1
+       ],
+       [
+        0.1,
+        0.5
+       ]
+      ]
+     ]
+    },
+    {
+     "text": "MultivariateLogNormal((-0.25, 0.25), ((0.3, 0), (0, 0.2)))",
+     "tree": [
+      "MultivariateLogNormal",
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       [
+        0.3,
+        0
+       ],
+       [
+        0,
+        0.2
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000083",
+      [
+       -0.25,
+       0.25
+      ],
+      [
+       [
+        0.3,
+        0.0
+       ],
+       [
+        0.0,
+        0.2
+       ]
+      ]
+     ]
+    },
+    {
+     "text": "MultivariateLogNormal((-0.5, 0, 0.5), ((0.4, -0.15, 0.05), (-0.15, 0.3, 0.1), (0.05, 0.1, 0.5)))",
+     "tree": [
+      "MultivariateLogNormal",
+      [
+       -0.5,
+       0,
+       0.5
+      ],
+      [
+       [
+        0.4,
+        -0.15,
+        0.05
+       ],
+       [
+        -0.15,
+        0.3,
+        0.1
+       ],
+       [
+        0.05,
+        0.1,
+        0.5
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000083",
+      [
+       -0.5,
+       0.0,
+       0.5
+      ],
+      [
+       [
+        0.4,
+        -0.15,
+        0.05
+       ],
+       [
+        -0.15,
+        0.3,
+        0.1
+       ],
+       [
+        0.05,
+        0.1,
+        0.5
+       ]
+      ]
+     ]
+    },
+    {
+     "text": "MultivariateLogNormal((0.5, 1.5), ((0.25, 0.1), (0.1, 0.5)))",
+     "tree": [
+      "MultivariateLogNormal",
+      [
+       0.5,
+       1.5
+      ],
+      [
+       [
+        0.25,
+        0.1
+       ],
+       [
+        0.1,
+        0.5
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000083",
+      [
+       0.5,
+       1.5
+      ],
+      [
+       [
+        0.25,
+        0.1
+       ],
+       [
+        0.1,
+        0.5
+       ]
+      ]
+     ]
+    },
+    {
+     "text": "MultivariateLogNormal((0.5, 1.5), ((0.3, 0), (0, 0.2)))",
+     "tree": [
+      "MultivariateLogNormal",
+      [
+       0.5,
+       1.5
+      ],
+      [
+       [
+        0.3,
+        0
+       ],
+       [
+        0,
+        0.2
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000083",
+      [
+       0.5,
+       1.5
+      ],
+      [
+       [
+        0.3,
+        0.0
+       ],
+       [
+        0.0,
+        0.2
+       ]
+      ]
+     ]
+    },
+    {
+     "text": "MultivariateLogNormal((0.5, 1, 1.5), ((0.4, -0.15, 0.05), (-0.15, 0.3, 0.1), (0.05, 0.1, 0.5)))",
+     "tree": [
+      "MultivariateLogNormal",
+      [
+       0.5,
+       1,
+       1.5
+      ],
+      [
+       [
+        0.4,
+        -0.15,
+        0.05
+       ],
+       [
+        -0.15,
+        0.3,
+        0.1
+       ],
+       [
+        0.05,
+        0.1,
+        0.5
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000083",
+      [
+       0.5,
+       1.0,
+       1.5
+      ],
+      [
+       [
+        0.4,
+        -0.15,
+        0.05
+       ],
+       [
+        -0.15,
+        0.3,
+        0.1
+       ],
+       [
+        0.05,
+        0.1,
+        0.5
+       ]
+      ]
+     ]
+    },
+    {
+     "text": "MultivariateLogNormal((0.5, 0.75, 2), ((0.4, -0.15, 0.05), (-0.15, 0.3, 0.1), (0.05, 0.1, 0.5)))",
+     "tree": [
+      "MultivariateLogNormal",
+      [
+       0.5,
+       0.75,
+       2
+      ],
+      [
+       [
+        0.4,
+        -0.15,
+        0.05
+       ],
+       [
+        -0.15,
+        0.3,
+        0.1
+       ],
+       [
+        0.05,
+        0.1,
+        0.5
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000083",
+      [
+       0.5,
+       0.75,
+       2.0
+      ],
+      [
+       [
+        0.4,
+        -0.15,
+        0.05
+       ],
+       [
+        -0.15,
+        0.3,
+        0.1
+       ],
+       [
+        0.05,
+        0.1,
+        0.5
+       ]
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}
