@@ -1,6 +1,6 @@
 """A test that Bellman reads every stage-file form the ontology records.
 
-    uv run --python 3.12 --with pyyaml --with jsonschema --with numpy --with pytest \
+    uv run --python 3.12 --with pyyaml --with jsonschema --with numpy --with pytest --with ../../core \
         --with "bellman @ git+https://github.com/econ-ark/bellman@d0aef6bb2abd8c2b049a55926fbf2b2b1e25d3cb#subdirectory=packages/bellman" \
         pytest -q test_bellman_reads.py
 
@@ -17,8 +17,10 @@ measures are built. So a spelling that Bellman does not have would pass the
 second check alone.
 
 The ontology's own format is checked too, as far as Bellman's grammar goes: Bellman's parser reads every text of the
-file of sample points, probability-distributions.samples.json, and gives the tree the file records. That is parsing
-alone. Bellman gives these operations no meaning at the commit PIN, and nothing here says it does.
+file of sample points, probability-distributions.samples.json, and gives the tree the file records. And the core's
+own reader, which imports nothing of Bellman's, gives every text a parameter file can write the tree Bellman's parser
+gives it. That is parsing alone. Bellman gives these operations no meaning at the commit PIN, and nothing here says
+it does.
 
 The tests are skipped where the package is not installed, unless REQUIRE_BELLMAN is set, as it is in the fork's CI:
 then a missing package, or one not installed from the commit PIN, fails. They import only from the package.
@@ -236,3 +238,25 @@ def test_bellman_s_parser_gives_the_trees_of_the_file_of_sample_points():
             assert bellman_tree(parser, point["text"]) == point["tree"], point["text"]
             checked.add(form["chart"])
     assert checked == {form["chart"] for form in content["forms"]} and len(checked) >= 18
+
+
+
+def test_the_core_s_reader_gives_bellman_s_trees():
+    """The core reads a parameter file's distributions with a reader of its own. For every text of the file of sample
+    points that is a form the core reads, its tree is the tree Bellman's parser gives the same text: a parameter
+    file and a stage file are read alike. Skipped where the core is not installed, unless Bellman is required."""
+    if REQUIRED:
+        from wg1core import distributions
+    else:
+        distributions = pytest.importorskip("wg1core.distributions", reason="the core is not installed")
+    parser = bellman_parse.build_parser()
+    content = json.loads(samples.FILE.read_text(encoding="utf-8"))
+    read = {form["chart"] for form in distributions.forms()}
+    checked = set()
+    for form in content["forms"]:
+        if form["chart"] not in read:
+            continue
+        for point in form["points"]:
+            assert distributions.tree(point["text"]) == bellman_tree(parser, point["text"]), point["text"]
+            checked.add(form["chart"])
+    assert checked == read and len(read) == 9

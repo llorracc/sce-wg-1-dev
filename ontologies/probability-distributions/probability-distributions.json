@@ -31,7 +31,7 @@
         "citation": "Project Bellman. Shock distributions, a reference page of Bellman-SYM's documentation: the families a stage file declares a shock's law by, and their arguments. The source of the bellman-sym written forms."
       }
     ],
-    "source_sha256": "8b3876f01500bb649db82aae30191a9aa6d2ea83fd8b7e2b9892531afda5f9b4"
+    "source_sha256": "d217c2ce87f8671dddd80a6dcf9473273569fb1f19206abdb18634dacdbed98f"
   },
   "retired": [],
   "rows": [
@@ -504,6 +504,10 @@
             "head": "LogNormalMeanOne",
             "arguments": {
               "sd_log": "sigma"
+            },
+            "deprecated": {
+              "since": "0.1.0-draft.9",
+              "note": "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads this chart's form in the format ontology; the fields, the defaults and the law they state are unchanged."
             }
           },
           {
@@ -710,7 +714,11 @@
           {
             "spelling": "{Degenerate: {}}",
             "head": "Degenerate",
-            "arguments": {}
+            "arguments": {},
+            "deprecated": {
+              "since": "0.1.0-draft.9",
+              "note": "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads PointMass(1), the point mass's own spelling, in the format ontology and checks that its mean is one; the law stated is unchanged."
+            }
           }
         ],
         "bellman-sym": [
@@ -1126,6 +1134,10 @@
                 "bot": "-inf",
                 "top": "inf"
               }
+            },
+            "deprecated": {
+              "since": "0.1.0-draft.9",
+              "note": "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads this chart's form in the format ontology; the fields, the defaults and the law they state are unchanged."
             }
           },
           {
@@ -1321,6 +1333,10 @@
             "head": "UniformMeanOne",
             "arguments": {
               "half_width": "w"
+            },
+            "deprecated": {
+              "since": "0.1.0-draft.9",
+              "note": "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads Uniform(1 - w, 1 + w), the uniform's own spelling by its endpoints, in the format ontology and checks that its mean is one; the law stated is unchanged."
             }
           },
           {
@@ -1635,6 +1651,10 @@
             "arguments": {
               "values": "values",
               "probs": "probs"
+            },
+            "deprecated": {
+              "since": "0.1.0-draft.9",
+              "note": "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads FiniteDiscrete, the finite discrete law's own spelling, in the format ontology and checks that its mean is one; the law stated is unchanged."
             }
           }
         ]
@@ -2054,7 +2074,11 @@
               "mean_log": "mean_log",
               "sd_log": "sd_log"
             },
-            "per_component": true
+            "per_component": true,
+            "deprecated": {
+              "since": "0.1.0-draft.9",
+              "note": "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads this chart's form in the format ontology; the fields, the defaults and the law they state are unchanged."
+            }
           },
           {
             "spelling": "{LogNormalMixture: {components: [{weight: w₁, mean_log: m₁, sd_log: s₁}, …]}}",
@@ -2332,7 +2356,11 @@
                 "top": "inf"
               }
             },
-            "per_component": true
+            "per_component": true,
+            "deprecated": {
+              "since": "0.1.0-draft.9",
+              "note": "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads this chart's form in the format ontology; the fields, the defaults and the law they state are unchanged."
+            }
           },
           {
             "spelling": "{TruncatedLogNormalMixture: {components: [{weight: w₁, mean_log: m₁, sd_log: s₁, bot: b₁, top: t₁}, …]}}",
@@ -2527,7 +2555,11 @@
         "parameter-file": [
           {
             "spelling": "{Tabulated: {points: [[u₁, Q₁], …, [uₙ, Qₙ]]}}",
-            "head": "Tabulated"
+            "head": "Tabulated",
+            "deprecated": {
+              "since": "0.1.0-draft.9",
+              "note": "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads QuantileTable, the quantile table's own spelling, in the format ontology and checks that its mean is one; the law stated is unchanged."
+            }
           }
         ]
       }
@@ -2746,6 +2778,10 @@
             },
             "defaults": {
               "bot": "-3"
+            },
+            "deprecated": {
+              "since": "0.1.0-draft.9",
+              "note": "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads this chart's form in the format ontology; the fields, the defaults and the law they state are unchanged."
             }
           },
           {

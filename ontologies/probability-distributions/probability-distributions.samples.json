@@ -2,7 +2,7 @@
  "ontology": {
   "title": "Probability distributions",
   "version": "0.1.0-draft.9",
-  "source_sha256": "8b3876f01500bb649db82aae30191a9aa6d2ea83fd8b7e2b9892531afda5f9b4"
+  "source_sha256": "d217c2ce87f8671dddd80a6dcf9473273569fb1f19206abdb18634dacdbed98f"
  },
  "format": "ontology",
  "none": "null stands for no bound: −∞ where a lower bound or an infimum is written, ∞ where an upper bound or a supremum is",

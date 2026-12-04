@@ -84,7 +84,7 @@ from pathlib import Path
 import jsonschema
 import yaml
 
-from . import VERSION, canonical, cases, identity, records
+from . import VERSION, canonical, cases, distributions, identity, records
 from . import experiment as experiments
 
 THREAD_VARIABLES = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")
@@ -927,7 +927,7 @@ def run_planned(jobs: list[dict], names: list[str], kits: dict, model: Model, ar
            "where": records.machine(runtime or "none"), "uv_version": uv.stdout.strip() if uv.returncode == 0 else "uv",
            "recorder": {**identity(), "name": "wg1core runner"},
            "experiment": {"id": exp["experiment"], "sha256": exp_hash},
-           "member_hashes": {m["id"]: canonical.model_hash(canonical.load_strict(
+           "member_hashes": {m["id"]: distributions.member_hash(canonical.load_strict(
                (exp_path.parent / m["parameter_file"]).read_text(encoding="utf-8"))) for m in exp["members"]},
            "caps": {"cpus": args.cpus, "memory": args.memory, "memory_bytes": memory_bytes(args.memory),
                     "wall_seconds": args.wall_seconds},

@@ -48,9 +48,12 @@ default the same day, before anything was pushed. This entry describes the draft
     written by their root family's spelling, and a reader that requires a mean of one checks it.
 - **A text's identity** is its chart's identifier followed by the chart's coordinates, `null` where a bound is none:
   `["PD_0000032", 0.1, -3.0, 3.0]`. It is what the core's hash is taken over from 0.4.0.
-- **The parameter files' mappings stay written forms** until the core stops reading them, at its version 0.4.0, and
-  are marked deprecated in that step. Each of the nine has a form of the ontology's own format to be written in its
-  place, which states every law the mapping states.
+- **The parameter files' mappings are deprecated since this draft,** the nine that the core read at 0.3.0 with no
+  replacement among the mappings: a note on each names the form of the ontology's own format that a file writes in
+  its place, which states every law the mapping stated. They were marked in the step in which the core, at its
+  version 0.4.0, stopped reading them. The mappings keep their fields, their defaults and their token for no bound,
+  so a file written before keeps its meaning. A deprecated form may name no replacement in its own format, and a
+  replacement need no longer be a form its format still writes.
 - **A file of sample points,** `probability-distributions.samples.json`, written by the new `samples.py`: each form
   of the ontology's own format at sample points of its chart, 18 forms at 154 points, with the text a file writes,
   the tree it parses to, its identity and the distribution's support. A reader of the format can test itself against
@@ -68,8 +71,8 @@ default the same day, before anything was pushed. This entry describes the draft
   - under `MeanOne` the location of the logarithm cancels, which is why the forms fix it;
   - a point mass, a scaled distribution and their mixture, as the income shock of the buffer-stock models needs
     them, have mean one with the point left where it is;
-  - every mapping of a parameter file has a form to replace it: every point of the mapping's chart is a point that
-    form writes, and the text reads back to it;
+  - every mapping of a parameter file is deprecated, with a form to replace it: every point of the mapping's chart is
+    a point that form writes, and the text reads back to it;
   - the refusals above;
   - the file of sample points is current, and each of its texts parses to its tree and states its identity.
 

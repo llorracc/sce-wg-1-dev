@@ -220,11 +220,12 @@ def build(source: dict, digest: str) -> dict:
                          "iri": prefixes[prefix] + local, **({"note": ref["note"]} if "note" in ref else {})})
         return refs
 
-    # The heads each format still writes: a deprecated form must name one of them as its replacement.
-    live_heads: dict[str, set[str]] = {}
+    # The heads of each format: a deprecated form that names a replacement names one of them. The replacement may
+    # itself have been deprecated since, as the parameter files' mappings all were when a file began to write text.
+    format_heads: dict[str, set[str]] = {}
     for holder in (*source["operators"], *(c for f in source["families"] for c in f["charts"])):
         for fmt, forms in holder.get("written_as", {}).items():
-            live_heads.setdefault(fmt, set()).update(f["head"] for f in forms if "deprecated" not in f)
+            format_heads.setdefault(fmt, set()).update(f["head"] for f in forms)
 
     # The ontology's own spellings: a base distribution's, on a chart of a root family, and an operator's. A chart's
     # form that is a composition spells nothing new: it nests these.
@@ -259,7 +260,7 @@ def build(source: dict, digest: str) -> dict:
     def check_deprecated(forms: list[dict], fmt: str, where: str) -> None:
         for form in forms:
             replacement = form.get("deprecated", {}).get("replaced_by")
-            if replacement is not None and replacement not in live_heads.get(fmt, set()):
+            if replacement is not None and replacement not in format_heads.get(fmt, set()):
                 raise SourceError(f"{where}: {form['head']} is replaced by {replacement!r}, which {fmt} does not write")
 
     for m in source["measures"]:
@@ -597,8 +598,8 @@ VOCABULARY = {
         "when": "The condition of a reduction, or the condition on a boundary's other coordinates where the boundary holds.",
         "domainCondition": "A condition on a chart's coordinates jointly.",
         "head": "The name a format gives the law: a stage file's family call, a parameter file's key.",
-        "deprecatedSince": "The version of the ontology since which a format no longer writes a written form it still reads.",
-        "replacedBy": "The head of the written form that replaces a deprecated one in the same format.",
+        "deprecatedSince": "The version of the ontology since which a format no longer writes a written form.",
+        "replacedBy": "The head of the written form that replaced a deprecated one in the same format, where one did.",
         "canonicalBasis": "Why a family's canonical chart is the one it is: the packages whose constructors take it, or the sources that share it.",
         "relation": "How a constraint relates its property to its value.",
         "value": "A value, as a formula.",

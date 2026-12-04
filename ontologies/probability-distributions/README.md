@@ -135,10 +135,11 @@ the point in the state's position. A keyed form may give `defaults` for fields l
 absent bound with the value it stands for in each field, as the parameter files' `null` is −∞ in `bot` and ∞ in `top`; and a mixture's form may write its fields once per component (`per_component`), each field's formula then a vector
 over the components.
 
-A format may stop writing a form it still reads. Such a form stays, marked `deprecated`, with the version of the ontology
-since which it is deprecated and, in `replaced_by`, the head of the form that replaces it in the same format; the
-generator checks that the format still writes that head. A file written with a deprecated form keeps its meaning, and a
-reader can find the form that replaces it.
+A format may stop writing a form. Such a form stays, marked `deprecated`, with the version of the ontology since which
+it is deprecated and, where another form of the same format replaced it, that form's head in `replaced_by`; the
+generator checks that the format has that head. A form with no replacement in its own format is replaced by a form of
+another format, which its note names. A file written with a deprecated form keeps its meaning, and a reader can find
+the form that replaces it.
 
 The first deprecated forms are the parameter files' own. Since version 0.1.0-draft.6 a parameter file's head for a law
 of mean one says so, in one order: the base law, then each modification in the order it is applied, then `MeanOne`.
@@ -150,16 +151,16 @@ validator refuses the old heads from the core's version 0.3.0, so the two spelli
 written, and a parameter file's hash keeps identifying its model.
 
 From the core's version 0.4.0 a parameter file writes a law in the ontology's own format, the text a stage file
-writes, and the core refuses a mapping with the text to write in its place. The nine mappings stay written forms
-until then, and are marked deprecated in that step. Each has a form to be written in its place, which a test checks
-point by point. For five it is the form of the mapping's own chart. For the other four, `UniformMeanOne`,
+writes, and the core refuses a mapping with the text to write in its place. So every mapping is deprecated since
+draft 9, the nine of 0.3.0 with no replacement among the mappings. Each has a form written in its place, which a test
+checks point by point. For five it is the form of the mapping's own chart. For the other four, `UniformMeanOne`,
 `Degenerate`, `Discrete` and `Tabulated`, it is the spelling of the root family, `Uniform(a, b)`, `PointMass(1)`,
 `FiniteDiscrete(…)` and `QuantileTable(…)`, and a reader that requires a mean of one checks it: a text has one
 identity, and `Uniform(0.8, 1.2)` is the same text whether or not a mean is required of it.
 
 A default belongs to a written form, not to the law. The mappings' rule that an omitted truncation bound means three
-standard deviations is one, and it stays recorded on the mappings, so that a file written with a bound left out keeps
-its meaning; a mapping writes `null` for no bound on a side, as Distributions.jl writes `nothing` and PyMC and NumPyro
+standard deviations is one, and it stays recorded on the deprecated mappings, so that a file written with a bound
+left out keeps its meaning; a mapping writes `null` for no bound on a side, as Distributions.jl writes `nothing` and PyMC and NumPyro
 write `None`. The ontology's own format has no default: every bound is written, `inf` or `-inf` for none, as a stage
 file writes it.
 

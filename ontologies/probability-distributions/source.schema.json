@@ -401,7 +401,7 @@
           }
         },
         "deprecated": {
-          "description": "The format still reads this form but no longer writes it: since which version of the ontology, and the head of the form that replaces it in the same format.",
+          "description": "The format no longer writes this form: since which version of the ontology, and the head of the form that replaced it in the same format, where one did. A form with no replacement there is replaced by a form of another format, which its note names.",
           "type": "object",
           "required": ["since"],
           "additionalProperties": false,

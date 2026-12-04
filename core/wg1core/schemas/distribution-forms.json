@@ -1,0 +1,94 @@
+{
+ "ontology": {
+  "title": "Probability distributions",
+  "version": "0.1.0-draft.9",
+  "source_sha256": "d217c2ce87f8671dddd80a6dcf9473273569fb1f19206abdb18634dacdbed98f"
+ },
+ "format": "ontology",
+ "forms": [
+  {
+   "chart": "PD_0000019",
+   "name": "mean-one-lognormal/sd-log",
+   "form": "MeanOne(LogNormal(0, sigma))",
+   "coordinates": [
+    "sigma"
+   ]
+  },
+  {
+   "chart": "PD_0000032",
+   "name": "mean-one-truncated-lognormal/sd-log-standardized-bounds",
+   "form": "MeanOne(exp(Standardized(Truncated(Normal(0, 1), bot, top), 0, sd_log)))",
+   "coordinates": [
+    "sd_log",
+    "bot",
+    "top"
+   ]
+  },
+  {
+   "chart": "PD_0000068",
+   "name": "mean-one-jumpless-truncated-lognormal/sd-log-standardized-bound",
+   "form": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), bot, inf)), 0, sd_log)))",
+   "coordinates": [
+    "sd_log",
+    "bot"
+   ]
+  },
+  {
+   "chart": "PD_0000054",
+   "name": "mean-one-lognormal-mixture/relative-means",
+   "form": "MeanOne(Mixture((weights[j], LogNormal(mean_log[j], sd_log[j]))))",
+   "coordinates": [
+    "weights",
+    "mean_log",
+    "sd_log"
+   ]
+  },
+  {
+   "chart": "PD_0000058",
+   "name": "mean-one-truncated-lognormal-mixture/relative-means-standardized-bounds",
+   "form": "MeanOne(Mixture((weights[j], exp(Standardized(Truncated(Normal(0, 1), bot[j], top[j]), mean_log[j], sd_log[j])))))",
+   "coordinates": [
+    "weights",
+    "mean_log",
+    "sd_log",
+    "bot",
+    "top"
+   ]
+  },
+  {
+   "chart": "PD_0000035",
+   "name": "uniform/endpoints",
+   "form": "Uniform(a, b)",
+   "coordinates": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "chart": "PD_0000021",
+   "name": "point-mass/value",
+   "form": "PointMass(x)",
+   "coordinates": [
+    "x"
+   ]
+  },
+  {
+   "chart": "PD_0000043",
+   "name": "finite-discrete/values-probabilities",
+   "form": "FiniteDiscrete(values, probs)",
+   "coordinates": [
+    "values",
+    "probs"
+   ]
+  },
+  {
+   "chart": "PD_0000061",
+   "name": "quantile-table/points",
+   "form": "QuantileTable(q, u)",
+   "coordinates": [
+    "u",
+    "q"
+   ]
+  }
+ ]
+}

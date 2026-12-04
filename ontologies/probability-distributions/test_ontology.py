@@ -625,7 +625,7 @@ def test_a_renamed_head_writes_the_same_form(rows):
     assert len(named) == len(set(named))  # a parameter file's head names one chart
 
 
-# The parameter files' mappings that the core reads at 0.3.0, each with the chart whose form in the ontology's own format
+# The parameter files' mappings that the core read at 0.3.0, each with the chart whose form in the ontology's own format
 # a file writes in its place from 0.4.0.
 MAPPINGS = {
     "LogNormalMeanOne": "mean-one-lognormal/sd-log",
@@ -640,16 +640,22 @@ MAPPINGS = {
 }
 
 
-def test_every_mapping_of_a_parameter_file_has_a_form_of_the_ontology_s_to_replace_it(rows):
-    """Each of the nine mappings a parameter file writes today has a form in the ontology's own format that states
-    every law the mapping states: the form of the mapping's own chart, or, for the four whose mean is checked and
-    not built in, of its root family's canonical chart. Every point of the mapping's chart is a point that form
-    writes, and the text read back is that point. The mappings stay written forms until the core stops reading them,
-    at its version 0.4.0; they are marked deprecated in that step."""
+def test_every_mapping_of_a_parameter_file_is_deprecated_for_a_form_of_the_ontology_s(rows):
+    """No parameter-file mapping is written any longer. Each of the nine the core read at 0.3.0 is deprecated since
+    draft 9, with no replacement among the mappings: from the core's 0.4.0 a file writes instead the form, in the
+    ontology's own format, of the mapping's own chart, or, for the four whose mean is checked and not built in, of
+    its root family's canonical chart. Every point of the mapping's chart is a point that form writes, and the text
+    read back is that point."""
     written = {chart["qualified_name"]: (chart, composition) for chart, composition in forms(rows)}
     spelled = heads(rows)
-    found = {form["head"]: row for row in rows.values()
-             for form in row.get("written_as", {}).get("parameter-file", []) if "deprecated" not in form}
+    found = {}
+    for row in rows.values():
+        for form in row.get("written_as", {}).get("parameter-file", []):
+            assert "deprecated" in form, form["head"]
+            if "replaced_by" in form["deprecated"]:
+                continue
+            assert form["deprecated"]["since"] == "0.1.0-draft.9"
+            found[form["head"]] = row
     assert set(found) == set(MAPPINGS)
     for head, row in found.items():
         chart, composition = written[MAPPINGS[head]]

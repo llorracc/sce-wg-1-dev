@@ -250,7 +250,8 @@ a prototype of the comparator, and all three of its checks passed:
 The checker of experiment files, part of the harness's core, checks that:
 - the validator is a valid JSON Schema;
 - the experiment file is strict YAML and validates;
-- the members' and request files exist and hash as the file says, and each request file is for its member;
+- the members' and request files exist and hash as the file says, each request file is for its member, and its block
+  of distributions is what its parameter file's text reads to;
 - the checks name declared members, and every quantity resolves in the family's results schema;
 - the report scripts exist, and each source's anchors are its page's, for a source whose anchors the model names;
 - the members of a member-against-member check ask for the same points;

@@ -19,7 +19,7 @@
     dcterms:bibliographicCitation "Swat MJ, Grenon P, Wimalaratne S (2016). ProbOnto: ontology and knowledge base of probability distributions. Bioinformatics 32(17):2719-2721. doi:10.1093/bioinformatics/btw170"@en ;
     dcterms:source <https://bellman.io/Bellman-Sym/reference/laws/> ;
     dcterms:bibliographicCitation "Project Bellman. Shock distributions, a reference page of Bellman-SYM's documentation: the families a stage file declares a shock's law by, and their arguments. The source of the bellman-sym written forms."@en ;
-    pd:sourceDigest "sha256:8b3876f01500bb649db82aae30191a9aa6d2ea83fd8b7e2b9892531afda5f9b4" .
+    pd:sourceDigest "sha256:d217c2ce87f8671dddd80a6dcf9473273569fb1f19206abdb18634dacdbed98f" .
 
 skos:definition a owl:AnnotationProperty .
 skos:notation a owl:AnnotationProperty .
@@ -180,10 +180,10 @@ pd:head
     skos:definition "The name a format gives the law: a stage file's family call, a parameter file's key."@en .
 pd:deprecatedSince
     a owl:DatatypeProperty ;
-    skos:definition "The version of the ontology since which a format no longer writes a written form it still reads."@en .
+    skos:definition "The version of the ontology since which a format no longer writes a written form."@en .
 pd:replacedBy
     a owl:DatatypeProperty ;
-    skos:definition "The head of the written form that replaces a deprecated one in the same format."@en .
+    skos:definition "The head of the written form that replaced a deprecated one in the same format, where one did."@en .
 pd:canonicalBasis
     a owl:DatatypeProperty ;
     skos:definition "Why a family's canonical chart is the one it is: the packages whose constructors take it, or the sources that share it."@en .
@@ -462,7 +462,7 @@ pd:PD_0000019
     pd:fromCanonical [ pd:name "sigma" ; pd:formula "sigma" ] ;
     pd:conversion "exact" ;
     pd:writtenAs [ pd:format "ontology" ; pd:spelling "MeanOne(LogNormal(0, σ))" ; pd:head "MeanOne" ; pd:composition "MeanOne(LogNormal(0, sigma))" ] ;
-    pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{LogNormalMeanOne: {sd_log: σ}}" ; pd:head "LogNormalMeanOne" ; pd:argument [ pd:position 1 ; pd:name "sd_log" ; pd:formula "sigma" ] ] ;
+    pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{LogNormalMeanOne: {sd_log: σ}}" ; pd:head "LogNormalMeanOne" ; pd:argument [ pd:position 1 ; pd:name "sd_log" ; pd:formula "sigma" ] ; owl:deprecated true ; pd:deprecatedSince "0.1.0-draft.9" ] ;
     pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{LogNormal: {sd_log: σ}}" ; pd:head "LogNormal" ; pd:argument [ pd:position 1 ; pd:name "sd_log" ; pd:formula "sigma" ] ; owl:deprecated true ; pd:deprecatedSince "0.1.0-draft.6" ; pd:replacedBy "LogNormalMeanOne" ] ;
     pd:writtenAs [ pd:format "bellman-sym" ; pd:spelling "LogNormal(-σ^2/2, σ)" ; pd:head "LogNormal" ; pd:argument [ pd:position 1 ; pd:formula "-sigma**2/2" ] ; pd:argument [ pd:position 2 ; pd:formula "sigma" ] ] .
 
@@ -531,7 +531,7 @@ pd:PD_0000025
     pd:chartOf pd:PD_0000024 ;
     pd:toCanonical [ pd:name "x" ; pd:formula "1" ] ;
     pd:conversion "exact" ;
-    pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{Degenerate: {}}" ; pd:head "Degenerate" ] ;
+    pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{Degenerate: {}}" ; pd:head "Degenerate" ; owl:deprecated true ; pd:deprecatedSince "0.1.0-draft.9" ] ;
     pd:writtenAs [ pd:format "bellman-sym" ; pd:spelling "LogNormal(0, 0)" ; pd:head "LogNormal" ; pd:argument [ pd:position 1 ; pd:formula "0" ] ; pd:argument [ pd:position 2 ; pd:formula "0" ] ] .
 
 pd:PD_0000026
@@ -652,7 +652,7 @@ pd:PD_0000032
     pd:fromCanonical [ pd:name "top" ; pd:formula "b" ] ;
     pd:conversion "irrational" ;
     pd:writtenAs [ pd:format "ontology" ; pd:spelling "MeanOne(exp(Standardized(Truncated(Normal(0, 1), bot, top), 0, σ)))" ; pd:head "MeanOne" ; pd:composition "MeanOne(exp(Standardized(Truncated(Normal(0, 1), bot, top), 0, sd_log)))" ] ;
-    pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{LogNormalTruncatedMeanOne: {sd_log: σ, bot: bot, top: top}}" ; pd:head "LogNormalTruncatedMeanOne" ; pd:argument [ pd:position 1 ; pd:name "sd_log" ; pd:formula "sd_log" ] ; pd:argument [ pd:position 2 ; pd:name "bot" ; pd:formula "bot" ] ; pd:argument [ pd:position 3 ; pd:name "top" ; pd:formula "top" ] ; pd:default "bot = -3" ; pd:default "top = 3" ; pd:noneToken "null" ; pd:noneValue "bot = -inf" ; pd:noneValue "top = inf" ] ;
+    pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{LogNormalTruncatedMeanOne: {sd_log: σ, bot: bot, top: top}}" ; pd:head "LogNormalTruncatedMeanOne" ; pd:argument [ pd:position 1 ; pd:name "sd_log" ; pd:formula "sd_log" ] ; pd:argument [ pd:position 2 ; pd:name "bot" ; pd:formula "bot" ] ; pd:argument [ pd:position 3 ; pd:name "top" ; pd:formula "top" ] ; pd:default "bot = -3" ; pd:default "top = 3" ; pd:noneToken "null" ; pd:noneValue "bot = -inf" ; pd:noneValue "top = inf" ; owl:deprecated true ; pd:deprecatedSince "0.1.0-draft.9" ] ;
     pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{TruncatedLogNormal: {sd_log: σ, bot: bot, top: top}}" ; pd:head "TruncatedLogNormal" ; pd:argument [ pd:position 1 ; pd:name "sd_log" ; pd:formula "sd_log" ] ; pd:argument [ pd:position 2 ; pd:name "bot" ; pd:formula "bot" ] ; pd:argument [ pd:position 3 ; pd:name "top" ; pd:formula "top" ] ; pd:default "bot = -3" ; pd:default "top = 3" ; pd:noneToken "null" ; pd:noneValue "bot = -inf" ; pd:noneValue "top = inf" ; owl:deprecated true ; pd:deprecatedSince "0.1.0-draft.6" ; pd:replacedBy "LogNormalTruncatedMeanOne" ] .
 
 pd:PD_0000033
@@ -713,7 +713,7 @@ pd:PD_0000037
     pd:toCanonical [ pd:name "b" ; pd:formula "1 + w" ] ;
     pd:fromCanonical [ pd:name "w" ; pd:formula "(b - a)/2" ] ;
     pd:conversion "exact" ;
-    pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{UniformMeanOne: {half_width: w}}" ; pd:head "UniformMeanOne" ; pd:argument [ pd:position 1 ; pd:name "half_width" ; pd:formula "w" ] ] ;
+    pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{UniformMeanOne: {half_width: w}}" ; pd:head "UniformMeanOne" ; pd:argument [ pd:position 1 ; pd:name "half_width" ; pd:formula "w" ] ; owl:deprecated true ; pd:deprecatedSince "0.1.0-draft.9" ] ;
     pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{Uniform: {half_width: w}}" ; pd:head "Uniform" ; pd:argument [ pd:position 1 ; pd:name "half_width" ; pd:formula "w" ] ; owl:deprecated true ; pd:deprecatedSince "0.1.0-draft.6" ; pd:replacedBy "UniformMeanOne" ] ;
     pd:writtenAs [ pd:format "bellman-sym" ; pd:spelling "Uniform(1 - w, 1 + w)" ; pd:head "Uniform" ; pd:argument [ pd:position 1 ; pd:formula "1 - w" ] ; pd:argument [ pd:position 2 ; pd:formula "1 + w" ] ] .
 
@@ -819,7 +819,7 @@ pd:PD_0000045
     pd:fromCanonical [ pd:name "values" ; pd:formula "values" ] ;
     pd:fromCanonical [ pd:name "probs" ; pd:formula "probs" ] ;
     pd:conversion "exact" ;
-    pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{Discrete: {values: [v₁, …, vₙ], probs: [p₁, …, pₙ]}}" ; pd:head "Discrete" ; pd:argument [ pd:position 1 ; pd:name "values" ; pd:formula "values" ] ; pd:argument [ pd:position 2 ; pd:name "probs" ; pd:formula "probs" ] ] .
+    pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{Discrete: {values: [v₁, …, vₙ], probs: [p₁, …, pₙ]}}" ; pd:head "Discrete" ; pd:argument [ pd:position 1 ; pd:name "values" ; pd:formula "values" ] ; pd:argument [ pd:position 2 ; pd:name "probs" ; pd:formula "probs" ] ; owl:deprecated true ; pd:deprecatedSince "0.1.0-draft.9" ] .
 
 pd:PD_0000046
     a owl:NamedIndividual, pd:Family ;
@@ -949,7 +949,7 @@ pd:PD_0000054
     pd:fromCanonical [ pd:name "sd_log" ; pd:formula "sigma" ] ;
     pd:conversion "irrational" ;
     pd:writtenAs [ pd:format "ontology" ; pd:spelling "MeanOne(Mixture((w₁, LogNormal(m₁, s₁)), …, (wₙ, LogNormal(mₙ, sₙ))))" ; pd:head "MeanOne" ; pd:composition "MeanOne(Mixture((weights[j], LogNormal(mean_log[j], sd_log[j]))))" ] ;
-    pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{LogNormalMixtureMeanOne: {components: [{weight: w₁, mean_log: m₁, sd_log: s₁}, …]}}" ; pd:head "LogNormalMixtureMeanOne" ; pd:argument [ pd:position 1 ; pd:name "weight" ; pd:formula "weights" ] ; pd:argument [ pd:position 2 ; pd:name "mean_log" ; pd:formula "mean_log" ] ; pd:argument [ pd:position 3 ; pd:name "sd_log" ; pd:formula "sd_log" ] ; pd:perComponent true ] ;
+    pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{LogNormalMixtureMeanOne: {components: [{weight: w₁, mean_log: m₁, sd_log: s₁}, …]}}" ; pd:head "LogNormalMixtureMeanOne" ; pd:argument [ pd:position 1 ; pd:name "weight" ; pd:formula "weights" ] ; pd:argument [ pd:position 2 ; pd:name "mean_log" ; pd:formula "mean_log" ] ; pd:argument [ pd:position 3 ; pd:name "sd_log" ; pd:formula "sd_log" ] ; pd:perComponent true ; owl:deprecated true ; pd:deprecatedSince "0.1.0-draft.9" ] ;
     pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{LogNormalMixture: {components: [{weight: w₁, mean_log: m₁, sd_log: s₁}, …]}}" ; pd:head "LogNormalMixture" ; pd:argument [ pd:position 1 ; pd:name "weight" ; pd:formula "weights" ] ; pd:argument [ pd:position 2 ; pd:name "mean_log" ; pd:formula "mean_log" ] ; pd:argument [ pd:position 3 ; pd:name "sd_log" ; pd:formula "sd_log" ] ; pd:perComponent true ; owl:deprecated true ; pd:deprecatedSince "0.1.0-draft.6" ; pd:replacedBy "LogNormalMixtureMeanOne" ] ;
     pd:writtenAs [ pd:format "bellman-sym" ; pd:spelling "Mixture((w₁, LogNormal(c + m₁, s₁)), …), with c making the mean one" ; pd:head "Mixture" ] .
 
@@ -1040,7 +1040,7 @@ pd:PD_0000058
     pd:fromCanonical [ pd:name "top" ; pd:formula "b" ] ;
     pd:conversion "irrational" ;
     pd:writtenAs [ pd:format "ontology" ; pd:spelling "MeanOne(Mixture((w₁, exp(Standardized(Truncated(Normal(0, 1), b₁, t₁), m₁, s₁))), …))" ; pd:head "MeanOne" ; pd:composition "MeanOne(Mixture((weights[j], exp(Standardized(Truncated(Normal(0, 1), bot[j], top[j]), mean_log[j], sd_log[j])))))" ] ;
-    pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{LogNormalTruncatedMixtureMeanOne: {components: [{weight: w₁, mean_log: m₁, sd_log: s₁, bot: b₁, top: t₁}, …]}}" ; pd:head "LogNormalTruncatedMixtureMeanOne" ; pd:argument [ pd:position 1 ; pd:name "weight" ; pd:formula "weights" ] ; pd:argument [ pd:position 2 ; pd:name "mean_log" ; pd:formula "mean_log" ] ; pd:argument [ pd:position 3 ; pd:name "sd_log" ; pd:formula "sd_log" ] ; pd:argument [ pd:position 4 ; pd:name "bot" ; pd:formula "bot" ] ; pd:argument [ pd:position 5 ; pd:name "top" ; pd:formula "top" ] ; pd:default "bot = -3" ; pd:default "top = 3" ; pd:perComponent true ; pd:noneToken "null" ; pd:noneValue "bot = -inf" ; pd:noneValue "top = inf" ] ;
+    pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{LogNormalTruncatedMixtureMeanOne: {components: [{weight: w₁, mean_log: m₁, sd_log: s₁, bot: b₁, top: t₁}, …]}}" ; pd:head "LogNormalTruncatedMixtureMeanOne" ; pd:argument [ pd:position 1 ; pd:name "weight" ; pd:formula "weights" ] ; pd:argument [ pd:position 2 ; pd:name "mean_log" ; pd:formula "mean_log" ] ; pd:argument [ pd:position 3 ; pd:name "sd_log" ; pd:formula "sd_log" ] ; pd:argument [ pd:position 4 ; pd:name "bot" ; pd:formula "bot" ] ; pd:argument [ pd:position 5 ; pd:name "top" ; pd:formula "top" ] ; pd:default "bot = -3" ; pd:default "top = 3" ; pd:perComponent true ; pd:noneToken "null" ; pd:noneValue "bot = -inf" ; pd:noneValue "top = inf" ; owl:deprecated true ; pd:deprecatedSince "0.1.0-draft.9" ] ;
     pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{TruncatedLogNormalMixture: {components: [{weight: w₁, mean_log: m₁, sd_log: s₁, bot: b₁, top: t₁}, …]}}" ; pd:head "TruncatedLogNormalMixture" ; pd:argument [ pd:position 1 ; pd:name "weight" ; pd:formula "weights" ] ; pd:argument [ pd:position 2 ; pd:name "mean_log" ; pd:formula "mean_log" ] ; pd:argument [ pd:position 3 ; pd:name "sd_log" ; pd:formula "sd_log" ] ; pd:argument [ pd:position 4 ; pd:name "bot" ; pd:formula "bot" ] ; pd:argument [ pd:position 5 ; pd:name "top" ; pd:formula "top" ] ; pd:default "bot = -3" ; pd:default "top = 3" ; pd:perComponent true ; pd:noneToken "null" ; pd:noneValue "bot = -inf" ; pd:noneValue "top = inf" ; owl:deprecated true ; pd:deprecatedSince "0.1.0-draft.6" ; pd:replacedBy "LogNormalTruncatedMixtureMeanOne" ] ;
     pd:writtenAs [ pd:format "bellman-sym" ; pd:spelling "Mixture((w₁, TruncatedLogNormal(μ₁, σ₁, l₁, u₁)), …), computed from the chart" ; pd:head "Mixture" ] .
 
@@ -1113,7 +1113,7 @@ pd:PD_0000063
     pd:fromCanonical [ pd:name "u" ; pd:formula "u" ] ;
     pd:fromCanonical [ pd:name "q" ; pd:formula "q" ] ;
     pd:conversion "exact" ;
-    pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{Tabulated: {points: [[u₁, Q₁], …, [uₙ, Qₙ]]}}" ; pd:head "Tabulated" ] .
+    pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{Tabulated: {points: [[u₁, Q₁], …, [uₙ, Qₙ]]}}" ; pd:head "Tabulated" ; owl:deprecated true ; pd:deprecatedSince "0.1.0-draft.9" ] .
 
 pd:PD_0000064
     a owl:NamedIndividual, pd:Operator ;
@@ -1193,7 +1193,7 @@ pd:PD_0000068
     pd:fromCanonical [ pd:name "bot" ; pd:formula "bot" ] ;
     pd:conversion "irrational" ;
     pd:writtenAs [ pd:format "ontology" ; pd:spelling "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), bot, inf)), 0, σ)))" ; pd:head "MeanOne" ; pd:composition "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), bot, inf)), 0, sd_log)))" ] ;
-    pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{LogNormalTruncatedJumplessMeanOne: {sd_log: σ, bot: bot}}" ; pd:head "LogNormalTruncatedJumplessMeanOne" ; pd:argument [ pd:position 1 ; pd:name "sd_log" ; pd:formula "sd_log" ] ; pd:argument [ pd:position 2 ; pd:name "bot" ; pd:formula "bot" ] ; pd:default "bot = -3" ] ;
+    pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{LogNormalTruncatedJumplessMeanOne: {sd_log: σ, bot: bot}}" ; pd:head "LogNormalTruncatedJumplessMeanOne" ; pd:argument [ pd:position 1 ; pd:name "sd_log" ; pd:formula "sd_log" ] ; pd:argument [ pd:position 2 ; pd:name "bot" ; pd:formula "bot" ] ; pd:default "bot = -3" ; owl:deprecated true ; pd:deprecatedSince "0.1.0-draft.9" ] ;
     pd:writtenAs [ pd:format "parameter-file" ; pd:spelling "{JumplessTruncatedLogNormal: {sd_log: σ, bot: bot}}" ; pd:head "JumplessTruncatedLogNormal" ; pd:argument [ pd:position 1 ; pd:name "sd_log" ; pd:formula "sd_log" ] ; pd:argument [ pd:position 2 ; pd:name "bot" ; pd:formula "bot" ] ; pd:default "bot = -3" ; owl:deprecated true ; pd:deprecatedSince "0.1.0-draft.6" ; pd:replacedBy "LogNormalTruncatedJumplessMeanOne" ] .
 
 pd:PD_0000069

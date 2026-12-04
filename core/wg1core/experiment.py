@@ -1,7 +1,8 @@
 """Experiment files (../../schemas/experiments.md): loading one, and what its validator cannot say about it.
 
 `problems(experiment, folder, results_schema, anchors)` returns everything wrong with an experiment, the validator's
-errors first: missing or misnamed files, hashes that differ, a request file for another member, checks naming
+errors first: missing or misnamed files, hashes that differ, a distribution that cannot be read, a request file for
+another member or whose block of distributions is not what its parameter file's text reads to, checks naming
 undeclared members or levels, a check against the reference for a member that pins none or whose reference states no
 error the check needs, a metric that is neither the core's nor defined by the experiment, a metric's function that is
 missing or changed, quantities the model's results schema does not define, missing report scripts, anchors a
@@ -24,7 +25,7 @@ from pathlib import Path
 
 import jsonschema
 
-from . import canonical, metrics
+from . import canonical, distributions, metrics
 
 SCHEMA = json.loads((Path(__file__).resolve().parent / "schemas" / "experiment.schema.json").read_text(encoding="utf-8"))
 
@@ -104,12 +105,17 @@ def problems(experiment: dict, folder: Path, results_schema: dict | None = None,
             out.append(f"{m['id']}: a file is missing")
             continue
         member, request = load(p), load(r)
-        if canonical.model_hash(member) != m["parameter_file_sha256"]:
-            out.append(f"{m['id']}: the parameter file's hash differs")
-        if canonical.model_hash(request) != m["request_file_sha256"]:
+        try:  # a parameter file's hash is over what its distributions state, a request file's over all but its block
+            if distributions.member_hash(member) != m["parameter_file_sha256"]:
+                out.append(f"{m['id']}: the parameter file's hash differs")
+        except distributions.DistributionError as e:
+            out.append(f"{m['id']}: {e}")
+            continue
+        if distributions.request_hash(request) != m["request_file_sha256"]:
             out.append(f"{m['id']}: the request file's hash differs")
         if request.get("family") != member.get("family") or request.get("parameter_file_sha256") != m["parameter_file_sha256"]:
             out.append(f"{m['id']}: the request file is for another member")
+        out += [f"{m['id']}: {problem}" for problem in distributions.request_problems(member, request)]
         if m.get("reference"):
             ref = folder / m["reference"]["results_file"]
             if not ref.is_file():

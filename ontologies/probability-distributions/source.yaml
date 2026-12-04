@@ -456,6 +456,7 @@ families:
             - spelling: "{LogNormalMeanOne: {sd_log: σ}}"
               head: LogNormalMeanOne
               arguments: {sd_log: sigma}
+              deprecated: {since: 0.1.0-draft.9, note: "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads this chart's form in the format ontology; the fields, the defaults and the law they state are unchanged."}
             - spelling: "{LogNormal: {sd_log: σ}}"
               head: LogNormal
               arguments: {sd_log: sigma}
@@ -533,6 +534,7 @@ families:
             - spelling: "{Degenerate: {}}"
               head: Degenerate
               arguments: {}
+              deprecated: {since: 0.1.0-draft.9, note: "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads PointMass(1), the point mass's own spelling, in the format ontology and checks that its mean is one; the law stated is unchanged."}
           bellman-sym:
             - {spelling: "LogNormal(0, 0)", head: LogNormal, arguments: ["0", "0"]}
 
@@ -708,6 +710,7 @@ families:
               arguments: {sd_log: sd_log, bot: bot, top: top}
               defaults: {bot: "-3", top: "3"}
               none: {token: "null", values: {bot: "-inf", top: inf}}
+              deprecated: {since: 0.1.0-draft.9, note: "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads this chart's form in the format ontology; the fields, the defaults and the law they state are unchanged."}
             - spelling: "{TruncatedLogNormal: {sd_log: σ, bot: bot, top: top}}"
               head: TruncatedLogNormal
               arguments: {sd_log: sd_log, bot: bot, top: top}
@@ -836,6 +839,7 @@ families:
               head: LogNormalTruncatedJumplessMeanOne
               arguments: {sd_log: sd_log, bot: bot}
               defaults: {bot: "-3"}
+              deprecated: {since: 0.1.0-draft.9, note: "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads this chart's form in the format ontology; the fields, the defaults and the law they state are unchanged."}
             - spelling: "{JumplessTruncatedLogNormal: {sd_log: σ, bot: bot}}"
               head: JumplessTruncatedLogNormal
               arguments: {sd_log: sd_log, bot: bot}
@@ -913,6 +917,7 @@ families:
             - spelling: "{UniformMeanOne: {half_width: w}}"
               head: UniformMeanOne
               arguments: {half_width: w}
+              deprecated: {since: 0.1.0-draft.9, note: "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads Uniform(1 - w, 1 + w), the uniform's own spelling by its endpoints, in the format ontology and checks that its mean is one; the law stated is unchanged."}
             - spelling: "{Uniform: {half_width: w}}"
               head: Uniform
               arguments: {half_width: w}
@@ -1019,6 +1024,7 @@ families:
             - spelling: "{Discrete: {values: [v₁, …, vₙ], probs: [p₁, …, pₙ]}}"
               head: Discrete
               arguments: {values: values, probs: probs}
+              deprecated: {since: 0.1.0-draft.9, note: "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads FiniteDiscrete, the finite discrete law's own spelling, in the format ontology and checks that its mean is one; the law stated is unchanged."}
 
   - id: PD_0000046
     name: categorical
@@ -1191,6 +1197,7 @@ families:
               head: LogNormalMixtureMeanOne
               arguments: {weight: weights, mean_log: mean_log, sd_log: sd_log}
               per_component: true
+              deprecated: {since: 0.1.0-draft.9, note: "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads this chart's form in the format ontology; the fields, the defaults and the law they state are unchanged."}
             - spelling: "{LogNormalMixture: {components: [{weight: w₁, mean_log: m₁, sd_log: s₁}, …]}}"
               head: LogNormalMixture
               arguments: {weight: weights, mean_log: mean_log, sd_log: sd_log}
@@ -1326,6 +1333,7 @@ families:
               defaults: {bot: "-3", top: "3"}
               none: {token: "null", values: {bot: "-inf", top: inf}}
               per_component: true
+              deprecated: {since: 0.1.0-draft.9, note: "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads this chart's form in the format ontology; the fields, the defaults and the law they state are unchanged."}
             - spelling: "{TruncatedLogNormalMixture: {components: [{weight: w₁, mean_log: m₁, sd_log: s₁, bot: b₁, top: t₁}, …]}}"
               head: TruncatedLogNormalMixture
               arguments: {weight: weights, mean_log: mean_log, sd_log: sd_log, bot: bot, top: top}
@@ -1408,6 +1416,7 @@ families:
           parameter-file:
             - spelling: "{Tabulated: {points: [[u₁, Q₁], …, [uₙ, Qₙ]]}}"
               head: Tabulated
+              deprecated: {since: 0.1.0-draft.9, note: "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads QuantileTable, the quantile table's own spelling, in the format ontology and checks that its mean is one; the law stated is unchanged."}
 
   - id: PD_0000078
     name: multivariate-normal
