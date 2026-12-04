@@ -1,0 +1,37 @@
+CAUGHT by a test:        the truncated form states twice the standard deviation
+    FAILED test_ontology.py::test_every_mapping_of_a_parameter_file_has_a_form_of_the_ontology_s_to_replace_it
+CAUGHT by a test:        the truncated form's bounds are swapped
+    FAILED test_ontology.py::test_a_form_is_its_chart_s_own_measure - AssertionEr...
+CAUGHT by a test:        the jumpless form leaves out Jumpless
+    FAILED test_ontology.py::test_a_form_is_its_chart_s_own_measure - AssertionEr...
+CAUGHT by a test:        the lognormal with mean one states twice the standard deviation
+    FAILED test_ontology.py::test_every_mapping_of_a_parameter_file_has_a_form_of_the_ontology_s_to_replace_it
+CAUGHT by a test:        the mixture's relative means change sign
+    FAILED test_ontology.py::test_every_mapping_of_a_parameter_file_has_a_form_of_the_ontology_s_to_replace_it
+CAUGHT by a test:        the truncated mixture standardizes to the wrong mean
+    FAILED test_ontology.py::test_every_mapping_of_a_parameter_file_has_a_form_of_the_ontology_s_to_replace_it
+CAUGHT by a test:        the truncated normal's bounds are swapped
+    FAILED test_ontology.py::test_a_form_is_its_chart_s_own_measure - AssertionEr...
+CAUGHT by a test:        the truncated lognormal truncates a normal
+    FAILED test_ontology.py::test_a_form_is_its_chart_s_own_measure - AssertionEr...
+CAUGHT by a test:        the quantile table's arguments are in the chart's order
+    FAILED test_ontology.py::test_the_spellings_are_the_ones_taken - AssertionErr...
+CAUGHT by a test:        the finite discrete distribution takes the probabilities first
+    FAILED test_ontology.py::test_the_spellings_are_the_ones_taken - AssertionErr...
+CAUGHT by a test:        scaling adds its constant
+    FAILED test_ontology.py::test_the_operations_the_income_shock_needs - assert ...
+CAUGHT by a test:        the exponential map is the identity
+    FAILED test_ontology.py::test_means_and_moments_agree_with_the_measures - Ass...
+CAUGHT by the generator: a bound is given by name
+    source.yaml: chart mean-one-truncated-lognormal/sd-log-standardized-bounds, composition: Truncated is given ['bot', 'top'] by name; the format ontology takes every argume
+CAUGHT by the generator: a mixture takes its weights apart from its components
+    source.yaml: chart lognormal-mixture/components, composition: Mixture takes pairs, each a weight and a distribution
+CAUGHT by a test:        a mapping has no form to replace it
+    FAILED test_ontology.py::test_every_mapping_of_a_parameter_file_has_a_form_of_the_ontology_s_to_replace_it
+CAUGHT by a test:        Standardized takes the standard deviation before the mean
+    FAILED test_ontology.py::test_the_spellings_are_the_ones_taken - AssertionErr...
+CAUGHT by a test:        Truncated takes the upper bound before the lower
+    FAILED test_ontology.py::test_the_spellings_are_the_ones_taken - AssertionErr...
+CAUGHT by a test:        the point mass is spelled Dirac
+    FAILED test_ontology.py::test_the_spellings_are_the_ones_taken - AssertionErr...
+18 of 18 deliberate errors caught

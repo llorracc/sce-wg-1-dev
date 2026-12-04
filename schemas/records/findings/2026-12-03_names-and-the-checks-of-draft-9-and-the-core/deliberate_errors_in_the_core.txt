@@ -1,0 +1,29 @@
+CAUGHT by a test: the truncated form's bounds are given to the class in the other order
+    FAILED core/tests/test_distributions.py::test_every_sample_text_is_read_as_the_ontology_writes_it
+CAUGHT by a test: a number the form fixes is not compared
+    FAILED core/tests/test_distributions.py::test_a_text_states_the_form_it_is_and_no_other
+CAUGHT by a test: the identity lists the coordinates in reverse
+    FAILED core/tests/test_distributions.py::test_every_sample_text_is_read_as_the_ontology_writes_it
+CAUGHT by a test: a parameter file's hash is over the file as written
+    FAILED core/tests/test_distributions.py::test_the_hash_is_over_what_the_file_states
+CAUGHT by a test: a request file's hash covers its block
+    FAILED core/tests/test_distributions.py::test_a_request_file_s_block_is_the_parameter_file_s_text_read
+CAUGHT by a test: a request file's block is never refused
+    FAILED core/tests/test_distributions.py::test_a_request_file_s_block_is_the_parameter_file_s_text_read
+CAUGHT by a test: a string that cannot be read is hashed as text
+    FAILED core/tests/test_distributions.py::test_the_hash_is_over_what_the_file_states
+CAUGHT by a test: the quantile table's points are built in the written order
+    FAILED core/tests/test_distributions.py::test_every_sample_text_is_read_as_the_ontology_writes_it
+CAUGHT by a test: an infinite bound keeps its sign nowhere
+    FAILED core/tests/test_distributions.py::test_every_sample_text_is_read_as_the_ontology_writes_it
+CAUGHT by a test: a mapping's bound left out is written as two standard deviations
+    FAILED core/tests/test_distributions.py::test_the_hash_is_over_what_the_file_states
+CAUGHT by a test: the uniform's mean is not checked
+    FAILED core/tests/test_laws.py::test_a_mean_that_a_form_does_not_build_in_is_checked
+CAUGHT by a test: a mapping is read after all
+    FAILED core/tests/test_laws.py::test_a_mapping_is_refused_with_the_text_to_write
+CAUGHT by a test: a name is read as a number
+    FAILED core/tests/test_distributions.py::test_the_reader_reads_calls_numbers_and_pairs_and_nothing_else
+CAUGHT by a test: the point mass may be anywhere
+    FAILED core/tests/test_distributions.py::test_every_sample_text_is_read_as_the_ontology_writes_it
+14 of 14 deliberate errors caught

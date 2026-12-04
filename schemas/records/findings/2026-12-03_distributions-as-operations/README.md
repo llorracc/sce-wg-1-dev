@@ -136,5 +136,8 @@ PyMC's page did not load and is not counted.
 
 ## Pending
 
-- Draft 9 revised to the spelling taken, without named arguments or a default, and these checks made tests of it.
-- The names of `Standardized` and of the distributions not yet surveyed.
+Both done on the night of 2026-12-03
+([the later finding](../2026-12-03_names-and-the-checks-of-draft-9-and-the-core/README.md)):
+- **Draft 9 revised** to the spelling taken, without named arguments or a default, and these checks made tests of
+  it: the fork's 1d041e6.
+- **The names surveyed** and taken by the owner: `Standardized` kept, the point mass `PointMass`, and seven more.

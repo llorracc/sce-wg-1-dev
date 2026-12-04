@@ -7,6 +7,9 @@ last entry is the memorial of 16:14. A word typed in another session is marked a
 on the fork's main: what was built is on the shared branch, unpushed
 ([the plan](../plans/2026-12-03_distributions-as-operations.md)).
 
+**Continued in** [the rulings of the night of 2026-12-03 and the morning of 2026-12-04](2026-12-03_two-merges-the-names-and-the-forks-part-pushed.md):
+two merges, the names, and the fork's part pushed.
+
 ## Bellman kept in step, and one merge of the three branches
 
 - **16:14:04, here, a question:** whether adding the multivariate distributions had changed what the ontology
@@ -61,7 +64,8 @@ on the fork's main: what was built is on the shared branch, unpushed
   and a call with no argument are refused by its parser.
 - **17:24:20, here: a default for a bound left out,** below only. **Withdrawn at 18:13:07.**
 - **17:31:15, here: yes to five questions, and a deeper analysis before anything is built.**
-  - **The five:** bounds in standard deviations return to Bellman's language, reversing his ruling of 2026-10-20; the
+  - **The five:** bounds in standard deviations return to Bellman's language, which this session then read as
+    reversing his ruling of 2026-10-20 (it does not: see what this supersedes, below); the
     meaning of a number that describes the result (settled differently at 18:13:07, below); the stage file declares
     the permanent shock's lowest value beside its distribution, and Bellman checks at calibration that the two
     agree; a point mass and a scaling operation for the income shock, named after a survey of packages; one spelling
@@ -136,8 +140,11 @@ on the fork's main: what was built is on the shared branch, unpushed
 - **His word of 15:56:50,** that conflicts with Bellman wait: revised at 16:17:50.
 - **His ruling of 2026-10-19,** a bound left out being three standard deviations on each side: no default at all,
   by his word of 18:13:07. The core's default stays until the core changes.
-- **His ruling of 2026-10-20,** which took bounds in standard deviations out of Bellman's language: reversed at
-  17:31:15.
+- **His ruling of 2026-10-20,** which took bounds in standard deviations out of Bellman's language: **not reversed.**
+  This file said until the seventh memorial that it was, at 17:31:15. His yes then was to bounds given by name in
+  standard deviations, a form he withdrew at 18:13:07. In the design as built a truncation's bounds are in the
+  draw's own units, as that ruling has them, and the paper's shocks truncate the standard normal, whose units are
+  standard deviations. Bellman's session pointed it out on seeing the revised draft, at 22:19 on 2026-12-03.
 - **His choice of 2026-12-02 of the names `LogNormalTruncatedMeanOne` and the like for the parameter files:** the
   parameter files are to be written in the stage files' grammar, as operations. The names stay until the core
   changes.

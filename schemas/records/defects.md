@@ -382,3 +382,32 @@ Faults found in this project's own work, with their status.
   as having no session on the fork's session's machine, and stopped there. Its session runs on another machine and
   takes mail. The owner pointed it out at 19:46:11. **Status:** found at 19:47; the mail of 19:53:40 failed for a
   full disk there, which the owner was told.
+- **Two times written without reading the clock,** on the night of 2026-12-03, in messages to the other two
+  sessions: "about 21:25" for messages sent between 21:13 and 21:16, and "21:36, by this machine's clock" for one
+  sent at about 21:22. Both receivers caught the first, each from its own clock. The rule was already
+  [a memory](memory/feedback_stamps-from-the-clock.md). **Status:** corrected with both sessions the same hour;
+  from then a message carried a time only if the clock had just been read.
+- **A sentence of the assessment without its condition.** The assessment of 2026-12-03 said that no parameter file's
+  hash moves in the second merge. That holds only if the income shock keeps its three fields in the parameter
+  files, which was then undecided. **Status:** found when the buffer-stock repository's session's account was read
+  for the plan; put to the owner as a decision, which he took at 21:37:28; the plan and the earlier plan's status
+  say so.
+- **Bellman's pull request said to carry its pages.** The assessment and the first draft of the plan put Bellman's
+  pages on what Bellman states in its draft pull request on names. They are a patch of their own, not committed.
+  **Status:** corrected by Bellman's session's answer of 21:29 on 2026-12-03, in the plan.
+- **A session's view reported to the owner wrongly.** The reply that gave him the plan said the buffer-stock
+  repository's session leaned toward making the income shock one field. It had said to leave the stage file's
+  spelling of that shock to the second merge, and it wanted the three fields kept in both. **Status:** corrected
+  with him in the next reply, and in the plan.
+- **A ruling recorded as reversed that stands.** The rulings of the sixth memorial said his ruling of 2026-10-20,
+  that a truncation's bounds are in the draw's own units, was reversed at 17:31:15. His yes then was to a form he
+  withdrew the same evening. **Status:** Bellman's session pointed it out at 22:19 on 2026-12-03;
+  [the rulings](rulings/2026-12-03_distributions-as-operations-and-what-bellman-states.md) are corrected.
+- **A schema change described to the owner before it was known.** Among the seven lines he approved at 21:37:28 was
+  that the ontology gains one operator and loses the field for a default. As built it gained two, and the field
+  stays for the old mappings, which record there the default that files written before relied on. The plan's table
+  also gave four forms the identifiers of charts that, as built, carry no form. **Status:** he was told each when
+  the draft was shown, before his word to push; the plan is corrected.
+- **An estimate far from the measured pace.** The assessment gave the fork's part four to six days. It was built
+  between 21:41 and 23:12 that night. The yardsticks were at hand: the core's 0.3.0 had gone from decision to merge
+  in under an hour the day before. **Status:** the plan's sizes say so.

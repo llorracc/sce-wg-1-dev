@@ -69,3 +69,14 @@ The fork's own list is in [the other plan](2026-12-03_distributions-as-operation
 - The owner's word on parts 1 to 4 and 6.
 - The roll-call sent again to the paper's session once it can receive mail.
 - Each repository's lines, on his word in its session.
+
+## Since the roll-call
+
+- **One repository has its lines.** By the chain's session's report, the owner had the three lines added to that
+  repository's standing rules at 23:03:14 on 2026-12-03, committed there and not pushed. The other five still wait
+  on his word in each session.
+- **The paper's session has still not been reached.** Its machine's disk was full when read again at 21:12 on
+  2026-12-03 and after 06:07 on 2026-12-04.
+- **Bellman's pages:** its session holds them as a patch, proposed to the owner there as a pull request of their
+  own ([the plan of the two merges](2026-12-03_the-two-merges.md)).
+

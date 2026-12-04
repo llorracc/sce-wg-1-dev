@@ -1,0 +1,27 @@
+SciPy 1.18.1 | SymPy 1.14.0
+scipy.stats names containing 'dirac': []
+scipy.stats names containing 'degenerate': ['DegenerateDataWarning']
+scipy.stats names containing 'deterministic': []
+scipy.stats names containing 'delta': []
+scipy.stats names containing 'pointmass': []
+scipy.stats names containing 'point_mass': []
+scipy.stats names containing 'constant': ['ConstantInputWarning', 'NearConstantInputWarning', '_constants']
+scipy.stats capitalized names (the newer interface): ['Binomial', 'BootstrapMethod', 'CensoredData', 'ConstantInputWarning', 'Covariance', 'DegenerateDataWarning', 'FitError', 'Logistic', 'Mixture', 'MonteCarloMethod', 'NearConstantInputWarning', 'Normal', 'PermutationMethod', 'Uniform']
+scipy.stats lower-case functions of a random variable: ['exp', 'log', 'abs', 'truncate', 'order_statistic', 'make_distribution']
+2.0*Normal(mu=0, sigma=1) + 3.0 -> ShiftedScaledDistribution | mean 3.0 | sd 2.0
+1.5*exp(truncate(Normal, -3, 3)) -> ShiftedScaledDistribution | mean 2.4232830107262995 | mean of the unscaled 1.6155220071508665
+bernoulli in scipy.stats: True | Bernoulli (newer interface): False | Binomial: True
+rv_discrete in scipy.stats: True | Mixture: True | rv_histogram: True
+Mixture(components, weights=...) mean: 2.25
+sympy.stats names containing 'dirac': []
+sympy.stats names containing 'degenerate': []
+sympy.stats names containing 'deterministic': []
+sympy.stats names containing 'delta': []
+sympy.stats names containing 'pointmass': []
+sympy.stats names containing 'constant': []
+sympy.stats: FiniteRV True | Bernoulli True | DiscreteMarkovChain True
+3 + 2*Normal('N', 0, 1): E = 3 | variance = 4
+FiniteRV('F', {1: 1/4, 2: 3/4}): E = 7/4
+Bernoulli('B', 1/3): E = 1/3
+DiscreteMarkovChain attributes with 'stationary' or 'limiting': ['fixed_row_vector', 'limiting_distribution', 'stationary_distribution']
+stationary_distribution(): Matrix([[1/3, 2/3]])

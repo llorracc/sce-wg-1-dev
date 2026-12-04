@@ -267,3 +267,14 @@ metadata:
   public package at ac24380 and HARK at c9f3988, the paper's stage files a submodule from
   llorracc/BufferStockTheory; Bellman's holding notes only. Bellman's public repository at d0aef6b, its export of
   2026-11-18.
+- The three shared branches on the morning of 2026-12-04: the fork's at 6cb39e5, pushed, with the names survey
+  (c05b08e), draft 9 revised (1d041e6) and the core's 0.4.0 (6cb39e5), and no pull request open; the buffer-stock
+  repository's still at b7ba9d0, with #5 [harmonize-laws]; Bellman's still holding its notes on names.
+  [The plan of the two merges](../plans/2026-12-03_the-two-merges.md) orders what comes next.
+- What a parameter file writes from the core's 0.4.0, and how it is read: on the fork's shared branch,
+  `schemas/shock-laws.md` for the forms, `core/wg1core/distributions.py` for the reader, the identity and the two
+  hashes, and `ontologies/probability-distributions/probability-distributions.samples.json` for every form at
+  sample points with its text, tree, identity and support. A model repository pins the core as
+  `wg1-core @ git+https://github.com/llorracc/sce-wg-1-dev@<commit>#subdirectory=core`.
+- The survey behind the names: `ontologies/probability-distributions/practice.md` on that branch.
+

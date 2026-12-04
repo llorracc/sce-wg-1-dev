@@ -19,11 +19,17 @@ buffer-stock repository reads its own pinned copy of the ontology, not the fork'
 before it is pushed, as the multivariate families were, is built on a branch of its own and merged into this one
 when he takes it.
 
-**Since the owner's word of 2026-12-03 at 16:17:50, the three branches merge together.** Bellman is updated as the
-ontology is, and a new draft is built on this branch and not merged into `main` step by step: the next merge is the
-joint one, each repository's pull request proven against the other two beforehand
-([the plan](../plans/2026-12-03_distributions-as-operations.md)). Draft 9 as first built is in this session's
-worktree, six commits ahead of the fork's branch, not pushed, and to be revised.
+**Since the owner's word of 2026-12-03 at 16:17:50, the three branches merge together,** and since his word of
+21:08:58 in two merges: the parameter files first, then Bellman's reading of the operations
+([the plan of the two merges](../plans/2026-12-03_the-two-merges.md)). Bellman is updated as the ontology is, and a
+new draft is built on this branch and not merged into `main` step by step: each merge is a joint one, each
+repository's pull request proven against the other two beforehand.
+
+**As of 2026-12-04 the branch is on the fork at 6cb39e5,** three commits past main's last: the names survey
+(c05b08e), draft 9 revised (1d041e6) and the core's 0.4.0 (6cb39e5), each pushed on the owner's word after he had
+seen it. No pull request is open for it, so GitHub's CI has not run on it; each job was run by hand before each
+push. The buffer-stock repository pins a commit of this branch for the first merge, which the merge commit keeps
+reachable.
 
 The buffer-stock repository's branch has been pushed since 2026-12-03, with a draft pull request there that holds its
 rename at the core's 0.3.0 and a run of record. The order of

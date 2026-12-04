@@ -1,6 +1,10 @@
 # Plan: moving three repositories to a revised ontology of probability distributions
 
-**Status: ACTIVE**, since 2026-12-02. Corrected on 2026-12-03 at 11:17 EST, with the order of work compiled that
+**Status: ACTIVE**, since 2026-12-02. **Its current stage is [the plan of the two merges](2026-12-03_the-two-merges.md),**
+approved by the owner at 21:37:28 on 2026-12-03: the fork's part of the first merge was built and pushed by 06:07:21
+on 2026-12-04, and the buffer-stock repository's is next. The lines below are as they stood at the sixth memorial.
+
+**Earlier:** Corrected on 2026-12-03 at 11:17 EST, with the order of work compiled that
 morning folded in, and brought current at the second memorial of that day, 12:28. Corrected at the third, 15:48:
 HARK's tag had been pushed at 11:12:29, so the stage Safekeeping is complete in all four repositories. Brought
 current at the fourth, 16:03: by the owner's word of 15:56:50, conflicts between the ontology and the way Bellman

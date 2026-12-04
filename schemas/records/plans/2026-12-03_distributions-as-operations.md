@@ -1,9 +1,19 @@
 # Plan: distributions written as operations, in the parameter files and the stage files
 
-**Status: DESIGN SETTLED IN PART, NOT STARTED.** Opened on 2026-12-03 from the owner's decisions of that afternoon
+**Status: DESIGN SETTLED; CARRIED OUT BY [the plan of the two merges](2026-12-03_the-two-merges.md),** which the
+owner asked for at 21:08:58 on 2026-12-03 and approved at 21:37:28. This file keeps the design as it stood at the
+sixth memorial and the assessment of that evening. **Four things in it were corrected afterward:**
+- the exponential is written `exp(D)`, and the names not then surveyed are taken
+  ([the later rulings](../rulings/2026-12-03_two-merges-the-names-and-the-forks-part-pushed.md));
+- no parameter file's hash moves in the second merge because the income shock keeps its three fields, which he
+  decided; the assessment's sentence did not give that condition;
+- Bellman's pages on what Bellman states are not in its pull request on names: they are a patch of their own;
+- the fork's part took a night, not the four to six days estimated here.
+
+Opened on 2026-12-03 from the owner's decisions of that afternoon
 and evening ([the rulings](../rulings/2026-12-03_distributions-as-operations-and-what-bellman-states.md)). He said
 at 17:31:15 that he would likely ask for a detailed plan for the three branches named
-`cdc/harmonize-probability-distributions`; **he has not asked for it,** and this is not that plan. It holds the
+`cdc/harmonize-probability-distributions`; this is not that plan. It holds the
 design as it stands, what was built, and the assessment he asked for at 19:51:11 of what remains before the three
 repositories can each merge a pull request that works with the other two. It belongs to
 [the joint plan](2026-12-02_harmonize-probability-distributions.md), as that plan's next stage.

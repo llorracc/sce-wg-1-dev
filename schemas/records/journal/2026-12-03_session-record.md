@@ -369,3 +369,51 @@ Every time is from the transcript or from a commit. The owner's words are paraph
 - **With the owner in the other sessions:** each repository's lines for its standing rules; Bellman's pages; the
   buffer-stock repository's draft pull request; HARK's #1913 [changelog-heading], its fixes and its release.
 - **A machine's disk is full:** the paper's session's. Mail to it waits on that.
+
+## After the memorial of 20:07
+
+- **21:08:58, his word here: two merges; advice on the exponential's spelling; the design to Bellman's maintainer on
+  his word; and the detailed plan** ([the rulings](../rulings/2026-12-03_two-merges-the-names-and-the-forks-part-pushed.md)).
+  - A disk on another machine, the paper's session's, was read at 21:12:05: still full.
+  - The fork's core, draft 9 as first built and the buffer-stock repository's files were read here; both other
+    sessions were asked for their parts between 21:13 and 21:16. The two messages head themselves "about 21:25",
+    a time written without reading the clock ([defects](../defects.md)).
+  - The buffer-stock repository's session answered its seven questions before 21:23; Bellman's stamped its answer
+    21:29. Each corrected its part of the draft afterward.
+  - The plan was written by 21:32 and given to him: [the plan of the two merges](../plans/2026-12-03_the-two-merges.md).
+    Its advice on the exponential: `exp(D)`.
+- **21:37:28, his word here: `exp(D)`; the plan, with its schema changes; the income shock's three fields kept.**
+  Both sessions were told.
+- **The names survey, 21:41 to 21:48.** Nineteen packages read in their sources and on their pages, SciPy and SymPy
+  run; written into the ontology's `practice.md` and committed on the shared branch as c05b08e at 21:48:48
+  ([the finding](../findings/2026-12-03_names-and-the-checks-of-draft-9-and-the-core/README.md)). Nine spellings
+  were proposed to him with their counts.
+- **21:50:42, his word here: yes to all; 21:51:00: the point mass is `PointMass`.** Both sessions were told.
+- **Draft 9 revised, 21:52 to 22:17.**
+  - The generator's check of a composition, the source's new rows and forms, a module of sample points with the file
+    it writes, and the tests.
+  - Found while building: a text must have one identity, so four charts took no form of their own; and a core test
+    requires the core's names to be forms the ontology still writes, so the mappings were left to be marked
+    deprecated with the core's change.
+  - Sixteen deliberate errors were tried and fourteen caught; a test pinning the decided spellings was added, and
+    eighteen of eighteen were caught.
+  - Every job of the fork's CI was run by hand by 22:17:39, and the draft committed as 1d041e6 at 22:17:50.
+  - It was shown to him. Bellman's session ran the test of Bellman's spellings at that commit against its own
+    branch at 22:19:40: five passed, one skipped. It also corrected a point of its own on the ruling of 2026-10-20,
+    which the rulings here had repeated.
+- **22:54:38, his word here: push.** The fork's shared branch went from 7d8466b to 1d041e6, confirmed at 22:55:14.
+- **22:56:01, his question here: whether the three shared branches agree now.** The other two were read at
+  22:56:44, at b7ba9d0 and at Bellman's notes on names, and he was told: not yet, and what each needs.
+- **The core's 0.4.0, 22:56 to 23:12.**
+  - A new module with the core's own reader, what a text states, the two hashes and a request file's block; the
+    classes without a default; the validator, the documents, and the ontology's mark of deprecation on the nine
+    mappings; the fork's CI job with the core beside Bellman.
+  - Fourteen deliberate errors were tried and twelve caught. One miss was real: `inf` written as a lower bound was
+    read as no bound. It was fixed, a test was added for the other, and fourteen of fourteen were caught.
+  - Every job was run by hand by 23:12:20, and the core committed as 6cb39e5 at 23:12:30. It was shown to him.
+- **A question from the buffer-stock repository's session,** which he had asked there, shortly before 23:05:59 by
+  its account, to consult the others: whether its draft pull request is out of date. Answered: it agrees with the fork's main, and the first
+  merge brings it up to the shared branches.
+- **Reported by the chain's session:** its three lines of the roll-call, added on his word there of 23:03:14.
+- The day's last events are in [the journal of 2026-12-04](2026-12-04_session-record.md).
+
