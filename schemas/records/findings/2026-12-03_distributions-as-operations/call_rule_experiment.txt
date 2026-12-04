@@ -1,0 +1,21 @@
+strict build, the grammar as published: no parser-table conflict and no lexer collision
+strict build, with the changed rule for a call: no parser-table conflict and no lexer collision
+  published REFUSES  (UnexpectedToken): ψ ~ MeanOne(Truncated(LogNormal(), bot=-3, top=3), sd_log=0.1)
+  changed   parses   (3 calls, 3 named arguments): ψ ~ MeanOne(Truncated(LogNormal(), bot=-3, top=3), sd_log=0.1)
+  published REFUSES  (UnexpectedToken): ψ ~ MeanOne(Jumpless(Truncated(LogNormal(), bot=bot_ψ)), sd_log=s_ψ)
+  changed   parses   (4 calls, 2 named arguments): ψ ~ MeanOne(Jumpless(Truncated(LogNormal(), bot=bot_ψ)), sd_log=s_ψ)
+  published REFUSES  (UnexpectedToken): ξ ~ Mixture((p_zero, 0), (1 - p_zero, Truncated(LogNormal(), bot=-3, top=3, sd_log=s_θ, mean=ξ_scale)))
+  changed   parses   (3 calls, 4 named arguments): ξ ~ Mixture((p_zero, 0), (1 - p_zero, Truncated(LogNormal(), bot=-3, top=3, sd_log=s_θ, mean=ξ_scale)))
+  published parses   (2 calls, 0 named arguments): ψ ~ Truncated(LogNormal(μ_ψ, s_ψ), ψ_min, ψ_max)
+  changed   parses   (2 calls, 0 named arguments): ψ ~ Truncated(LogNormal(μ_ψ, s_ψ), ψ_min, ψ_max)
+  published REFUSES  (UnexpectedToken): ψ ~ LogNormal()
+  changed   parses   (1 calls, 0 named arguments): ψ ~ LogNormal()
+  published REFUSES  (UnexpectedToken): y(_age) ~ Truncated(N(_age, 1), bot=-3)
+  changed   parses   (2 calls, 1 named arguments): y(_age) ~ Truncated(N(_age, 1), bot=-3)
+  published REFUSES  (UnexpectedToken): x = f(a, b=2*c + 1)
+  changed   REFUSES  (UnexpectedToken): x = f(a, b=2*c + 1)
+  changed   REFUSES : ψ ~ LogNormal(, 1)
+  changed   parses  : ψ ~ Truncated(LogNormal(0, 1), bot=-3, 3)   <- to be refused, if at all, after parsing
+  changed   REFUSES : ψ ~ Truncated(LogNormal(0, 1), bot=)
+  changed   parses  : ψ ~ Truncated(LogNormal(0, 1), bot=-3, bot=-2)   <- to be refused, if at all, after parsing
+229 .bl files of the public repository: 229 give the same tree under both grammars, 0 a different tree, 0 accepted by one only, 0 refused by both (texts the language's own parser refuses)

@@ -1,0 +1,4 @@
+  15 sample points agree: mean-one-truncated-lognormal/sd-log-standardized-bounds
+   9 sample points agree: mean-one-jumpless-truncated-lognormal/sd-log-standardized-bound
+   5 sample points agree: mean-one-truncated-lognormal-mixture/relative-means-standardized-bounds
+MeanOne(exp(Standardized(Truncated(Normal(0, 1), -3, 3), 0, 0.1))): mean 1.0 | sd of log 0.1

@@ -192,7 +192,7 @@ Times are EST, from the clock, the transcript, git or GitHub
   session recommended leaving it for the draft that records Bellman's names.
 - **15:56:50, his word here: conflicts between the ontology and the way Bellman reads laws now are not fixed until the
   ontology's design is settled.** The proposal is dropped ([the rulings](../rulings/2026-12-03_the-rename-first-and-four-repositories-in-step.md),
-  [the memory](../memory/feedback_bellman-conflicts-wait.md)).
+  [the memory](../memory/feedback_bellman-kept-in-step.md)).
 - **15:58:25, his word here: two recommendations taken, then memorialize and push.** The decision is stated in these
   records as above. Bellman's session was sent his words at 15:58:55, as information, its own work left to his word
   there.
@@ -247,3 +247,125 @@ Times are EST, from the clock, the transcript, git or GitHub
   what Bellman needs; the change of "law" to "distribution", at a later date; the comparator plan's decisions and the
   suggestions, left until the four repositories are in step.
 - **With the owner in the other sessions:** as at the fourth memorial.
+
+## After the memorial of 16:14
+
+Every time is from the transcript or from a commit. The owner's words are paraphrased
+([the rulings](../rulings/2026-12-03_distributions-as-operations-and-what-bellman-states.md)).
+
+**Bellman kept in step.**
+- **16:14:04, his question here: whether the multivariate distributions had changed what the ontology already
+  held.** Answered at 16:15:27, from a comparison of draft 7 (e3bc859) with draft 8 (8048ab0) row by row: 74 rows
+  before and 84 after, none removed, and two definitions widened to cover vectors without changing what they say on
+  the line, the exponential pushforward's and the mean's.
+- **16:17:50, his word here: Bellman is updated as the ontology is,** so that the three branches of one name can be
+  merged together when the ontology is ready. At 16:18:38 he asked whether some repositories were at a later draft.
+  Answered with each branch's draft: the two ontologies are numbered separately, and every copy of the ontology of
+  probability distributions was at draft 8 but the buffer-stock repository's main, at draft 3 until its pull request
+  merges. At 16:19:38 he took this session's recommendation on how the three keep in step. Both sessions were told
+  at 16:20.
+- **16:21:15, his question here: whether the three could be merged together then.** Answered at 16:22:26: not yet.
+  The fork's test of Bellman's spellings would fail the day its pin moved; Bellman's table lacked the stationary
+  distribution its own stage files write, a name for either multivariate distribution and the jumpless truncated
+  lognormal; its proposal on names waited on its maintainer.
+- **16:25:07, his word here: three instructions,** sent to Bellman's session at 16:26:57. Its answer at 16:27:36
+  corrected two errors in this session's table of names ([defects](../defects.md)).
+
+**Names, and operations.**
+- **16:29:08 and 16:37:29, his words here:** a name follows the toolkits, and a new thing is named the way naming
+  works elsewhere, so operations on a base distribution.
+- **16:42:44, his word here: yes to operations, on condition that both sessions were asked first.** Asked at 16:43.
+  The buffer-stock repository's session answered at 16:45:42 with two conditions; Bellman's at 16:47:28 with three
+  earlier rulings that Bellman's reading the operations would reverse. At 16:48:47 he took the recommendation.
+- **16:49:33 to 17:00:03, draft 9 built on the shared branch,** after a merge of main into it (3ad8e36). Not pushed.
+  - aab8977: version `0.1.0-draft.9`, 85 rows. A format `ontology` for the ontology's own spellings; `Normal(μ, σ)`,
+    `LogNormal(μ, σ)` and `Uniform(a, b)`; `Truncated`, `Jumpless` and `Mixture` as spellings of three operators; a
+    new operator, scaling to mean one (PD_0000085), `MeanOne(D)`; each family built from these stating its
+    composition; four tests. No existing measure, parameterization, written form or identifier changed.
+  - **It is to be revised:** its named bounds and its default were withdrawn at 18:13:07.
+- **17:11:48, from the buffer-stock repository's session:** his word there of 17:11:21, checked by the relay check,
+  that an option of that session's on how a parameter file states a distribution be put here. Put to him.
+- **17:16:19 and 17:18:27, his words here: one grammar for the parameter files and the stage files, and the form he
+  wanted,** a call naming the result's numbers. Both sessions were asked at 17:20. Bellman's session's answer of
+  17:22:18 caught an error of this session's on a lognormal's location under scaling to mean one
+  ([defects](../defects.md)).
+- **17:24:20, his word here: a default for a lower bound left out.** Built into draft 9 with a test (1bace97,
+  17:25:15), 29 tests passing. This session took the default's value from his ruling of October; his words had named
+  none ([defects](../defects.md)).
+- **17:31:15, his word here: yes to five questions, and a deeper analysis before anything is built.** Both sessions
+  were asked between 17:43:53 and 17:49:12. Delivered at 17:50:39:
+  - the five choices hold, and nothing breaks in the buffer-stock repository, at the cost of every hash changing
+    once more and about an hour of runs;
+  - seven problems in Bellman, all arising only if Bellman itself reads the form: its rule for a call must change;
+    defaults would be new to it; the lowest value the paper's stage files use is never written; fourteen modules
+    read its table of distributions, several by the outermost name; it integrates nothing numerically; it warns of
+    nothing; and bounds in two units under one name;
+  - four alternatives set beside the form.
+- **17:56:04, his word here: the default's value, and a question on the grammar's change.** An experiment on a copy
+  of Bellman's public grammar, parse only, ran at 18:00: named arguments and a call with no argument enter the rule
+  for a call with no conflict, and all 229 public `.bl` files keep their tree. Bellman's session repeated it on its
+  development grammar at 18:01:40 ([the finding](../findings/2026-12-03_distributions-as-operations/README.md)).
+- **18:13:07, his word here: six decisions.** No defaults; the parameter files first; a result's number an
+  operation; the hash over the ontology's identifier and numbers; the request files with the tree; the grammar's
+  change a pull request of its own, later, and everything designed in the existing grammar.
+- **18:19 to 18:23:53, spellings in the existing grammar.** Both sessions were asked at 18:19:46 and 18:19:56. This
+  session had recommended a lognormal with a third argument before they answered; Bellman's session's objection,
+  that a scalar family takes real numbers alone, changed the recommendation to operations only, written as calls
+  ([defects](../defects.md)). At 18:27:35 he took it, and asked how the exponential's name is reconciled with
+  Bellman's function `exp`. Bellman's session was asked at 18:31:19 and answered at 18:33:03: `exp(D)` is workable
+  and is the right target on his principle, and its real cost is the maintainer's appendix on types. Proposed to him:
+  `exp(D)`. **Not yet answered.**
+
+**What Bellman states.**
+- **18:38:20, his word here: this session did not have the boundary clear.** This session conferred with Bellman's
+  session from 18:40:52 to 19:19:56, and with him at 18:52:11, 18:57:08 and 19:10:02.
+  - The rule was found in Bellman's public page on parameters and settings. Three pages, all inside the calculus,
+    link to that page; the overview does not.
+  - Bellman's session sent a common statement at 19:01:03, and at 19:18:14 and 19:19:56 its draft of a change to
+    Bellman's pages: six files, 34 lines added and 6 removed. It is uncommitted there, and waits on his word in that
+    session and on the maintainer's agreement.
+  - What was agreed is in [the memory](../memory/project_what-bellman-states.md).
+- **19:28:01 and 19:28:56, his words here: no statement of it in the instructions common to every project.** Nothing
+  had been written there.
+- **19:29:47, his word here: a better plan for getting the definitions to the sessions.** At 19:31:51 he asked
+  whether a method and its settings come strictly after the parameter values. Both were answered at 19:33:07: the
+  plan ([here](../plans/2026-12-03_bellmans-definitions-to-the-sessions.md)), and that the three are independent, by
+  Bellman's pages and by Bellman's session's run of all six orders.
+
+**The memorial, the roll-call and the assessment.**
+- **19:45:33, his word here: memorialize and push.**
+- **19:46:11, his word here: the paper's session can be reached.** Found at 19:47 on another machine, where it is
+  reached by mail and not directly.
+- **19:49:26, the four checks rerun** from the records' folder, against the shared branch at 1bace97 and Bellman's
+  public package at d0aef6b ([the finding](../findings/2026-12-03_distributions-as-operations/README.md)).
+- **19:49:48, his word here: run the roll-call.** Sent at 19:52 and 19:53 to the sessions of six repositories on
+  this machine: the buffer-stock repository's, the perfect-foresight repository's, the chain's, HARK's, HAFiscal's
+  and the Aiyagari replication's. Each was sent the two addresses, what he settled that day, four cases to place on
+  one side of the line or the other, and a request for the lines it would add to its repository's standing rules.
+  - **The mail to the paper's session failed at 19:53:40:** the disk of that session's machine was full, so the
+    message was created empty there and not written. Nothing was deleted there. The owner was told.
+  - **All six had answered by 20:00:53.** All six placed the four cases the same way: a bound a stage file states
+    and a finite horizon's terminal values are the problem's; gridpoints, nodes and a toolkit's own truncation are a
+    method's. Five of them pointed out that Bellman's pages say terminal values are supplied when the model is
+    realized, against his word of 19:10:02. Each named things in its own repository that sit on the wrong side, and
+    proposed its lines, for his word in that session
+    ([the plan](../plans/2026-12-03_bellmans-definitions-to-the-sessions.md)).
+  - The fork's own are in [the plan](../plans/2026-12-03_distributions-as-operations.md).
+- **19:51:11, his word here: assess what remains before the three repositories can merge together.** The
+  buffer-stock repository's session was asked at 19:52:49 and Bellman's at 19:55:34, and their accounts came at
+  19:59 and 20:01. The three branches were read here. The assessment is in
+  [the plan](../plans/2026-12-03_distributions-as-operations.md): nothing of Bellman's part is built, its maintainer
+  has not seen the design, and the pins force an order on the merges.
+
+**State at the sixth memorial, 20:07.**
+- **Mains:** the fork's at 82aae8b, unchanged since 12:24. The working group's unchanged at ef69b77.
+- **The shared branch here:** on the fork at 7d8466b. Six commits ahead of that in this session's worktree, not
+  pushed, ending at 1bace97: draft 9 as first built, to be revised.
+- **The other two shared branches:** the buffer-stock repository's at b7ba9d0, with its draft pull request; Bellman's
+  holds documents only, its proposal on names, and no change to its package.
+- **Open here:** no pull request. Nothing uncommitted in any worktree.
+- **With the owner here:** `exp(D)` or `Exp(D)`; what the joint merge is to contain, and the detailed plan for it;
+  the rest of the plan for getting Bellman's definitions to the sessions; the comparator plan's decisions.
+- **With the owner in the other sessions:** each repository's lines for its standing rules; Bellman's pages; the
+  buffer-stock repository's draft pull request; HARK's #1913 [changelog-heading], its fixes and its release.
+- **A machine's disk is full:** the paper's session's. Mail to it waits on that.

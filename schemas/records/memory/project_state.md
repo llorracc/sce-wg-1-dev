@@ -5,6 +5,27 @@ metadata:
   type: project
 ---
 
+**As of the sixth memorial of 2026-12-03, 20:07**, what has changed since the blocks below:
+- **Bellman is kept in step with the ontology,** by the owner's word of 16:17:50, and the three branches named
+  `cdc/harmonize-probability-distributions` merge together when the ontology is ready
+  ([the rule](feedback_bellman-kept-in-step.md)). It revises the block of 16:03 below.
+- **A distribution is to be written as operations in calls,** in the parameter files and the stage files alike, in
+  Bellman's existing grammar; no defaults; the hash over the ontology's identifier and numbers. The design, what is
+  built and what remains are in [the plan](../plans/2026-12-03_distributions-as-operations.md). **Nothing of it is on
+  the fork's main or pushed:** draft 9 as first built is six commits ahead of the fork's shared branch in this
+  session's worktree, ending at 1bace97, and is to be revised.
+- **What Bellman states,** and how a parameter file relates to it, is in
+  [its own memory](project_what-bellman-states.md). Read it before placing anything on one side of the line.
+- **A name follows the toolkits** ([the rule](feedback_names-follow-the-toolkits.md)).
+- **The assessment the owner asked for at 19:51:11:** nothing of Bellman's part is built and its maintainer has not
+  seen the design; the buffer-stock repository's part waits on the fork's core; the pins force an order on the
+  merges. This session recommends two merges, the parameter files first. Not yet answered.
+- **The roll-call on what Bellman states was run at 19:52,** and six sessions answered alike
+  ([the plan](../plans/2026-12-03_bellmans-definitions-to-the-sessions.md)). The paper's session was not reached.
+- **With the owner:** `exp(D)` or `Exp(D)`; what the joint merge contains; the detailed plan for the three
+  branches, which he has not asked for; the rest of the plan for the sessions.
+- **Mains:** the fork's at 82aae8b and the working group's at ef69b77, both unchanged.
+
 **As of 16:14 on 2026-12-03**, what has changed since the blocks below:
 - **Nothing on the fork's main or the shared branch** since 12:24. The shared branch is behind main only by #46's
   paragraph in the core's README.
@@ -27,7 +48,7 @@ metadata:
 - **Nothing on the fork's main,** at 82aae8b, its checks passed, no pull request open.
 - **`pin-sync-note` deleted** at 15:52:54, on the owner's word, on the fork and here with its worktree. The fork's
   branches are `main`, `records`, the shared branch and ten older branches, whose deletion has not been looked at.
-- **Bellman** ([the rule](feedback_bellman-conflicts-wait.md)):
+- **Bellman** ([the rule](feedback_bellman-kept-in-step.md)):
   - conflicts between the ontology and the way Bellman reads laws now are left until the ontology's design is
     settled, by the owner's word of 15:56:50; the proposal on a chain's kernel written with two arguments is dropped;
   - nothing in the fork waits on Bellman's names, and the test of Bellman's spellings stays at d0aef6b;

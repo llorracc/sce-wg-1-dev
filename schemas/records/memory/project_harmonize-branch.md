@@ -14,10 +14,16 @@ HARK's part.
 In this fork the branch is the former `pd-draft-4`, in `.worktrees/harmonize-probability-distributions`. It merges
 into `main` step by step, each step as its own pull request: draft 4 as #40 [pd-draft-4], draft 5 as #41 [pd-draft-5],
 draft 6 with the rename and the core at 0.3.0 as #43 [law-names-0.3.0] (2026-12-02), draft 7 as #44 [pd-draft-7] and
-draft 8 as #45 [pd-multivariate] (2026-12-03). It is at 7d8466b, all of it in `main`. The branch is kept open after each merge. A step merges early when nothing elsewhere breaks, since the
+draft 8 as #45 [pd-multivariate] (2026-12-03). It is at 7d8466b on the fork, all of it in `main`. The branch is kept open after each merge. A step merges early when nothing elsewhere breaks, since the
 buffer-stock repository reads its own pinned copy of the ontology, not the fork's `main`. A step the owner wants shown
 before it is pushed, as the multivariate families were, is built on a branch of its own and merged into this one
 when he takes it.
+
+**Since the owner's word of 2026-12-03 at 16:17:50, the three branches merge together.** Bellman is updated as the
+ontology is, and a new draft is built on this branch and not merged into `main` step by step: the next merge is the
+joint one, each repository's pull request proven against the other two beforehand
+([the plan](../plans/2026-12-03_distributions-as-operations.md)). Draft 9 as first built is in this session's
+worktree, six commits ahead of the fork's branch, not pushed, and to be revised.
 
 The buffer-stock repository's branch has been pushed since 2026-12-03, with a draft pull request there that holds its
 rename at the core's 0.3.0 and a run of record. The order of

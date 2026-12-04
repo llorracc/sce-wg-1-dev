@@ -243,16 +243,27 @@ metadata:
   until the working group's repository has the tag `v0.3.0`. Checked by installing it.
 - Bellman's public repository, econ-ark/bellman, at d0aef6bb2abd8c2b049a55926fbf2b2b1e25d3cb (2026-11-18), still its
   main at 11:03 and 15:45 on 2026-12-03: the pin of the fork's test of Bellman's spellings, kept there until the
-  ontology's design is settled ([the rule](feedback_bellman-conflicts-wait.md)),
+  ontology's design is settled ([the rule](feedback_bellman-kept-in-step.md)),
   `ontologies/probability-distributions/test_bellman_reads.py`, and of its CI job. The package installs alone, from
   the repository's `packages/bellman`, under Python 3.12 or later.
 - HARK's main at 900744d3 on 2026-12-03, taking its version from git since #1890 [version-from-git]* (7ea1f2e7),
   which the tag `0.18.0.dev0` names since 11:12:29 that day (the time as reported; the tag read on GitHub at 12:29
   and 15:45). econ-ark/HARK#1913 [changelog-heading], open since 11:13:34 that day, names the changelog's
   development section for 0.18.0. The latest release is 0.17.2. Nothing in the fork pins HARK.
-- The buffer-stock repository (private) on 2026-12-03: its shared branch at 750c86b, with its draft #5
+- The buffer-stock repository (private) on 2026-12-03: its shared branch at b7ba9d0 since 16:13, its run of record at 750c86b, with its draft #5
   [harmonize-laws]; its main at c2ecd80, with its #2 [comparator-on-cases]. Its finding on its rename at the core's
   0.3.0 is `schemas/records/findings/2026-12-03_the-laws-renamed-with-the-core-s-0.3.0/README.md` there.
 - Sessions, as of 2026-12-03: Bellman's session, a HARK session and the buffer-stock repository's session run on the
   machine of the fork's session and are reached directly. The order of work among them is in
   [the joint plan](../plans/2026-12-02_harmonize-probability-distributions.md).
+- Bellman's statement of what it is, in its public repository econ-ark/bellman, read on 2026-12-03 at d0aef6b: its
+  layers, [Core concepts](https://bellman.io/overview/01-concepts/) (`docs/overview/01-concepts.md`), and its rule
+  for telling a parameter from a setting,
+  [Parameters and settings](https://bellman.io/bellman-calculus/catalogues/parameters-settings/)
+  (`docs/bellman-calculus/catalogues/parameters-settings.md`). The fork's account is in
+  [the memory](project_what-bellman-states.md).
+- The three shared branches on the evening of 2026-12-03: the fork's at 7d8466b; the buffer-stock repository's at
+  b7ba9d0, its copies of the ontology at the fork's 82aae8b, its pins the core at the fork's 4cb7345, Bellman's
+  public package at ac24380 and HARK at c9f3988, the paper's stage files a submodule from
+  llorracc/BufferStockTheory; Bellman's holding notes only. Bellman's public repository at d0aef6b, its export of
+  2026-11-18.

@@ -1,0 +1,8 @@
+bounds in the draw's units under the orbit reading: written [0.5, 2], result's support [0.8326, 1.1892] (nodes' extremes)
+    3 points agree: mean-one-lognormal/sd-log
+   15 points agree: mean-one-truncated-lognormal/sd-log-standardized-bounds
+    9 points agree: mean-one-jumpless-truncated-lognormal/sd-log-standardized-bound
+    3 points agree: mean-one-uniform/half-width
+    5 points agree: mean-one-truncated-lognormal-mixture/relative-means-standardized-bounds
+    5 points agree: mean-one-lognormal-mixture/relative-means
+    1 points agree: a component given its mean is the mean-one member scaled

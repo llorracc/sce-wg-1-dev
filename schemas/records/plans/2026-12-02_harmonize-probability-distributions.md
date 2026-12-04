@@ -6,8 +6,12 @@ HARK's tag had been pushed at 11:12:29, so the stage Safekeeping is complete in 
 current at the fourth, 16:03: by the owner's word of 15:56:50, conflicts between the ontology and the way Bellman
 reads laws now are left until the ontology's design is settled, so the stage Bellman's names holds up nothing here;
 by his word of 16:00:48, a change that would remove something Bellman needs is checked with Bellman's session first
-([the memory](../memory/feedback_bellman-conflicts-wait.md)). Brought current at the fifth, 16:14: Bellman's session's account
-of what Bellman needs from the ontology, checked against Bellman's public package.
+([the memory](../memory/feedback_bellman-kept-in-step.md)). Brought current at the fifth, 16:14: Bellman's session's account
+of what Bellman needs from the ontology, checked against Bellman's public package. Brought current at the sixth,
+20:07: by his word of 16:17:50 Bellman is updated as the ontology is and the three branches merge together, which
+revises the fourth memorial's entry above; the next stage is
+[distributions written as operations](2026-12-03_distributions-as-operations.md), with the assessment of what remains
+that he asked for at 19:51:11.
 - **The owner's decisions:**
   - on 2026-12-02, four of the first plan's recommendations at 15:43:15 and all the rest at 15:51:37
     ([the rulings](../rulings/2026-12-02_the-probability-ontology-harmonized.md));
@@ -42,10 +46,11 @@ of what Bellman needs from the ontology, checked against Bellman's public packag
 - **Done in HARK,** on the owner's word there on 2026-12-03, as Bellman's session reports, read on GitHub at 12:29
   and 15:45: the tag `0.18.0.dev0` on 7ea1f2e7, pushed at 11:12:29. Its #1913 [changelog-heading] is open and waits
   on his word there.
-- **Next in the buffer-stock repository,** on the owner's word there: its copy retaken at draft 8; its pin on HARK.
-- **Next here:** nothing that waits on another repository. Bellman's names, and the conflicts between the ontology
-  and the way Bellman reads laws now, are left until the ontology's design is settled. A change that would remove
-  from the ontology a law or an operation Bellman needs is checked with Bellman's session first.
+- **Done in the buffer-stock repository,** as its session reports and as read in its branch at 16:13: its copies
+  retaken at draft 8, the fork's 82aae8b (78d9d2a there). Its pin on HARK is kept at c9f3988.
+- **Next here:** the owner's decision on what the joint merge contains, and then the detailed plan he said he
+  would likely ask for ([the plan](2026-12-03_distributions-as-operations.md)). A change that would remove from the
+  ontology a distribution or an operation Bellman needs is checked with Bellman's session first.
 
 Compiled by the fork's session. The first plan, of 2026-12-02, came from its own side and the sides sent by the
 buffer-stock repository's session, Bellman's session and HARK's session. The order of work of 2026-12-03 was compiled
@@ -128,16 +133,18 @@ Nothing here is decided by being listed: each step needs the owner's word in the
 - **Its report to the fork's session** on whether the core 0.3.0 reads as described. A fix in the fork comes before
   the working group's repository receives 0.3.0. **Received at 12:00: no fault, so no fix.**
 
-**Draft 7,** in the fork, at the same time as The rename. **Done in the fork on 2026-12-03;** the retake remains.
+**Draft 7,** in the fork, at the same time as The rename. **Done on 2026-12-03,** the buffer-stock repository's
+retake included, at draft 8.
 - Draft 7 and the test of Bellman's spellings, as built below.
 - The multivariate normal and lognormal, in a draft of their own, draft 8
   ([the plan](2026-12-03_multivariate-families.md)).
 - The buffer-stock repository then retakes its copy, at the fork's 8048ab0 or later, on the owner's word there. No run of record is needed: the copy enters no parameter file's
   hash and no solve, and its quick tests and its test of HARK's classes cover a retake.
 
-**Bellman's names.** **Left until the ontology's design is settled,** by the owner's word of 2026-12-03 at
-15:56:50: conflicts between the ontology and the way Bellman reads laws now are not fixed before then. The steps
-below are kept as they were planned. This stage runs by Bellman's own process, in Bellman's session, and holds up none of the stages
+**Bellman's names.** **Kept in step with the ontology,** by the owner's word of 2026-12-03 at 16:17:50, which
+revised his word of 15:56:50. By his word of 16:25:07 Bellman's spellings for every distribution are drawn from the
+ontology. The stage is now part of [distributions written as operations](2026-12-03_distributions-as-operations.md).
+The steps below are kept as they were planned on 2026-12-02. This stage runs by Bellman's own process, in Bellman's session, and holds up none of the stages
 above, since drafts 4 to 6 change no stage-file spelling.
 - Bellman decides its families' names and exports them to its public repository.
 - Bellman's session sends the fork's session the exact spellings and the public commit, and tells the buffer-stock

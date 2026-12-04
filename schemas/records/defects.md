@@ -340,3 +340,45 @@ Faults found in this project's own work, with their status.
   affected. Found on 2026-12-03 at 12:29:17, by a correction from Bellman's session, and read on GitHub at 12:29:26.
   **Status:** corrected at the third memorial of 2026-12-03 in those five records. At that memorial the state of
   each of the four repositories was read on GitHub in the commands that wrote it.
+- **A count claimed as "every".** On 2026-12-03 at 16:29 this session told the owner that every package writes
+  `MultivariateNormal`. Of the 13 surveyed in `practice.md`, 6 do. He questioned it at 16:29:08 and gave the rule
+  that a name follows the consensus or the majority. **Status:** corrected to him; the rule is
+  [a memory](memory/feedback_names-follow-the-toolkits.md): give the count, and never write "every" without it.
+- **Two errors in a table of Bellman's names,** sent to the owner on 2026-12-03 at 16:26. It left out his decisions
+  of 2026-12-02 on those names, and it said Bellman reads no joint lognormal, while four of Bellman's public stage
+  files write one. Found at 16:27:36 by Bellman's session. **Status:** a corrected table given to him.
+- **"Under scaling to mean one a lognormal's location makes no difference."** Said on 2026-12-03 in the proposal of
+  17:19. It is wrong where the bounds are in the draw's units: the bounds then fix the location's effect. Found at
+  17:22:18 by Bellman's session. **Status:** the owner told; the compositions give bounds in standard deviations,
+  and draft 9 has a test that the scale cancels only so.
+- **A number put into the owner's word.** At 17:24:20 on 2026-12-03 he said a bound left out should default below
+  only. This session took the default's value, three standard deviations, from his ruling of 2026-10-19, relayed it
+  to two sessions as his, and built it into draft 9 (1bace97). His words had named no number. Found by Bellman's
+  session; he was told at 17:50:39, gave the value at 17:56:04, and withdrew defaults altogether at 18:13:07.
+  **Status:** the default is in an unpushed commit and goes with the draft's revision. A relayed word of his is
+  quoted, with nothing added.
+- **A claim about Bellman's grammar sent before it was checked.** On 2026-12-03 at 18:00 this session told
+  Bellman's session that a change to the rule for a call would be the first to alter a construct of Bellman's
+  baseline grammar. One of its earlier amendments had. **Status:** corrected by a message before the owner was
+  answered.
+- **A recommendation made before the sessions asked had answered.** On 2026-12-03, between 18:13 and 18:20, this
+  session recommended writing a truncated lognormal as a lognormal with a third argument. Bellman's session's
+  answer was that a scalar family takes real numbers alone, and that such a call is no lognormal. **Status:** the
+  recommendation revised at 18:23:53 to operations written as calls, which the owner took at 18:27:35.
+- **The line between Bellman and a comparison misread.** On 2026-12-03, in the design of that afternoon, this
+  session read "nothing numerical built in" as "no numbers", said an example's numbers appear only in parameter
+  files, ranked designs by their cost to Bellman's package, and asked whether a closed formula counts as numerical.
+  It had not read Bellman's overview, and the rule was in Bellman's public pages. The owner said so at 18:38:20.
+  While conferring it also said that settings are a method's resources, which is too strong, and that Bellman holds
+  no solution, which is wrong: a supplied solution attaches to the stage's names, and Bellman holds and checks it.
+  **Status:** conferred with Bellman's session and the owner until 19:19; the statement is
+  [a memory](memory/project_what-bellman-states.md), and [a plan](plans/2026-12-03_bellmans-definitions-to-the-sessions.md)
+  proposes how sessions get it.
+- **A decision put to the owner under a made-up label.** On 2026-12-03 a list of decisions named one proposal by a
+  term this session had coined. He answered yes at 19:10:02, asked at 19:28:01 what the term meant, and reversed the
+  yes at 19:28:56. The proposal was itself misplaced: one project's facts in the instructions every project reads.
+  **Status:** nothing had been written; the rule is [a memory](memory/feedback_decisions-in-plain-words.md).
+- **A session said to be out of reach that was not.** The plan of 19:33 on 2026-12-03 listed the paper's repository
+  as having no session on the fork's session's machine, and stopped there. Its session runs on another machine and
+  takes mail. The owner pointed it out at 19:46:11. **Status:** found at 19:47; the mail of 19:53:40 failed for a
+  full disk there, which the owner was told.

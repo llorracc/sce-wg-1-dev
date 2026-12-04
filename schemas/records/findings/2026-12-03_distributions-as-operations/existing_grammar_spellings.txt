@@ -1,0 +1,50 @@
+named arguments and an empty call (needs the grammar to change):
+    MeanOne(Truncated(LogNormal(), bot=-3, top=3), sd_log=0.1)
+    -> REFUSED by the parser (UnexpectedToken)
+operations as calls, the exponential written exp (the spelling taken):
+    MeanOne(exp(Standardized(Truncated(Normal(0, 1), -3, 3), 0, 0.1)))
+    -> parses
+       elaboration and calibration in the package's example stage: elaborates and calibrates
+operations as calls, the exponential written Exp:
+    MeanOne(Exp(Standardized(Truncated(Normal(0, 1), -3, 3), 0, 0.1)))
+    -> parses
+       elaboration and calibration in the package's example stage: elaborates and calibrates
+the same, jumpless:
+    MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -3, inf)), 0, 0.1)))
+    -> parses
+       elaboration and calibration in the package's example stage: elaborates and calibrates
+the same, a mixture with a truncated component:
+    MeanOne(Mixture((0.25, exp(Standardized(Truncated(Normal(0, 1), -3, 3), -0.3, 0.1))), (0.75, LogNormal(0.1, 0.2))))
+    -> parses
+       elaboration and calibration in the package's example stage: elaborates and calibrates
+operations with arithmetic on a distribution:
+    MeanOne(Exp(0.1 * Standardized(Truncated(Normal(0, 1), -3, 3))))
+    -> parses
+       elaboration and calibration in the package's example stage: elaborates and calibrates
+operations as calls, scaling apart from standardizing:
+    MeanOne(Exp(Scaled(Standardized(Truncated(Normal(0, 1), -3, 3)), 0.1)))
+    -> parses
+       elaboration and calibration in the package's example stage: elaborates and calibrates
+a lognormal with a third argument, its standardized shape:
+    MeanOne(LogNormal(0, 0.1, Truncated(Normal(0, 1), -3, 3)))
+    -> parses
+       elaboration and calibration in the package's example stage: refused at elaboration (readable-form): ontology:5:1-5:63: the MeanOne declaration `y ~ MeanOne(LogNormal(0, 0.1, Truncated(Normal(0, 1), -3, 3)))` wr
+a wrapper named for what it sets:
+    MeanOne(SDLog(Exp(Truncated(Normal(0, 1), -3, 3)), 0.1))
+    -> parses
+       elaboration and calibration in the package's example stage: elaborates and calibrates
+pairs standing in for names:
+    MeanOne(Truncated(LogNormal(0, 1), (bot, -3), (top, 3)), (sd_log, 0.1))
+    -> parses
+       elaboration and calibration in the package's example stage: refused at elaboration (name-in-scope): ontology:5:1-5:76: the definition of 'law' mentions 'bot', which the stage does not declare and which is not a
+the inputs written out, with stage parameters:
+    Truncated(LogNormal(μ_ψ, s_ψ), ψ_min, ψ_max)
+    -> parses
+a mean-one lognormal:
+    MeanOne(LogNormal(0, 0.1))
+    -> parses
+       elaboration and calibration in the package's example stage: elaborates and calibrates
+the exponential of a normal, with no operation around it:
+    exp(N(0, 1))
+    -> parses
+       elaboration and calibration in the package's example stage: elaborates and calibrates

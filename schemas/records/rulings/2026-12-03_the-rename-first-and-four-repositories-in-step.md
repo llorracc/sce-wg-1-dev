@@ -65,7 +65,7 @@ checked here, and none approved a step in this repository.
 - **15:56:50, here: conflicts between the ontology and the way Bellman reads laws now are not fixed until the
   ontology's design is settled.** Said in answer to the explanation of a chain's kernel written with two arguments,
   its first the one row the previous state selects; that proposal is dropped
-  ([the memory](../memory/feedback_bellman-conflicts-wait.md)).
+  ([the memory](../memory/feedback_bellman-kept-in-step.md)).
 - **15:58:25, here: two recommendations taken, on how these records state the decision above and on word of it to
   Bellman's session; then memorialize and push.** Bellman's session was sent his words at 15:58:55, as information.
 - **16:00:48, here, while this memorial was written: Bellman's session is still checked with, so that no change
@@ -87,6 +87,9 @@ checked here, and none approved a step in this repository.
 - **The stage Bellman's names as one the fork waits on,** in the joint plan, and the deferred items that waited on
   Bellman publishing its names, by the word of 15:56:50. They wait instead on the ontology's design being settled.
 - **A move of the test's pin at each export of Bellman,** in the design of draft 7. The test stays at d0aef6b.
+
+**Continued in** [the rulings of the afternoon and evening](2026-12-03_distributions-as-operations-and-what-bellman-states.md),
+which revise the entry of 15:56:50: since 16:17:50 Bellman is kept in step with the ontology.
 
 **What stays open,** as of the fifth memorial of 2026-12-03:
 - **With the owner here:**
