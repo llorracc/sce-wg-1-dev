@@ -932,8 +932,8 @@ families:
     stated_set: ℝ
     definition: >-
       The law of μ + sG, G standard Gumbel, with distribution function exp(−exp(−(x − μ)/s)): the taste shock of logit
-      choice. The law of a maximum. The ontology's own format writes it Gumbel(μ, s), the name 9 of the 12 packages that
-      state it as the law of a maximum give it (practice.md, the Gumbel).
+      choice. The distribution of a maximum. The ontology's own format writes it Gumbel(μ, s), the name 9 of the 12
+      packages that state it as the distribution of a maximum give it (practice.md, the Gumbel).
     measure: TypeIExtremeValue(μ, s) = aff(μ, s)∗ Gumbel(0, 1)
     built_from:
       base: standard-gumbel

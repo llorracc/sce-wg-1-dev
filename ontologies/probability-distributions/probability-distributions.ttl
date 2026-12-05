@@ -19,7 +19,7 @@
     dcterms:bibliographicCitation "Swat MJ, Grenon P, Wimalaratne S (2016). ProbOnto: ontology and knowledge base of probability distributions. Bioinformatics 32(17):2719-2721. doi:10.1093/bioinformatics/btw170"@en ;
     dcterms:source <https://bellman.io/Bellman-Sym/reference/laws/> ;
     dcterms:bibliographicCitation "Project Bellman. Shock distributions, a reference page of Bellman-SYM's documentation: the families a stage file declares a shock's law by, and their arguments. The source of the bellman-sym written forms."@en ;
-    pd:sourceDigest "sha256:735115fc28ac7d20be91d9489dbbf3b2ffbf673b8b147f97c7a2c087606269cc" .
+    pd:sourceDigest "sha256:55fc0c9f55309e1acfc66968803a23b33751e2a01c96be1bef70624e55b4828e" .
 
 skos:definition a owl:AnnotationProperty .
 skos:notation a owl:AnnotationProperty .
@@ -731,7 +731,7 @@ pd:PD_0000039
     a owl:NamedIndividual, pd:Family ;
     rdfs:label "type I extreme value (Gumbel)"@en ;
     skos:notation "type-1-extreme-value" ;
-    skos:definition "The law of μ + sG, G standard Gumbel, with distribution function exp(−exp(−(x − μ)/s)): the taste shock of logit choice. The law of a maximum. The ontology's own format writes it Gumbel(μ, s), the name 9 of the 12 packages that state it as the law of a maximum give it (practice.md, the Gumbel)."@en ;
+    skos:definition "The law of μ + sG, G standard Gumbel, with distribution function exp(−exp(−(x − μ)/s)): the taste shock of logit choice. The distribution of a maximum. The ontology's own format writes it Gumbel(μ, s), the name 9 of the 12 packages that state it as the distribution of a maximum give it (practice.md, the Gumbel)."@en ;
     pd:statedSet "ℝ" ;
     pd:measureExpression "TypeIExtremeValue(μ, s) = aff(μ, s)∗ Gumbel(0, 1)" ;
     pd:builtFrom [ pd:base pd:PD_0000038 ; pd:step [ pd:position 1 ; pd:operator pd:PD_0000005 ; pd:argument [ pd:position 1 ; pd:name "location" ; pd:formula "mu" ] ; pd:argument [ pd:position 2 ; pd:name "scale" ; pd:formula "s" ] ] ] ;

@@ -854,7 +854,7 @@ def test_a_form_is_its_chart_s_own_measure(rows):
     for chart, composition in forms(rows):
         state = state_of(rows, chart)
         if not on_the_line(rows, chart) or (state and not names_state(composition, state)):
-            continue  # a law on ℝⁿ is checked elsewhere; a kernel is a distribution only at a state
+            continue  # a distribution on ℝⁿ is checked elsewhere; a kernel is one only at a state
         wanted.add(chart["qualified_name"])
         top = root(rows, rows[chart["family"]])
         for p in written_points(rows, chart, composition):

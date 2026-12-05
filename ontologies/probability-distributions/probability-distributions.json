@@ -31,7 +31,7 @@
         "citation": "Project Bellman. Shock distributions, a reference page of Bellman-SYM's documentation: the families a stage file declares a shock's law by, and their arguments. The source of the bellman-sym written forms."
       }
     ],
-    "source_sha256": "735115fc28ac7d20be91d9489dbbf3b2ffbf673b8b147f97c7a2c087606269cc"
+    "source_sha256": "55fc0c9f55309e1acfc66968803a23b33751e2a01c96be1bef70624e55b4828e"
   },
   "retired": [],
   "rows": [
@@ -1384,7 +1384,7 @@
       "name": "type-1-extreme-value",
       "label": "type I extreme value (Gumbel)",
       "stated_set": "ℝ",
-      "definition": "The law of μ + sG, G standard Gumbel, with distribution function exp(−exp(−(x − μ)/s)): the taste shock of logit choice. The law of a maximum. The ontology's own format writes it Gumbel(μ, s), the name 9 of the 12 packages that state it as the law of a maximum give it (practice.md, the Gumbel).",
+      "definition": "The law of μ + sG, G standard Gumbel, with distribution function exp(−exp(−(x − μ)/s)): the taste shock of logit choice. The distribution of a maximum. The ontology's own format writes it Gumbel(μ, s), the name 9 of the 12 packages that state it as the distribution of a maximum give it (practice.md, the Gumbel).",
       "measure": "TypeIExtremeValue(μ, s) = aff(μ, s)∗ Gumbel(0, 1)",
       "built_from": {
         "base": "PD_0000038",

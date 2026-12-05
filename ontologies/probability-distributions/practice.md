@@ -126,7 +126,7 @@ scale first. R's stats and HARK have none
 [Wolfram](https://reference.wolfram.com/language/ref/GumbelDistribution.html),
 [MATLAB](https://www.mathworks.com/help/stats/extreme-value-distribution.html)).
 
-**Names.** Of the 12 constructors that state it as the law of a maximum, 9 call it Gumbel: NumPy, PyTorch, TFP,
+**Names.** Of the 12 constructors that state it as the distribution of a maximum, 9 call it Gumbel: NumPy, PyTorch, TFP,
 NumPyro, PyMC, Distributions.jl, extraDistr, Stan and SciPy (`gumbel_r`). The other 3 call it an extreme value:
 Wolfram's `ExtremeValueDistribution`, C++'s `extreme_value_distribution` and Boost's.
 

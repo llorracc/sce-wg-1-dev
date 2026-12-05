@@ -183,8 +183,8 @@ Bellman-SYM's grammar parses, which a test checks against Bellman's own parser.
 | categorical law on two labels | `Bernoulli(p)` | the probability of the second label |
 | multivariate normal | `MultivariateNormal(μ, Σ)` | mean vector and covariance matrix |
 | multivariate lognormal | `MultivariateLogNormal(μ, Σ)` | mean vector and covariance matrix of the logarithm |
-| type I extreme value, the law of a maximum | `Gumbel(μ, s)` | location and scale |
-| categorical law on labels | `Categorical((f₁, …, fₙ))` | the probability of each label, in the labels' order |
+| type I extreme value, the distribution of a maximum | `Gumbel(μ, s)` | location and scale |
+| categorical distribution on labels | `Categorical((f₁, …, fₙ))` | the probability of each label, in the labels' order |
 | finite Markov kernel | `MarkovChain(Π, points)` | the transition matrix and the points |
 
 | operation | spelled | what it does |
@@ -196,7 +196,7 @@ Bellman-SYM's grammar parses, which a test checks against Bellman's own parser.
 | scaling by a constant | `Scaled(D, c)` | the distribution of c times a draw of D |
 | scaling to mean one | `MeanOne(D)` | divides every draw of D, a distribution on (0, ∞), by its mean |
 | finite mixture | `Mixture((w₁, D₁), …, (wₙ, Dₙ))` | with probability wⱼ, a draw of Dⱼ: each weight beside its component |
-| stationary distribution of a kernel | `Stationary(K)` | the law a kernel K carries to itself, such as `Stationary(MarkovChain(Π, points))` |
+| stationary distribution of a kernel | `Stationary(K)` | the distribution a kernel K carries to itself, such as `Stationary(MarkovChain(Π, points))` |
 
 `Jumpless` and `MeanOne` are HARK's words, and `Standardized` the statistician's; no package has any of the three
 operations. The last three base distributions, added in draft 10, are Bellman-SYM's `TypeIExtremeValue`, `Categorical`

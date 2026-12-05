@@ -9,9 +9,9 @@ Spellings in the ontology's own format for the three distributions Bellman-SYM w
 the owner took on 2026-12-04 from the survey of practice. New written forms only: no measure, chart, conversion,
 identifier or parameter-file form changes, and no parameter file's hash moves.
 
-- **`Gumbel(μ, s)`** for the type I extreme value, the law of a maximum, which Bellman-SYM writes
-  `TypeIExtremeValue(μ, s)`. 9 of the 12 packages that state it as the law of a maximum call it Gumbel.
-- **`Categorical((f₁, …, fₙ))`** for the categorical law on labels, Bellman-SYM's name too. It is the name of 4 of the
+- **`Gumbel(μ, s)`** for the type I extreme value, the distribution of a maximum, which Bellman-SYM writes
+  `TypeIExtremeValue(μ, s)`. 9 of the 12 packages that state it as the distribution of a maximum call it Gumbel.
+- **`Categorical((f₁, …, fₙ))`** for the categorical distribution on labels, Bellman-SYM's name too. It is the name of 4 of the
   6 packages read. The format spells neither of Bellman-SYM's other forms of it, by the rows of a matrix or by the row a
   previous state selects.
 - **`MarkovChain(Π, points)`** for the finite Markov kernel, which Bellman-SYM writes `DiscreteMarkov` or
