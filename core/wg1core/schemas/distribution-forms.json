@@ -1,8 +1,8 @@
 {
  "ontology": {
   "title": "Probability distributions",
-  "version": "0.1.0-draft.9",
-  "source_sha256": "d217c2ce87f8671dddd80a6dcf9473273569fb1f19206abdb18634dacdbed98f"
+  "version": "0.1.0-draft.10",
+  "source_sha256": "55fc0c9f55309e1acfc66968803a23b33751e2a01c96be1bef70624e55b4828e"
  },
  "format": "ontology",
  "forms": [

@@ -10,8 +10,9 @@ carries one between charts.
 It also writes probability-distributions.samples.json. For each chart that has a form in the format ontology, the file
 gives the form at sample points of the chart: the text a file would write, the tree that text parses to, the identity
 of what it states, and the support of the distribution. The identity is the chart's identifier followed by its
-coordinates, in the chart's order: the numbers the text writes and no others. A reader of the ontology's spellings
-can test itself against the file without running any code of the ontology.
+coordinates, in the chart's order: the numbers the text writes and no others. A kernel's form at a state is written
+at each state of each sample point, and its identity ends with the one number more that it writes, the current point.
+A reader of the ontology's spellings can test itself against the file without running any code of the ontology.
 
 In the file a tree is nested lists: a call is its head, a string, followed by its arguments; a pair or a vector is the
 list of its entries. null stands for no bound: −∞ where a lower bound or an infimum is written, ∞ where an upper bound
@@ -118,22 +119,54 @@ def family_env(family: dict, point: dict) -> dict:
 # ----------------------------------------------------------------------------------------------------------------------
 # The format ontology: its spellings, a form written at a point, and a text read back
 
+def state_of(rows: dict, chart: dict) -> str | None:
+    """The name of the state of the kernel a chart belongs to, or None for a chart of a distribution."""
+    return root(rows, rows[chart["family"]]).get("state", {}).get("name")
+
+
+def names_state(composition: str, state: str | None) -> bool:
+    """Whether a form names a kernel's state, and so writes the kernel at that state."""
+    return state is not None and any(isinstance(n, ast.Name) and n.id == state
+                                     for n in ast.walk(ast.parse(composition, mode="eval")))
+
+
 def heads(rows: dict) -> dict:
     """The ontology's spellings: each head, with the chart of the base distribution it spells or the operator, and what
-    the generator's check of a composition needs to know of it."""
+    the generator's check of a composition needs to know of it. A kernel's head also gives its form at a state."""
     out = {}
     for r in rows.values():
         for form in r.get("written_as", {}).get(FORMAT, []):
             if "composition" in form:
                 continue
-            spec = {"form": form, "positional": len(form.get("arguments", [])), "mixes": False, "function": False}
             if r["kind"] == "chart":
-                spec.update(kind="family", chart=r, family=rows[r["family"]])
+                state = state_of(rows, r)
+                if names_state(f"{form['head']}({', '.join(form['arguments'])})", state):
+                    out.setdefault(form["head"], {}).update(state_form=form, state=state)
+                    continue
+                out.setdefault(form["head"], {}).update(form=form, positional=len(form.get("arguments", [])),
+                                                        mixes=False, function=False, kind="family", chart=r,
+                                                        family=rows[r["family"]])
             else:
-                spec.update(kind="operator", operator=r, mixes=r["name"] == generate.MIXING,
-                            function=form["head"] in formulas.FUNCTIONS)
-            out[form["head"]] = spec
+                out[form["head"]] = {"form": form, "positional": len(form.get("arguments", [])), "kind": "operator",
+                                     "operator": r, "mixes": r["name"] == generate.MIXING,
+                                     "function": form["head"] in formulas.FUNCTIONS}
+    for spec in out.values():
+        spec["arities"] = {spec["positional"]} | ({spec["positional"] + 1} if "state_form" in spec else set())
     return out
+
+
+def written_points(rows: dict, chart: dict, composition: str):
+    """The points a form is written at: the chart's sample points, and, for a kernel's form at a state, each of them at
+    each state, the state's value added to the point."""
+    state = state_of(rows, chart)
+    if not names_state(composition, state):
+        yield from points(chart)
+        return
+    top = root(rows, rows[chart["family"]])
+    for p in points(chart):
+        n = int(formulas.evaluate(top["state"]["range"], family_env(top, to_canonical(chart, p))))
+        for k in range(1, n + 1):
+            yield {**p, state: k}
 
 
 def forms(rows: dict):
@@ -219,11 +252,17 @@ def tree_of(text: str):
     return walk(ast.parse(text, mode="eval").body)
 
 
-def point_of(composition: str, text: str, chart: dict, spelled: dict) -> dict:
+STATE = "@state"  # the key under which point_of gives the current point that a kernel's form at a state writes
+
+
+def point_of(composition: str, text: str, chart: dict, spelled: dict, state: str | None = None) -> dict:
     """The point of the chart that a written text states, or ValueError where the text is not the composition at any
     point: the text's calls are the composition's, a number the composition fixes is that number, and each coordinate
-    is read where the composition names it. The coordinates named in a pair that names j are read once per pair."""
+    is read where the composition names it. The coordinates named in a pair that names j are read once per pair. A
+    kernel's form at a state, `state` the state's name, writes the current point where it names the state; the point
+    must be an entry of the vector the form takes it from, and is given under STATE."""
     found: dict[str, object] = {}
+    at_state: list[tuple[str, float]] = []
 
     def read_number(node: ast.AST):
         """A written number, vector or matrix, with inf and -inf as written."""
@@ -280,6 +319,11 @@ def point_of(composition: str, text: str, chart: dict, spelled: dict) -> dict:
         elif isinstance(pattern, ast.Subscript) and isinstance(pattern.value, ast.Name) \
                 and isinstance(pattern.slice, ast.Name) and pattern.slice.id == "j":
             bind(pattern.value.id, value, j)
+        elif isinstance(pattern, ast.Subscript) and isinstance(pattern.value, ast.Name) \
+                and isinstance(pattern.slice, ast.Name) and state is not None and pattern.slice.id == state:
+            if not isinstance(value, float):
+                raise ValueError(f"{ast.unparse(node)!r} is written where one number, the current point, is expected")
+            at_state.append((pattern.value.id, value))
         else:  # a number the composition fixes
             fixed = formulas.evaluate(ast.unparse(pattern), {})
             if not (value == fixed):
@@ -289,7 +333,13 @@ def point_of(composition: str, text: str, chart: dict, spelled: dict) -> dict:
     names = [c["name"] for c in chart["coordinates"]]
     if set(found) != set(names):
         raise ValueError(f"the text gives {sorted(found)}, not the chart's {names}")
-    return {n: (np.array(found[n], dtype=float) if isinstance(found[n], list) else found[n]) for n in names}
+    point = {n: (np.array(found[n], dtype=float) if isinstance(found[n], list) else found[n]) for n in names}
+    for vector, value in at_state:
+        entries = [float(v) for v in np.atleast_1d(point[vector])]
+        if value not in entries:
+            raise ValueError(f"{number(value)} is written as the current point, which is none of {vector}")
+        point[STATE] = value
+    return point
 
 
 def plain(value):
@@ -301,8 +351,10 @@ def plain(value):
 
 
 def identity(chart: dict, point: dict) -> list:
-    """What a text states: its chart's identifier, then the chart's coordinates in the chart's order."""
-    return [chart["id"], *(plain(point[c["name"]]) for c in chart["coordinates"])]
+    """What a text states: its chart's identifier, then the chart's coordinates in the chart's order, and, for a
+    kernel's form at a state, the current point it writes."""
+    return [chart["id"], *(plain(point[c["name"]]) for c in chart["coordinates"]),
+            *([plain(point[STATE])] if STATE in point else [])]
 
 
 def support_at(rows: dict, chart: dict, point: dict) -> dict | None:
@@ -329,10 +381,11 @@ def samples(table: dict) -> dict:
     out = []
     for chart, composition in forms(rows):
         entries = []
-        for p in spread(list(points(chart)), MOST):
+        for p in spread(list(written_points(rows, chart, composition)), MOST):
             text = text_at(composition, p, spelled)
-            entry = {"text": text, "tree": tree_of(text), "identity": identity(chart, p)}
-            support = support_at(rows, chart, p)
+            read = point_of(composition, text, chart, spelled, state_of(rows, chart))
+            entry = {"text": text, "tree": tree_of(text), "identity": identity(chart, read)}
+            support = support_at(rows, chart, p) if STATE not in read else None
             if support is not None:
                 entry["support"] = support
             entries.append(entry)

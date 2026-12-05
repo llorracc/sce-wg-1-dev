@@ -126,7 +126,7 @@ def _check_composition(text: str, spellings: dict, allowed: set[str], where: str
         if any(is_distribution(a, spellings) for a in numbers):
             raise SourceError(f"{where}: {head} applies to {len(operands)} distribution(s), not "
                               f"{len(operands) + sum(is_distribution(a, spellings) for a in numbers)}")
-        if len(numbers) != spec["positional"]:
+        if len(numbers) not in spec["arities"]:
             raise SourceError(f"{where}: {head} takes {spec['positional']} argument(s) besides "
                               f"{'its distribution' if operands else 'no distribution'}, not {len(numbers)}")
         for a in numbers:
@@ -228,7 +228,8 @@ def build(source: dict, digest: str) -> dict:
             format_heads.setdefault(fmt, set()).update(f["head"] for f in forms)
 
     # The ontology's own spellings: a base distribution's, on a chart of a root family, and an operator's. A chart's
-    # form that is a composition spells nothing new: it nests these.
+    # form that is a composition spells nothing new: it nests these. A kernel's spelling may have a second form, with
+    # one more argument, the last, that names the kernel's state: the kernel at that state.
     spellings: dict[str, dict] = {}
     for fam in source["families"]:
         for chart in fam["charts"]:
@@ -241,10 +242,30 @@ def build(source: dict, digest: str) -> dict:
                 if "subfamily_of" in fam:
                     raise SourceError(f"{cwhere}: the format {ONTOLOGY} spells a base distribution on a chart of a root "
                                       f"family; a subfamily's chart is written by a composition")
-                if form["head"] in spellings or not isinstance(form.get("arguments", []), list):
-                    raise SourceError(f"{cwhere}: {form['head']} must be one positional spelling in {ONTOLOGY}")
-                spellings[form["head"]] = {"kind": "family", "positional": len(form.get("arguments", [])),
-                                           "mixes": False, "function": False}
+                args = form.get("arguments", [])
+                if not isinstance(args, list):
+                    raise SourceError(f"{cwhere}: {form['head']} must be a positional spelling in {ONTOLOGY}")
+                state = fam.get("state", {}).get("name")
+                at_state = bool(state) and bool(args) and state in formulas.names(args[-1])
+                if any(state in formulas.names(a) for a in args[:-1]) if state else False:
+                    raise SourceError(f"{cwhere}: only the last argument of a kernel's form may name its state")
+                spec = spellings.get(form["head"])
+                if spec is None:
+                    spellings[form["head"]] = {"kind": "family", "positional": len(args) - at_state,
+                                               "arities": {len(args)}, "at_state": at_state, "chart": cwhere,
+                                               "mixes": False, "function": False}
+                elif spec.get("chart") == cwhere and spec["positional"] == len(args) - at_state \
+                        and len(args) not in spec["arities"] and at_state != spec["at_state"]:
+                    spec["arities"].add(len(args))  # the kernel, and the kernel at a state
+                else:
+                    raise SourceError(f"{cwhere}: {form['head']} must be one positional spelling in {ONTOLOGY}, or, for "
+                                      f"a kernel, that spelling and one at its state")
+    for head, spec in spellings.items():
+        if spec["kind"] == "family" and spec["positional"] not in spec["arities"]:
+            raise SourceError(f"{spec['chart']}: {head} has a form at the kernel's state and none of the kernel itself, "
+                              f"under the same head")
+        spec.pop("at_state", None)
+        spec.pop("chart", None)
     for op in source["operators"]:
         forms = op.get("written_as", {}).get(ONTOLOGY, [])
         if not forms:
@@ -254,6 +275,7 @@ def build(source: dict, digest: str) -> dict:
             raise SourceError(f"operator {op['name']}: it has one spelling in {ONTOLOGY}, positional, with a head used "
                               f"by no other row")
         spellings[forms[0]["head"]] = {"kind": "operator", "positional": len(forms[0].get("arguments", [])),
+                                       "arities": {len(forms[0].get("arguments", []))},
                                        "mixes": op["name"] == MIXING,
                                        "function": forms[0]["head"] in formulas.FUNCTIONS}
 
