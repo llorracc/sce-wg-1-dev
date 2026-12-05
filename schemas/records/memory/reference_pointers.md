@@ -283,4 +283,6 @@ metadata:
   not to be merged.
 - The nudge on Bellman's spellings: `findings/2026-12-04_bellmans-spellings-against-the-ontology/nudge.py`, run at
   each memorial against Bellman's newest public commit.
+- Draft 10: the fork's #49 [pd-more-spellings], https://github.com/llorracc/sce-wg-1-dev/pull/49 , from `pd-draft-10`
+  into the shared branch; its checks in `findings/2026-12-04_the-checks-of-draft-10/`.
 

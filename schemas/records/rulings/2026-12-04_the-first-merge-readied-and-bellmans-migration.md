@@ -72,6 +72,8 @@ transcript.
   [the nudge](../findings/2026-12-04_bellmans-spellings-against-the-ontology/README.md)).
 - **14:43:41, here: memorialize.**
 
+**Continued in** [the rulings from 16:24](2026-12-04_draft-10-and-the-single-row-chain.md).
+
 **What it supersedes:**
 - **The plan's account of Bellman's pages** as a patch not yet committed: a paragraph on Bellman's shared branch, and
   a pull request to Bellman's main.

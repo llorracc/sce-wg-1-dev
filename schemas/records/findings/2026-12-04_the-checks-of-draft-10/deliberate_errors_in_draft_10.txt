@@ -1,0 +1,21 @@
+CAUGHT by a test:        the Gumbel's arguments in the other order
+    FAILED test_ontology.py::test_the_spellings_are_the_ones_taken - AssertionErr...
+CAUGHT by a test:        the Gumbel spelled TypeIExtremeValue in the own format
+    FAILED test_ontology.py::test_the_spellings_are_the_ones_taken - AssertionErr...
+CAUGHT by the generator: the kernel's state form writes the first point
+    source.yaml: chart finite-markov-kernel/transitions-points: MarkovChain must be one positional spelling in ontology, or, for a kernel, that spelling and one at its state
+CAUGHT by the generator: the kernel spelled DiscreteMarkov
+    source.yaml: chart finite-markov-kernel/transitions-points: MarkovChain has a form at the kernel's state and none of the kernel itself, under the same head
+CAUGHT by a test:        the kernel's arguments in the other order
+    FAILED test_ontology.py::test_the_spellings_are_the_ones_taken - AssertionErr...
+CAUGHT by a test:        the categorical lost
+    FAILED test_ontology.py::test_the_spellings_are_the_ones_taken - AssertionErr...
+CAUGHT by the generator: the state named in an argument before the last
+    source.yaml: chart finite-markov-kernel/transitions-points: only the last argument of a kernel's form may name its state
+CAUGHT by the generator: a third form of the kernel
+    source.yaml: chart finite-markov-kernel/transitions-points: only the last argument of a kernel's form may name its state
+CAUGHT by a test:        the current point not checked against the points
+    FAILED test_ontology.py::test_a_text_states_one_point_of_one_chart - Failed: ...
+CAUGHT by a test:        the identity without the current point
+    FAILED test_ontology.py::test_a_text_states_one_point_of_one_chart - Assertio...
+10 caught

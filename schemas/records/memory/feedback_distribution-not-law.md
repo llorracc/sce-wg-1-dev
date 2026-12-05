@@ -22,3 +22,7 @@ and from Bellman's reference page, which calls its page on distributions "laws".
 - Until the pull request, the fork's existing text and names keep "law" (`schemas/shock-laws.*`,
   `core/wg1core/laws.py`, the buffer-stock ontology's fields `law` and `law_property`), and records are not rewritten
   for it.
+- **Check new text before showing it,** with a search for the word, since the habit returns: on 2026-12-04 "law" came
+  back in draft 10's new prose, a commit's message, a pull request's title and a page for Bellman's maintainer, and
+  was caught only on a review ([defects](../defects.md)).
+

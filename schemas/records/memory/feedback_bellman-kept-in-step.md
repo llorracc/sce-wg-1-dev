@@ -46,3 +46,9 @@ reading a mixture's bare number.
   memorial, found that Bellman reads 4 of the ontology's 17 spellings. Bellman's session keeps the same note in
   Bellman's records, since it does the migrating ([the deferred list](../deferred.md)).
 - **Nothing else is needed in the fork:** the ontology already holds the spellings Bellman migrates to.
+
+**A Bellman shorthand the ontology does not need is not recorded,** by the owner's decision of 2026-12-05 at 06:56:02 on
+the single-row chain: where Bellman writes, in one of its files, a distribution the ontology already spells, the
+migration rewrites the file, and the ontology's record of Bellman's spellings stays as it is. Applying it beyond that
+case is this session's reading ([the rulings](../rulings/2026-12-04_draft-10-and-the-single-row-chain.md)).
+

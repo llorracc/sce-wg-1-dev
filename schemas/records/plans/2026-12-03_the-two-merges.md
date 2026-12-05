@@ -8,7 +8,9 @@
   and a paragraph of its page on shock distributions;
 - Bellman's pull request to its main, holding the rest of its pages on what Bellman states.
 
-A dry run of #48's merge into main passed every suite. The second merge has not begun.
+A dry run of #48's merge into main passed every suite. The second merge has not begun. Draft 10, with the four
+heads' spellings, is #49 [pd-more-spellings], a draft into the shared branch, merged after #48 (the ninth memorial,
+2026-12-05).
 
 **How it got there.** Approved by the owner at 21:37:28 on 2026-12-03, with its schema changes. The stage Names
 ended at 21:51:00 with his word on the names. The stage The written forms ended at 22:55:14 with the push of the
@@ -469,7 +471,10 @@ is settled, and its session says that could be off by a factor of two.*
 - **Spellings in the ontology's own format for the four of Bellman's heads that have none yet:** the Gumbel, which
   Bellman writes `TypeIExtremeValue`; the categorical distribution on labels; and the Markov kernel, which Bellman
   writes `DiscreteMarkov` and `MarkovChain`, and which `Stationary(K)` waits on. Their names are surveyed and put to
-  the owner first, as the others were.
+  the owner first, as the others were. **Built as draft 10 on 2026-12-04,** on the owner's words of 16:32:11 to 16:32:54:
+  `Gumbel(μ, s)`, `Categorical((f₁, …, fₙ))` and `MarkovChain(Π, points)`, with the chain at a state
+  `MarkovChain(Π, points, x)`; #49 [pd-more-spellings], merged into the shared branch after #48. A Bellman stage's
+  single-row chain is not recorded; Bellman's migration rewrites it (2026-12-05).
 - **The core:** `bellman()` gives the text itself, since Bellman then reads it.
 - **The test of Bellman's spellings strengthened:** the support Bellman computes equals the ontology's at each sample
   point; an evaluator of Bellman's definition, in test code, against the ontology's measure.

@@ -1,9 +1,20 @@
 ---
 name: project_state
-description: "What the schema project holds, what is settled and what is open, as of the eighth memorial, 2026-12-04: the first merge ready, every pull request green, waiting on Bellman's maintainer's approval; #47 not to be merged; the branch rule; Bellman's spellings migrating with a nudge at every memorial; as of the seventh memorial, 2026-12-04: two merges, the parameter files first; the fork's part of the first built and pushed on its shared branch at 6cb39e5 (the names survey, draft 9 revised, the core's 0.4.0), none of it on main and no pull request open; the names taken; next the buffer-stock repository's move; earlier blocks below"
+description: "What the schema project holds, what is settled and what is open, as of the ninth memorial, 2026-12-05: draft 10 as #49 [pd-more-spellings], a draft merged after #48; #47 closed; the single-row chain not recorded; as of the eighth memorial, 2026-12-04: the first merge ready, every pull request green, waiting on Bellman's maintainer's approval; #47 not to be merged; the branch rule; Bellman's spellings migrating with a nudge at every memorial; as of the seventh memorial, 2026-12-04: two merges, the parameter files first; the fork's part of the first built and pushed on its shared branch at 6cb39e5 (the names survey, draft 9 revised, the core's 0.4.0), none of it on main and no pull request open; the names taken; next the buffer-stock repository's move; earlier blocks below"
 metadata:
   type: project
 ---
+
+**As of the ninth memorial, 2026-12-05, 08:11**, what has changed since the blocks below:
+- **Draft 10:** spellings in the ontology's own format for the Gumbel, the categorical distribution and the Markov
+  chain, with the chain written at a state; #49 [pd-more-spellings], a draft into the shared branch, green, merged
+  after #48 ([the finding](../findings/2026-12-04_the-checks-of-draft-10/README.md)).
+- **#47 is closed.**
+- **The single-row chain is not recorded;** Bellman's migration rewrites it
+  ([the rulings](../rulings/2026-12-04_draft-10-and-the-single-row-chain.md)).
+- **A page for Bellman's maintainer** on the ontology's revisions exists, outside these records, his to share.
+- **The nudge:** with draft 10, Bellman reads 6 of the ontology's 20 spellings, and every head of its table has one.
+- **The first merge** unchanged: waiting on Bellman's maintainer's approval. **Mains:** unchanged.
 
 **As of the eighth memorial, 2026-12-04, 14:47**, what has changed since the blocks below:
 - **The first merge is ready and waits on Bellman's maintainer's approval,** by the owner's word of 10:19:59. Every

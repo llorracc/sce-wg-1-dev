@@ -29,7 +29,31 @@ Bellman's public commit d0aef6b, its newest that day; the ontology at the fork's
 **The line put to the owner:** of Bellman's 11 heads, 4 are the ontology's; 3 have the ontology's spelling to migrate
 to; 4 wait on the ontology; and Bellman reads 4 of the ontology's 17.
 
+## The second reading, at the ninth memorial, 2026-12-05
+
+Bellman's public commit still d0aef6b. Read on the shared branch (ef7389f, draft 9:
+[`nudge_2026-12-05_shared-branch.txt`](nudge_2026-12-05_shared-branch.txt)) and on draft 10's branch (21c560c,
+[`nudge_2026-12-05_draft-10.txt`](nudge_2026-12-05_draft-10.txt)):
+
+| | the shared branch | with draft 10 |
+|---|---|---|
+| the same as the ontology's own | 4 | 6: `Categorical` and `MarkovChain` join |
+| differ, with the ontology's spelling to migrate to | 3 | 5: `TypeIExtremeValue` to `Gumbel(μ, s)`, `DiscreteMarkov` to `MarkovChain(Π, points)` join |
+| the ontology's own format does not spell yet | 4 | 0 |
+| the ontology's spellings Bellman reads | 4 of 17 | 6 of 20 |
+
+`N` maps to `Normal(μ, σ)`, and its zero-variance form to `PointMass(x)`.
+
+**The script was revised for this reading.** The first took the spellings to migrate to from a list written into it,
+which draft 10's spellings outgrew. This one reads them from the ontology, from each chart where it records a Bellman-SYM
+form, or that chart's family's canonical chart. Read with it, draft 9 gives the first reading's counts.
+
+**The line put to the owner:** nothing changed on the shared branch; with draft 10, 6 of Bellman's 11 heads are the
+ontology's, the other 5 have a spelling to migrate to, and Bellman reads 6 of the ontology's 20 spellings.
+
 ## What it does not show
 
 - Which spellings Bellman's own files write, or how often; that is Bellman's session's to read.
 - Spellings in a stage file's mixture, such as a bare number for a point mass, which are not heads of the table.
+- A head written in a way its table's entry does not describe, such as a Markov chain given a single row, which is a
+  finite discrete distribution. The ontology does not record that one, by the owner's decision of 2026-12-05.

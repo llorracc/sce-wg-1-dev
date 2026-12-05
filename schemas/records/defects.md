@@ -425,4 +425,18 @@ Faults found in this project's own work, with their status.
   stating Aiyagari's AR(1) would need a spelling of an AR(1) kernel. Bellman states an AR(1) as a law of motion with
   a normal draw, and its durables application already does. **Status:** corrected with him in the next message, from
   Bellman's session's account.
+- **"Law" again, in new text.** On 2026-12-04 this session wrote "law" for a probability distribution in draft 10's
+  new prose, its first commit's message, #49's title and description, and a page for Bellman's maintainer, against
+  the owner's instruction of 2026-12-03. Found on a review of the page. **Status:** fixed in the page and on GitHub
+  that hour, and in the branch's prose as 21c560c on his word of 2026-12-05; the message of 89838e8 keeps it. The
+  memory now says to search new text for the word before showing it
+  ([the memory](memory/feedback_distribution-not-law.md)).
+- **A count given before it was checked.** On 2026-12-04 the owner was told that `MarkovChain` is the name in 5 of 12
+  packages; the survey lists 11. **Status:** corrected in draft 10 and told to him when it was built.
+- **A recommendation he did not need.** On 2026-12-05 this session recommended recording Bellman's single-row chain as
+  a Bellman spelling of `FiniteDiscrete(points, p)`, about an hour's work for a shorthand in one file. On his question
+  why he needed it at all, the recommendation was withdrawn. **Status:** withdrawn; he agreed to record nothing.
+- **A list written from memory.** The page for Bellman's maintainer first listed the points of Bellman's note from
+  memory, and they were not the note's 13; it also said no package has the scaling operation, where 11 of 19 have a
+  way. **Status:** corrected before he read the page, from the note and the survey.
 

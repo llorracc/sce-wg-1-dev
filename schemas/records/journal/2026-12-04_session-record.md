@@ -86,3 +86,25 @@ or the transcript's, in EST.
   ef7389f; Bellman's note and its open points.
 - **A machine's disk:** the paper's session's, not read again since the morning.
 
+## After the memorial of 14:47
+
+- **16:24:35, his word here: close #47.** Closed at 16:24:52, without a comment; `records` untouched on GitHub.
+- **16:26:12, his request here:** the four distributions Bellman uses that the ontology lacks. They were read in the
+  ontology at ef7389f: present, with Bellman's spellings recorded, but with no spelling in the ontology's own format.
+  The names were proposed from the survey, with the branch question.
+- **16:32:11 to 16:32:54, his words here:** the recommendations taken, the names approved, the pull request asked for.
+  Bellman's session was consulted between 16:32:11 and 16:41:53; the branch `pd-draft-10` was cut from the shared branch at ef7389f.
+- **Draft 10 built:** the source's three new forms, the generator's form of a kernel at a state, the module of sample
+  points and the tests ([the finding](../findings/2026-12-04_the-checks-of-draft-10/README.md)). Ten deliberate errors
+  were tried; two needed a new check and a new test before all ten were caught. Committed as 89838e8 and pushed at
+  16:41:35; #49 [pd-more-spellings] opened at 16:41:53, a draft into the shared branch; every job green by 16:43:41.
+- **16:40:37, his request here:** a page for Bellman's maintainer on the ontology's revisions. Written on claude.ai
+  after #49 was opened and before 16:53:25, in his voice, and checked against the ontology, the survey and Bellman's notes before he
+  read it: a list written from memory and a count were corrected, and "law" was replaced by "distribution" in a dozen
+  places ([defects](../defects.md)). It is kept outside these records.
+- **The same slip in draft 10:** "law" in its new prose, the commit's message and #49's title. The title and the
+  description were corrected on GitHub before 16:53:25; the prose in the worktree, uncommitted until his word.
+- **Bellman's session's answer, before 16:53:** nothing in Bellman blocks draft 10; the single-row chain; Bellman does
+  not check that a chain's current point is one of its points. Sent the commit, it ran the fork's test of Bellman's
+  spellings against Bellman's development branch at 16:53: 6 passed, 1 skipped.
+

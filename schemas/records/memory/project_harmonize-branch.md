@@ -25,6 +25,10 @@ when he takes it.
 new draft is built on this branch and not merged into `main` step by step: each merge is a joint one, each
 repository's pull request proven against the other two beforehand.
 
+**Draft 10 is on a branch of its own,** `pd-draft-10`, cut from this branch at ef7389f: #49 [pd-more-spellings], a
+draft into this branch, merged after #48 has merged and this branch has taken main back (the owner's word of
+2026-12-04 at 16:32:11).
+
 **As of 2026-12-04 the branch is on the fork at ef7389f,** four commits past main's last: the names survey
 (c05b08e), draft 9 revised (1d041e6), the core's 0.4.0 (6cb39e5) and a fix to the check of the file of sample points
 (ef7389f), each pushed on the owner's word. Its pull request is #48 [pd-operations], opened at 10:17:52, green on
