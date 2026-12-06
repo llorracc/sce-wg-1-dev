@@ -3,6 +3,73 @@
 Each entry says whether a change alters a measure (a family's definition), a chart (its coordinates or conversions), or
 only labels and text.
 
+## 0.1.0-draft.10 (unreleased)
+
+Spellings in the ontology's own format for the three distributions Bellman-SYM writes that had none, under the names
+the owner took on 2026-12-04 from the survey of practice; and HARK's two-sided jumpless truncated lognormal, on the
+owner's word of 2026-12-06. No existing measure, chart, conversion, identifier or parameter-file form changes meaning,
+and no parameter file's hash moves. One existing row is generalized: the jumpless operation takes an upper bound, and
+with none it is what it was.
+
+- **`Gumbel(μ, s)`** for the type I extreme value, the distribution of a maximum, which Bellman-SYM writes
+  `TypeIExtremeValue(μ, s)`. 9 of the 12 packages that state it as the distribution of a maximum call it Gumbel.
+- **`Categorical((f₁, …, fₙ))`** for the categorical distribution on labels, Bellman-SYM's name too. It is the name of 4 of the
+  6 packages read. The format spells neither of Bellman-SYM's other forms of it, by the rows of a matrix or by the row a
+  previous state selects.
+- **`MarkovChain(Π, points)`** for the finite Markov kernel, which Bellman-SYM writes `DiscreteMarkov` or
+  `MarkovChain`. There is no majority: `MarkovChain` is the name of 5 of the 11 packages read, `DiscreteMarkovChain`
+  of 2. The owner was told 5 of 12 when he took the name; the survey lists 11.
+  - **A kernel is written at a state** by a third argument, the current point, as Bellman-SYM writes it:
+    `MarkovChain(Π, points, x)`. A kernel's spelling may therefore have a second form, with one more argument, the
+    last, which names the kernel's state; the generator allows that for a kernel's chart alone.
+  - **Its identity** ends with the one number more that it writes, the current point, which must be one of the
+    points.
+  - **`Stationary(MarkovChain(Π, points))`** is a text of the format. No chart's form calls it yet.
+- **The two-sided jumpless truncated lognormal** (PD_0000088), HARK's `LogNormalTruncatedJumpless(mu, sigma, bot,
+  top)` since its pull request #1915 [two-sided-jumpless]: the exponential of a normal truncated to [bot, top],
+  bot < 0 < top, less its reflections in both bounds, each reflected again in the other bound (the method of images),
+  which is the distribution at time one of a Brownian motion from zero that has touched neither bound. Its density is zero at
+  each bound and moves linearly away from it. As top goes to infinity it becomes the jumpless truncated lognormal, a
+  boundary the tests check. Its chart is HARK's, (μ, σ, bot, top) (PD_0000089).
+  - **Its subfamily of mean one** (PD_0000090) has HARK's two charts: the standard deviation of the logarithm and the
+    bounds (PD_0000091), written `MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), bot, top)), 0, σ)))`, and
+    the scale of the normal before the reflections with the bounds (PD_0000092). No parameter file writes it, and the
+    core does not read it.
+  - **The bounds' floor:** every chart of the family admits only bounds that leave the Brownian motion a probability
+    of at least 10⁻⁶ of staying between them, as HARK does. The images cancel down to that probability, so a float
+    keeps about 16 + log₁₀ of it of its digits.
+  - **The jumpless operation** (PD_0000064) takes an upper bound besides the lower, `inf` for none, and keeps a draw
+    with the probability that a Brownian bridge from zero to it stays between the bounds: with no upper bound
+    1 − exp(2a(z − a)), as before. `Jumpless(D)` still takes its bounds from D, now truncated above zero or not at
+    all. The one-sided family's construction names its upper bound, `inf`; its measure, charts and texts are
+    unchanged.
+  - **The formula syntax** gains `normal_mass(lo, hi)`, Φ(hi) − Φ(lo) with the digits of the upper tail kept, and,
+    for a Brownian motion from zero kept within (lower, upper), `bridge(lower, upper, z)` and the centers of the
+    images, `added_images(lower, upper)` and `subtracted_images(lower, upper)`.
+  - **A text is read back** only to a point inside its chart's domains and joint conditions. So a text whose upper
+    bound is `inf` is no point of the two-sided chart, and one whose upper bound is a number none of the one-sided
+    chart.
+  - **Tests:** the new form is its chart's own measure at the 21 sample points its bounds' floor keeps. The
+    probability of staying between the bounds that the images give agrees with the series in sines, as HARK computes
+    it, and with the bridge integrated against the normal. The one-sided limit, the zeros at both bounds, the floor's
+    refusals, both branches of `normal_mass` and the reading of each text to one chart are tested. Checked against
+    HARK at its main of 2026-12-06 (f1fda94db0) at every sample point: the moments, the mass, the density and the
+    mean-one charts' μ and σ agree to within 5×10⁻¹³, and HARK refuses the same two pairs of sample bounds as the
+    floor. Thirteen deliberate errors in the new rows and code were each caught; on the first run one, in
+    `normal_mass`'s branch for a single pair of numbers, which no formula reaches, was not, and its test was added.
+- **The file of sample points** has 23 forms at 201 points. A kernel's form at a state is written at each state of
+  each sample point.
+- **The core's copy of the forms** follows the ontology's version and its source's hash. The core reads the same nine
+  forms, so it is otherwise unchanged.
+- **Tests:** each new form is its chart's own measure at every sample point: the Gumbel at 9, the categorical at 4,
+  and the kernel at 13 states of its sample points. Each text reads back to its point, the current point included,
+  and is the form of no other; a current point that is none of the points is refused. The decided spellings and
+  their arguments are pinned, the kernel's form at a state among them. Bellman's parser gives every new text the
+  tree the file records. The generator also refuses a kernel's form at a state without the kernel's own form under
+  the same head, and a state named in any argument but the last. Ten deliberate errors in the new rows and code were
+  each caught; on the first run one was caught only by a crash and one not at all, and the check and a test above
+  were added for them.
+
 ## 0.1.0-draft.9 (unreleased)
 
 The ontology's own format: a base distribution by a name, and a variant as operations applied to a base distribution,

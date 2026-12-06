@@ -98,11 +98,17 @@ So the bounds are in the draw's units in 17 of the 20 constructors and operators
 
 ## The jumpless truncated lognormal
 
-HARK's `LogNormalTruncatedJumpless(mu, sigma, bot)`, with its mean-one form
-`LogNormalTruncatedJumplessMeanOne(sigma, bot)`, is the only constructor of the family found
-([continuous.py](https://github.com/econ-ark/HARK/blob/c9f3988047/HARK/distributions/continuous.py)). Its bound `bot`
-is in standard deviations of the normal below its center. Folding, as in NumPyro's `FoldedDistribution` and SciPy's
-`foldnorm`, and censoring, as in Distributions.jl's `censored` and PyMC's `Censored`, are different constructions.
+HARK's `LogNormalTruncatedJumpless(mu, sigma, bot, top)`, with its mean-one form
+`LogNormalTruncatedJumplessMeanOne(sigma, bot, top)` and that form's `from_sd_log(sd_log, bot, top)`, is the only
+constructor of the family found
+([continuous.py](https://github.com/econ-ark/HARK/blob/f1fda94db0/HARK/distributions/continuous.py)). Its bounds are in
+standard deviations of the normal from its center: `bot` below it, and `top` above it or none. With no upper bound the
+density is the normal's less its reflection in `bot`. With one, since HARK's pull request #1915 [two-sided-jumpless],
+merged on 2026-12-05, it is the normal's less its reflections in both bounds, each reflected again in the other bound
+(the method of images): the distribution at time one of a Brownian motion from zero that has touched neither bound. HARK refuses
+bounds that leave that motion a probability below 10⁻⁶ of staying between them, below which a float keeps fewer than
+about ten digits of the sum of images. Folding, as in NumPyro's `FoldedDistribution` and SciPy's `foldnorm`, and
+censoring, as in Distributions.jl's `censored` and PyMC's `Censored`, are different constructions.
 
 ## The uniform
 
@@ -126,6 +132,10 @@ scale first. R's stats and HARK have none
 [Wolfram](https://reference.wolfram.com/language/ref/GumbelDistribution.html),
 [MATLAB](https://www.mathworks.com/help/stats/extreme-value-distribution.html)).
 
+**Names.** Of the 12 constructors that state it as the distribution of a maximum, 9 call it Gumbel: NumPy, PyTorch, TFP,
+NumPyro, PyMC, Distributions.jl, extraDistr, Stan and SciPy (`gumbel_r`). The other 3 call it an extreme value:
+Wolfram's `ExtremeValueDistribution`, C++'s `extreme_value_distribution` and Boost's.
+
 ## Finite discrete laws
 
 On real points, by the points and their probabilities: TFP's `FiniteDiscrete(outcomes, probs)`, Distributions.jl's
@@ -139,6 +149,9 @@ NumPy's `choice(a, p)`, R's `sample(x, prob)` and MATLAB's `randsample(populatio
 
 On labels, by the labels' probabilities: PyTorch's and NumPyro's `Categorical(probs)`, PyMC's `Categorical(p)`, Stan's
 `categorical(theta)`, extraDistr's `dcat(x, prob)` and C++'s `discrete_distribution`.
+
+**Names.** On labels, `Categorical` is the name in 4 of the 6: PyTorch, NumPyro, PyMC and Stan. extraDistr says
+`dcat` and C++ `discrete_distribution`.
 
 **Names.** The eight constructors on real points have eight names: `FiniteDiscrete`, `DiscreteNonParametric`,
 `FiniteRV`, `FiniteDistribution`, `rv_discrete`, `DiscreteDistribution`, `dist_categorical` and
@@ -154,6 +167,11 @@ MATLAB's `dtmc(P, 'StateNames', …)` and dolo's `MarkovChain(transitions, value
 ([QuantEcon.py](https://github.com/QuantEcon/QuantEcon.py/blob/main/quantecon/markov/core.py),
 [dtmc](https://www.mathworks.com/help/econ/dtmc.html),
 [DiscreteMarkovProcess](https://reference.wolfram.com/language/ref/DiscreteMarkovProcess.html)).
+
+**Names.** No name has a majority of the 11 packages above. `MarkovChain` is the name in 5: QuantEcon's in Python and
+in Julia, dolo's, TFP's, and R's markovchain. `DiscreteMarkovChain` is the name in 2, SymPy's and pymc-extras's. The
+other 4 are MATLAB's `dtmc`, HARK's `MarkovProcess`, Stan's `hmm_marginal` and Wolfram's `DiscreteMarkovProcess`. The
+owner took `MarkovChain` on 2026-12-04.
 
 ## Mixtures
 

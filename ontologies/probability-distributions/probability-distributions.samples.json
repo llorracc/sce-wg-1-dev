@@ -1,8 +1,8 @@
 {
  "ontology": {
   "title": "Probability distributions",
-  "version": "0.1.0-draft.9",
-  "source_sha256": "d217c2ce87f8671dddd80a6dcf9473273569fb1f19206abdb18634dacdbed98f"
+  "version": "0.1.0-draft.10",
+  "source_sha256": "278b3f8884ab50ba47941692d84a4708921b8c0ee812f6d48792ada4e9ed1ff4"
  },
  "format": "ontology",
  "none": "null stands for no bound: −∞ where a lower bound or an infimum is written, ∞ where an upper bound or a supremum is",
@@ -1918,6 +1918,180 @@
    ]
   },
   {
+   "chart": "PD_0000040",
+   "name": "type-1-extreme-value/location-scale",
+   "family": "PD_0000039",
+   "form": "Gumbel(mu, s)",
+   "coordinates": [
+    "mu",
+    "s"
+   ],
+   "points": [
+    {
+     "text": "Gumbel(-1.3, 0.05)",
+     "tree": [
+      "Gumbel",
+      -1.3,
+      0.05
+     ],
+     "identity": [
+      "PD_0000040",
+      -1.3,
+      0.05
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Gumbel(-1.3, 0.3)",
+     "tree": [
+      "Gumbel",
+      -1.3,
+      0.3
+     ],
+     "identity": [
+      "PD_0000040",
+      -1.3,
+      0.3
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Gumbel(-1.3, 0.9)",
+     "tree": [
+      "Gumbel",
+      -1.3,
+      0.9
+     ],
+     "identity": [
+      "PD_0000040",
+      -1.3,
+      0.9
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Gumbel(0, 0.05)",
+     "tree": [
+      "Gumbel",
+      0,
+      0.05
+     ],
+     "identity": [
+      "PD_0000040",
+      0.0,
+      0.05
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Gumbel(0, 0.3)",
+     "tree": [
+      "Gumbel",
+      0,
+      0.3
+     ],
+     "identity": [
+      "PD_0000040",
+      0.0,
+      0.3
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Gumbel(0, 0.9)",
+     "tree": [
+      "Gumbel",
+      0,
+      0.9
+     ],
+     "identity": [
+      "PD_0000040",
+      0.0,
+      0.9
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Gumbel(0.45, 0.05)",
+     "tree": [
+      "Gumbel",
+      0.45,
+      0.05
+     ],
+     "identity": [
+      "PD_0000040",
+      0.45,
+      0.05
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Gumbel(0.45, 0.3)",
+     "tree": [
+      "Gumbel",
+      0.45,
+      0.3
+     ],
+     "identity": [
+      "PD_0000040",
+      0.45,
+      0.3
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "Gumbel(0.45, 0.9)",
+     "tree": [
+      "Gumbel",
+      0.45,
+      0.9
+     ],
+     "identity": [
+      "PD_0000040",
+      0.45,
+      0.9
+     ],
+     "support": {
+      "infimum": null,
+      "supremum": null,
+      "mass_at_infimum": 0.0
+     }
+    }
+   ]
+  },
+  {
    "chart": "PD_0000043",
    "name": "finite-discrete/values-probabilities",
    "family": "PD_0000042",
@@ -2152,6 +2326,87 @@
    ]
   },
   {
+   "chart": "PD_0000047",
+   "name": "categorical/weights",
+   "family": "PD_0000046",
+   "form": "Categorical(f)",
+   "coordinates": [
+    "f"
+   ],
+   "points": [
+    {
+     "text": "Categorical((0.5, 0.5))",
+     "tree": [
+      "Categorical",
+      [
+       0.5,
+       0.5
+      ]
+     ],
+     "identity": [
+      "PD_0000047",
+      [
+       0.5,
+       0.5
+      ]
+     ]
+    },
+    {
+     "text": "Categorical((0.25, 0.5, 0.25))",
+     "tree": [
+      "Categorical",
+      [
+       0.25,
+       0.5,
+       0.25
+      ]
+     ],
+     "identity": [
+      "PD_0000047",
+      [
+       0.25,
+       0.5,
+       0.25
+      ]
+     ]
+    },
+    {
+     "text": "Categorical((0.75, 0.25))",
+     "tree": [
+      "Categorical",
+      [
+       0.75,
+       0.25
+      ]
+     ],
+     "identity": [
+      "PD_0000047",
+      [
+       0.75,
+       0.25
+      ]
+     ]
+    },
+    {
+     "text": "Categorical((0, 1))",
+     "tree": [
+      "Categorical",
+      [
+       0,
+       1
+      ]
+     ],
+     "identity": [
+      "PD_0000047",
+      [
+       0.0,
+       1.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "chart": "PD_0000048",
    "name": "categorical/bernoulli",
    "family": "PD_0000046",
@@ -2191,6 +2446,914 @@
      "identity": [
       "PD_0000048",
       1.0
+     ]
+    }
+   ]
+  },
+  {
+   "chart": "PD_0000050",
+   "name": "finite-markov-kernel/transitions-points",
+   "family": "PD_0000049",
+   "form": "MarkovChain(Pi, points)",
+   "coordinates": [
+    "Pi",
+    "points"
+   ],
+   "points": [
+    {
+     "text": "MarkovChain(((0.9, 0.1), (0.2, 0.8)), (-0.25, 0.25))",
+     "tree": [
+      "MarkovChain",
+      [
+       [
+        0.9,
+        0.1
+       ],
+       [
+        0.2,
+        0.8
+       ]
+      ],
+      [
+       -0.25,
+       0.25
+      ]
+     ],
+     "identity": [
+      "PD_0000050",
+      [
+       [
+        0.9,
+        0.1
+       ],
+       [
+        0.2,
+        0.8
+       ]
+      ],
+      [
+       -0.25,
+       0.25
+      ]
+     ]
+    },
+    {
+     "text": "MarkovChain(((0.9, 0.1), (0.2, 0.8)), (0.5, 1.5))",
+     "tree": [
+      "MarkovChain",
+      [
+       [
+        0.9,
+        0.1
+       ],
+       [
+        0.2,
+        0.8
+       ]
+      ],
+      [
+       0.5,
+       1.5
+      ]
+     ],
+     "identity": [
+      "PD_0000050",
+      [
+       [
+        0.9,
+        0.1
+       ],
+       [
+        0.2,
+        0.8
+       ]
+      ],
+      [
+       0.5,
+       1.5
+      ]
+     ]
+    },
+    {
+     "text": "MarkovChain(((0.5, 0.25, 0.25), (0.1, 0.8, 0.1), (0, 0.5, 0.5)), (-0.5, 0, 0.5))",
+     "tree": [
+      "MarkovChain",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       -0.5,
+       0,
+       0.5
+      ]
+     ],
+     "identity": [
+      "PD_0000050",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0.0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       -0.5,
+       0.0,
+       0.5
+      ]
+     ]
+    },
+    {
+     "text": "MarkovChain(((0.5, 0.25, 0.25), (0.1, 0.8, 0.1), (0, 0.5, 0.5)), (0.5, 1, 1.5))",
+     "tree": [
+      "MarkovChain",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       1,
+       1.5
+      ]
+     ],
+     "identity": [
+      "PD_0000050",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0.0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       1.0,
+       1.5
+      ]
+     ]
+    },
+    {
+     "text": "MarkovChain(((0.5, 0.25, 0.25), (0.1, 0.8, 0.1), (0, 0.5, 0.5)), (0.5, 0.75, 2))",
+     "tree": [
+      "MarkovChain",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       0.75,
+       2
+      ]
+     ],
+     "identity": [
+      "PD_0000050",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0.0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       0.75,
+       2.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "chart": "PD_0000050",
+   "name": "finite-markov-kernel/transitions-points",
+   "family": "PD_0000049",
+   "form": "MarkovChain(Pi, points, points[i])",
+   "coordinates": [
+    "Pi",
+    "points"
+   ],
+   "points": [
+    {
+     "text": "MarkovChain(((0.9, 0.1), (0.2, 0.8)), (-0.25, 0.25), -0.25)",
+     "tree": [
+      "MarkovChain",
+      [
+       [
+        0.9,
+        0.1
+       ],
+       [
+        0.2,
+        0.8
+       ]
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      -0.25
+     ],
+     "identity": [
+      "PD_0000050",
+      [
+       [
+        0.9,
+        0.1
+       ],
+       [
+        0.2,
+        0.8
+       ]
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      -0.25
+     ]
+    },
+    {
+     "text": "MarkovChain(((0.9, 0.1), (0.2, 0.8)), (-0.25, 0.25), 0.25)",
+     "tree": [
+      "MarkovChain",
+      [
+       [
+        0.9,
+        0.1
+       ],
+       [
+        0.2,
+        0.8
+       ]
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      0.25
+     ],
+     "identity": [
+      "PD_0000050",
+      [
+       [
+        0.9,
+        0.1
+       ],
+       [
+        0.2,
+        0.8
+       ]
+      ],
+      [
+       -0.25,
+       0.25
+      ],
+      0.25
+     ]
+    },
+    {
+     "text": "MarkovChain(((0.9, 0.1), (0.2, 0.8)), (0.5, 1.5), 0.5)",
+     "tree": [
+      "MarkovChain",
+      [
+       [
+        0.9,
+        0.1
+       ],
+       [
+        0.2,
+        0.8
+       ]
+      ],
+      [
+       0.5,
+       1.5
+      ],
+      0.5
+     ],
+     "identity": [
+      "PD_0000050",
+      [
+       [
+        0.9,
+        0.1
+       ],
+       [
+        0.2,
+        0.8
+       ]
+      ],
+      [
+       0.5,
+       1.5
+      ],
+      0.5
+     ]
+    },
+    {
+     "text": "MarkovChain(((0.9, 0.1), (0.2, 0.8)), (0.5, 1.5), 1.5)",
+     "tree": [
+      "MarkovChain",
+      [
+       [
+        0.9,
+        0.1
+       ],
+       [
+        0.2,
+        0.8
+       ]
+      ],
+      [
+       0.5,
+       1.5
+      ],
+      1.5
+     ],
+     "identity": [
+      "PD_0000050",
+      [
+       [
+        0.9,
+        0.1
+       ],
+       [
+        0.2,
+        0.8
+       ]
+      ],
+      [
+       0.5,
+       1.5
+      ],
+      1.5
+     ]
+    },
+    {
+     "text": "MarkovChain(((0.5, 0.25, 0.25), (0.1, 0.8, 0.1), (0, 0.5, 0.5)), (-0.5, 0, 0.5), -0.5)",
+     "tree": [
+      "MarkovChain",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       -0.5,
+       0,
+       0.5
+      ],
+      -0.5
+     ],
+     "identity": [
+      "PD_0000050",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0.0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       -0.5,
+       0.0,
+       0.5
+      ],
+      -0.5
+     ]
+    },
+    {
+     "text": "MarkovChain(((0.5, 0.25, 0.25), (0.1, 0.8, 0.1), (0, 0.5, 0.5)), (-0.5, 0, 0.5), 0)",
+     "tree": [
+      "MarkovChain",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       -0.5,
+       0,
+       0.5
+      ],
+      0
+     ],
+     "identity": [
+      "PD_0000050",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0.0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       -0.5,
+       0.0,
+       0.5
+      ],
+      0.0
+     ]
+    },
+    {
+     "text": "MarkovChain(((0.5, 0.25, 0.25), (0.1, 0.8, 0.1), (0, 0.5, 0.5)), (-0.5, 0, 0.5), 0.5)",
+     "tree": [
+      "MarkovChain",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       -0.5,
+       0,
+       0.5
+      ],
+      0.5
+     ],
+     "identity": [
+      "PD_0000050",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0.0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       -0.5,
+       0.0,
+       0.5
+      ],
+      0.5
+     ]
+    },
+    {
+     "text": "MarkovChain(((0.5, 0.25, 0.25), (0.1, 0.8, 0.1), (0, 0.5, 0.5)), (0.5, 1, 1.5), 0.5)",
+     "tree": [
+      "MarkovChain",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       1,
+       1.5
+      ],
+      0.5
+     ],
+     "identity": [
+      "PD_0000050",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0.0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       1.0,
+       1.5
+      ],
+      0.5
+     ]
+    },
+    {
+     "text": "MarkovChain(((0.5, 0.25, 0.25), (0.1, 0.8, 0.1), (0, 0.5, 0.5)), (0.5, 1, 1.5), 1)",
+     "tree": [
+      "MarkovChain",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       1,
+       1.5
+      ],
+      1
+     ],
+     "identity": [
+      "PD_0000050",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0.0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       1.0,
+       1.5
+      ],
+      1.0
+     ]
+    },
+    {
+     "text": "MarkovChain(((0.5, 0.25, 0.25), (0.1, 0.8, 0.1), (0, 0.5, 0.5)), (0.5, 1, 1.5), 1.5)",
+     "tree": [
+      "MarkovChain",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       1,
+       1.5
+      ],
+      1.5
+     ],
+     "identity": [
+      "PD_0000050",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0.0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       1.0,
+       1.5
+      ],
+      1.5
+     ]
+    },
+    {
+     "text": "MarkovChain(((0.5, 0.25, 0.25), (0.1, 0.8, 0.1), (0, 0.5, 0.5)), (0.5, 0.75, 2), 0.5)",
+     "tree": [
+      "MarkovChain",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       0.75,
+       2
+      ],
+      0.5
+     ],
+     "identity": [
+      "PD_0000050",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0.0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       0.75,
+       2.0
+      ],
+      0.5
+     ]
+    },
+    {
+     "text": "MarkovChain(((0.5, 0.25, 0.25), (0.1, 0.8, 0.1), (0, 0.5, 0.5)), (0.5, 0.75, 2), 0.75)",
+     "tree": [
+      "MarkovChain",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       0.75,
+       2
+      ],
+      0.75
+     ],
+     "identity": [
+      "PD_0000050",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0.0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       0.75,
+       2.0
+      ],
+      0.75
+     ]
+    },
+    {
+     "text": "MarkovChain(((0.5, 0.25, 0.25), (0.1, 0.8, 0.1), (0, 0.5, 0.5)), (0.5, 0.75, 2), 2)",
+     "tree": [
+      "MarkovChain",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       0.75,
+       2
+      ],
+      2
+     ],
+     "identity": [
+      "PD_0000050",
+      [
+       [
+        0.5,
+        0.25,
+        0.25
+       ],
+       [
+        0.1,
+        0.8,
+        0.1
+       ],
+       [
+        0.0,
+        0.5,
+        0.5
+       ]
+      ],
+      [
+       0.5,
+       0.75,
+       2.0
+      ],
+      2.0
      ]
     }
    ]
@@ -5940,6 +7103,627 @@
        ]
       ]
      ]
+    }
+   ]
+  },
+  {
+   "chart": "PD_0000091",
+   "name": "mean-one-two-sided-jumpless-truncated-lognormal/sd-log-standardized-bounds",
+   "family": "PD_0000090",
+   "form": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), bot, top)), 0, sd_log)))",
+   "coordinates": [
+    "sd_log",
+    "bot",
+    "top"
+   ],
+   "points": [
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -3, 0.05)), 0, 0.05)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -3,
+          0.05
+         ]
+        ],
+        0,
+        0.05
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000091",
+      0.05,
+      -3.0,
+      0.05
+     ],
+     "support": {
+      "infimum": 0.8592493298169959,
+      "supremum": 1.103941230745142,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -3, 0.3)), 0, 0.05)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -3,
+          0.3
+         ]
+        ],
+        0,
+        0.05
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000091",
+      0.05,
+      -3.0,
+      0.3
+     ],
+     "support": {
+      "infimum": 0.8498656522230851,
+      "supremum": 1.1022802285159727,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -1.3, 0.05)), 0, 0.05)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -1.3,
+          0.05
+         ]
+        ],
+        0,
+        0.05
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000091",
+      0.05,
+      -1.3,
+      0.05
+     ],
+     "support": {
+      "infimum": 0.8903293736148136,
+      "supremum": 1.1203000623141273,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -1.3, 0.3)), 0, 0.05)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -1.3,
+          0.3
+         ]
+        ],
+        0,
+        0.05
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000091",
+      0.05,
+      -1.3,
+      0.3
+     ],
+     "support": {
+      "infimum": 0.8900960006811622,
+      "supremum": 1.1200107463803648,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -1.3, 0.9)), 0, 0.05)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -1.3,
+          0.9
+         ]
+        ],
+        0,
+        0.05
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000091",
+      0.05,
+      -1.3,
+      0.9
+     ],
+     "support": {
+      "infimum": 0.8889474725692093,
+      "supremum": 1.1187118748874418,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -3, 0.05)), 0, 0.3)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -3,
+          0.05
+         ]
+        ],
+        0,
+        0.3
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000091",
+      0.3,
+      -3.0,
+      0.05
+     ],
+     "support": {
+      "infimum": 0.3883601586543774,
+      "supremum": 1.7466069389785974,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -3, 0.3)), 0, 0.3)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -3,
+          0.3
+         ]
+        ],
+        0,
+        0.3
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000091",
+      0.3,
+      -3.0,
+      0.3
+     ],
+     "support": {
+      "infimum": 0.36368305487275665,
+      "supremum": 1.7313046992504564,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -3, 0.9)), 0, 0.3)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -3,
+          0.9
+         ]
+        ],
+        0,
+        0.3
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000091",
+      0.3,
+      -3.0,
+      0.9
+     ],
+     "support": {
+      "infimum": 0.33872395875706607,
+      "supremum": 1.7306258417780795,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -1.3, 0.3)), 0, 0.3)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -1.3,
+          0.3
+         ]
+        ],
+        0,
+        0.3
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000091",
+      0.3,
+      -1.3,
+      0.3
+     ],
+     "support": {
+      "infimum": 0.47913885802184764,
+      "supremum": 1.9018376181223762,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -1.3, 0.9)), 0, 0.3)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -1.3,
+          0.9
+         ]
+        ],
+        0,
+        0.3
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000091",
+      0.3,
+      -1.3,
+      0.9
+     ],
+     "support": {
+      "infimum": 0.47548737745134945,
+      "supremum": 1.8888257018789523,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -0.25, 0.9)), 0, 0.3)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -0.25,
+          0.9
+         ]
+        ],
+        0,
+        0.3
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000091",
+      0.3,
+      -0.25,
+      0.9
+     ],
+     "support": {
+      "infimum": 0.47998282133246745,
+      "supremum": 1.9051426854928566,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -3, 0.3)), 0, 0.9)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -3,
+          0.3
+         ]
+        ],
+        0,
+        0.9
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000091",
+      0.9,
+      -3.0,
+      0.3
+     ],
+     "support": {
+      "infimum": 0.038697300158431605,
+      "supremum": 4.174764582981655,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -3, 0.9)), 0, 0.9)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -3,
+          0.9
+         ]
+        ],
+        0,
+        0.9
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000091",
+      0.9,
+      -3.0,
+      0.9
+     ],
+     "support": {
+      "infimum": 0.03130068066180573,
+      "supremum": 4.174703014524114,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -1.3, 0.05)), 0, 0.9)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -1.3,
+          0.05
+         ]
+        ],
+        0,
+        0.9
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000091",
+      0.9,
+      -1.3,
+      0.05
+     ],
+     "support": {
+      "infimum": 0.08598752638224859,
+      "supremum": 5.377015715203408,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -1.3, 0.9)), 0, 0.9)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -1.3,
+          0.9
+         ]
+        ],
+        0,
+        0.9
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000091",
+      0.9,
+      -1.3,
+      0.9
+     ],
+     "support": {
+      "infimum": 0.08385091198247825,
+      "supremum": 5.256134432444823,
+      "mass_at_infimum": 0.0
+     }
+    },
+    {
+     "text": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -0.25, 0.9)), 0, 0.9)))",
+     "tree": [
+      "MeanOne",
+      [
+       "exp",
+       [
+        "Standardized",
+        [
+         "Jumpless",
+         [
+          "Truncated",
+          [
+           "Normal",
+           0,
+           1
+          ],
+          -0.25,
+          0.9
+         ]
+        ],
+        0,
+        0.9
+       ]
+      ]
+     ],
+     "identity": [
+      "PD_0000091",
+      0.9,
+      -0.25,
+      0.9
+     ],
+     "support": {
+      "infimum": 0.08603605899975761,
+      "supremum": 5.380045507641133,
+      "mass_at_infimum": 0.0
+     }
     }
    ]
   }

@@ -31,8 +31,8 @@ import pytest
 import formulas
 import generate
 import samples
-from samples import (INF, SAMPLES, charts_of, family_env, forms, from_canonical, heads, holds, identity, point_of,
-                     points, root, text_at, to_canonical, tree_of)
+from samples import (INF, SAMPLES, STATE, charts_of, family_env, forms, from_canonical, heads, holds, identity,
+                     names_state, point_of, points, root, state_of, text_at, to_canonical, tree_of, written_points)
 
 TOLERANCE = 1e-12
 MIN_MASS = 1e-3  # the least mass a truncation may keep at a tested point
@@ -270,9 +270,19 @@ def compose(rows: dict, text: str, env: dict) -> tuple[np.ndarray, np.ndarray]:
         spec = spelled[node.func.id]
         if spec["kind"] == "family":  # a base distribution, its numbers the coordinates its spelling lists
             chart = spec["chart"]
-            point = dict(zip(spec["form"]["arguments"], (value(a, env) for a in node.args)))
+            values = [value(a, env) for a in node.args]
+            point = dict(zip(spec["form"]["arguments"], values))
             assert set(point) == {c["name"] for c in chart["coordinates"]}
-            return _pending(rows, root(rows, spec["family"]), to_canonical(chart, point))
+            family = root(rows, spec["family"])
+            if "state" in family:  # a kernel is a distribution only at a state: its form at a state writes the point
+                assert len(values) == len(spec["form"]["arguments"]) + 1, \
+                    f"{node.func.id} without its state is a kernel, not a distribution"
+                vector = ast.parse(spec["state_form"]["arguments"][-1], mode="eval").body.value.id
+                entries = [float(v) for v in np.atleast_1d(point[vector])]
+                state = {family["state"]["name"]: entries.index(float(values[-1])) + 1}
+                return quadrature(rows, family, to_canonical(chart, point), state)
+            assert len(values) == len(spec["form"]["arguments"])
+            return _pending(rows, family, to_canonical(chart, point))
         op = spec["operator"]["name"]
         if spec["mixes"]:
             pairs = node.args
@@ -312,11 +322,12 @@ def compose(rows: dict, text: str, env: dict) -> tuple[np.ndarray, np.ndarray]:
                 lo, hi = g(lo), g(hi)
             return {**inner, "lower": max(inner["lower"], lo), "upper": min(inner["upper"], hi)}
         if op == "reflection-thinning":
-            bound = inner["lower"]
-            assert inner["standard"] and inner["upper"] == INF and -INF < bound < 0, \
-                "Jumpless applies to the standard normal truncated below zero and not above"
+            lower, upper = inner["lower"], inner["upper"]
+            assert inner["standard"] and -INF < lower < 0 < upper, \
+                "Jumpless applies to the standard normal truncated below zero, and above zero or not at all"
             weight = spec["operator"]["weight"]
-            keep = lambda z, b=bound: np.asarray(formulas.evaluate(weight, {"bound": b, "z": z}), dtype=float)
+            keep = lambda z, a=lower, b=upper: np.asarray(formulas.evaluate(weight, {"lower": a, "upper": b, "z": z}),
+                                                          dtype=float)
             return {**inner, "thinning": inner["thinning"] + [keep]}
         raise AssertionError(f"no rule for the operator {op}")
 
@@ -813,6 +824,7 @@ SPELLINGS = {
     "Normal": ["mu", "sigma"], "LogNormal": ["mu", "sigma"], "Uniform": ["a", "b"], "PointMass": ["x"],
     "FiniteDiscrete": ["values", "probs"], "QuantileTable": ["q", "u"], "Bernoulli": ["p"],
     "MultivariateNormal": ["mu", "Sigma"], "MultivariateLogNormal": ["mu", "Sigma"],
+    "Gumbel": ["mu", "s"], "Categorical": ["f"], "MarkovChain": ["Pi", "points"],
     "Truncated": ["lower", "upper"], "Jumpless": [], "exp": [], "Standardized": ["mean", "sd"], "Scaled": ["scale"],
     "MeanOne": [], "Stationary": [], "Mixture": None,
 }
@@ -828,6 +840,10 @@ def test_the_spellings_are_the_ones_taken(rows):
         if spec["kind"] == "family":
             assert "subfamily_of" not in spec["family"], head
     assert spelled["exp"]["function"] and not any(s["function"] for h, s in spelled.items() if h != "exp")
+    # a kernel's spelling, and its form at a state, which writes the current point
+    assert spelled["MarkovChain"]["state_form"]["arguments"] == ["Pi", "points", "points[i]"]
+    assert spelled["MarkovChain"]["arities"] == {2, 3}
+    assert [h for h, s in spelled.items() if "state_form" in s] == ["MarkovChain"]
 
 
 def test_a_form_is_its_chart_s_own_measure(rows):
@@ -837,13 +853,16 @@ def test_a_form_is_its_chart_s_own_measure(rows):
     checked: dict[str, int] = {}
     wanted = set()
     for chart, composition in forms(rows):
-        if not on_the_line(rows, chart):
-            continue
+        state = state_of(rows, chart)
+        if not on_the_line(rows, chart) or (state and not names_state(composition, state)):
+            continue  # a distribution on ℝⁿ is checked elsewhere; a kernel is one only at a state
         wanted.add(chart["qualified_name"])
         top = root(rows, rows[chart["family"]])
-        for p in points(chart):
+        for p in written_points(rows, chart, composition):
+            coordinates = {k: v for k, v in p.items() if k != state}
+            at = {state: p[state]} if state in p else None
             try:
-                expected = expectations(*quadrature(rows, top, to_canonical(chart, p)))
+                expected = expectations(*quadrature(rows, top, to_canonical(chart, coordinates), at))
                 stated = expectations(*compose(rows, composition, p))
                 read_back = expectations(*compose(rows, text_at(composition, p, spelled), {}))
             except Degenerate:
@@ -852,6 +871,12 @@ def test_a_form_is_its_chart_s_own_measure(rows):
             assert close(read_back, expected), (chart["qualified_name"], p)
             checked[chart["qualified_name"]] = checked.get(chart["qualified_name"], 0) + 1
     assert set(checked) == wanted
+    # the new spellings of draft 10, at every sample point, the kernel at each of its states
+    assert checked["type-1-extreme-value/location-scale"] == 9
+    assert checked["categorical/weights"] == 4
+    assert checked["finite-markov-kernel/transitions-points"] == 13
+    # the two-sided jumpless truncated lognormal of draft 10, at the 3 x 7 sample points its bounds' floor keeps
+    assert checked["mean-one-two-sided-jumpless-truncated-lognormal/sd-log-standardized-bounds"] == 21
     # the forms the parameter files write, at every sample point of their charts
     assert checked["mean-one-lognormal/sd-log"] == 3
     assert checked["mean-one-truncated-lognormal/sd-log-standardized-bounds"] == 15
@@ -867,16 +892,91 @@ def test_a_text_states_one_point_of_one_chart(rows):
     every = list(forms(rows))
     checked = 0
     for chart, composition in every:
-        for p in points(chart):
+        state = state_of(rows, chart)
+        for p in written_points(rows, chart, composition):
             text = text_at(composition, p, spelled)
-            back = point_of(composition, text, chart, spelled)
-            assert identity(chart, back) == identity(chart, p), (chart["qualified_name"], text)
+            back = point_of(composition, text, chart, spelled, state)
+            expected = {k: v for k, v in p.items() if k != state}
+            if state in p:  # the kernel at a state writes the current point
+                expected[STATE] = float(formulas.evaluate(spelled["MarkovChain"]["state_form"]["arguments"][-1], p))
+            assert identity(chart, back) == identity(chart, expected), (chart["qualified_name"], text)
             for other, theirs in every:
-                if other["id"] != chart["id"]:
+                if (other["id"], theirs) != (chart["id"], composition):
                     with pytest.raises(ValueError):
-                        point_of(theirs, text, other, spelled)
+                        point_of(theirs, text, other, spelled, state_of(rows, other))
             checked += 1
     assert checked > 0
+    # a kernel's identity, and the kernel's at a state, which ends with the current point
+    chart = rows["PD_0000050"]
+    kernel = point_of("MarkovChain(Pi, points)", "MarkovChain(((0.9, 0.1), (0.2, 0.8)), (-0.25, 0.25))", chart, spelled, "i")
+    assert identity(chart, kernel) == ["PD_0000050", [[0.9, 0.1], [0.2, 0.8]], [-0.25, 0.25]]
+    at = point_of("MarkovChain(Pi, points, points[i])", "MarkovChain(((0.9, 0.1), (0.2, 0.8)), (-0.25, 0.25), 0.25)",
+                  chart, spelled, "i")
+    assert identity(chart, at) == ["PD_0000050", [[0.9, 0.1], [0.2, 0.8]], [-0.25, 0.25], 0.25]
+    # the current point must be one of the points
+    with pytest.raises(ValueError, match="none of points"):
+        point_of("MarkovChain(Pi, points, points[i])", "MarkovChain(((0.9, 0.1), (0.2, 0.8)), (0.5, 1.5), 1)",
+                 chart, spelled, "i")
+
+
+def test_normal_mass_keeps_the_upper_tail_s_digits():
+    """normal_mass(lo, hi) is Φ(hi) − Φ(lo), for one pair of numbers or for vectors of them; above zero it keeps the
+    digits that a difference of two numbers close to one would lose."""
+    for lo, hi in ((-1.0, 0.5), (-9.0, -8.0), (8.0, 9.0), (0.3, float("inf")), (-float("inf"), 0.2)):
+        tail = formulas.evaluate("Phi(-lo) - Phi(-hi)", {"lo": lo, "hi": hi})
+        head = formulas.evaluate("Phi(hi) - Phi(lo)", {"lo": lo, "hi": hi})
+        expected = tail if lo > 0 else head
+        assert close(formulas.evaluate("normal_mass(lo, hi)", {"lo": lo, "hi": hi}), expected), (lo, hi)
+        vector = formulas.evaluate("normal_mass(lo, hi)", {"lo": np.array([lo, -2.0]), "hi": np.array([hi, -1.0])})
+        assert close(vector, [expected, formulas.evaluate("Phi(-1) - Phi(-2)", {})]), (lo, hi)
+    stable, naive = formulas.evaluate("Phi(-8) - Phi(-9)", {}), formulas.evaluate("Phi(9) - Phi(8)", {})
+    assert formulas.evaluate("normal_mass(8, 9)", {}) == stable and abs(naive - stable) > 0.05 * stable
+
+
+def test_the_two_sided_jumpless_is_a_brownian_motion_kept_between_its_bounds(rows):
+    """Jumpless keeps a draw at z with the probability that a Brownian bridge from zero to z stays between the bounds.
+    With no upper bound that is the one-sided weight, 1 − exp(2a(z − a)). With one it is zero at both bounds, and
+    integrated against the normal it is the probability that a Brownian motion from zero stays between them up to time
+    one, which the images give and which the series in sines, the eigenfunctions on the interval, gives independently,
+    as HARK computes it. The bounds' floor keeps 7 of the 9 pairs of sample bounds and refuses the two narrowest."""
+    z = np.linspace(-2.9, 4.0, 12)
+    assert close(formulas.evaluate("bridge(-3, inf, z)", {"z": z}), 1 - np.exp(2 * -3.0 * (z + 3.0)))
+    mass = ("sum(normal_mass(lo - added_images(lo, hi), hi - added_images(lo, hi)))"
+            " - sum(normal_mass(lo - subtracted_images(lo, hi), hi - subtracted_images(lo, hi)))")
+    nodes, weights = np.polynomial.legendre.leggauss(64)
+    for lo, hi in ((-3.0, 0.9), (-1.3, 0.05), (-0.25, 0.9), (-1.0, 1.0), (-2.0, 3.0)):
+        env = {"lo": lo, "hi": hi}
+        # zero at both bounds, and rising linearly from each: a millionth inside, a few millionths
+        for at in (lo + 1e-6, hi - 1e-6):
+            assert 0.0 < formulas.evaluate("bridge(lo, hi, at)", {**env, "at": at}) < 1e-4, (lo, hi, at)
+        n = np.arange(1, 401, 2)
+        sines = float(np.sum(4 / (n * np.pi) * np.sin(n * np.pi * -lo / (hi - lo))
+                             * np.exp(-0.5 * (n * np.pi / (hi - lo)) ** 2)))
+        assert close(formulas.evaluate(mass, env), sines), (lo, hi)
+        x = (lo + hi) / 2 + (hi - lo) / 2 * nodes
+        kept = (hi - lo) / 2 * weights @ (formulas.FUNCTIONS["phi"](x) * formulas.evaluate("bridge(lo, hi, x)", {**env, "x": x}))
+        assert close(kept, sines), (lo, hi)
+    chart = next(r for r in rows.values() if r.get("qualified_name") == "two-sided-jumpless-truncated-lognormal/"
+                 "meanlog-sdlog-standardized-bounds")
+    pairs = [(b, t) for b in SAMPLES["negative"] for t in SAMPLES["positive"]]
+    floor = chart["domain_conditions"][0]
+    assert [p for p in pairs if not holds(floor, {"bot": p[0], "top": p[1]})] == [(-0.25, 0.05), (-0.25, 0.3)]
+    with pytest.raises(formulas.FormulaError, match="too narrow"):
+        formulas.evaluate("added_images(-0.001, 0.001)", {})
+    # a one-sided text is no point of the two-sided chart, and a two-sided text none of the one-sided one
+    spelled = heads(rows)
+    written = {c["qualified_name"]: (c, f) for c, f in forms(rows)}
+    one, one_form = written["mean-one-jumpless-truncated-lognormal/sd-log-standardized-bound"]
+    two, two_form = written["mean-one-two-sided-jumpless-truncated-lognormal/sd-log-standardized-bounds"]
+    with pytest.raises(ValueError, match="outside its domain"):
+        point_of(two_form, "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -3, inf)), 0, 0.1)))", two, spelled)
+    with pytest.raises(ValueError, match="where the form fixes inf"):
+        point_of(one_form, "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -3, 3)), 0, 0.1)))", one, spelled)
+    assert point_of(two_form, "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -3, 3)), 0, 0.1)))",
+                    two, spelled) == {"sd_log": 0.1, "bot": -3.0, "top": 3.0}
+    with pytest.raises(ValueError, match="outside the chart's condition"):
+        point_of(two_form, "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -0.25, 0.3)), 0, 0.1)))",
+                 two, spelled)
 
 
 def test_the_location_cancels_under_mean_one(rows):
@@ -967,7 +1067,10 @@ def test_the_file_of_sample_points_is_current_and_reads_back(rows):
         assert entry["coordinates"] == [c["name"] for c in chart["coordinates"]]
         for point in entry["points"]:
             assert tree_of(point["text"]) == point["tree"]
-            assert identity(chart, point_of(entry["form"], point["text"], chart, spelled)) == point["identity"]
+            read = point_of(entry["form"], point["text"], chart, spelled, state_of(rows, chart))
+            assert identity(chart, read) == point["identity"]
+            at_state = names_state(entry["form"], state_of(rows, chart))
+            assert len(point["identity"]) == 1 + len(entry["coordinates"]) + at_state  # the current point, at a state
             assert point["identity"][0] == entry["chart"]
             checked += 1
     assert checked == sum(len(e["points"]) for e in content["forms"]) > 100

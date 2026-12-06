@@ -10,7 +10,7 @@
 
 ontology:
   title: Probability distributions
-  version: 0.1.0-draft.9
+  version: 0.1.0-draft.10
   # Provisional until a w3id.org namespace is registered; the name is the owner's to choose.
   namespace: https://example.org/provisional/ontologies/probability-distributions/
   prefix: pd
@@ -181,20 +181,28 @@ operators:
     definition: The pushforward under z ↦ zⱼ on ℝⁿ, the marginal law of entry j of the draw.
   - id: PD_0000064
     name: reflection-thinning
-    label: thinning by a bound's reflection
+    label: thinning by the bounds' reflections
     case_of: conditioning
     arguments:
-      - {name: bound, meaning: "the bound b, a real number below zero"}
-    weight: 1 - exp(2*bound*(z - bound))
+      - {name: lower, meaning: "the lower bound a, a real number below zero"}
+      - {name: upper, meaning: "the upper bound b, a real number above zero, or inf for none"}
+    weight: bridge(lower, upper, z)
     definition: >-
-      For a law on [b, ∞): keep a draw at z with probability 1 − exp(2b(z − b)) and condition on keeping it. It is the
-      conditioning of the product of the law with a uniform U on [0, 1] on the set {u ≤ 1 − exp(2b(z − b))}, projected
-      onto z. Applied to the standard normal truncated to [b, ∞), it gives the density (φ(z) − φ(2b − z))/(Φ(−b) − Φ(b)),
-      the standard normal less its reflection in b: the law at time one of a Brownian motion from zero conditioned on
-      staying above b, since 1 − exp(2b(z − b)) is the probability that a Brownian bridge from zero to z stays above b.
-      Written Jumpless(D), HARK's word, for D the standard normal truncated below zero and not above,
-      Truncated(Normal(0, 1), bot, inf) with bot < 0: the bound b is D's lower bound. No package has the operation
-      (practice.md, the jumpless truncated lognormal).
+      For a distribution on [a, b], a < 0 < b ≤ ∞: keep a draw at z with the probability that a Brownian bridge from
+      zero at time zero to z at time one stays within (a, b), and condition on keeping it. It is the conditioning of the
+      product of the distribution with a uniform U on [0, 1] on the set {u ≤ that probability}, projected onto z.
+      Applied to the standard normal truncated to [a, b], it gives the distribution at time one of a Brownian motion
+      from zero conditioned on staying
+      within (a, b). With no upper bound the probability is 1 − exp(2a(z − a)), and the density is
+      (φ(z) − φ(2a − z))/(Φ(−a) − Φ(a)), the standard normal less its reflection in a. With an upper bound it is the
+      standard normal less its reflections in both bounds, each reflection reflected again in the other bound (the
+      method of images): Σₖ φ(z − 2kw) − φ(z − 2a + 2kw) over the integers k, with w = b − a, divided by its mass, the
+      probability that the Brownian motion stays within (a, b) up to time one. Each image is canceled at each bound by
+      its reflection in that bound, so the density is zero at both bounds and rises linearly from each; and as b goes to
+      infinity it becomes the density with no upper bound. Written Jumpless(D), HARK's word, for D the standard normal
+      truncated below zero, and above zero or not at all, Truncated(Normal(0, 1), bot, top) with bot < 0 < top ≤ inf:
+      the bounds a and b are D's. No package has the operation alone; HARK builds it into its jumpless truncated
+      lognormal, one-sided and two-sided (practice.md, the jumpless truncated lognormal).
     written_as:
       ontology:
         - {spelling: "Jumpless(D)", head: Jumpless, arguments: []}
@@ -244,8 +252,9 @@ operators:
       probability vector with π·Π = π on the kernel's points: a finite discrete law on the points it gives positive
       mass, or a point mass where there is one such point. It is defined where that law is unique, which for a finite
       kernel is where the chain has one recurrent class. Written Stationary(K), K a kernel: four of the six packages
-      read that compute it call it the stationary distribution (practice.md). The format ontology does not yet spell
-      a kernel, so no composition calls it.
+      read that compute it call it the stationary distribution (practice.md). A finite Markov kernel is written
+      MarkovChain(Π, points) since draft 10, so Stationary(MarkovChain(Π, points)) is a text of the format; no chart's
+      form calls it yet.
     written_as:
       ontology:
         - {spelling: "Stationary(K)", head: Stationary, arguments: []}
@@ -755,7 +764,7 @@ families:
       base: standard-normal
       operators:
         - {operator: interval-conditioning, lower: bot, upper: inf}
-        - {operator: reflection-thinning, bound: bot}
+        - {operator: reflection-thinning, lower: bot, upper: inf}
         - {operator: affine-pushforward, location: mu, scale: sigma}
         - {operator: exponential-pushforward}
     where:
@@ -858,6 +867,132 @@ families:
         from_canonical: {sigma: sigma, bot: bot}
         conversion: irrational
 
+  - id: PD_0000088
+    name: two-sided-jumpless-truncated-lognormal
+    label: two-sided jumpless truncated lognormal
+    stated_set: "[exp(μ + σ·bot), exp(μ + σ·top)]"
+    definition: >-
+      The distribution of exp(μ + σZ), where Z, on bot ≤ z ≤ top with bot < 0 < top, has the standard normal density
+      less its reflections in both bounds, each reflection reflected again in the other bound: the distribution at time
+      one of a Brownian
+      motion from zero given that it has touched neither bound. A lognormal truncated on both sides whose density
+      reaches zero at each bound, bot and top standard deviations from the center, and moves linearly away from zero at
+      each, with no jump at either. As top goes to infinity it becomes the jumpless truncated lognormal. Its charts
+      admit only bounds that leave the Brownian motion a probability of at least 10⁻⁶ of staying within them, the
+      bounds HARK accepts: the images cancel down to that probability, so a float keeps about 16 + log₁₀ of it of its
+      digits.
+    measure: >-
+      TwoSidedJumplessTruncatedLogNormal(μ, σ, bot, top) = exp∗ aff(μ, σ)∗ θ_bot,top(N(0, 1)|[bot, top]), with
+      θ_bot,top the thinning by the reflections in bot and top
+    built_from:
+      base: standard-normal
+      operators:
+        - {operator: interval-conditioning, lower: bot, upper: top}
+        - {operator: reflection-thinning, lower: bot, upper: top}
+        - {operator: affine-pushforward, location: mu, scale: sigma}
+        - {operator: exponential-pushforward}
+    where:
+      A: added_images(bot, top)
+      S: subtracted_images(bot, top)
+      D: sum(normal_mass(bot - A, top - A)) - sum(normal_mass(bot - S, top - S))
+    canonical_chart: meanlog-sdlog-standardized-bounds
+    canonical_basis: >-
+      The one package with the family, HARK, constructs it from (μ, σ, bot, top), as its jumpless truncated lognormal
+      given an upper bound, and its mean-one form from (σ, bot, top) or from the standard deviation of the logarithm
+      and the same bounds (practice.md, the jumpless truncated lognormal).
+    charts:
+      - id: PD_0000089
+        name: meanlog-sdlog-standardized-bounds
+        label: the location and scale of the normal whose reflections are taken away, and where the density reaches zero
+        coordinates:
+          - {name: mu, symbol: μ, meaning: the location of the normal in logs, domain: real}
+          - {name: sigma, symbol: σ, meaning: the scale of the normal in logs, domain: positive}
+          - {name: bot, symbol: bot, meaning: "the number of standard deviations of the normal below its center at which the density reaches zero", domain: negative}
+          - {name: top, symbol: top, meaning: "the number of standard deviations of the normal above its center at which the density reaches zero", domain: positive}
+        domain_conditions:
+          - sum(normal_mass(bot - added_images(bot, top), top - added_images(bot, top))) - sum(normal_mass(bot - subtracted_images(bot, top), top - subtracted_images(bot, top))) >= 1e-6
+    properties:
+      support: {infimum: exp(mu + sigma*bot), supremum: exp(mu + sigma*top), mass_at_infimum: "0"}
+      mean: exp(mu + sigma**2/2)*(sum(exp(sigma*A)*normal_mass(bot - A - sigma, top - A - sigma)) - sum(exp(sigma*S)*normal_mass(bot - S - sigma, top - S - sigma)))/D
+      moments:
+        orders: all-real
+        formula: exp(k*mu + k**2*sigma**2/2)*(sum(exp(k*sigma*A)*normal_mass(bot - A - k*sigma, top - A - k*sigma)) - sum(exp(k*sigma*S)*normal_mass(bot - S - k*sigma, top - S - k*sigma)))/D
+      log-moments: {orders: nonnegative-integers}
+    boundaries:
+      - {where: sigma = 0, family: point-mass, chart: lognormal-zero-spread}
+      - {where: top = inf, family: jumpless-truncated-lognormal, chart: meanlog-sdlog-standardized-bound}
+
+  - id: PD_0000090
+    name: mean-one-two-sided-jumpless-truncated-lognormal
+    label: two-sided jumpless truncated lognormal with mean one
+    subfamily_of: two-sided-jumpless-truncated-lognormal
+    constraints: [mean-one]
+    definition: >-
+      The two-sided jumpless truncated lognormal distributions whose mean is one, by HARK's two charts of its mean-one form: the
+      standard deviation of the logarithm, and the numbers of standard deviations of the normal below and above its
+      center at which the density reaches zero; or the scale of the normal before the reflections, and the same bounds.
+    charts:
+      - id: PD_0000091
+        name: sd-log-standardized-bounds
+        label: the standard deviation of the logarithm, and where the density reaches zero below and above
+        coordinates:
+          - name: sd_log
+            symbol: σ
+            meaning: the standard deviation of ln X
+            domain: positive
+            as_expectation: sqrt(E(log(X)**2) - E(log(X))**2)
+          - name: bot
+            symbol: bot
+            meaning: "the number of standard deviations of the normal below its center at which the density reaches zero"
+            domain: negative
+          - name: top
+            symbol: top
+            meaning: "the number of standard deviations of the normal above its center at which the density reaches zero"
+            domain: positive
+        domain_conditions:
+          - sum(normal_mass(bot - added_images(bot, top), top - added_images(bot, top))) - sum(normal_mass(bot - subtracted_images(bot, top), top - subtracted_images(bot, top))) >= 1e-6
+        to_canonical_where:
+          A: added_images(bot, top)
+          S: subtracted_images(bot, top)
+          D: sum(normal_mass(bot - A, top - A)) - sum(normal_mass(bot - S, top - S))
+          ez: (sum(A*normal_mass(bot - A, top - A) + phi(bot - A) - phi(top - A)) - sum(S*normal_mass(bot - S, top - S) + phi(bot - S) - phi(top - S)))/D
+          ez2: (sum((1 + A**2)*normal_mass(bot - A, top - A) + 2*A*(phi(bot - A) - phi(top - A)) + xphi(bot - A) - xphi(top - A)) - sum((1 + S**2)*normal_mass(bot - S, top - S) + 2*S*(phi(bot - S) - phi(top - S)) + xphi(bot - S) - xphi(top - S)))/D
+          v: ez2 - ez**2
+          s: sd_log/sqrt(v)
+          m: -s**2/2 - log((sum(exp(s*A)*normal_mass(bot - A - s, top - A - s)) - sum(exp(s*S)*normal_mass(bot - S - s, top - S - s)))/D)
+        to_canonical: {mu: m, sigma: s, bot: bot, top: top}
+        from_canonical_where:
+          A: added_images(bot, top)
+          S: subtracted_images(bot, top)
+          D: sum(normal_mass(bot - A, top - A)) - sum(normal_mass(bot - S, top - S))
+          ez: (sum(A*normal_mass(bot - A, top - A) + phi(bot - A) - phi(top - A)) - sum(S*normal_mass(bot - S, top - S) + phi(bot - S) - phi(top - S)))/D
+          ez2: (sum((1 + A**2)*normal_mass(bot - A, top - A) + 2*A*(phi(bot - A) - phi(top - A)) + xphi(bot - A) - xphi(top - A)) - sum((1 + S**2)*normal_mass(bot - S, top - S) + 2*S*(phi(bot - S) - phi(top - S)) + xphi(bot - S) - xphi(top - S)))/D
+          v: ez2 - ez**2
+        from_canonical: {sd_log: sigma*sqrt(v), bot: bot, top: top}
+        conversion: irrational
+        written_as:
+          ontology:
+            - spelling: "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), bot, top)), 0, σ)))"
+              head: MeanOne
+              composition: "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), bot, top)), 0, sd_log)))"
+      - id: PD_0000092
+        name: sdlog-before-standardized-bounds
+        label: the scale of the normal in logs, and where the density reaches zero below and above
+        coordinates:
+          - {name: sigma, symbol: σ, meaning: the scale of the normal in logs, domain: positive}
+          - {name: bot, symbol: bot, meaning: "the number of standard deviations of the normal below its center at which the density reaches zero", domain: negative}
+          - {name: top, symbol: top, meaning: "the number of standard deviations of the normal above its center at which the density reaches zero", domain: positive}
+        domain_conditions:
+          - sum(normal_mass(bot - added_images(bot, top), top - added_images(bot, top))) - sum(normal_mass(bot - subtracted_images(bot, top), top - subtracted_images(bot, top))) >= 1e-6
+        to_canonical_where:
+          A: added_images(bot, top)
+          S: subtracted_images(bot, top)
+          D: sum(normal_mass(bot - A, top - A)) - sum(normal_mass(bot - S, top - S))
+          m: -sigma**2/2 - log((sum(exp(sigma*A)*normal_mass(bot - A - sigma, top - A - sigma)) - sum(exp(sigma*S)*normal_mass(bot - S - sigma, top - S - sigma)))/D)
+        to_canonical: {mu: m, sigma: sigma, bot: bot, top: top}
+        from_canonical: {sigma: sigma, bot: bot, top: top}
+        conversion: irrational
+
   - id: PD_0000034
     name: uniform
     label: uniform
@@ -931,7 +1066,8 @@ families:
     stated_set: ℝ
     definition: >-
       The law of μ + sG, G standard Gumbel, with distribution function exp(−exp(−(x − μ)/s)): the taste shock of logit
-      choice.
+      choice. The distribution of a maximum. The ontology's own format writes it Gumbel(μ, s), the name 9 of the 12
+      packages that state it as the distribution of a maximum give it (practice.md, the Gumbel).
     measure: TypeIExtremeValue(μ, s) = aff(μ, s)∗ Gumbel(0, 1)
     built_from:
       base: standard-gumbel
@@ -957,6 +1093,8 @@ families:
         written_as:
           bellman-sym:
             - {spelling: "TypeIExtremeValue(μ, s)", head: TypeIExtremeValue, arguments: [mu, s]}
+          ontology:
+            - {spelling: "Gumbel(μ, s)", head: Gumbel, arguments: [mu, s]}
         cross_references:
           - {predicate: skos:exactMatch, target: probonto:PROB_k0000032, note: "Gumbel1 (location, scale)"}
     properties:
@@ -1033,6 +1171,8 @@ families:
     definition: >-
       The law drawing the label in position i of a finite set with probability fᵢ. Bellman-SYM also takes its weights
       as the rows of a matrix, or as the one row a previous state selects; the latter is the categorical law at that row.
+      The ontology's own format writes it Categorical((f₁, …, fₙ)), the name of 4 of the 6 packages read
+      (practice.md, finite discrete laws), and spells neither the matrix nor the selected row.
     measure: Σᵢ fᵢ δ(i)
     canonical_chart: weights
     canonical_basis: >-
@@ -1050,6 +1190,8 @@ families:
           - {name: f, symbol: f, meaning: the probability of each label, domain: probability-vector}
         written_as:
           bellman-sym:
+            - {spelling: "Categorical((f₁, …, fₙ))", head: Categorical, arguments: [f]}
+          ontology:
             - {spelling: "Categorical((f₁, …, fₙ))", head: Categorical, arguments: [f]}
         cross_references:
           - predicate: skos:closeMatch
@@ -1083,7 +1225,10 @@ families:
     definition: >-
       A Markov kernel on finitely many real points: from the point in position i, the next draw is xⱼ with probability
       Πᵢⱼ. Bellman-SYM writes it with either of two names. Given a third argument, a field of the stage that holds the
-      previous point, a declaration is the kernel at that point: the row of Π for the point's position.
+      previous point, a declaration is the kernel at that point: the row of Π for the point's position. The ontology's
+      own format writes it MarkovChain(Π, points), the name of 5 of the 11 packages surveyed, ahead of
+      DiscreteMarkovChain in 2 (practice.md, Markov chains); and, with a third argument, the current point, one of the
+      points, the kernel at that point.
     measure: κ(i, ·) = Σⱼ Πᵢⱼ δ(xⱼ)
     state: {name: i, symbol: i, meaning: the position of the current point, range: count(points)}
     canonical_chart: transitions-points
@@ -1108,6 +1253,9 @@ families:
             - {spelling: "MarkovChain(Π, points)", head: MarkovChain, arguments: [Pi, points]}
             - {spelling: "DiscreteMarkov(Π, points, z_pre)", head: DiscreteMarkov, arguments: [Pi, points, "points[i]"]}
             - {spelling: "MarkovChain(Π, points, z_pre)", head: MarkovChain, arguments: [Pi, points, "points[i]"]}
+          ontology:
+            - {spelling: "MarkovChain(Π, points)", head: MarkovChain, arguments: [Pi, points]}
+            - {spelling: "MarkovChain(Π, points, x)", head: MarkovChain, arguments: [Pi, points, "points[i]"]}
     properties:
       mean: sum(row(Pi, i)*points)
       moments: {orders: nonnegative-integers, formula: "sum(row(Pi, i)*points**k)"}
