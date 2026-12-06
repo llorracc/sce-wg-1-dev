@@ -98,11 +98,17 @@ So the bounds are in the draw's units in 17 of the 20 constructors and operators
 
 ## The jumpless truncated lognormal
 
-HARK's `LogNormalTruncatedJumpless(mu, sigma, bot)`, with its mean-one form
-`LogNormalTruncatedJumplessMeanOne(sigma, bot)`, is the only constructor of the family found
-([continuous.py](https://github.com/econ-ark/HARK/blob/c9f3988047/HARK/distributions/continuous.py)). Its bound `bot`
-is in standard deviations of the normal below its center. Folding, as in NumPyro's `FoldedDistribution` and SciPy's
-`foldnorm`, and censoring, as in Distributions.jl's `censored` and PyMC's `Censored`, are different constructions.
+HARK's `LogNormalTruncatedJumpless(mu, sigma, bot, top)`, with its mean-one form
+`LogNormalTruncatedJumplessMeanOne(sigma, bot, top)` and that form's `from_sd_log(sd_log, bot, top)`, is the only
+constructor of the family found
+([continuous.py](https://github.com/econ-ark/HARK/blob/f1fda94db0/HARK/distributions/continuous.py)). Its bounds are in
+standard deviations of the normal from its center: `bot` below it, and `top` above it or none. With no upper bound the
+density is the normal's less its reflection in `bot`. With one, since HARK's pull request #1915 [two-sided-jumpless],
+merged on 2026-12-05, it is the normal's less its reflections in both bounds, each reflected again in the other bound
+(the method of images): the distribution at time one of a Brownian motion from zero that has touched neither bound. HARK refuses
+bounds that leave that motion a probability below 10⁻⁶ of staying between them, below which a float keeps fewer than
+about ten digits of the sum of images. Folding, as in NumPyro's `FoldedDistribution` and SciPy's `foldnorm`, and
+censoring, as in Distributions.jl's `censored` and PyMC's `Censored`, are different constructions.
 
 ## The uniform
 

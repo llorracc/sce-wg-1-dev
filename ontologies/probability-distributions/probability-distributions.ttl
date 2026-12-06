@@ -19,7 +19,7 @@
     dcterms:bibliographicCitation "Swat MJ, Grenon P, Wimalaratne S (2016). ProbOnto: ontology and knowledge base of probability distributions. Bioinformatics 32(17):2719-2721. doi:10.1093/bioinformatics/btw170"@en ;
     dcterms:source <https://bellman.io/Bellman-Sym/reference/laws/> ;
     dcterms:bibliographicCitation "Project Bellman. Shock distributions, a reference page of Bellman-SYM's documentation: the families a stage file declares a shock's law by, and their arguments. The source of the bellman-sym written forms."@en ;
-    pd:sourceDigest "sha256:55fc0c9f55309e1acfc66968803a23b33751e2a01c96be1bef70624e55b4828e" .
+    pd:sourceDigest "sha256:278b3f8884ab50ba47941692d84a4708921b8c0ee812f6d48792ada4e9ed1ff4" .
 
 skos:definition a owl:AnnotationProperty .
 skos:notation a owl:AnnotationProperty .
@@ -1121,12 +1121,13 @@ pd:PD_0000063
 
 pd:PD_0000064
     a owl:NamedIndividual, pd:Operator ;
-    rdfs:label "thinning by a bound's reflection"@en ;
+    rdfs:label "thinning by the bounds' reflections"@en ;
     skos:notation "reflection-thinning" ;
-    skos:definition "For a law on [b, ∞): keep a draw at z with probability 1 − exp(2b(z − b)) and condition on keeping it. It is the conditioning of the product of the law with a uniform U on [0, 1] on the set {u ≤ 1 − exp(2b(z − b))}, projected onto z. Applied to the standard normal truncated to [b, ∞), it gives the density (φ(z) − φ(2b − z))/(Φ(−b) − Φ(b)), the standard normal less its reflection in b: the law at time one of a Brownian motion from zero conditioned on staying above b, since 1 − exp(2b(z − b)) is the probability that a Brownian bridge from zero to z stays above b. Written Jumpless(D), HARK's word, for D the standard normal truncated below zero and not above, Truncated(Normal(0, 1), bot, inf) with bot < 0: the bound b is D's lower bound. No package has the operation (practice.md, the jumpless truncated lognormal)."@en ;
+    skos:definition "For a distribution on [a, b], a < 0 < b ≤ ∞: keep a draw at z with the probability that a Brownian bridge from zero at time zero to z at time one stays within (a, b), and condition on keeping it. It is the conditioning of the product of the distribution with a uniform U on [0, 1] on the set {u ≤ that probability}, projected onto z. Applied to the standard normal truncated to [a, b], it gives the distribution at time one of a Brownian motion from zero conditioned on staying within (a, b). With no upper bound the probability is 1 − exp(2a(z − a)), and the density is (φ(z) − φ(2a − z))/(Φ(−a) − Φ(a)), the standard normal less its reflection in a. With an upper bound it is the standard normal less its reflections in both bounds, each reflection reflected again in the other bound (the method of images): Σₖ φ(z − 2kw) − φ(z − 2a + 2kw) over the integers k, with w = b − a, divided by its mass, the probability that the Brownian motion stays within (a, b) up to time one. Each image is canceled at each bound by its reflection in that bound, so the density is zero at both bounds and rises linearly from each; and as b goes to infinity it becomes the density with no upper bound. Written Jumpless(D), HARK's word, for D the standard normal truncated below zero, and above zero or not at all, Truncated(Normal(0, 1), bot, top) with bot < 0 < top ≤ inf: the bounds a and b are D's. No package has the operation alone; HARK builds it into its jumpless truncated lognormal, one-sided and two-sided (practice.md, the jumpless truncated lognormal)."@en ;
     pd:caseOf pd:PD_0000003 ;
-    pd:argument [ pd:position 1 ; pd:name "bound" ; pd:meaning "the bound b, a real number below zero"@en ] ;
-    pd:weight "1 - exp(2*bound*(z - bound))" ;
+    pd:argument [ pd:position 1 ; pd:name "lower" ; pd:meaning "the lower bound a, a real number below zero"@en ] ;
+    pd:argument [ pd:position 2 ; pd:name "upper" ; pd:meaning "the upper bound b, a real number above zero, or inf for none"@en ] ;
+    pd:weight "bridge(lower, upper, z)" ;
     pd:writtenAs [ pd:format "ontology" ; pd:spelling "Jumpless(D)" ; pd:head "Jumpless" ] .
 
 pd:PD_0000065
@@ -1136,7 +1137,7 @@ pd:PD_0000065
     skos:definition "The law of exp(μ + σZ), where Z, on z ≥ bot < 0, has the standard normal density less its reflection in bot: a lognormal whose density reaches zero bot standard deviations below the center, at its infimum exp(μ + σ·bot), and rises linearly from it, with no jump there and no bound above."@en ;
     pd:statedSet "[exp(μ + σ·bot), ∞)" ;
     pd:measureExpression "JumplessTruncatedLogNormal(μ, σ, bot) = exp∗ aff(μ, σ)∗ θ_bot(N(0, 1)|[bot, ∞)), with θ_bot the thinning by the reflection in bot" ;
-    pd:builtFrom [ pd:base pd:PD_0000001 ; pd:step [ pd:position 1 ; pd:operator pd:PD_0000026 ; pd:argument [ pd:position 1 ; pd:name "lower" ; pd:formula "bot" ] ; pd:argument [ pd:position 2 ; pd:name "upper" ; pd:formula "inf" ] ] ; pd:step [ pd:position 2 ; pd:operator pd:PD_0000064 ; pd:argument [ pd:position 1 ; pd:name "bound" ; pd:formula "bot" ] ] ; pd:step [ pd:position 3 ; pd:operator pd:PD_0000005 ; pd:argument [ pd:position 1 ; pd:name "location" ; pd:formula "mu" ] ; pd:argument [ pd:position 2 ; pd:name "scale" ; pd:formula "sigma" ] ] ; pd:step [ pd:position 4 ; pd:operator pd:PD_0000006 ] ] ;
+    pd:builtFrom [ pd:base pd:PD_0000001 ; pd:step [ pd:position 1 ; pd:operator pd:PD_0000026 ; pd:argument [ pd:position 1 ; pd:name "lower" ; pd:formula "bot" ] ; pd:argument [ pd:position 2 ; pd:name "upper" ; pd:formula "inf" ] ] ; pd:step [ pd:position 2 ; pd:operator pd:PD_0000064 ; pd:argument [ pd:position 1 ; pd:name "lower" ; pd:formula "bot" ] ; pd:argument [ pd:position 2 ; pd:name "upper" ; pd:formula "inf" ] ] ; pd:step [ pd:position 3 ; pd:operator pd:PD_0000005 ; pd:argument [ pd:position 1 ; pd:name "location" ; pd:formula "mu" ] ; pd:argument [ pd:position 2 ; pd:name "scale" ; pd:formula "sigma" ] ] ; pd:step [ pd:position 4 ; pd:operator pd:PD_0000006 ] ] ;
     pd:auxiliary [ pd:position 1 ; pd:name "D" ; pd:formula "Phi(-bot) - Phi(bot)" ] ;
     pd:canonicalChart pd:PD_0000071 ;
     pd:canonicalBasis "The one package with the family, HARK, constructs it from (μ, σ, bot), and the parameter files state its mean-one subfamily by the same bound in standard deviations (practice.md, the jumpless truncated lognormal)."@en ;
@@ -1429,3 +1430,100 @@ pd:PD_0000087
     pd:argument [ pd:position 1 ; pd:name "scale" ; pd:meaning "a positive number c"@en ] ;
     pd:map "scale*z" ;
     pd:writtenAs [ pd:format "ontology" ; pd:spelling "Scaled(D, c)" ; pd:head "Scaled" ; pd:argument [ pd:position 1 ; pd:formula "scale" ] ] .
+
+pd:PD_0000088
+    a owl:NamedIndividual, pd:Family ;
+    rdfs:label "two-sided jumpless truncated lognormal"@en ;
+    skos:notation "two-sided-jumpless-truncated-lognormal" ;
+    skos:definition "The distribution of exp(μ + σZ), where Z, on bot ≤ z ≤ top with bot < 0 < top, has the standard normal density less its reflections in both bounds, each reflection reflected again in the other bound: the distribution at time one of a Brownian motion from zero given that it has touched neither bound. A lognormal truncated on both sides whose density reaches zero at each bound, bot and top standard deviations from the center, and moves linearly away from zero at each, with no jump at either. As top goes to infinity it becomes the jumpless truncated lognormal. Its charts admit only bounds that leave the Brownian motion a probability of at least 10⁻⁶ of staying within them, the bounds HARK accepts: the images cancel down to that probability, so a float keeps about 16 + log₁₀ of it of its digits."@en ;
+    pd:statedSet "[exp(μ + σ·bot), exp(μ + σ·top)]" ;
+    pd:measureExpression "TwoSidedJumplessTruncatedLogNormal(μ, σ, bot, top) = exp∗ aff(μ, σ)∗ θ_bot,top(N(0, 1)|[bot, top]), with θ_bot,top the thinning by the reflections in bot and top" ;
+    pd:builtFrom [ pd:base pd:PD_0000001 ; pd:step [ pd:position 1 ; pd:operator pd:PD_0000026 ; pd:argument [ pd:position 1 ; pd:name "lower" ; pd:formula "bot" ] ; pd:argument [ pd:position 2 ; pd:name "upper" ; pd:formula "top" ] ] ; pd:step [ pd:position 2 ; pd:operator pd:PD_0000064 ; pd:argument [ pd:position 1 ; pd:name "lower" ; pd:formula "bot" ] ; pd:argument [ pd:position 2 ; pd:name "upper" ; pd:formula "top" ] ] ; pd:step [ pd:position 3 ; pd:operator pd:PD_0000005 ; pd:argument [ pd:position 1 ; pd:name "location" ; pd:formula "mu" ] ; pd:argument [ pd:position 2 ; pd:name "scale" ; pd:formula "sigma" ] ] ; pd:step [ pd:position 4 ; pd:operator pd:PD_0000006 ] ] ;
+    pd:auxiliary [ pd:position 1 ; pd:name "A" ; pd:formula "added_images(bot, top)" ] ;
+    pd:auxiliary [ pd:position 2 ; pd:name "S" ; pd:formula "subtracted_images(bot, top)" ] ;
+    pd:auxiliary [ pd:position 3 ; pd:name "D" ; pd:formula "sum(normal_mass(bot - A, top - A)) - sum(normal_mass(bot - S, top - S))" ] ;
+    pd:canonicalChart pd:PD_0000089 ;
+    pd:canonicalBasis "The one package with the family, HARK, constructs it from (μ, σ, bot, top), as its jumpless truncated lognormal given an upper bound, and its mean-one form from (σ, bot, top) or from the standard deviation of the logarithm and the same bounds (practice.md, the jumpless truncated lognormal)."@en ;
+    pd:hasChart pd:PD_0000089 ;
+    pd:hasPropertyValue [ pd:property pd:PD_0000007 ; pd:infimum "exp(mu + sigma*bot)" ; pd:supremum "exp(mu + sigma*top)" ; pd:massAtInfimum "0" ] ;
+    pd:hasPropertyValue [ pd:property pd:PD_0000008 ; pd:formula "exp(mu + sigma**2/2)*(sum(exp(sigma*A)*normal_mass(bot - A - sigma, top - A - sigma)) - sum(exp(sigma*S)*normal_mass(bot - S - sigma, top - S - sigma)))/D" ] ;
+    pd:hasPropertyValue [ pd:property pd:PD_0000009 ; pd:orders "all-real" ; pd:formula "exp(k*mu + k**2*sigma**2/2)*(sum(exp(k*sigma*A)*normal_mass(bot - A - k*sigma, top - A - k*sigma)) - sum(exp(k*sigma*S)*normal_mass(bot - S - k*sigma, top - S - k*sigma)))/D" ] ;
+    pd:hasPropertyValue [ pd:property pd:PD_0000010 ; pd:orders "nonnegative-integers" ] ;
+    pd:boundary [ pd:where "sigma = 0" ; pd:boundaryChart pd:PD_0000023 ] ;
+    pd:boundary [ pd:where "top = inf" ; pd:boundaryChart pd:PD_0000071 ] .
+
+pd:PD_0000089
+    a owl:NamedIndividual, pd:Chart ;
+    rdfs:label "the location and scale of the normal whose reflections are taken away, and where the density reaches zero"@en ;
+    skos:notation "two-sided-jumpless-truncated-lognormal/meanlog-sdlog-standardized-bounds" ;
+    pd:chartOf pd:PD_0000088 ;
+    pd:coordinate [ pd:position 1 ; pd:name "mu" ; pd:symbol "μ" ; pd:meaning "the location of the normal in logs"@en ; pd:domain "real" ] ;
+    pd:coordinate [ pd:position 2 ; pd:name "sigma" ; pd:symbol "σ" ; pd:meaning "the scale of the normal in logs"@en ; pd:domain "positive" ] ;
+    pd:coordinate [ pd:position 3 ; pd:name "bot" ; pd:symbol "bot" ; pd:meaning "the number of standard deviations of the normal below its center at which the density reaches zero"@en ; pd:domain "negative" ] ;
+    pd:coordinate [ pd:position 4 ; pd:name "top" ; pd:symbol "top" ; pd:meaning "the number of standard deviations of the normal above its center at which the density reaches zero"@en ; pd:domain "positive" ] ;
+    pd:domainCondition "sum(normal_mass(bot - added_images(bot, top), top - added_images(bot, top))) - sum(normal_mass(bot - subtracted_images(bot, top), top - subtracted_images(bot, top))) >= 1e-6" .
+
+pd:PD_0000090
+    a owl:NamedIndividual, pd:Family ;
+    rdfs:label "two-sided jumpless truncated lognormal with mean one"@en ;
+    skos:notation "mean-one-two-sided-jumpless-truncated-lognormal" ;
+    skos:definition "The two-sided jumpless truncated lognormal distributions whose mean is one, by HARK's two charts of its mean-one form: the standard deviation of the logarithm, and the numbers of standard deviations of the normal below and above its center at which the density reaches zero; or the scale of the normal before the reflections, and the same bounds."@en ;
+    pd:subfamilyOf pd:PD_0000088 ;
+    pd:hasConstraint pd:PD_0000012 ;
+    pd:hasChart pd:PD_0000091 ;
+    pd:hasChart pd:PD_0000092 .
+
+pd:PD_0000091
+    a owl:NamedIndividual, pd:Chart ;
+    rdfs:label "the standard deviation of the logarithm, and where the density reaches zero below and above"@en ;
+    skos:notation "mean-one-two-sided-jumpless-truncated-lognormal/sd-log-standardized-bounds" ;
+    pd:chartOf pd:PD_0000090 ;
+    pd:coordinate [ pd:position 1 ; pd:name "sd_log" ; pd:symbol "σ" ; pd:meaning "the standard deviation of ln X"@en ; pd:domain "positive" ; pd:asExpectation "sqrt(E(log(X)**2) - E(log(X))**2)" ] ;
+    pd:coordinate [ pd:position 2 ; pd:name "bot" ; pd:symbol "bot" ; pd:meaning "the number of standard deviations of the normal below its center at which the density reaches zero"@en ; pd:domain "negative" ] ;
+    pd:coordinate [ pd:position 3 ; pd:name "top" ; pd:symbol "top" ; pd:meaning "the number of standard deviations of the normal above its center at which the density reaches zero"@en ; pd:domain "positive" ] ;
+    pd:domainCondition "sum(normal_mass(bot - added_images(bot, top), top - added_images(bot, top))) - sum(normal_mass(bot - subtracted_images(bot, top), top - subtracted_images(bot, top))) >= 1e-6" ;
+    pd:toCanonicalAuxiliary [ pd:position 1 ; pd:name "A" ; pd:formula "added_images(bot, top)" ] ;
+    pd:toCanonicalAuxiliary [ pd:position 2 ; pd:name "S" ; pd:formula "subtracted_images(bot, top)" ] ;
+    pd:toCanonicalAuxiliary [ pd:position 3 ; pd:name "D" ; pd:formula "sum(normal_mass(bot - A, top - A)) - sum(normal_mass(bot - S, top - S))" ] ;
+    pd:toCanonicalAuxiliary [ pd:position 4 ; pd:name "ez" ; pd:formula "(sum(A*normal_mass(bot - A, top - A) + phi(bot - A) - phi(top - A)) - sum(S*normal_mass(bot - S, top - S) + phi(bot - S) - phi(top - S)))/D" ] ;
+    pd:toCanonicalAuxiliary [ pd:position 5 ; pd:name "ez2" ; pd:formula "(sum((1 + A**2)*normal_mass(bot - A, top - A) + 2*A*(phi(bot - A) - phi(top - A)) + xphi(bot - A) - xphi(top - A)) - sum((1 + S**2)*normal_mass(bot - S, top - S) + 2*S*(phi(bot - S) - phi(top - S)) + xphi(bot - S) - xphi(top - S)))/D" ] ;
+    pd:toCanonicalAuxiliary [ pd:position 6 ; pd:name "v" ; pd:formula "ez2 - ez**2" ] ;
+    pd:toCanonicalAuxiliary [ pd:position 7 ; pd:name "s" ; pd:formula "sd_log/sqrt(v)" ] ;
+    pd:toCanonicalAuxiliary [ pd:position 8 ; pd:name "m" ; pd:formula "-s**2/2 - log((sum(exp(s*A)*normal_mass(bot - A - s, top - A - s)) - sum(exp(s*S)*normal_mass(bot - S - s, top - S - s)))/D)" ] ;
+    pd:fromCanonicalAuxiliary [ pd:position 1 ; pd:name "A" ; pd:formula "added_images(bot, top)" ] ;
+    pd:fromCanonicalAuxiliary [ pd:position 2 ; pd:name "S" ; pd:formula "subtracted_images(bot, top)" ] ;
+    pd:fromCanonicalAuxiliary [ pd:position 3 ; pd:name "D" ; pd:formula "sum(normal_mass(bot - A, top - A)) - sum(normal_mass(bot - S, top - S))" ] ;
+    pd:fromCanonicalAuxiliary [ pd:position 4 ; pd:name "ez" ; pd:formula "(sum(A*normal_mass(bot - A, top - A) + phi(bot - A) - phi(top - A)) - sum(S*normal_mass(bot - S, top - S) + phi(bot - S) - phi(top - S)))/D" ] ;
+    pd:fromCanonicalAuxiliary [ pd:position 5 ; pd:name "ez2" ; pd:formula "(sum((1 + A**2)*normal_mass(bot - A, top - A) + 2*A*(phi(bot - A) - phi(top - A)) + xphi(bot - A) - xphi(top - A)) - sum((1 + S**2)*normal_mass(bot - S, top - S) + 2*S*(phi(bot - S) - phi(top - S)) + xphi(bot - S) - xphi(top - S)))/D" ] ;
+    pd:fromCanonicalAuxiliary [ pd:position 6 ; pd:name "v" ; pd:formula "ez2 - ez**2" ] ;
+    pd:toCanonical [ pd:name "mu" ; pd:formula "m" ] ;
+    pd:toCanonical [ pd:name "sigma" ; pd:formula "s" ] ;
+    pd:toCanonical [ pd:name "bot" ; pd:formula "bot" ] ;
+    pd:toCanonical [ pd:name "top" ; pd:formula "top" ] ;
+    pd:fromCanonical [ pd:name "sd_log" ; pd:formula "sigma*sqrt(v)" ] ;
+    pd:fromCanonical [ pd:name "bot" ; pd:formula "bot" ] ;
+    pd:fromCanonical [ pd:name "top" ; pd:formula "top" ] ;
+    pd:conversion "irrational" ;
+    pd:writtenAs [ pd:format "ontology" ; pd:spelling "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), bot, top)), 0, σ)))" ; pd:head "MeanOne" ; pd:composition "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), bot, top)), 0, sd_log)))" ] .
+
+pd:PD_0000092
+    a owl:NamedIndividual, pd:Chart ;
+    rdfs:label "the scale of the normal in logs, and where the density reaches zero below and above"@en ;
+    skos:notation "mean-one-two-sided-jumpless-truncated-lognormal/sdlog-before-standardized-bounds" ;
+    pd:chartOf pd:PD_0000090 ;
+    pd:coordinate [ pd:position 1 ; pd:name "sigma" ; pd:symbol "σ" ; pd:meaning "the scale of the normal in logs"@en ; pd:domain "positive" ] ;
+    pd:coordinate [ pd:position 2 ; pd:name "bot" ; pd:symbol "bot" ; pd:meaning "the number of standard deviations of the normal below its center at which the density reaches zero"@en ; pd:domain "negative" ] ;
+    pd:coordinate [ pd:position 3 ; pd:name "top" ; pd:symbol "top" ; pd:meaning "the number of standard deviations of the normal above its center at which the density reaches zero"@en ; pd:domain "positive" ] ;
+    pd:domainCondition "sum(normal_mass(bot - added_images(bot, top), top - added_images(bot, top))) - sum(normal_mass(bot - subtracted_images(bot, top), top - subtracted_images(bot, top))) >= 1e-6" ;
+    pd:toCanonicalAuxiliary [ pd:position 1 ; pd:name "A" ; pd:formula "added_images(bot, top)" ] ;
+    pd:toCanonicalAuxiliary [ pd:position 2 ; pd:name "S" ; pd:formula "subtracted_images(bot, top)" ] ;
+    pd:toCanonicalAuxiliary [ pd:position 3 ; pd:name "D" ; pd:formula "sum(normal_mass(bot - A, top - A)) - sum(normal_mass(bot - S, top - S))" ] ;
+    pd:toCanonicalAuxiliary [ pd:position 4 ; pd:name "m" ; pd:formula "-sigma**2/2 - log((sum(exp(sigma*A)*normal_mass(bot - A - sigma, top - A - sigma)) - sum(exp(sigma*S)*normal_mass(bot - S - sigma, top - S - sigma)))/D)" ] ;
+    pd:toCanonical [ pd:name "mu" ; pd:formula "m" ] ;
+    pd:toCanonical [ pd:name "sigma" ; pd:formula "sigma" ] ;
+    pd:toCanonical [ pd:name "bot" ; pd:formula "bot" ] ;
+    pd:toCanonical [ pd:name "top" ; pd:formula "top" ] ;
+    pd:fromCanonical [ pd:name "sigma" ; pd:formula "sigma" ] ;
+    pd:fromCanonical [ pd:name "bot" ; pd:formula "bot" ] ;
+    pd:fromCanonical [ pd:name "top" ; pd:formula "top" ] ;
+    pd:conversion "irrational" .

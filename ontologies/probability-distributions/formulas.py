@@ -62,6 +62,60 @@ def _xphi(x):
     return 0.0 if math.isinf(x) else x * _phi(x)
 
 
+def _normal_mass(lo, hi):
+    """The probability that a standard normal lies between lo and hi, lo ≤ hi: Φ(hi) − Φ(lo), or, where lo is above
+    zero, Φ(−lo) − Φ(−hi), which keeps the digits that a difference of two numbers close to one would lose."""
+    if _array(lo) or _array(hi):
+        lo, hi = _np.broadcast_arrays(_np.asarray(lo, dtype=float), _np.asarray(hi, dtype=float))
+        return _np.where(lo > 0, _Phi(-lo) - _Phi(-hi), _Phi(hi) - _Phi(lo))
+    return _Phi(-lo) - _Phi(-hi) if lo > 0 else _Phi(hi) - _Phi(lo)
+
+
+# The method of images for a Brownian motion from zero kept within an interval sums the images whose centers lie within
+# IMAGES_WITHIN standard deviations of zero, past which a normal density there is below the smallest number a float
+# holds, as HARK sums them; an interval so narrow that it would need more than MOST_IMAGES of them is refused
+IMAGES_WITHIN = 40.0
+MOST_IMAGES = 10_001
+
+
+def _images(lower, upper):
+    """The centers of the normal densities that the method of images adds and subtracts for a Brownian motion from
+    zero kept within (lower, upper), lower < 0 < upper: with w = upper − lower, 2kw added and 2·lower − 2kw subtracted
+    for the integers k with |k| ≤ ⌈IMAGES_WITHIN/(2w)⌉. With no upper bound, the one pair 0 and 2·lower."""
+    lower, upper = float(lower), float(upper)
+    if not -math.inf < lower < 0.0 < upper:
+        raise FormulaError(f"the images of an interval need -inf < lower < 0 < upper, not {lower} and {upper}")
+    if math.isinf(upper):
+        added, subtracted = [0.0], [2.0 * lower]
+    else:
+        w = upper - lower
+        count = math.ceil(IMAGES_WITHIN / (2.0 * w))
+        if 2 * count + 1 > MOST_IMAGES:
+            raise FormulaError(f"the interval ({lower}, {upper}) is too narrow for its images to be summed")
+        added = [2.0 * k * w for k in range(-count, count + 1)]
+        subtracted = [2.0 * lower - 2.0 * k * w for k in range(-count, count + 1)]
+    if _np is None:
+        return added, subtracted
+    return _np.array(added), _np.array(subtracted)
+
+
+def _bridge(lower, upper, z):
+    """The probability that a Brownian bridge from zero at time zero to z at time one stays within (lower, upper): with
+    no upper bound 1 − exp(2·lower·(z − lower)); otherwise the images' densities at z, those added less those
+    subtracted, divided by φ(z). Zero outside the interval."""
+    if math.isinf(float(upper)):
+        return 1 - _exp(2 * lower * (z - lower))
+    added, subtracted = _images(lower, upper)
+    if _array(z):
+        at = z[..., None]
+        total = _np.sum(_phi(at - added), axis=-1) - _np.sum(_phi(at - subtracted), axis=-1)
+        return _np.where((z > lower) & (z < upper), _np.clip(total / _phi(z), 0.0, 1.0), 0.0)
+    if not lower < z < upper:
+        return 0.0
+    total = sum(_phi(z - a) for a in added) - sum(_phi(z - s) for s in subtracted)
+    return min(max(float(total / _phi(z)), 0.0), 1.0)
+
+
 def _matrix(name: str, x):
     if _np is None:
         raise FormulaError(f"{name} needs numpy to be evaluated")
@@ -109,6 +163,11 @@ FUNCTIONS = {
     "Phi": _Phi,  # the standard normal distribution function
     "phi": _phi,  # its density
     "xphi": _xphi,  # x times phi(x), zero at an infinite x
+    "normal_mass": _normal_mass,  # Phi(hi) - Phi(lo), with the digits of the upper tail kept
+    # a Brownian motion from zero kept within (lower, upper), lower < 0 < upper ≤ inf
+    "bridge": _bridge,  # the probability that a Brownian bridge from zero at time zero to z at time one stays within
+    "added_images": lambda lower, upper: _images(lower, upper)[0],  # the centers of the images that add, 2kw
+    "subtracted_images": lambda lower, upper: _images(lower, upper)[1],  # and of those that subtract, 2·lower − 2kw
     # vectors and matrices
     "sum": lambda x: _np.sum(x, axis=0) if _np is not None else sum(x),  # of the entries; of a matrix, of its rows
     "min": lambda x: _np.min(x) if _np is not None else min(x),
@@ -136,8 +195,10 @@ FUNCTIONS = {
 }
 CONSTANTS = {"inf": math.inf, "pi": math.pi, "euler_gamma": 0.5772156649015329}  # Euler's constant γ
 EXPECTATION = "E"  # E(g(X)): the expectation of g of the draw X, allowed in a coordinate's as_expectation only
-TRANSCENDENTAL = {"sqrt", "exp", "log", "Phi", "phi", "xphi"}
-IRRATIONAL = TRANSCENDENTAL | {"cholesky"}  # a Cholesky factor takes square roots; an inverse is rational
+TRANSCENDENTAL = {"sqrt", "exp", "log", "Phi", "phi", "xphi", "normal_mass", "bridge"}
+# a Cholesky factor takes square roots, and how many images an interval has is a whole number above a ratio; an inverse
+# is rational
+IRRATIONAL = TRANSCENDENTAL | {"cholesky", "added_images", "subtracted_images"}
 
 _BINARY = {
     ast.Add: lambda a, b: a + b,

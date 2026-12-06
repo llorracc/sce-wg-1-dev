@@ -322,11 +322,12 @@ def compose(rows: dict, text: str, env: dict) -> tuple[np.ndarray, np.ndarray]:
                 lo, hi = g(lo), g(hi)
             return {**inner, "lower": max(inner["lower"], lo), "upper": min(inner["upper"], hi)}
         if op == "reflection-thinning":
-            bound = inner["lower"]
-            assert inner["standard"] and inner["upper"] == INF and -INF < bound < 0, \
-                "Jumpless applies to the standard normal truncated below zero and not above"
+            lower, upper = inner["lower"], inner["upper"]
+            assert inner["standard"] and -INF < lower < 0 < upper, \
+                "Jumpless applies to the standard normal truncated below zero, and above zero or not at all"
             weight = spec["operator"]["weight"]
-            keep = lambda z, b=bound: np.asarray(formulas.evaluate(weight, {"bound": b, "z": z}), dtype=float)
+            keep = lambda z, a=lower, b=upper: np.asarray(formulas.evaluate(weight, {"lower": a, "upper": b, "z": z}),
+                                                          dtype=float)
             return {**inner, "thinning": inner["thinning"] + [keep]}
         raise AssertionError(f"no rule for the operator {op}")
 
@@ -874,6 +875,8 @@ def test_a_form_is_its_chart_s_own_measure(rows):
     assert checked["type-1-extreme-value/location-scale"] == 9
     assert checked["categorical/weights"] == 4
     assert checked["finite-markov-kernel/transitions-points"] == 13
+    # the two-sided jumpless truncated lognormal of draft 10, at the 3 x 7 sample points its bounds' floor keeps
+    assert checked["mean-one-two-sided-jumpless-truncated-lognormal/sd-log-standardized-bounds"] == 21
     # the forms the parameter files write, at every sample point of their charts
     assert checked["mean-one-lognormal/sd-log"] == 3
     assert checked["mean-one-truncated-lognormal/sd-log-standardized-bounds"] == 15
@@ -914,6 +917,66 @@ def test_a_text_states_one_point_of_one_chart(rows):
     with pytest.raises(ValueError, match="none of points"):
         point_of("MarkovChain(Pi, points, points[i])", "MarkovChain(((0.9, 0.1), (0.2, 0.8)), (0.5, 1.5), 1)",
                  chart, spelled, "i")
+
+
+def test_normal_mass_keeps_the_upper_tail_s_digits():
+    """normal_mass(lo, hi) is Φ(hi) − Φ(lo), for one pair of numbers or for vectors of them; above zero it keeps the
+    digits that a difference of two numbers close to one would lose."""
+    for lo, hi in ((-1.0, 0.5), (-9.0, -8.0), (8.0, 9.0), (0.3, float("inf")), (-float("inf"), 0.2)):
+        tail = formulas.evaluate("Phi(-lo) - Phi(-hi)", {"lo": lo, "hi": hi})
+        head = formulas.evaluate("Phi(hi) - Phi(lo)", {"lo": lo, "hi": hi})
+        expected = tail if lo > 0 else head
+        assert close(formulas.evaluate("normal_mass(lo, hi)", {"lo": lo, "hi": hi}), expected), (lo, hi)
+        vector = formulas.evaluate("normal_mass(lo, hi)", {"lo": np.array([lo, -2.0]), "hi": np.array([hi, -1.0])})
+        assert close(vector, [expected, formulas.evaluate("Phi(-1) - Phi(-2)", {})]), (lo, hi)
+    stable, naive = formulas.evaluate("Phi(-8) - Phi(-9)", {}), formulas.evaluate("Phi(9) - Phi(8)", {})
+    assert formulas.evaluate("normal_mass(8, 9)", {}) == stable and abs(naive - stable) > 0.05 * stable
+
+
+def test_the_two_sided_jumpless_is_a_brownian_motion_kept_between_its_bounds(rows):
+    """Jumpless keeps a draw at z with the probability that a Brownian bridge from zero to z stays between the bounds.
+    With no upper bound that is the one-sided weight, 1 − exp(2a(z − a)). With one it is zero at both bounds, and
+    integrated against the normal it is the probability that a Brownian motion from zero stays between them up to time
+    one, which the images give and which the series in sines, the eigenfunctions on the interval, gives independently,
+    as HARK computes it. The bounds' floor keeps 7 of the 9 pairs of sample bounds and refuses the two narrowest."""
+    z = np.linspace(-2.9, 4.0, 12)
+    assert close(formulas.evaluate("bridge(-3, inf, z)", {"z": z}), 1 - np.exp(2 * -3.0 * (z + 3.0)))
+    mass = ("sum(normal_mass(lo - added_images(lo, hi), hi - added_images(lo, hi)))"
+            " - sum(normal_mass(lo - subtracted_images(lo, hi), hi - subtracted_images(lo, hi)))")
+    nodes, weights = np.polynomial.legendre.leggauss(64)
+    for lo, hi in ((-3.0, 0.9), (-1.3, 0.05), (-0.25, 0.9), (-1.0, 1.0), (-2.0, 3.0)):
+        env = {"lo": lo, "hi": hi}
+        # zero at both bounds, and rising linearly from each: a millionth inside, a few millionths
+        for at in (lo + 1e-6, hi - 1e-6):
+            assert 0.0 < formulas.evaluate("bridge(lo, hi, at)", {**env, "at": at}) < 1e-4, (lo, hi, at)
+        n = np.arange(1, 401, 2)
+        sines = float(np.sum(4 / (n * np.pi) * np.sin(n * np.pi * -lo / (hi - lo))
+                             * np.exp(-0.5 * (n * np.pi / (hi - lo)) ** 2)))
+        assert close(formulas.evaluate(mass, env), sines), (lo, hi)
+        x = (lo + hi) / 2 + (hi - lo) / 2 * nodes
+        kept = (hi - lo) / 2 * weights @ (formulas.FUNCTIONS["phi"](x) * formulas.evaluate("bridge(lo, hi, x)", {**env, "x": x}))
+        assert close(kept, sines), (lo, hi)
+    chart = next(r for r in rows.values() if r.get("qualified_name") == "two-sided-jumpless-truncated-lognormal/"
+                 "meanlog-sdlog-standardized-bounds")
+    pairs = [(b, t) for b in SAMPLES["negative"] for t in SAMPLES["positive"]]
+    floor = chart["domain_conditions"][0]
+    assert [p for p in pairs if not holds(floor, {"bot": p[0], "top": p[1]})] == [(-0.25, 0.05), (-0.25, 0.3)]
+    with pytest.raises(formulas.FormulaError, match="too narrow"):
+        formulas.evaluate("added_images(-0.001, 0.001)", {})
+    # a one-sided text is no point of the two-sided chart, and a two-sided text none of the one-sided one
+    spelled = heads(rows)
+    written = {c["qualified_name"]: (c, f) for c, f in forms(rows)}
+    one, one_form = written["mean-one-jumpless-truncated-lognormal/sd-log-standardized-bound"]
+    two, two_form = written["mean-one-two-sided-jumpless-truncated-lognormal/sd-log-standardized-bounds"]
+    with pytest.raises(ValueError, match="outside its domain"):
+        point_of(two_form, "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -3, inf)), 0, 0.1)))", two, spelled)
+    with pytest.raises(ValueError, match="where the form fixes inf"):
+        point_of(one_form, "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -3, 3)), 0, 0.1)))", one, spelled)
+    assert point_of(two_form, "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -3, 3)), 0, 0.1)))",
+                    two, spelled) == {"sd_log": 0.1, "bot": -3.0, "top": 3.0}
+    with pytest.raises(ValueError, match="outside the chart's condition"):
+        point_of(two_form, "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -0.25, 0.3)), 0, 0.1)))",
+                 two, spelled)
 
 
 def test_the_location_cancels_under_mean_one(rows):

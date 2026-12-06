@@ -74,6 +74,31 @@ def holds(condition: str, env: dict) -> bool:
     return bool(np.all(formulas.evaluate(condition, env)))
 
 
+# The numbers each domain admits, entry by entry for its vectors. The domains of probability vectors and of matrices
+# are left to the charts' joint conditions.
+DOMAINS = {
+    "real": lambda x: -INF < x < INF,
+    "positive": lambda x: 0 < x < INF,
+    "negative": lambda x: -INF < x < 0,
+    "nonnegative": lambda x: 0 <= x < INF,
+    "unit-interval": lambda x: 0 <= x <= 1,
+    "extended-real": lambda x: not math.isnan(x),
+    "extended-nonnegative": lambda x: x >= 0,
+}
+
+
+def in_domain(value, domain: str) -> bool:
+    """Whether a coordinate's value lies in its domain: a number in a domain of numbers, and a vector of such numbers in
+    the same domain's vectors."""
+    test = DOMAINS.get(domain.removesuffix("-vector"))
+    if test is None:
+        return True
+    vector = domain.endswith("-vector")
+    if np.ndim(value) != (1 if vector else 0):
+        return False
+    return all(test(float(x)) for x in np.atleast_1d(value))
+
+
 def points(chart: dict, coordinates: list[dict] | None = None):
     """Every combination of each coordinate's sample values at which the chart's joint conditions hold."""
     coordinates = chart["coordinates"] if coordinates is None else coordinates
@@ -334,6 +359,18 @@ def point_of(composition: str, text: str, chart: dict, spelled: dict, state: str
     if set(found) != set(names):
         raise ValueError(f"the text gives {sorted(found)}, not the chart's {names}")
     point = {n: (np.array(found[n], dtype=float) if isinstance(found[n], list) else found[n]) for n in names}
+    # a number outside its coordinate's domain, or a point outside the chart's joint conditions, is no point of the
+    # chart: so a text whose bound is inf is not the form, at any point, of a chart whose bound is a positive number
+    for c in chart["coordinates"]:
+        if not in_domain(point[c["name"]], c["domain"]):
+            raise ValueError(f"{c['name']} = {plain(point[c['name']])} is outside its domain, {c['domain']}")
+    for condition in chart.get("domain_conditions", []):
+        try:
+            kept = holds(condition, point)
+        except (ArithmeticError, ValueError, IndexError) as e:
+            raise ValueError(f"the chart's condition {condition!r} cannot be evaluated at the text's point: {e}") from None
+        if not kept:
+            raise ValueError(f"the text's point is outside the chart's condition {condition!r}")
     for vector, value in at_state:
         entries = [float(v) for v in np.atleast_1d(point[vector])]
         if value not in entries:
