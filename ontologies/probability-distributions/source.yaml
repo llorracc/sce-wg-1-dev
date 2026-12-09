@@ -10,7 +10,7 @@
 
 ontology:
   title: Probability distributions
-  version: 0.1.0-draft.10
+  version: 0.1.0-draft.11
   # Provisional until a w3id.org namespace is registered; the name is the owner's to choose.
   namespace: https://example.org/provisional/ontologies/probability-distributions/
   prefix: pd
@@ -308,6 +308,30 @@ operators:
       writes every operation. Of the eleven packages read that have a way to write a constant times a distribution,
       six write arithmetic, and the multiplier is named "scale" in six (practice.md, a constant times a
       distribution).
+
+  - id: PD_0000093
+    name: equiprobable-discretization
+    label: equiprobable discretization
+    case_of: pushforward
+    arguments:
+      - {name: n, meaning: "the number of points, a whole number from one"}
+    limit: {grows: [n], to: operand}
+    written_as:
+      ontology:
+        - {spelling: "Equiprobable(D, n)", head: Equiprobable, arguments: [n]}
+    definition: >-
+      The finite discrete distribution of n points, each the mean of the distribution it applies to over one of n
+      intervals of equal probability, each point with probability 1/n. With Q the distribution's quantile function,
+      point i is n times the integral of Q over [(i − 1)/n, i/n]. It is the pushforward under the map that sends a draw
+      to the mean of its interval, a map that depends on the distribution, as the scaling to mean one does. The
+      distribution must be on the line with a finite mean, and the points' mean is its mean at every n. A point mass is
+      kept with its weight: a mixture's point masses keep theirs, each of its continuous components gets n points of
+      its own, among which its weight is divided equally, and a finite distribution is unchanged. As n grows it
+      converges to the distribution it applies to (its limit). Written Equiprobable(D, n), the name of the method in
+      the two packages read that have one, HARK and dolo. The point for an interval is its mean, as in HARK, where
+      dolo's default is the interval's median (practice.md, the equiprobable discretization). A methods file names it
+      at a draw to declare how a toolkit approximates the draw's stated distribution; outside a methods file the text
+      names that approximation.
 
 properties:
   - id: PD_0000007
@@ -801,6 +825,7 @@ families:
       log-moments: {orders: nonnegative-integers}
     boundaries:
       - {where: sigma = 0, family: point-mass, chart: lognormal-zero-spread}
+      - {where: bot = -inf, family: lognormal, chart: meanlog-sdlog}
 
   - id: PD_0000067
     name: mean-one-jumpless-truncated-lognormal

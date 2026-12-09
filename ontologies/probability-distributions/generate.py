@@ -303,6 +303,11 @@ def build(source: dict, digest: str) -> dict:
         for key in ("map", "set", "weight"):
             if key in op:
                 row[key] = _check_formula(op[key], {"z"} | {a["name"] for a in op["arguments"]}, where)
+        if "limit" in op:
+            unknown = set(op["limit"]["grows"]) - {a["name"] for a in op["arguments"]}
+            if unknown:
+                raise SourceError(f"{where}: its limit grows {sorted(unknown)}, which are not its arguments")
+            row["limit"] = {"grows": list(op["limit"]["grows"]), "to": op["limit"]["to"]}
         if "written_as" in op:
             for fmt in op["written_as"]:
                 if fmt not in meta["formats"]:
@@ -606,6 +611,7 @@ VOCABULARY = {
         "fromCanonical": "A formula giving one of this chart's coordinates in the canonical coordinates.",
         "writtenAs": "How a format writes a point of the chart.",
         "argument": "An argument of an operator, or of one step of a construction.",
+        "limit": "For an operation that approximates the distribution it applies to: what it converges to as some of its arguments grow.",
         "state": "A kernel's state argument.",
     },
     "data": {
@@ -651,6 +657,8 @@ VOCABULARY = {
         "provenance": "Where a row's content comes from, when it is copied.",
         "range": "The number of positions a kernel's state takes, as a formula.",
         "mixtureWeights": "The weights of a construction's components, as a formula.",
+        "grows": "An argument of an approximation whose growth makes it converge to its limit.",
+        "limitTo": "What an approximation converges to: operand, the distribution the operation applies to.",
         "composition": "A chart's point in the ontology's own format, as operations applied to base distributions: the ontology's spellings, nested, with formulas in the chart's coordinates as their numbers.",
         "sourceDigest": "The SHA-256 of the source file the ontology was generated from.",
     },
@@ -776,6 +784,9 @@ def turtle(table: dict) -> str:
             for key in ("map", "set", "weight"):
                 if key in row:
                     pairs.append((f"{pd}:{key}", _lit(row[key])))
+            if "limit" in row:
+                pairs.append((f"{pd}:limit", _bnode([(f"{pd}:grows", _lit(g)) for g in row["limit"]["grows"]]
+                                                    + [(f"{pd}:limitTo", _lit(row["limit"]["to"]))])))
             pairs += _written_pairs(pd, row)
         elif kind == "constraint":
             pairs += [(f"{pd}:constrains", ref(row["property"])), (f"{pd}:relation", _lit(row["relation"])),

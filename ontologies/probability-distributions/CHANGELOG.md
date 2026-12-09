@@ -3,6 +3,41 @@
 Each entry says whether a change alters a measure (a family's definition), a chart (its coordinates or conversions), or
 only labels and text.
 
+## 0.1.0-draft.11 (unreleased)
+
+The first approximation, the equiprobable discretization, with what it converges to recorded, on the owner's
+decisions of 2026-12-06: an adapter chooses how its toolkit approximates a shock and declares the choice in its
+methods file, in Bellman's language, at the draw; truncation is part of the problem; and each approximation records
+what it converges to. No existing measure, chart, conversion, identifier or parameter-file form changes, and no
+parameter file's hash moves.
+
+- **`Equiprobable(D, n)`** (PD_0000093): n points, each the mean of D over one of n intervals of equal probability,
+  each with probability 1/n, so that D's mean is kept at every n. A point mass keeps its weight: a mixture's point
+  masses keep theirs and each continuous component gets n points of its own, and a finite distribution is unchanged.
+  It is the name of the method in both packages read that have one, HARK and dolo. The point for an interval is its
+  mean, as in HARK and the working group's four adapters, where dolo's default is its median.
+- **An approximation records its limit:** an operation's new field `limit` gives the arguments whose growth makes it
+  converge and what it converges to. `Equiprobable`'s is its operand, D, as n grows. A methods file names an
+  approximation at a draw, and it counts as a converging approximation of the draw when its limit is the draw's
+  stated distribution.
+- **The jumpless truncated lognormal's limit as bot goes to −∞** is recorded as a boundary: the lognormal. With the
+  two-sided family's limit as top goes to infinity, the one-sided family, it records that the jumpless distributions
+  converge to the untruncated lognormal as their range widens. Since a truncated distribution's bounds belong to the
+  problem, the jumpless distribution with those bounds approximates no truncated one.
+- **Identity:** a text that applies an approximation to a whole distribution states the operation's identifier, the
+  identity of the distribution it applies to and the operation's numbers. The ontology's reader of a text reads it so
+  (`samples.approximation_identity`).
+- **The core's copy of the forms** follows the ontology's version and its source's hash. The core reads the same nine
+  forms, so it is otherwise unchanged.
+- **Tests:** at sample points of the parameter files' truncated lognormal with mean one, the points are a closed
+  form's, the truncated normal's quantiles and each interval's mean of exp(μ + σZ) by differences of Φ. On the other
+  lognormal forms with mean one they rise, lie inside the support and keep the mean. A mixture keeps its point mass,
+  and a finite distribution is unchanged. The second moment the points lose at least halves each time n triples.
+  Identities, refusals and the recorded limit are tested, and the new boundary meets the lognormal. Checked against
+  HARK's `discretize(n, method="equiprobable")` at its main of 2026-12-06 (f1fda94db0): at every sample point of the
+  four lognormal forms with mean one, for 2 and 7 points, the points agree within 2.3×10⁻¹³ (96 comparisons). Twelve
+  deliberate errors in the new rows and code were each caught.
+
 ## 0.1.0-draft.10 (unreleased)
 
 Spellings in the ontology's own format for the three distributions Bellman-SYM writes that had none, under the names

@@ -147,6 +147,16 @@
           "description": "For a case of conditioning that thins: the probability of keeping a draw at z, a formula in z and the arguments; the law is conditioned on keeping it.",
           "$ref": "#/$defs/Formula"
         },
+        "limit": {
+          "description": "For an operation that approximates the distribution it applies to: what its result converges to as the arguments named in grows grow. to: operand, the distribution the operation applies to.",
+          "type": "object",
+          "required": ["grows", "to"],
+          "additionalProperties": false,
+          "properties": {
+            "grows": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/CoordinateName" } },
+            "to": { "enum": ["operand"] }
+          }
+        },
         "written_as": {
           "description": "Per format, how the operator applied to its arguments is written.",
           "type": "object",

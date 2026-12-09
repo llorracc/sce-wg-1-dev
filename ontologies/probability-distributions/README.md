@@ -7,7 +7,7 @@ compared, a toolkit's laws can be checked against one standard, and the provenan
 The ontology gives definitions, charts and conversion formulas. It provides no routines for sampling or evaluating a
 distribution.
 
-**Status: draft, version 0.1.0-draft.10.** The design below is settled, and [the catalog](#the-catalog) holds every
+**Status: draft, version 0.1.0-draft.11.** The design below is settled, and [the catalog](#the-catalog) holds every
 family the schemas' parameter files and Bellman-SYM's stage files write, and the multivariate normal and lognormal,
 for which neither of those formats has a recorded spelling yet. Since draft 9 the ontology also has a format of its
 own: base distributions and operations by name, and a variant of a distribution written as operations
@@ -198,6 +198,7 @@ Bellman-SYM's grammar parses, which a test checks against Bellman's own parser.
 | scaling to mean one | `MeanOne(D)` | divides every draw of D, a distribution on (0, ∞), by its mean |
 | finite mixture | `Mixture((w₁, D₁), …, (wₙ, Dₙ))` | with probability wⱼ, a draw of Dⱼ: each weight beside its component |
 | stationary distribution of a kernel | `Stationary(K)` | the distribution a kernel K carries to itself, such as `Stationary(MarkovChain(Π, points))` |
+| equiprobable discretization | `Equiprobable(D, n)` | n points, each the mean of D over one of n intervals of equal probability, each with probability 1/n; a point mass keeps its weight, each continuous component of a mixture gets n points of its own, and a finite distribution is unchanged. It converges to D as n grows |
 
 `Jumpless` and `MeanOne` are HARK's words, and `Standardized` the statistician's; no package has any of the three
 operations. The last three base distributions, added in draft 10, are Bellman-SYM's `TypeIExtremeValue`, `Categorical`
@@ -205,6 +206,15 @@ and `DiscreteMarkov` or `MarkovChain`, under the names the packages surveyed giv
 two-sided jumpless truncated lognormal, whose mean-one form is written
 `MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), bot, top)), 0, σ)))`: with a finite `top` it is the
 two-sided distribution, and with `inf` the one-sided one.
+
+**An approximation** is an operation that approximates the distribution it applies to, and it records what it
+converges to as its settings grow. The first, in draft 11, is `Equiprobable(D, n)`, the name of the method in both
+packages read that have one, HARK and dolo; its point for an interval is the interval's mean, as in HARK. It
+converges to D as n grows. A methods file names an approximation at a draw to declare how a toolkit approximates
+the draw's stated distribution, and it counts as a converging approximation of the draw when its limit is the
+draw's stated distribution. A truncated distribution's bounds belong to the problem, so the jumpless distribution
+with the same bounds, which converges to the untruncated lognormal as its range widens, approximates no truncated
+one.
 
 **A kernel** is not a distribution: it gives one for each current state. `MarkovChain(Π, points)` writes the kernel,
 and `MarkovChain(Π, points, x)`, with a third argument, writes it at a state: x is the current point, one of the
@@ -237,7 +247,12 @@ Three rules make a text state one thing:
   one is for the reader that requires it.
 
 What a text states is its **identity**: the identifier of its chart, then the chart's coordinates. For the text above
-at 0.1, −3 and 3 it is `["PD_0000032", 0.1, -3.0, 3.0]`, with `null` where a bound is none.
+at 0.1, −3 and 3 it is `["PD_0000032", 0.1, -3.0, 3.0]`, with `null` where a bound is none. A text that applies an
+approximation to a whole distribution states the operation's identifier, then the identity of the distribution it
+applies to, then the operation's numbers: `Equiprobable` of that text with 7 points is
+`["PD_0000093", ["PD_0000032", 0.1, -3.0, 3.0], 7]`. The distribution's text must be the form of one chart, and a
+kernel's only at a state. So an approximation is named exactly without its points, whose last digits vary with the
+machine that computes them.
 
 The generator refuses a composition that calls what the format does not spell, calls it with the wrong number of
 arguments, or gives an argument by name. The tests check that each form is its chart's own measure at every sample
@@ -306,6 +321,10 @@ by identifier.
   `to_canonical` and `from_canonical`, one formula per coordinate, with auxiliary quantities in `to_canonical_where` and
   `from_canonical_where`; `conversion`, `exact` when every formula is rational and `irrational` otherwise; and `covers`,
   when it reaches only part of the canonical domain. Then come `written_as`, per format, and `cross_references`.
+- An **operator** gives its `arguments`, each with a name and a meaning; for a named case of another, the operator it is
+  a `case_of`, with its `map`, `set` or `weight` as a formula where one can be written; for an approximation, its
+  `limit`, the arguments whose growth makes it converge (`grows`) and what it converges to (`to`: `operand`, the
+  distribution it applies to); then `written_as`, per format, and `cross_references`.
 
 The source is the same, organized by kind, with charts inside their families and references by name.
 
@@ -405,6 +424,7 @@ laws an operator makes, not the operator.
 | quantile table, the pushforward of the unit uniform under a piecewise-linear quantile function, and its subfamily of mean one, written by the parameter files' `Tabulated` | in this release |
 | jumpless truncated lognormal, the exponential of a normal truncated below and thinned by its reflection in the bound, so that its density is zero at the bound and rises linearly from it, with no bound above; its canonical chart is (μ, σ, bot), bot being the number of standard deviations below the center at which the density reaches zero, as the parameter files and HARK state it (since version 0.1.0-draft.4; before, the infimum l in the draw's units); and its subfamily of mean one, written by the parameter files' `JumplessTruncatedLogNormal` (the standard deviation of the logarithm, and the bound in standard deviations below the center, an omitted bound meaning three), and since version 0.1.0-draft.4 by (σ, bot), σ the scale before the reflection | in version 0.1.0-draft.3 |
 | two-sided jumpless truncated lognormal, the exponential of a normal truncated on both sides and thinned by its reflections in both bounds, each reflected again in the other (the method of images), so that its density is zero at each bound and moves linearly away from it: the distribution at time one of a Brownian motion from zero that has touched neither bound; its canonical chart is (μ, σ, bot, top), as HARK states it, and its subfamily of mean one has HARK's two charts, (sd_log, bot, top), written `MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), bot, top)), 0, σ)))`, and (σ, bot, top); every chart admits only bounds that leave the Brownian motion a probability of at least 10⁻⁶ of staying between them, as HARK does; as top goes to infinity it becomes the jumpless truncated lognormal; no parameter file writes it | in version 0.1.0-draft.10 |
+| equiprobable discretization, an operator and an approximation: n points, each the mean of a distribution over one of n intervals of equal probability, with a point mass kept with its weight; it records its limit, the distribution it applies to, as n grows; spelled `Equiprobable(D, n)`; and, since the same version, the jumpless truncated lognormal's limit as bot goes to −∞, the lognormal, as a boundary | in version 0.1.0-draft.11 |
 | a point mass at the infimum, the rest scaled, an operator: for a law with infimum 0 < m ≤ 1, the infimum with probability p and the law's draws times (1 − p·m)/(1 − p) otherwise, which keeps a mean of one; no family is built with it yet | in version 0.1.0-draft.4 |
 | multivariate normal on ℝⁿ, the standard normal on ℝⁿ under an affine map, with charts mean vector and covariance matrix (canonical), mean vector and Cholesky factor, and mean vector and precision matrix; its marginals are normal; a singular covariance matrix is outside it; no written form yet | in version 0.1.0-draft.8 |
 | multivariate lognormal on (0, ∞)ⁿ, the exponential of a multivariate normal entry by entry, by the mean vector and covariance matrix of the logarithm; its marginals are lognormal; no written form yet | in version 0.1.0-draft.8 |

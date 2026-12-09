@@ -394,6 +394,49 @@ def identity(chart: dict, point: dict) -> list:
             *([plain(point[STATE])] if STATE in point else [])]
 
 
+# The numbers of an approximation that count something, by its head: a whole number from one
+COUNTS = {"Equiprobable": ("n",)}
+
+
+def approximation_identity(rows: dict, text: str) -> list:
+    """What a text that applies an approximation to a whole distribution states, as Equiprobable(D, n) does: the
+    operation's identifier, then the identity of the distribution it applies to, then the operation's own numbers. An
+    approximation is an operation whose row records its limit. The distribution's text must be the form of exactly one
+    chart; anything else is a ValueError."""
+    spelled = heads(rows)
+    node = ast.parse(text, mode="eval").body
+    spec = spelled.get(node.func.id) if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) else None
+    if spec is None or spec["kind"] != "operator" or "limit" not in spec["operator"]:
+        raise ValueError(f"{text!r} does not apply an approximation to a distribution")
+    if node.keywords or len(node.args) != 1 + spec["positional"]:
+        raise ValueError(f"{node.func.id} takes a distribution and {spec['positional']} number(s), by position")
+    names = spec["form"]["arguments"]
+    numbers = []
+    for name, a in zip(names, node.args[1:]):
+        if not (isinstance(a, ast.Constant) and type(a.value) in (int, float)):
+            raise ValueError(f"{ast.unparse(a)!r} is not a number")
+        if name in COUNTS.get(node.func.id, ()):
+            if not (float(a.value).is_integer() and a.value >= 1):
+                raise ValueError(f"{name} = {a.value!r} is not a whole number from one")
+            numbers.append(int(a.value))
+        else:
+            numbers.append(float(a.value))
+    inner = ast.unparse(node.args[0])
+    found = []
+    for chart, composition in forms(rows):
+        state = state_of(rows, chart)
+        if state and not names_state(composition, state):
+            continue  # a kernel is a distribution only at a state
+        try:
+            point = point_of(composition, inner, chart, spelled, state_of(rows, chart))
+        except ValueError:
+            continue
+        found.append(identity(chart, point))
+    if len(found) != 1:
+        raise ValueError(f"{inner!r} is the form of {len(found)} charts, not of one")
+    return [spec["operator"]["id"], found[0], *numbers]
+
+
 def support_at(rows: dict, chart: dict, point: dict) -> dict | None:
     """The support of the chart's distribution at a point, as its root family states it."""
     top = root(rows, rows[chart["family"]])

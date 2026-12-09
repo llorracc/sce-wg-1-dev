@@ -110,6 +110,21 @@ bounds that leave that motion a probability below 10⁻⁶ of staying between th
 about ten digits of the sum of images. Folding, as in NumPyro's `FoldedDistribution` and SciPy's `foldnorm`, and
 censoring, as in Distributions.jl's `censored` and PyMC's `Censored`, are different constructions.
 
+## The equiprobable discretization
+
+HARK's `discretize(N, method="equiprobable")` divides a distribution into N intervals of equal probability and gives
+each its mean, the conditional mean
+([continuous.py](https://github.com/econ-ark/HARK/blob/f1fda94db0/HARK/distributions/continuous.py)), with options for
+points in the tails (`tail_N`) and points of zero probability at the ends (`endpoints`). dolo's
+`discretize(to="iid", N=5, method="equiprobable", mass_point="median")` has the same name and the same intervals but
+gives each a quantile: by default its median, or else its left end, its middle or its right end (dolo 0.4.9.15,
+`dolo/numeric/distribution.py`). QuantEcon has no equiprobable discretization: it approximates a normal or lognormal
+by Gauss–Hermite quadrature (`qnwnorm`, `qnwlogn`) and an autoregressive process by Tauchen's and Rouwenhorst's
+chains (`tauchen`, `rouwenhorst`), and its `qnwequi` gives equidistributed sequences, another construction
+(quantecon 0.13.1). So the method is called equiprobable in both packages that have it, and the point for an interval
+is its mean in one, HARK, and a quantile in the other, dolo. The working group's four adapters give each interval its
+mean, as HARK does.
+
 ## The uniform
 
 By its endpoints: SciPy's newer `Uniform(a, b)`, NumPy's `uniform(low, high)`, PyTorch's, TFP's and NumPyro's
