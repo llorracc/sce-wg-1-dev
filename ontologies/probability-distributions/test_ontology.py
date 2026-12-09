@@ -244,7 +244,7 @@ def _pending(rows: dict, family: dict, point: dict):
 def _integrate(d) -> tuple[np.ndarray, np.ndarray]:
     if isinstance(d, tuple):
         return d
-    z, w = base_rule(d["base"], d["lower"], d["upper"])
+    z, w = base_rule(d["base"], d["lower"], d["upper"], d.get("breaks", ()))
     for keep in d["thinning"]:
         w = w * keep(z)
         mass = float(w.sum())
@@ -260,11 +260,87 @@ def compose(rows: dict, text: str, env: dict) -> tuple[np.ndarray, np.ndarray]:
     """Nodes and weights for a composition at a point: each call carried through the rule of what it spells. The text
     is a form with a chart's coordinates in `env`, or what a file writes, every number written out."""
     spelled = heads(rows)
+    extra_breaks: list[float] = []  # where the base's panels must also break, while an equiprobable rule integrates
 
     def value(node, env):
         if isinstance(node, ast.Tuple):  # a vector or a matrix, as a file writes one
             return np.array([value(e, env) for e in node.elts], dtype=float)
         return formulas.evaluate(ast.unparse(node), env)
+
+    def finite(node) -> bool:
+        """Whether a distribution's text writes a finite distribution: a base distribution with atoms, a mixture of
+        finite ones, or an operation applied to one."""
+        spec = spelled[node.func.id]
+        if spec["kind"] == "family":
+            return "atoms" in root(rows, spec["family"])["properties"]
+        if spec["mixes"]:
+            return all(finite(p.elts[1]) for p in node.args)
+        return finite(node.args[0])
+
+    def base_level(node, env) -> dict:
+        """The base measure a continuous distribution's text is built on, with its conditioning and thinnings. The
+        maps applied after them are increasing, so they move no probability between intervals of the base's
+        coordinate."""
+        spec = spelled[node.func.id]
+        if spec["kind"] == "operator" and spec["operator"]["name"] in ("mean-one-scaling", "standardizing", "scaling",
+                                                                        "exponential-pushforward"):
+            return base_level(node.args[0], env)
+        d = ev(node, env)
+        assert isinstance(d, dict), f"{ast.unparse(node)}: no equiprobable rule for a distribution that is not a " \
+                                    f"measure on the line carried through increasing maps"
+        return d
+
+    def equiprobable(node, env, n: int) -> tuple[np.ndarray, np.ndarray]:
+        """n points, each the mean of a continuous distribution over one of n intervals of equal probability, with
+        probability 1/n: the intervals found in the base's coordinate by bisection on its distribution function, and
+        each integrated on panels of its own."""
+        d = base_level(node, env)
+        lo = max(d["lower"], formulas.evaluate(d["base"]["support"]["lower"], {}), -CUTOFF)
+        hi = min(d["upper"], formulas.evaluate(d["base"]["support"]["upper"], {}), CUTOFF)
+
+        def cdf(t: float) -> float:
+            z, w = base_rule(d["base"], d["lower"], d["upper"], (t,))
+            for keep in d["thinning"]:
+                w = w * keep(z)
+            return float(w[z < t].sum() / w.sum())
+
+        edges = []
+        for i in range(1, n):
+            a, b = lo, hi
+            while True:
+                mid = 0.5 * (a + b)
+                if mid in (a, b):
+                    break
+                a, b = (mid, b) if cdf(mid) < i / n else (a, mid)
+            edges.append(0.5 * (a + b))
+        extra_breaks[:] = edges
+        try:
+            x, w = _integrate(ev(node, env))
+        finally:
+            extra_breaks[:] = []
+        z, _ = base_rule(d["base"], d["lower"], d["upper"], edges)
+        assert len(z) == len(x), "the integrated distribution keeps the base's nodes, in order"
+        bins = np.searchsorted(np.asarray(edges), z, side="right")
+        points = np.array([float(w[bins == i] @ x[bins == i] / w[bins == i].sum()) for i in range(n)])
+        return points, np.full(n, 1.0 / n)
+
+    def discretize(node, env, n: int) -> tuple[np.ndarray, np.ndarray]:
+        """Equiprobable(D, n) for the distribution D a node writes: a finite one unchanged, a mixture component by
+        component with its point masses kept, and a continuous one by its equiprobable points. A mixture inside an
+        operation, such as MeanOne(Mixture(...)), has no rule here."""
+        spec = spelled[node.func.id]
+        if finite(node):
+            return _integrate(ev(node, env))
+        if spec["kind"] == "operator" and spec["mixes"]:
+            pairs = node.args
+            if len(pairs) == 1 and samples._names_j(pairs[0]):
+                each = [{**env, "j": j} for j in range(1, samples._count(pairs[0].elts[0], env) + 1)]
+                pairs = [pairs[0]] * len(each)
+            else:
+                each = [env] * len(pairs)
+            parts = [(value(p.elts[0], e), discretize(p.elts[1], e, n)) for p, e in zip(pairs, each)]
+            return (np.concatenate([x for _, (x, _) in parts]), np.concatenate([wj * w for wj, (_, w) in parts]))
+        return equiprobable(node, env, n)
 
     def ev(node, env):
         spec = spelled[node.func.id]
@@ -282,8 +358,13 @@ def compose(rows: dict, text: str, env: dict) -> tuple[np.ndarray, np.ndarray]:
                 state = {family["state"]["name"]: entries.index(float(values[-1])) + 1}
                 return quadrature(rows, family, to_canonical(chart, point), state)
             assert len(values) == len(spec["form"]["arguments"])
-            return _pending(rows, family, to_canonical(chart, point))
+            pending = _pending(rows, family, to_canonical(chart, point))
+            return {**pending, "breaks": list(extra_breaks)} if isinstance(pending, dict) and extra_breaks else pending
         op = spec["operator"]["name"]
+        if op == "equiprobable-discretization":
+            n = value(node.args[1], env)
+            assert float(n).is_integer() and n >= 1, "Equiprobable takes a whole number of points from one"
+            return discretize(node.args[0], env, int(n))
         if spec["mixes"]:
             pairs = node.args
             if len(pairs) == 1 and samples._names_j(pairs[0]):
@@ -826,7 +907,7 @@ SPELLINGS = {
     "MultivariateNormal": ["mu", "Sigma"], "MultivariateLogNormal": ["mu", "Sigma"],
     "Gumbel": ["mu", "s"], "Categorical": ["f"], "MarkovChain": ["Pi", "points"],
     "Truncated": ["lower", "upper"], "Jumpless": [], "exp": [], "Standardized": ["mean", "sd"], "Scaled": ["scale"],
-    "MeanOne": [], "Stationary": [], "Mixture": None,
+    "MeanOne": [], "Stationary": [], "Mixture": None, "Equiprobable": ["n"],
 }
 
 
@@ -977,6 +1058,123 @@ def test_the_two_sided_jumpless_is_a_brownian_motion_kept_between_its_bounds(row
     with pytest.raises(ValueError, match="outside the chart's condition"):
         point_of(two_form, "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -0.25, 0.3)), 0, 0.1)))",
                  two, spelled)
+
+
+def _Phi_inverse(p: float) -> float:
+    """The standard normal quantile, by bisection on Φ to the last representable number."""
+    a, b = -40.0, 40.0
+    while True:
+        mid = 0.5 * (a + b)
+        if mid in (a, b):
+            return mid
+        a, b = (mid, b) if formulas.FUNCTIONS["Phi"](mid) < p else (a, mid)
+
+
+def test_the_equiprobable_discretization(rows):
+    """Equiprobable(D, n) is n points, each the mean of D over one of n intervals of equal probability, with
+    probability 1/n. At sample points of the parameter files' truncated lognormal with mean one its points are the
+    closed form's: the truncated normal's quantiles, and each interval's mean of exp(μ + σZ) by differences of Φ. On
+    the other lognormal forms with mean one the points rise, lie inside the support and keep the mean. A mixture keeps
+    its point mass and discretizes its continuous component; a finite distribution is unchanged. As n grows the points'
+    second moment approaches the distribution's, the limit the operation records."""
+    spelled = heads(rows)
+    written = {c["qualified_name"]: (c, f) for c, f in forms(rows)}
+    mass = formulas.FUNCTIONS["normal_mass"]
+    chart, composition = written["mean-one-truncated-lognormal/sd-log-standardized-bounds"]
+    checked = 0
+    for p in list(points(chart))[::3]:
+        c = to_canonical(chart, p)
+        mu, sigma, bot, top = c["mu"], c["sigma"], p["bot"], p["top"]
+        text = text_at(composition, p, spelled)
+        for n in (1, 2, 7):
+            try:
+                x, w = compose(rows, f"Equiprobable({text}, {n})", {})
+            except Degenerate:
+                continue
+            lo, hi = formulas.FUNCTIONS["Phi"](bot), formulas.FUNCTIONS["Phi"](top)
+            z = [bot] + [_Phi_inverse(lo + i / n * (hi - lo)) for i in range(1, n)] + [top]
+            expected = [math.exp(mu + sigma**2 / 2) * mass(z[i] - sigma, z[i + 1] - sigma) / mass(z[i], z[i + 1])
+                        for i in range(n)]
+            assert close(w, np.full(n, 1.0 / n)) and close(x, expected), (p, n)
+            assert close(float(w @ x), 1.0), (p, n)
+            checked += 1
+    assert checked >= 10
+    for name in ("mean-one-lognormal/sd-log", "mean-one-jumpless-truncated-lognormal/sd-log-standardized-bound",
+                 "mean-one-two-sided-jumpless-truncated-lognormal/sd-log-standardized-bounds"):
+        chart, composition = written[name]
+        top_family = root(rows, rows[chart["family"]])
+        support = top_family["properties"]["support"]
+        for p in list(points(chart))[:3]:
+            text = text_at(composition, p, spelled)
+            x, w = compose(rows, f"Equiprobable({text}, 7)", {})
+            y, v = compose(rows, text, {})
+            env = family_env(top_family, to_canonical(chart, p))
+            assert close(w, np.full(7, 1 / 7)) and np.all(np.diff(x) > 0), (name, p)
+            assert np.all(x > formulas.evaluate(support["infimum"], env)), (name, p)
+            assert np.all(x < formulas.evaluate(support["supremum"], env)), (name, p)
+            assert close(float(w @ x), float(v @ y)), (name, p)
+    # a mixture's point mass kept, and its continuous component discretized; a finite distribution unchanged
+    employed = "MeanOne(exp(Standardized(Truncated(Normal(0, 1), -3, 3), 0, 0.1)))"
+    p_zero, at = 0.07, 0.3
+    scale = (1 - p_zero * at) / (1 - p_zero)
+    x, w = compose(rows, f"Equiprobable(Mixture(({p_zero}, PointMass({at})), ({1 - p_zero}, Scaled({employed}, "
+                         f"{scale}))), 7)", {})
+    assert len(x) == 8 and close(float(w[x == at].sum()), p_zero) and close(float(w @ x), 1.0)
+    assert close(w[x != at], np.full(7, (1 - p_zero) / 7))
+    x, w = compose(rows, "Equiprobable(FiniteDiscrete((0.5, 1.5), (0.25, 0.75)), 3)", {})
+    assert close(x, [0.5, 1.5]) and close(w, [0.25, 0.75])
+    # the limit: as n grows, the second moment the points lose to the spread within each interval goes to zero
+    text = "MeanOne(exp(Standardized(Truncated(Normal(0, 1), -3, 3), 0, 0.3)))"
+    y, v = compose(rows, text, {})
+    second = float(v @ y**2)
+    gaps = []
+    for n in (3, 9, 27):
+        x, w = compose(rows, f"Equiprobable({text}, {n})", {})
+        gaps.append(second - float(w @ x**2))
+    assert gaps[2] > 0 and gaps[1] < gaps[0] / 2 and gaps[2] < gaps[1] / 2, gaps  # at least halved as n triples
+    for bad in ("Equiprobable(Normal(0, 1), 0)", "Equiprobable(Normal(0, 1), 2.5)"):
+        with pytest.raises(AssertionError, match="whole number of points"):
+            compose(rows, bad, {})
+
+
+def test_an_approximation_s_text_has_an_identity(rows):
+    """A text that applies an approximation to a whole distribution states the operation's identifier, then the
+    identity of the distribution it applies to, then the operation's numbers. The distribution's text must be the form
+    of one chart, a kernel only at a state, and Equiprobable's n a whole number from one."""
+    spelled = heads(rows)
+    checked = 0
+    for chart, composition in forms(rows):
+        state = state_of(rows, chart)
+        if state and not names_state(composition, state):
+            continue  # a kernel is a distribution only at a state
+        p = next(iter(written_points(rows, chart, composition)))
+        text = text_at(composition, p, spelled)
+        inner = identity(chart, point_of(composition, text, chart, spelled, state))
+        assert samples.approximation_identity(rows, f"Equiprobable({text}, 7)") == ["PD_0000093", inner, 7], text
+        checked += 1
+    assert checked == len(list(forms(rows))) - 1
+    for text, refusal in (("Equiprobable(Normal(0, 1), 0)", "whole number from one"),
+                          ("Equiprobable(Normal(0, 1), 2.5)", "whole number from one"),
+                          ("Equiprobable(Normal(0, 1))", "takes a distribution"),
+                          ("Equiprobable(Normal(0, 1), n=7)", "takes a distribution"),
+                          ("Equiprobable(Normel(0, 1), 7)", "form of 0 charts"),
+                          ("Equiprobable(MarkovChain(((0.9, 0.1), (0.2, 0.8)), (-0.25, 0.25)), 7)", "form of 0 charts"),
+                          ("MeanOne(LogNormal(0, 0.1))", "does not apply an approximation")):
+        with pytest.raises(ValueError, match=refusal):
+            samples.approximation_identity(rows, text)
+
+
+def test_an_approximation_records_what_it_converges_to(rows):
+    """An operation that approximates the distribution it applies to records its limit: the arguments whose growth makes
+    it converge, and what it converges to. Equiprobable alone does so far, converging to its operand as n grows; the
+    generator refuses a limit that grows what is not an argument."""
+    assert rows["PD_0000093"]["limit"] == {"grows": ["n"], "to": "operand"}
+    assert [r["id"] for r in rows.values() if r["kind"] == "operator" and "limit" in r] == ["PD_0000093"]
+    source, digest = generate.load()
+    equiprobable = next(o for o in source["operators"] if o["name"] == "equiprobable-discretization")
+    equiprobable["limit"]["grows"] = ["m"]
+    with pytest.raises(generate.SourceError, match="not its arguments"):
+        generate.build(source, digest)
 
 
 def test_the_location_cancels_under_mean_one(rows):
