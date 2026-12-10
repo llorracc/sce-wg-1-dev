@@ -1,0 +1,4 @@
+mean-one-lognormal/sd-log                                                     6 compared (0 skipped, too little mass), largest relative gap 1.7e-15
+mean-one-truncated-lognormal/sd-log-standardized-bounds                      30 compared (0 skipped, too little mass), largest relative gap 1.3e-14
+mean-one-jumpless-truncated-lognormal/sd-log-standardized-bound              18 compared (0 skipped, too little mass), largest relative gap 8.1e-15
+mean-one-two-sided-jumpless-truncated-lognormal/sd-log-standardized-bounds   42 compared (0 skipped, too little mass), largest relative gap 2.3e-13

@@ -1,6 +1,8 @@
 # Plan: moving three repositories to a revised ontology of probability distributions
 
-**Status: ACTIVE**, since 2026-12-02. **Its current stage is [the plan of the two merges](2026-12-03_the-two-merges.md),**
+**Status at the tenth memorial, 2026-12-10: its first merge done in Bellman and in the fork** (#48 [pd-operations], b9f577d), the buffer-stock repository's to follow; the rest of the second merge moves to the next shared branch of the three repositories, by the owner's word of 18:22:48 that day, so this plan's branch receives nothing more ([the rulings](../rulings/2026-12-06_approximations-draft-11-and-the-first-merge-in-the-fork.md)).
+
+**Status until 2026-12-10: ACTIVE**, since 2026-12-02. **Its current stage is [the plan of the two merges](2026-12-03_the-two-merges.md),**
 approved by the owner at 21:37:28 on 2026-12-03: the fork's part of the first merge was built and pushed by 06:07:21
 on 2026-12-04, and the buffer-stock repository's is next. The lines below are as they stood at the sixth memorial.
 

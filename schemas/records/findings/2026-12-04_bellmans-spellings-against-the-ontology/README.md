@@ -51,6 +51,26 @@ form, or that chart's family's canonical chart. Read with it, draft 9 gives the 
 **The line put to the owner:** nothing changed on the shared branch; with draft 10, 6 of Bellman's 11 heads are the
 ontology's, the other 5 have a spelling to migrate to, and Bellman reads 6 of the ontology's 20 spellings.
 
+## The third reading, at the tenth memorial, 2026-12-10
+
+Bellman's public commit still d0aef6b: nothing has been exported since 2026-11-18. Read on the fork's main after #48
+[pd-operations] merged (b9f577d, draft 9: [`nudge_2026-12-10_main.txt`](nudge_2026-12-10_main.txt)) and on draft 11's
+branch (6f39a7e, [`nudge_2026-12-10_draft-11.txt`](nudge_2026-12-10_draft-11.txt)):
+
+| | the fork's main | with draft 11 |
+|---|---|---|
+| the same as the ontology's own | 4 | 6 |
+| differ, with the ontology's spelling to migrate to | 3 | 5 |
+| the ontology's own format does not spell yet | 4 | 0 |
+| the ontology's spellings Bellman reads | 4 of 17 | 6 of 21: `Equiprobable` joins the spellings Bellman does not read |
+
+Main's counts are the first reading's, since main now holds draft 9; draft 11's are the second reading's with draft 10,
+plus one spelling of the ontology's.
+
+**The line put to the owner:** Bellman's public package is unchanged, so its spellings are too; on the fork's main
+Bellman reads 4 of the ontology's 17 spellings, and with draft 11 it reads 6 of 21, every one of its 11 heads having a
+spelling of the ontology's, 5 of them a different one to migrate to.
+
 ## What it does not show
 
 - Which spellings Bellman's own files write, or how often; that is Bellman's session's to read.

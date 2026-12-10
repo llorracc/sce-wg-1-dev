@@ -17,6 +17,13 @@ found a change on another subject on a branch cut from main, which nobody had pu
 his a few minutes earlier, "only changes about distributions", had been read as "everything else on a branch of its
 own"; he called that exactly wrong.
 
+**2026-12-10, likely ended, his confirmation awaited.** At 18:22:48 in Bellman's session (checked) he put the rest of
+the second merge, draft 10 with it, on the next shared branch of the three repositories, not on
+`cdc/harmonize-probability-distributions`. Bellman's session read his rule as ended in all three repositories, and his
+answer did not contradict that reading. Until he confirms it here, a change about distributions is put to him with the
+branch named, the next shared branch recommended
+([the rulings](../rulings/2026-12-06_approximations-draft-11-and-the-first-merge-in-the-fork.md)).
+
 **How to apply:**
 - His words were to Bellman's session. This session applies them to the fork by its own reading, and told him so.
 - With every proposed change, say which branch it would be on.

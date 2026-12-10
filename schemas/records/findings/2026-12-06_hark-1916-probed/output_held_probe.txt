@@ -1,0 +1,17 @@
+HARK from <uv cache>/archive-v0/0wKvvvPaNHgLWRtx/lib/python3.12/site-packages/HARK/__init__.py
+
+PointMassAtInfimum(prb 0.05), base truncated at -3 and 3 sd: bounds 0.737222 1.361885
+  end_order at the lower end: None; at the upper end: 1.0
+  held() lower: False; upper: True
+  law_end lower: (0.7372221490185309, 0); end_probability lower: 0.050000
+
+PointMassAtInfimum(prb 0.05), base truncated below only: bounds 0.736841 inf
+  end_order at the lower end: None; at the upper end: infinite end
+  held() lower: False; upper: False
+  law_end lower: (0.7368413030118943, 0); end_probability lower: 0.050000
+
+Bernoulli(0.3): mass at 0 is 0.7, mean 0.3
+  BufferStock _law_bounds: (0.0, 1.0)
+  BufferStock _law_mass_at_infimum: 0.0
+  BufferStock _law_expect(x): 0.3
+  shared end_probability(lower) at main: 0.7

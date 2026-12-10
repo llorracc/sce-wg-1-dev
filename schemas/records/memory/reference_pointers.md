@@ -5,6 +5,16 @@ metadata:
   type: reference
 ---
 
+- The fork's pull requests as of the tenth memorial, 2026-12-10, two open:
+  - #50 [pd-equiprobable], a draft into `pd-draft-10` at 6f39a7e, opened 2026-12-08: draft 11, the equiprobable
+    discretization and what each approximation converges to;
+  - #49 [pd-more-spellings], a draft into `cdc/harmonize-probability-distributions` at d13a2d2: draft 10, with the
+    two-sided jumpless truncated lognormal since 2026-12-06; both to move to the next shared branch;
+  - #48 [pd-operations], merged at 18:25:50 on 2026-12-10 by a merge commit (main at b9f577d): draft 9 of the ontology
+    of probability distributions, a format of its own, and the core's 0.4.0;
+  - #47, a collaborator's from `records` into `main`, closed unmerged on 2026-12-04.
+- Branches deleted on 2026-12-10: `core-version-0.2.0` on the fork (its head 3638e97, merged in the working group's
+  repository as its #27) and the local `ontology-value-variable` (11d71ad, in main).
 - The fork's pull requests, https://github.com/llorracc/sce-wg-1-dev/pulls, none open as of 12:28 on 2026-12-03:
   - #46 [pin-sync-note], merged at 12:23 on 2026-12-03 (main at 82aae8b): the core's README on synchronizing an
     environment after its pin moves;

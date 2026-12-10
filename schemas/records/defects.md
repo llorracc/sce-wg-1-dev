@@ -440,3 +440,13 @@ Faults found in this project's own work, with their status.
   memory, and they were not the note's 13; it also said no package has the scaling operation, where 11 of 19 have a
   way. **Status:** corrected before he read the page, from the note and the survey.
 
+- **A statement true only for a truncated problem, given as general.** On 2026-12-06 the owner was told that the
+  two-sided jumpless with a shock's stated bounds converges to the truncated lognormal by no setting. With its range as
+  a setting it converges, to the untruncated lognormal, as its lower bound in levels goes to zero and its upper bound to
+  infinity; the sentence held only for a truncated distribution stated as the problem. **Status:** corrected at 18:10
+  on his correction of 18:08:43; his ruling of 18:11:09 then made a truncation part of the problem
+  ([the memory](memory/feedback_approximations-with-the-method.md)).
+- **A rule of the model repository's attributed to Bellman.** The same evening the owner was told that a toolkit has one
+  methods file per model family as if Bellman required it. Bellman lets a stage have several methods files, each one
+  complete choice; the one-file rule is the model repository's own. **Status:** corrected at 18:04, two minutes after
+  the answer, on a fact from Bellman's session.

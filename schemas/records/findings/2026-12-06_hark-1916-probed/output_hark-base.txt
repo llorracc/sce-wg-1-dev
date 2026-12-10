@@ -1,0 +1,16 @@
+=== HARK at its-base-5bd2b5ac
+PointMassAtInfimum: attributes atoms/pmv: False/False; components/weights: False/False
+PointMassAtInfimum: mean: 1.000013145   exact 1   error +1.31e-05
+PointMassAtInfimum: second moment: 1.013194941   exact 1.013175629   error +1.93e-05
+PointMassAtInfimum: probability at its lower end: 0.05   exact 0.05   error +0.00e+00
+PointMassAtInfimum: law_end, lower: (0.7372221490185309, 0)
+PointMassAtInfimum: step_values hold the infimum: True
+PointMassAtInfimum scaled by 2: mean: 2.000026291   exact 2   error +2.63e-05
+PointMassAtInfimum scaled by 2: probability at its lower end: 0.05   exact 0.05   error +0.00e+00
+transitory mixture: mean: 0.9999999979   exact 1   error -2.09e-09
+transitory mixture: probability at its lower end: 0.05   exact 0.05   error +0.00e+00
+transitory mixture scaled by 2: mean: 1.999999996   exact 2   error -4.19e-09
+Bernoulli(0.3) scaled by 2: mean: 0.6151799815   exact 0.6   error +1.52e-02
+Bernoulli(0.3): step_values: TypeError: expected_continuous() cannot integrate over a Bernoulli: it takes continuous laws with a quantile function and
+both: mean: 0.03686110745   exact 1   error -9.63e-01
+both scaled by 2: mean: 1.999999996   exact 2   error -4.10e-09

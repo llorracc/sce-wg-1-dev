@@ -1,6 +1,6 @@
 ---
 name: project_harmonize-branch
-description: "cdc/harmonize-probability-distributions: one branch name in three repositories (this fork, wg1-buffer-stock, Bellman's development repository) for the coordinated move to a revised ontology of probability distributions; each changed and merged only by its own session, on the owner's word there"
+description: "cdc/harmonize-probability-distributions: one branch name in three repositories (this fork, wg1-buffer-stock, Bellman's development repository) for the coordinated move to a revised ontology of probability distributions; each changed and merged only by its own session, on the owner's word there; wholly in main since #48 merged on 2026-12-10 (b9f577d), kept only as #49's base, the rest of the second merge on the next shared branch"
 metadata:
   type: project
 ---
@@ -28,6 +28,14 @@ repository's pull request proven against the other two beforehand.
 **Draft 10 is on a branch of its own,** `pd-draft-10`, cut from this branch at ef7389f: #49 [pd-more-spellings], a
 draft into this branch, merged after #48 has merged and this branch has taken main back (the owner's word of
 2026-12-04 at 16:32:11).
+
+**Since 2026-12-10 the branch is wholly in main and receives nothing more.** #48 [pd-operations] merged at 18:25:50
+by a merge commit, b9f577d, on the owner's word here, so 6cb39e5, which the buffer-stock repository pins, is reachable
+from main. By his word of 18:22:48 in Bellman's session (checked), the rest of the second merge goes on the next shared
+branch of the three repositories, draft 10 with it. The branch stays on the fork at ef7389f only as the base of #49
+[pd-more-spellings], until #49 is retargeted to the next shared branch once that branch is on GitHub; deleting it
+before then would close #49
+([the rulings](../rulings/2026-12-06_approximations-draft-11-and-the-first-merge-in-the-fork.md)).
 
 **As of 2026-12-04 the branch is on the fork at ef7389f,** four commits past main's last: the names survey
 (c05b08e), draft 9 revised (1d041e6), the core's 0.4.0 (6cb39e5) and a fix to the check of the file of sample points

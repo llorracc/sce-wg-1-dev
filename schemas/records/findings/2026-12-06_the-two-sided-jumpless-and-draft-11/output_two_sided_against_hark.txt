@@ -1,0 +1,10 @@
+HARK from hive-v0/TCEfur8UYmbZbG1C/lib/python3.12/ | ontology two-sided-jumpless-truncated-lognormal
+root family: moments of order -1, 0.5, 1, 2, 3                          315 comparisons, largest relative gap 2.0e-14
+root family: mass (D against HARK's mass)                                63 comparisons, largest relative gap 5.6e-15
+root family: density in the normal's coordinate, 39 points inside        63 comparisons, largest relative gap 7.9e-14
+mean one, by sd_log: mu                                                  21 comparisons, largest relative gap 2.6e-13
+mean one, by sd_log: sigma                                               21 comparisons, largest relative gap 7.6e-14
+mean one, by sd_log: HARK's mean                                         21 comparisons, largest relative gap 1.1e-16
+mean one, by sigma: mu                                                   21 comparisons, largest relative gap 5.2e-13
+one-sided family: moments of order -1, 0.5, 1, 2, 3                     135 comparisons, largest relative gap 1.5e-15
+pairs of sample bounds HARK refuses: [(-0.25, 0.05), (-0.25, 0.3)]

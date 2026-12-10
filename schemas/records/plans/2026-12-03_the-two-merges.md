@@ -1,7 +1,19 @@
 # Plan: the two merges of the three branches, the parameter files first
 
-**Status: ACTIVE. The first merge is ready and waits on Bellman's maintainer's approval,** by the owner's word of
-10:19:59 on 2026-12-04 that he will not merge before it. Every pull request of it is green on GitHub:
+**Status at the tenth memorial, 2026-12-10: the first merge is done in Bellman and in the fork, and the buffer-stock
+repository's #5 follows on the owner's word there; the rest of the second merge moves to the next shared branch.**
+- Bellman's maintainer merged Bellman's two pull requests on 7 and 8 December, which the owner took as the approval
+  the first merge waited on (his word of 18:13:03 on 2026-12-10 in Bellman's session, checked).
+- The fork's #48 [pd-operations] merged at 18:25:50 on his word here, by a merge commit, b9f577d, at its tested head;
+  CI green on main; 6cb39e5 reachable from main.
+- The second merge: Bellman's part is done, by its session's account; the rest, the fork's draft 10 and the
+  buffer-stock repository's move to a newer Bellman with the paper's rewritten stage files, goes on the next shared
+  branch of the three repositories, not on this plan's branches (his word of 18:22:48 in Bellman's session, checked;
+  [the rulings](../rulings/2026-12-06_approximations-draft-11-and-the-first-merge-in-the-fork.md)). This plan's
+  second-merge sections stay as the record of what was planned.
+
+**Status until 2026-12-10: ACTIVE. The first merge is ready and waits on Bellman's maintainer's approval,** by the
+owner's word of 10:19:59 on 2026-12-04 that he will not merge before it. Every pull request of it is green on GitHub:
 - the fork's #48 [pd-operations], opened at 10:17:52 on 2026-12-04, at ef7389f;
 - the buffer-stock repository's #5 [harmonize-laws], with the move and its run of record;
 - Bellman's pull request on its shared branch, holding its notes, the note that puts the design to its maintainer,

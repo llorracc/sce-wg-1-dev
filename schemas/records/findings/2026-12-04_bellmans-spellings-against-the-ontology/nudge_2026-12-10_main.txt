@@ -1,0 +1,6 @@
+Bellman's table: 11 heads: ['Bernoulli', 'Categorical', 'DiscreteMarkov', 'LogNormal', 'MarkovChain', 'Mixture', 'N', 'TruncatedLogNormal', 'TruncatedNormal', 'TypeIExtremeValue', 'Uniform']
+the ontology's own format: 17 spellings: ['Bernoulli', 'FiniteDiscrete', 'Jumpless', 'LogNormal', 'MeanOne', 'Mixture', 'MultivariateLogNormal', 'MultivariateNormal', 'Normal', 'PointMass', 'QuantileTable', 'Scaled', 'Standardized', 'Stationary', 'Truncated', 'Uniform', 'exp']
+shared: 4 ['Bernoulli', 'LogNormal', 'Mixture', 'Uniform']
+Bellman's that differ, with the ontology's spellings to migrate to: 3 ['N -> Normal(μ, σ); PointMass(x)', 'TruncatedLogNormal -> Truncated(LogNormal(μ, σ), l, u)', 'TruncatedNormal -> Truncated(Normal(μ, σ), l, u)']
+Bellman's that the ontology's own format does not spell yet: 4 ['Categorical', 'DiscreteMarkov', 'MarkovChain', 'TypeIExtremeValue']
+the ontology's that Bellman does not read yet: 13 ['FiniteDiscrete', 'Jumpless', 'MeanOne', 'MultivariateLogNormal', 'MultivariateNormal', 'Normal', 'PointMass', 'QuantileTable', 'Scaled', 'Standardized', 'Stationary', 'Truncated', 'exp']

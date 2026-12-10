@@ -1,0 +1,4 @@
+nodes  4: PointMassAtInfimum +1.31e-05   as a mixture -2.05e-09
+nodes  8: PointMassAtInfimum +6.42e-07   as a mixture +4.44e-16
+nodes 16: PointMassAtInfimum +3.42e-09   as a mixture +2.22e-16
+nodes 32: PointMassAtInfimum +2.14e-13   as a mixture +4.44e-16
