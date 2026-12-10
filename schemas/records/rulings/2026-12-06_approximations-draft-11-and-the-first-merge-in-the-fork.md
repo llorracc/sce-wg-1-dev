@@ -84,6 +84,8 @@ session is marked as reported, and as checked where the fork's session found it 
     group's repository as its #27.
   - The fork's branch for the next shared work made locally from b9f577d; its name and subject are kept outside these
     records until Bellman's side of that work is public.
+- **18:38:11, here, after the memorial: the rule of 2026-12-04 has ended for the fork.** Distribution work goes on the
+  next shared branch with the rest of the second merge ([the rule](../memory/feedback_which-branch-a-change-goes-on.md)).
 
 **What it supersedes:**
 - **The ruling of 2026-12-04 at 16:32:11** that #49 merges into the shared branch once #48 has merged, and that draft 10
@@ -91,11 +93,10 @@ session is marked as reported, and as checked where the fork's session found it 
   shared branch.
 - **The plan's line** that each shared branch takes its main back after the first merge and goes on to the second
   merge.
-- **The rule of 2026-12-04** that changes about distributions go on `cdc/harmonize-probability-distributions`: ended,
-  by Bellman's session's reading, his confirmation in the fork's session awaited.
+- **The rule of 2026-12-04** that changes about distributions go on `cdc/harmonize-probability-distributions`: ended for
+  the fork on his word of 18:38:11, as Bellman's session had read his word of 18:22:48.
 
 **What stays open,** as of the tenth memorial, 2026-12-10:
-- His confirmation that the rule of 2026-12-04 has ended for the fork.
 - In the buffer-stock repository, on his word there: the ontology's copies retaken at b9f577d, its rehearsal, and the
   merge of #5.
 - #49: retargeted to the next shared branch once that branch is on GitHub, with #50 stacked on it; the core to 0.4.1

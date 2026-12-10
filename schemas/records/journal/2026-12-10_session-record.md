@@ -45,5 +45,8 @@ Continues [2026-12-08](2026-12-08_session-record.md). Times from the transcript 
 - **Branches:** `main`, `records`, `cdc/harmonize-probability-distributions` (kept as #49's base), `pd-draft-10`,
   `pd-draft-11`, and the local branch for the next shared work.
 - **The records:** this memorial and the two before it, pushed on his word.
-- **Open here:** his confirmation that the rule of 2026-12-04 on distribution changes has ended for the fork; the
-  rulings of 9 and 10 December, kept outside these records until he says.
+- **Open here:** the rulings of 9 and 10 December, kept outside these records until he says.
+
+**After the tenth memorial.**
+- **18:38:11, his word here: the rule of 2026-12-04 on distribution changes has ended for the fork.** Distribution
+  work goes on the next shared branch ([the rule](../memory/feedback_which-branch-a-change-goes-on.md)).

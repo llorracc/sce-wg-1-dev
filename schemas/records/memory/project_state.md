@@ -13,8 +13,8 @@ metadata:
   ([the rulings](../rulings/2026-12-06_approximations-draft-11-and-the-first-merge-in-the-fork.md)).
 - **The rest of the second merge goes on the next shared branch** of the three repositories (his word of 18:22:48 in
   Bellman's session, checked). Its name and subject are kept outside these records until Bellman's side is public; in
-  the fork it exists locally, from b9f577d. The rule of 2026-12-04 on distribution changes is read by Bellman's session
-  as ended; his confirmation here is awaited ([the rule](feedback_which-branch-a-change-goes-on.md)).
+  the fork it exists locally, from b9f577d. The rule of 2026-12-04 on distribution changes has ended for the fork, on
+  his word here at 18:38:11 ([the rule](feedback_which-branch-a-change-goes-on.md)).
 - **Draft 10 gained the two-sided jumpless truncated lognormal** (d13a2d2); **draft 11 is #50 [pd-equiprobable]**, a
   draft on #49: the equiprobable discretization and what each approximation converges to
   ([the finding](../findings/2026-12-06_the-two-sided-jumpless-and-draft-11/README.md)). Both drafts wait for the next
