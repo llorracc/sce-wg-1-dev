@@ -3,21 +3,22 @@
 Every law is a positive random variable with mean one. A law object answers `moment(k)`, the expectation of the k-th
 power for any real k; `mean_log`, the expectation of the log; `mean_x_log_x`, the expectation of the variable times its
 log; `infimum` and `supremum` of the support; and `mass_at_infimum`. These are what the regularity conditions of a family
-read. `check` returns the problems the validator cannot express, as a list of sentences; an empty list means the law is
-well formed. `bellman` returns the law's Bellman-SYM call, the converter's output, or None where Bellman-SYM has no
-family for it.
+read. `check` returns the problems the reader cannot see in a text, as a list of sentences; an empty list means the
+law is well formed. `bellman` returns the Bellman-SYM call that Bellman reads for the law today, the converter's
+output, or None where Bellman-SYM has no family for it.
 
-A truncation bound left out of a parameter file is three standard deviations; null is no bound, except in
-LogNormalTruncatedJumplessMeanOne, whose one bound is always finite. `filled` writes the defaults in, and the hash is
-taken over the filled form, so a law written with its defaults and without them hash alike.
+Since version 0.4.0 a parameter file writes a law as text, in the format of the ontology of probability distributions,
+and the module `distributions` reads it: it finds the form the text is the form of, and builds the class here that
+answers for it. Nothing is left out of a text and nothing has a default: both bounds of a truncation are written,
+inf or -inf for none, and a class is given both, None for none.
 
-A name states the base law, then each modification in the order it is applied, then MeanOne where the general family
-bears the same name elsewhere: Bellman-SYM's LogNormal(μ, σ) is any lognormal, and LogNormalMeanOne is the one with
-mean one. Since version 0.3.0 these are the only names read. `RENAMED` holds the names of version 0.2.0 they replaced,
-which `law_from_mapping` refuses by naming the replacement; the hash covers the name, so no version reads both.
-Each law is a chart of a subfamily of mean one in the ontology of probability distributions, whose identifier the law's
-class names; the conversions to Bellman-SYM's charts are the ontology's. Bellman-SYM's laws are its documentation's
-shock distributions, https://bellman.io/Bellman-Sym/reference/laws/.
+Through version 0.3.0 a law was a mapping with one key, the class's name here. `law_from_mapping` refuses every such
+mapping, and `refusal` gives the text to write in its place, a bound left out written as the three standard
+deviations it stood for then. `RENAMED` holds the names of version 0.2.0 that 0.3.0 replaced. A class's name stays
+the name of its mapping, since a model repository's adapters tell the laws apart by it. Each class names, in
+`ontology`, the chart of the ontology whose coordinates a mapping's fields were; the forms a text is read by, and
+their charts, are in `distributions`. Bellman-SYM's laws are its documentation's shock distributions,
+https://bellman.io/Bellman-Sym/reference/laws/.
 """
 
 from __future__ import annotations
@@ -29,17 +30,26 @@ from scipy.special import log_ndtr, logsumexp, ndtr
 
 TOLERANCE = 1e-12
 INF = math.inf
-DEFAULT_BOUND = 3.0  # an omitted truncation bound, in standard deviations of the normal before truncation
+BOUND_THROUGH_0_3_0 = 3.0  # what a truncation bound left out of a mapping stood for through version 0.3.0, in standard
+#                            deviations: read by `written_form` alone, to say what such a mapping is written as now
 
 
 def _bound(params: dict, key: str) -> float:
-    """A truncation bound: three standard deviations when left out, none when null."""
-    if key not in params:
-        return -DEFAULT_BOUND if key == "bot" else DEFAULT_BOUND
+    """A truncation bound, in standard deviations of the normal before truncation: None is no bound. Both bounds are
+    given; none is left out."""
     value = params[key]
     if value is None:
         return -INF if key == "bot" else INF
     return float(value)
+
+
+def plain_number(x: float) -> str:
+    """A number as a text writes it: a whole number without a point, any other as the shortest decimal that reads
+    back to the same double, and inf or -inf."""
+    x = float(x)
+    if math.isinf(x):
+        return "inf" if x > 0 else "-inf"
+    return repr(int(x)) if x == int(x) and abs(x) < 1e15 else repr(x)
 
 
 def _num(x: float) -> str:
@@ -234,7 +244,7 @@ class LogNormalTruncatedMeanOne:
         if self.params["sd_log"] <= 0:
             problems.append("sd_log must be positive")
         if self.require_bound and math.isinf(self.bot) and math.isinf(self.top):
-            problems.append("a lognormal with no bound on either side is LogNormalMeanOne")
+            problems.append("a lognormal with no bound on either side is written MeanOne(LogNormal(0, s))")
         if not self.bot < self.top:
             problems.append("bot must be below top")
         return problems
@@ -298,7 +308,7 @@ class LogNormalTruncatedJumplessMeanOne:
     def __init__(self, params: dict):
         self.params = params
         sd_log = params["sd_log"]
-        self.bot = params.get("bot", -DEFAULT_BOUND)
+        self.bot = params["bot"]
         if sd_log > 0 and self.bot is not None and -INF < self.bot < 0:
             self.bot = float(self.bot)
             self.normal = _JumplessNormalInLogs(sd_log, self.bot)
@@ -309,7 +319,7 @@ class LogNormalTruncatedJumplessMeanOne:
         if self.params["sd_log"] <= 0:
             problems.append("sd_log must be positive")
         if self.bot is None:
-            problems.append("the bound may not be null: a lognormal with no bound is LogNormalMeanOne")
+            problems.append("the bound may not be none: a lognormal with no bound is written MeanOne(LogNormal(0, s))")
         elif not -INF < self.bot < 0:
             problems.append("bot must be finite and below zero, the center of the normal")
         if "top" in self.params:
@@ -343,47 +353,53 @@ class LogNormalTruncatedJumplessMeanOne:
 
 
 class UniformMeanOne:
+    """The uniform on [a, b] with mean one: a + b = 2, which the check requires, and 0 < a < b."""
+
     name = "UniformMeanOne"
-    ontology = "PD_0000037"  # the uniform with mean one, chart half-width
+    ontology = "PD_0000037"  # the uniform with mean one, chart half-width, whose field a mapping gave
 
     def __init__(self, params: dict):
         self.params = params
-        self.w = params["half_width"]
+        self.a, self.b = float(params["a"]), float(params["b"])
+        self.w = (self.b - self.a) / 2
 
     def check(self):
-        return [] if 0 < self.w < 1 else ["half_width must lie strictly between 0 and 1"]
+        problems = []
+        if not 0 < self.a < self.b:
+            problems.append("the endpoints must satisfy 0 < a < b")
+        if abs((self.a + self.b) / 2 - 1) > TOLERANCE:
+            problems.append(f"the mean is {(self.a + self.b) / 2!r}, not 1")
+        return problems
 
     def log_moment(self, k):
-        a, b, w = 1 - self.w, 1 + self.w, self.w
-        return _log_power_integral(a, b, k) - math.log(2 * w)
+        return _log_power_integral(self.a, self.b, k) - math.log(self.b - self.a)
 
     def moment(self, k):
         return math.exp(self.log_moment(k))
 
     @property
     def mean_log(self):
-        a, b, w = 1 - self.w, 1 + self.w, self.w
-        return (b * math.log(b) - a * math.log(a) - 2 * w) / (2 * w)
+        a, b = self.a, self.b
+        return (b * math.log(b) - a * math.log(a) - (b - a)) / (b - a)
 
     @property
     def mean_x_log_x(self):
-        a, b, w = 1 - self.w, 1 + self.w, self.w
         F = lambda x: x * x / 2 * math.log(x) - x * x / 4
-        return (F(b) - F(a)) / (2 * w)
+        return (F(self.b) - F(self.a)) / (self.b - self.a)
 
     @property
     def infimum(self):
-        return 1 - self.w
+        return self.a
 
     @property
     def supremum(self):
-        return 1 + self.w
+        return self.b
 
     mass_at_infimum = 0.0
     floor_kind = FLOOR_DENSITY
 
     def bellman(self):
-        return f"Uniform({_num(1 - self.w)}, {_num(1 + self.w)})"
+        return f"Uniform({_num(self.a)}, {_num(self.b)})"
 
 
 class Discrete:
@@ -401,7 +417,7 @@ class Discrete:
             problems.append("values and probs must have the same length")
             return problems
         if len(self.values) < 2:
-            problems.append("at least two values; one value is Degenerate")
+            problems.append("at least two values; one value is written PointMass(1)")
         if any(v <= 0 for v in self.values):
             problems.append("values must be positive")
         if any(b <= a for a, b in zip(self.values, self.values[1:])):
@@ -474,7 +490,7 @@ class _MixtureInLogs:
     def check(self):
         problems = []
         if len(self.components) < 2:
-            problems.append("at least two components; one component is LogNormalMeanOne or LogNormalTruncatedMeanOne")
+            problems.append("at least two components; one component is written without Mixture")
         for i, (c, (bot, top)) in enumerate(zip(self.components, self.bounds)):
             if c["sd_log"] <= 0:
                 problems.append(f"component {i}: sd_log must be positive")
@@ -558,7 +574,7 @@ class LogNormalTruncatedMixtureMeanOne(_MixtureInLogs):
     def check(self):
         problems = super().check()
         if all(math.isinf(bot) and math.isinf(top) for bot, top in self.bounds):
-            problems.append("no component has a bound: the law is LogNormalMixtureMeanOne")
+            problems.append("no component has a bound: the law is written with LogNormal(m, s) components")
         return problems
 
 
@@ -592,9 +608,9 @@ class Tabulated:
             problems.append("the first Q must be positive")
         rising = [i for i in range(len(pts) - 1) if us[i + 1] > us[i] and qs[i + 1] > qs[i]]
         if not rising:
-            problems.append("no stretch where both u and Q rise: a table of steps is Discrete")
+            problems.append("no stretch where both u and Q rise: a table of steps is written FiniteDiscrete")
         if len(pts) == 2:
-            problems.append("a single rising stretch is UniformMeanOne")
+            problems.append("a single rising stretch is written Uniform(a, b)")
         for i in range(1, len(pts) - 1):
             u0, q0 = pts[i - 1]
             u1, q1 = pts[i]
@@ -683,35 +699,64 @@ RENAMED = {
 }
 
 
-def filled(value):
-    """The value with every omitted truncation bound written in, wherever a law that takes bounds appears: the form the
-    hash is taken over. A null bound stays null."""
-    if isinstance(value, dict):
-        if len(value) == 1 and next(iter(value)) in ("LogNormalTruncatedMeanOne", "LogNormalTruncatedJumplessMeanOne",
-                                                     "LogNormalTruncatedMixtureMeanOne"):
-            (name, params), = value.items()
-            if isinstance(params, dict):
-                if name == "LogNormalTruncatedMeanOne":
-                    return {name: {"bot": -DEFAULT_BOUND, "top": DEFAULT_BOUND, **params}}
-                if name == "LogNormalTruncatedJumplessMeanOne":
-                    return {name: {"bot": -DEFAULT_BOUND, **params}}
-                if isinstance(params.get("components"), list):
-                    return {name: {**params, "components": [
-                        {"bot": -DEFAULT_BOUND, "top": DEFAULT_BOUND, **c} if isinstance(c, dict) else c
-                        for c in params["components"]]}}
-        return {key: filled(item) for key, item in value.items()}
-    if isinstance(value, list):
-        return [filled(item) for item in value]
-    return value
+def _old_bound(params: dict, key: str) -> str:
+    """A mapping's bound as a text writes it: three standard deviations where the mapping left it out, as through
+    version 0.3.0, and inf or -inf where it wrote null."""
+    if key not in params:
+        return plain_number(-BOUND_THROUGH_0_3_0 if key == "bot" else BOUND_THROUGH_0_3_0)
+    if params[key] is None:
+        return "-inf" if key == "bot" else "inf"
+    return plain_number(params[key])
+
+
+def written_form(name: str, params: dict) -> str:
+    """The text that states what a mapping of version 0.3.0 stated: `name` its key, `params` its fields."""
+    truncated = lambda c: (f"exp(Standardized(Truncated(Normal(0, 1), {_old_bound(c, 'bot')}, {_old_bound(c, 'top')}), "
+                           f"{plain_number(c.get('mean_log', 0))}, {plain_number(c['sd_log'])}))")
+    if name == "Degenerate":
+        return "PointMass(1)"
+    if name == "LogNormalMeanOne":
+        return f"MeanOne(LogNormal(0, {plain_number(params['sd_log'])}))"
+    if name == "LogNormalTruncatedMeanOne":
+        return f"MeanOne({truncated(params)})"
+    if name == "LogNormalTruncatedJumplessMeanOne":
+        return (f"MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), {_old_bound(params, 'bot')}, inf)), 0, "
+                f"{plain_number(params['sd_log'])})))")
+    if name == "UniformMeanOne":
+        return f"Uniform({plain_number(1 - params['half_width'])}, {plain_number(1 + params['half_width'])})"
+    if name == "Discrete":
+        return (f"FiniteDiscrete(({', '.join(plain_number(v) for v in params['values'])}), "
+                f"({', '.join(plain_number(q) for q in params['probs'])}))")
+    if name == "LogNormalMixtureMeanOne":
+        parts = (f"({plain_number(c['weight'])}, LogNormal({plain_number(c['mean_log'])}, {plain_number(c['sd_log'])}))"
+                 for c in params["components"])
+        return f"MeanOne(Mixture({', '.join(parts)}))"
+    if name == "LogNormalTruncatedMixtureMeanOne":
+        parts = (f"({plain_number(c['weight'])}, {truncated(c)})" for c in params["components"])
+        return f"MeanOne(Mixture({', '.join(parts)}))"
+    if name == "Tabulated":
+        return (f"QuantileTable(({', '.join(plain_number(q) for _, q in params['points'])}), "
+                f"({', '.join(plain_number(u) for u, _ in params['points'])}))")
+    raise ValueError(f"unknown or reserved law {name!r}")
+
+
+def refusal(name: str, params) -> str:
+    """Why a mapping is not read, with the text to write in its place where its fields give one."""
+    now = RENAMED.get(name, name)
+    try:
+        text = written_form(now, params)
+    except (KeyError, TypeError, ValueError):
+        return (f"a law written as the mapping {name!r} is written as text since the core's version 0.4.0 "
+                f"(schemas/shock-laws.md)")
+    return f"the mapping {name!r} is written {text} since the core's version 0.4.0"
 
 
 def law_from_mapping(mapping: dict):
-    """The law object for a single-key mapping such as {"LogNormalMeanOne": {"sd_log": 0.1}}."""
+    """Refuses a law written as a mapping with one key, as a parameter file wrote one through version 0.3.0, with the
+    text to write in its place. `distributions.distribution` reads the text."""
     if not isinstance(mapping, dict) or len(mapping) != 1:
-        raise ValueError("a law is a mapping with one key, the law's name")
+        raise ValueError("a law is text, in the ontology's format, since the core's version 0.4.0")
     (name, params), = mapping.items()
-    if name in RENAMED:
-        raise ValueError(f"the law {name!r} is written {RENAMED[name]!r} since the core's version 0.3.0")
-    if name not in LAWS:
+    if name not in LAWS and name not in RENAMED:
         raise ValueError(f"unknown or reserved law {name!r}")
-    return LAWS[name](params)
+    raise ValueError(refusal(name, params))

@@ -9,13 +9,15 @@ constraint, family and chart, references resolved to identifiers. The same sourc
 
 Beyond the schema, the generator refuses a source whose identifiers repeat or reuse a retired one, whose names repeat,
 whose references do not resolve, whose formulas leave the formula syntax or name what their place does not allow, whose
-charts lack a conversion to the canonical chart or label it wrongly, or whose written forms and cross-references use a
-format or prefix the source does not declare.
+charts lack a conversion to the canonical chart or label it wrongly, whose written forms and cross-references use a
+format or prefix the source does not declare, or whose compositions call what the format ontology does not spell, call
+it with the wrong arguments, or give an argument by name.
 """
 
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import sys
@@ -33,6 +35,8 @@ TURTLE = HERE / "probability-distributions.ttl"
 TABLE = HERE / "probability-distributions.json"
 
 KINDS = {"measures": "measure", "operators": "operator", "properties": "property", "constraints": "constraint"}
+ONTOLOGY = "ontology"  # the format of the ontology's own spellings, which a composition nests
+MIXING = "finite-mixture"  # the operator whose call takes pairs, and whose one pair may name j
 
 
 class SourceError(ValueError):
@@ -61,6 +65,76 @@ def _check_formula(text: str, allowed: set[str], where: str, expectation: bool =
         raise SourceError(f"{where}: {e}") from None
     if extra:
         raise SourceError(f"{where}: {text!r} names {sorted(extra)}; only {sorted(allowed)} are allowed here")
+    return text
+
+
+def is_distribution(node: ast.AST, spellings: dict) -> bool:
+    """Whether a node of a composition is a distribution: a call of one of the ontology's spellings. A spelling that is
+    also a function of the formula syntax, as exp is, is a distribution where it is applied to one, and a number where
+    it is applied to a number."""
+    if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in spellings):
+        return False
+    if spellings[node.func.id]["function"]:
+        return len(node.args) == 1 and not node.keywords and is_distribution(node.args[0], spellings)
+    return True
+
+
+def _check_composition(text: str, spellings: dict, allowed: set[str], where: str) -> str:
+    """A composition: calls of the ontology's spellings, nested, every argument by position. A base distribution's call
+    takes numbers only, formulas in the allowed names. An operation's call takes the distribution it applies to first,
+    then its own numbers. Mixture takes pairs, each a weight and a distribution; one pair alone may name j, and then
+    stands for a pair for every component."""
+    try:
+        tree = ast.parse(text, mode="eval")
+    except SyntaxError as e:
+        raise SourceError(f"{where}: {text!r} does not parse: {e.msg}") from None
+
+    def unspelled(node: ast.AST) -> bool:  # a capitalized call is meant as a distribution
+        return isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id[:1].isupper() \
+            and node.func.id not in spellings
+
+    def visit(node: ast.AST, names: set[str]) -> None:
+        if not is_distribution(node, spellings):
+            raise SourceError(f"{where}: {ast.unparse(node)!r} is not a call of one of the ontology's spellings, "
+                              f"{sorted(spellings)}")
+        head, spec = node.func.id, spellings[node.func.id]
+        if node.keywords:
+            raise SourceError(f"{where}: {head} is given {sorted(k.arg or '**' for k in node.keywords)} by name; the "
+                              f"format {ONTOLOGY} takes every argument by position")
+        if spec["mixes"]:
+            if not node.args or not all(isinstance(a, ast.Tuple) and len(a.elts) == 2 for a in node.args):
+                raise SourceError(f"{where}: {head} takes pairs, each a weight and a distribution")
+            inner = names | ({"j"} if len(node.args) == 1 else set())
+            for pair in node.args:
+                weight, component = pair.elts
+                if unspelled(component):
+                    visit(component, inner)
+                if is_distribution(weight, spellings) or not is_distribution(component, spellings):
+                    raise SourceError(f"{where}: {head} takes pairs, each a weight and a distribution")
+                _check_formula(ast.unparse(weight), inner, f"{where}, {head}")
+                visit(component, inner)
+            return
+        for a in node.args:
+            if unspelled(a):
+                visit(a, names)
+        if spec["kind"] == "family":
+            operands, numbers = [], list(node.args)
+        else:
+            if not node.args or not is_distribution(node.args[0], spellings):
+                raise SourceError(f"{where}: {head} applies to a distribution, its first argument")
+            operands, numbers = [node.args[0]], list(node.args[1:])
+        if any(is_distribution(a, spellings) for a in numbers):
+            raise SourceError(f"{where}: {head} applies to {len(operands)} distribution(s), not "
+                              f"{len(operands) + sum(is_distribution(a, spellings) for a in numbers)}")
+        if len(numbers) != spec["positional"]:
+            raise SourceError(f"{where}: {head} takes {spec['positional']} argument(s) besides "
+                              f"{'its distribution' if operands else 'no distribution'}, not {len(numbers)}")
+        for a in numbers:
+            _check_formula(ast.unparse(a), names, f"{where}, {head}")
+        for o in operands:
+            visit(o, names)
+
+    visit(tree.body, allowed)
     return text
 
 
@@ -146,16 +220,47 @@ def build(source: dict, digest: str) -> dict:
                          "iri": prefixes[prefix] + local, **({"note": ref["note"]} if "note" in ref else {})})
         return refs
 
-    # The heads each format still writes: a deprecated form must name one of them as its replacement.
-    live_heads: dict[str, set[str]] = {}
+    # The heads of each format: a deprecated form that names a replacement names one of them. The replacement may
+    # itself have been deprecated since, as the parameter files' mappings all were when a file began to write text.
+    format_heads: dict[str, set[str]] = {}
     for holder in (*source["operators"], *(c for f in source["families"] for c in f["charts"])):
         for fmt, forms in holder.get("written_as", {}).items():
-            live_heads.setdefault(fmt, set()).update(f["head"] for f in forms if "deprecated" not in f)
+            format_heads.setdefault(fmt, set()).update(f["head"] for f in forms)
+
+    # The ontology's own spellings: a base distribution's, on a chart of a root family, and an operator's. A chart's
+    # form that is a composition spells nothing new: it nests these.
+    spellings: dict[str, dict] = {}
+    for fam in source["families"]:
+        for chart in fam["charts"]:
+            for form in chart.get("written_as", {}).get(ONTOLOGY, []):
+                cwhere = f"chart {fam['name']}/{chart['name']}"
+                if "composition" in form:
+                    if "arguments" in form:
+                        raise SourceError(f"{cwhere}: a composition's arguments are written in it, not listed")
+                    continue
+                if "subfamily_of" in fam:
+                    raise SourceError(f"{cwhere}: the format {ONTOLOGY} spells a base distribution on a chart of a root "
+                                      f"family; a subfamily's chart is written by a composition")
+                if form["head"] in spellings or not isinstance(form.get("arguments", []), list):
+                    raise SourceError(f"{cwhere}: {form['head']} must be one positional spelling in {ONTOLOGY}")
+                spellings[form["head"]] = {"kind": "family", "positional": len(form.get("arguments", [])),
+                                           "mixes": False, "function": False}
+    for op in source["operators"]:
+        forms = op.get("written_as", {}).get(ONTOLOGY, [])
+        if not forms:
+            continue
+        if len(forms) != 1 or forms[0]["head"] in spellings or not isinstance(forms[0].get("arguments", []), list) \
+                or "composition" in forms[0]:
+            raise SourceError(f"operator {op['name']}: it has one spelling in {ONTOLOGY}, positional, with a head used "
+                              f"by no other row")
+        spellings[forms[0]["head"]] = {"kind": "operator", "positional": len(forms[0].get("arguments", [])),
+                                       "mixes": op["name"] == MIXING,
+                                       "function": forms[0]["head"] in formulas.FUNCTIONS}
 
     def check_deprecated(forms: list[dict], fmt: str, where: str) -> None:
         for form in forms:
             replacement = form.get("deprecated", {}).get("replaced_by")
-            if replacement is not None and replacement not in live_heads.get(fmt, set()):
+            if replacement is not None and replacement not in format_heads.get(fmt, set()):
                 raise SourceError(f"{where}: {form['head']} is replaced by {replacement!r}, which {fmt} does not write")
 
     for m in source["measures"]:
@@ -180,7 +285,16 @@ def build(source: dict, digest: str) -> dict:
             for fmt in op["written_as"]:
                 if fmt not in meta["formats"]:
                     raise SourceError(f"{where}: the format {fmt!r} is not declared")
+            own_arguments = {a["name"] for a in op["arguments"]}
             for fmt, forms in op["written_as"].items():
+                for form in forms:
+                    args = form.get("arguments", [])
+                    for a in (args.values() if isinstance(args, dict) else args):
+                        _check_formula(a, own_arguments, f"{where}, {fmt} argument")
+                    for k, v in form.get("defaults", {}).items():
+                        if not isinstance(args, dict) or k not in args:
+                            raise SourceError(f"{where}: a default for {k!r}, which is not a field of {fmt}")
+                        _check_formula(v, set(), f"{where}, default of {k}")
                 check_deprecated(forms, fmt, where)
             row["written_as"] = {fmt: [dict(f) for f in forms] for fmt, forms in op["written_as"].items()}
         if "cross_references" in op:
@@ -380,6 +494,14 @@ def build(source: dict, digest: str) -> dict:
                         raise SourceError(f"{cwhere}: the format {fmt!r} is not declared")
                     in_a_form = set(own) | ({root["state"]["name"]} if "state" in root else set())
                     for form in forms:
+                        if "composition" in form:
+                            if fmt != ONTOLOGY:
+                                raise SourceError(f"{cwhere}: a composition is a form of the format {ONTOLOGY}")
+                            text = _check_composition(form["composition"], spellings, set(own),
+                                                      f"{cwhere}, composition")
+                            if ast.parse(text, mode="eval").body.func.id != form["head"]:
+                                raise SourceError(f"{cwhere}: the head of a composition is its outermost call's, not "
+                                                  f"{form['head']!r}")
                         args = form.get("arguments", [])
                         for a in (args.values() if isinstance(args, dict) else args):
                             _check_formula(a, in_a_form, f"{cwhere}, {fmt} argument")
@@ -476,8 +598,8 @@ VOCABULARY = {
         "when": "The condition of a reduction, or the condition on a boundary's other coordinates where the boundary holds.",
         "domainCondition": "A condition on a chart's coordinates jointly.",
         "head": "The name a format gives the law: a stage file's family call, a parameter file's key.",
-        "deprecatedSince": "The version of the ontology since which a format no longer writes a written form it still reads.",
-        "replacedBy": "The head of the written form that replaces a deprecated one in the same format.",
+        "deprecatedSince": "The version of the ontology since which a format no longer writes a written form.",
+        "replacedBy": "The head of the written form that replaced a deprecated one in the same format, where one did.",
         "canonicalBasis": "Why a family's canonical chart is the one it is: the packages whose constructors take it, or the sources that share it.",
         "relation": "How a constraint relates its property to its value.",
         "value": "A value, as a formula.",
@@ -507,6 +629,7 @@ VOCABULARY = {
         "provenance": "Where a row's content comes from, when it is copied.",
         "range": "The number of positions a kernel's state takes, as a formula.",
         "mixtureWeights": "The weights of a construction's components, as a formula.",
+        "composition": "A chart's point in the ontology's own format, as operations applied to base distributions: the ontology's spellings, nested, with formulas in the chart's coordinates as their numbers.",
         "sourceDigest": "The SHA-256 of the source file the ontology was generated from.",
     },
 }
@@ -542,6 +665,8 @@ def _written_pairs(pd: str, row: dict) -> list[tuple[str, str]]:
         for form in forms:
             inner = [(f"{pd}:format", _lit(fmt)), (f"{pd}:spelling", _lit(form["spelling"])),
                      (f"{pd}:head", _lit(form["head"]))]
+            if "composition" in form:
+                inner.append((f"{pd}:composition", _lit(form["composition"])))
             args = form.get("arguments", [])
             items = args.items() if isinstance(args, dict) else ((None, a) for a in args)
             for i, (k, v) in enumerate(items, 1):

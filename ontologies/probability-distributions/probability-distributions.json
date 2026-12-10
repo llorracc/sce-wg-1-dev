@@ -1,13 +1,14 @@
 {
   "ontology": {
     "title": "Probability distributions",
-    "version": "0.1.0-draft.8",
+    "version": "0.1.0-draft.9",
     "namespace": "https://example.org/provisional/ontologies/probability-distributions/",
     "prefix": "pd",
     "license": "https://creativecommons.org/licenses/by/4.0/",
     "formats": {
-      "parameter-file": "A parameter file of the working group's schemas, in YAML.",
-      "bellman-sym": "A Bellman-SYM stage file."
+      "parameter-file": "A parameter file of the working group's schemas as the core read one through its version 0.3.0: a law as a mapping with one key. From the core's 0.4.0 a parameter file writes the format ontology.",
+      "bellman-sym": "A Bellman-SYM stage file.",
+      "ontology": "The ontology's own spellings: a base distribution by the name most of the packages surveyed give it, and a variant as the ontology's operations applied to a base distribution, each a call with its arguments by position, as packages write one. It has no named argument and no default: every bound is written, inf or -inf for none. A parameter file writes these from the core's version 0.4.0, and so does any format that takes its spellings from the ontology."
     },
     "prefixes": {
       "probonto": "http://www.probonto.org/ontology#",
@@ -30,7 +31,7 @@
         "citation": "Project Bellman. Shock distributions, a reference page of Bellman-SYM's documentation: the families a stage file declares a shock's law by, and their arguments. The source of the bellman-sym written forms."
       }
     ],
-    "source_sha256": "3fcba286b4a9efe06b4feae4f90d3b87589fb1b654544dc3a89f5221363bee76"
+    "source_sha256": "d217c2ce87f8671dddd80a6dcf9473273569fb1f19206abdb18634dacdbed98f"
   },
   "retired": [],
   "rows": [
@@ -114,7 +115,16 @@
       "case_of": "PD_0000002",
       "arguments": [],
       "map": "exp(z)",
-      "definition": "The pushforward under z ↦ exp(z); on ℝⁿ, the exponential of each entry."
+      "written_as": {
+        "ontology": [
+          {
+            "spelling": "exp(D)",
+            "head": "exp",
+            "arguments": []
+          }
+        ]
+      },
+      "definition": "The pushforward under z ↦ exp(z); on ℝⁿ, the exponential of each entry. Written exp(D), the exponential function applied to a distribution: of the nine packages read that write the operation, six write their language's own exponential and three name a transform (practice.md, the exponential of a distribution). Applied to a number, exp is the number's exponential, as everywhere in the formula syntax."
     },
     {
       "id": "PD_0000007",
@@ -244,6 +254,18 @@
           "as_expectation": "sqrt(E(X**2) - E(X)**2)"
         }
       ],
+      "written_as": {
+        "ontology": [
+          {
+            "spelling": "Normal(μ, σ)",
+            "head": "Normal",
+            "arguments": [
+              "mu",
+              "sigma"
+            ]
+          }
+        ]
+      },
       "cross_references": [
         {
           "predicate": "skos:exactMatch",
@@ -399,6 +421,16 @@
         }
       ],
       "written_as": {
+        "ontology": [
+          {
+            "spelling": "LogNormal(μ, σ)",
+            "head": "LogNormal",
+            "arguments": [
+              "mu",
+              "sigma"
+            ]
+          }
+        ],
         "bellman-sym": [
           {
             "spelling": "LogNormal(μ, σ)",
@@ -459,12 +491,23 @@
       },
       "conversion": "exact",
       "written_as": {
+        "ontology": [
+          {
+            "spelling": "MeanOne(LogNormal(0, σ))",
+            "head": "MeanOne",
+            "composition": "MeanOne(LogNormal(0, sigma))"
+          }
+        ],
         "parameter-file": [
           {
             "spelling": "{LogNormalMeanOne: {sd_log: σ}}",
             "head": "LogNormalMeanOne",
             "arguments": {
               "sd_log": "sigma"
+            },
+            "deprecated": {
+              "since": "0.1.0-draft.9",
+              "note": "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads this chart's form in the format ontology; the fields, the defaults and the law they state are unchanged."
             }
           },
           {
@@ -550,7 +593,18 @@
           "domain": "real",
           "as_expectation": "E(X)"
         }
-      ]
+      ],
+      "written_as": {
+        "ontology": [
+          {
+            "spelling": "PointMass(x)",
+            "head": "PointMass",
+            "arguments": [
+              "x"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "PD_0000022",
@@ -660,7 +714,11 @@
           {
             "spelling": "{Degenerate: {}}",
             "head": "Degenerate",
-            "arguments": {}
+            "arguments": {},
+            "deprecated": {
+              "since": "0.1.0-draft.9",
+              "note": "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads PointMass(1), the point mass's own spelling, in the format ontology and checks that its mean is one; the law stated is unchanged."
+            }
           }
         ],
         "bellman-sym": [
@@ -692,6 +750,18 @@
         }
       ],
       "set": "lower <= z <= upper",
+      "written_as": {
+        "ontology": [
+          {
+            "spelling": "Truncated(D, l, u)",
+            "head": "Truncated",
+            "arguments": [
+              "lower",
+              "upper"
+            ]
+          }
+        ]
+      },
       "cross_references": [
         {
           "predicate": "skos:relatedMatch",
@@ -700,7 +770,7 @@
           "note": "Wikidata, truncated distribution: the laws this operator makes"
         }
       ],
-      "definition": "Conditioning on the interval [l, u], which must have positive measure."
+      "definition": "Conditioning on the interval [l, u], which must have positive measure. Written Truncated(D, l, u), the word most packages that truncate by an operation use, the bounds in the draw's units (practice.md, truncation). Both bounds are written, inf or -inf for none: the form has no default. On the standard normal the draw's units are standard deviations, so Truncated(Normal(0, 1), bot, top) states its bounds in standard deviations, as HARK and the parameter files state them."
     },
     {
       "id": "PD_0000027",
@@ -814,6 +884,13 @@
               "l",
               "u"
             ]
+          }
+        ],
+        "ontology": [
+          {
+            "spelling": "Truncated(Normal(μ, σ), l, u)",
+            "head": "Truncated",
+            "composition": "Truncated(Normal(mu, sigma), l, u)"
           }
         ]
       },
@@ -948,6 +1025,13 @@
               "u"
             ]
           }
+        ],
+        "ontology": [
+          {
+            "spelling": "Truncated(LogNormal(μ, σ), l, u)",
+            "head": "Truncated",
+            "composition": "Truncated(LogNormal(mu, sigma), l, u)"
+          }
         ]
       }
     },
@@ -1024,6 +1108,13 @@
       },
       "conversion": "irrational",
       "written_as": {
+        "ontology": [
+          {
+            "spelling": "MeanOne(exp(Standardized(Truncated(Normal(0, 1), bot, top), 0, σ)))",
+            "head": "MeanOne",
+            "composition": "MeanOne(exp(Standardized(Truncated(Normal(0, 1), bot, top), 0, sd_log)))"
+          }
+        ],
         "parameter-file": [
           {
             "spelling": "{LogNormalTruncatedMeanOne: {sd_log: σ, bot: bot, top: top}}",
@@ -1043,6 +1134,10 @@
                 "bot": "-inf",
                 "top": "inf"
               }
+            },
+            "deprecated": {
+              "since": "0.1.0-draft.9",
+              "note": "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads this chart's form in the format ontology; the fields, the defaults and the law they state are unchanged."
             }
           },
           {
@@ -1159,6 +1254,16 @@
         "a < b"
       ],
       "written_as": {
+        "ontology": [
+          {
+            "spelling": "Uniform(a, b)",
+            "head": "Uniform",
+            "arguments": [
+              "a",
+              "b"
+            ]
+          }
+        ],
         "bellman-sym": [
           {
             "spelling": "Uniform(a, b)",
@@ -1228,6 +1333,10 @@
             "head": "UniformMeanOne",
             "arguments": {
               "half_width": "w"
+            },
+            "deprecated": {
+              "since": "0.1.0-draft.9",
+              "note": "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads Uniform(1 - w, 1 + w), the uniform's own spelling by its endpoints, in the format ontology and checks that its mean is one; the law stated is unchanged."
             }
           },
           {
@@ -1381,6 +1490,12 @@
             "spelling": "Mixture((w₁, J₁), …, (wₙ, Jₙ))",
             "head": "Mixture"
           }
+        ],
+        "ontology": [
+          {
+            "spelling": "Mixture((w₁, D₁), …, (wₙ, Dₙ))",
+            "head": "Mixture"
+          }
         ]
       },
       "cross_references": [
@@ -1397,7 +1512,7 @@
           "note": "STATO, mixture distribution: the laws this operator makes"
         }
       ],
-      "definition": "Σⱼ wⱼ μⱼ: draw a label j with probability wⱼ, then a value from μⱼ. It is the product of the categorical law on the labels with the kernel sending j to μⱼ, projected onto the value."
+      "definition": "Σⱼ wⱼ μⱼ: draw a label j with probability wⱼ, then a value from μⱼ. It is the product of the categorical law on the labels with the kernel sending j to μⱼ, projected onto the value. Written Mixture((w₁, D₁), …, (wₙ, Dₙ)), each weight beside its component, as a Bellman-SYM stage file pairs them. The thirteen packages surveyed take the weights apart from the components (practice.md, mixtures); the pairs are a layout and not a name, and the ontology keeps them. In a composition one pair that names j stands for a pair for every component."
     },
     {
       "id": "PD_0000042",
@@ -1459,6 +1574,16 @@
         "increasing(values)"
       ],
       "written_as": {
+        "ontology": [
+          {
+            "spelling": "FiniteDiscrete((v₁, …, vₙ), (p₁, …, pₙ))",
+            "head": "FiniteDiscrete",
+            "arguments": [
+              "values",
+              "probs"
+            ]
+          }
+        ],
         "bellman-sym": [
           {
             "spelling": "Mixture((p₁, v₁), …, (pₙ, vₙ))",
@@ -1526,6 +1651,10 @@
             "arguments": {
               "values": "values",
               "probs": "probs"
+            },
+            "deprecated": {
+              "since": "0.1.0-draft.9",
+              "note": "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads FiniteDiscrete, the finite discrete law's own spelling, in the format ontology and checks that its mean is one; the law stated is unchanged."
             }
           }
         ]
@@ -1636,6 +1765,15 @@
       "conversion": "exact",
       "written_as": {
         "bellman-sym": [
+          {
+            "spelling": "Bernoulli(p)",
+            "head": "Bernoulli",
+            "arguments": [
+              "p"
+            ]
+          }
+        ],
+        "ontology": [
           {
             "spelling": "Bernoulli(p)",
             "head": "Bernoulli",
@@ -1843,6 +1981,13 @@
             "spelling": "Mixture((w₁, LogNormal(μ₁, σ₁)), …, (wₙ, LogNormal(μₙ, σₙ)))",
             "head": "Mixture"
           }
+        ],
+        "ontology": [
+          {
+            "spelling": "Mixture((w₁, LogNormal(μ₁, σ₁)), …, (wₙ, LogNormal(μₙ, σₙ)))",
+            "head": "Mixture",
+            "composition": "Mixture((weights[j], LogNormal(mu[j], sigma[j])))"
+          }
         ]
       }
     },
@@ -1913,6 +2058,13 @@
       },
       "conversion": "irrational",
       "written_as": {
+        "ontology": [
+          {
+            "spelling": "MeanOne(Mixture((w₁, LogNormal(m₁, s₁)), …, (wₙ, LogNormal(mₙ, sₙ))))",
+            "head": "MeanOne",
+            "composition": "MeanOne(Mixture((weights[j], LogNormal(mean_log[j], sd_log[j]))))"
+          }
+        ],
         "parameter-file": [
           {
             "spelling": "{LogNormalMixtureMeanOne: {components: [{weight: w₁, mean_log: m₁, sd_log: s₁}, …]}}",
@@ -1922,7 +2074,11 @@
               "mean_log": "mean_log",
               "sd_log": "sd_log"
             },
-            "per_component": true
+            "per_component": true,
+            "deprecated": {
+              "since": "0.1.0-draft.9",
+              "note": "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads this chart's form in the format ontology; the fields, the defaults and the law they state are unchanged."
+            }
           },
           {
             "spelling": "{LogNormalMixture: {components: [{weight: w₁, mean_log: m₁, sd_log: s₁}, …]}}",
@@ -2064,6 +2220,13 @@
             "spelling": "Mixture((w₁, TruncatedLogNormal(μ₁, σ₁, l₁, u₁)), …)",
             "head": "Mixture"
           }
+        ],
+        "ontology": [
+          {
+            "spelling": "Mixture((w₁, Truncated(LogNormal(μ₁, σ₁), l₁, u₁)), …)",
+            "head": "Mixture",
+            "composition": "Mixture((weights[j], Truncated(LogNormal(mu[j], sigma[j]), l[j], u[j])))"
+          }
         ]
       }
     },
@@ -2164,6 +2327,13 @@
       },
       "conversion": "irrational",
       "written_as": {
+        "ontology": [
+          {
+            "spelling": "MeanOne(Mixture((w₁, exp(Standardized(Truncated(Normal(0, 1), b₁, t₁), m₁, s₁))), …))",
+            "head": "MeanOne",
+            "composition": "MeanOne(Mixture((weights[j], exp(Standardized(Truncated(Normal(0, 1), bot[j], top[j]), mean_log[j], sd_log[j])))))"
+          }
+        ],
         "parameter-file": [
           {
             "spelling": "{LogNormalTruncatedMixtureMeanOne: {components: [{weight: w₁, mean_log: m₁, sd_log: s₁, bot: b₁, top: t₁}, …]}}",
@@ -2186,7 +2356,11 @@
                 "top": "inf"
               }
             },
-            "per_component": true
+            "per_component": true,
+            "deprecated": {
+              "since": "0.1.0-draft.9",
+              "note": "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads this chart's form in the format ontology; the fields, the defaults and the law they state are unchanged."
+            }
           },
           {
             "spelling": "{TruncatedLogNormalMixture: {components: [{weight: w₁, mean_log: m₁, sd_log: s₁, bot: b₁, top: t₁}, …]}}",
@@ -2308,7 +2482,19 @@
         "diff(u) > 0 or diff(q) > 0",
         "any(diff(u)*diff(q) > 0)",
         "heads(diff(q))*tails(diff(u)) != tails(diff(q))*heads(diff(u))"
-      ]
+      ],
+      "written_as": {
+        "ontology": [
+          {
+            "spelling": "QuantileTable((Q₁, …, Qₙ), (u₁, …, uₙ))",
+            "head": "QuantileTable",
+            "arguments": [
+              "q",
+              "u"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "PD_0000062",
@@ -2369,7 +2555,11 @@
         "parameter-file": [
           {
             "spelling": "{Tabulated: {points: [[u₁, Q₁], …, [uₙ, Qₙ]]}}",
-            "head": "Tabulated"
+            "head": "Tabulated",
+            "deprecated": {
+              "since": "0.1.0-draft.9",
+              "note": "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads QuantileTable, the quantile table's own spelling, in the format ontology and checks that its mean is one; the law stated is unchanged."
+            }
           }
         ]
       }
@@ -2387,7 +2577,16 @@
         }
       ],
       "weight": "1 - exp(2*bound*(z - bound))",
-      "definition": "For a law on [b, ∞): keep a draw at z with probability 1 − exp(2b(z − b)) and condition on keeping it. It is the conditioning of the product of the law with a uniform U on [0, 1] on the set {u ≤ 1 − exp(2b(z − b))}, projected onto z. Applied to the standard normal truncated to [b, ∞), it gives the density (φ(z) − φ(2b − z))/(Φ(−b) − Φ(b)), the standard normal less its reflection in b: the law at time one of a Brownian motion from zero conditioned on staying above b, since 1 − exp(2b(z − b)) is the probability that a Brownian bridge from zero to z stays above b."
+      "written_as": {
+        "ontology": [
+          {
+            "spelling": "Jumpless(D)",
+            "head": "Jumpless",
+            "arguments": []
+          }
+        ]
+      },
+      "definition": "For a law on [b, ∞): keep a draw at z with probability 1 − exp(2b(z − b)) and condition on keeping it. It is the conditioning of the product of the law with a uniform U on [0, 1] on the set {u ≤ 1 − exp(2b(z − b))}, projected onto z. Applied to the standard normal truncated to [b, ∞), it gives the density (φ(z) − φ(2b − z))/(Φ(−b) − Φ(b)), the standard normal less its reflection in b: the law at time one of a Brownian motion from zero conditioned on staying above b, since 1 − exp(2b(z − b)) is the probability that a Brownian bridge from zero to z stays above b. Written Jumpless(D), HARK's word, for D the standard normal truncated below zero and not above, Truncated(Normal(0, 1), bot, inf) with bot < 0: the bound b is D's lower bound. No package has the operation (practice.md, the jumpless truncated lognormal)."
     },
     {
       "id": "PD_0000065",
@@ -2562,6 +2761,13 @@
       },
       "conversion": "irrational",
       "written_as": {
+        "ontology": [
+          {
+            "spelling": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), bot, inf)), 0, σ)))",
+            "head": "MeanOne",
+            "composition": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), bot, inf)), 0, sd_log)))"
+          }
+        ],
         "parameter-file": [
           {
             "spelling": "{LogNormalTruncatedJumplessMeanOne: {sd_log: σ, bot: bot}}",
@@ -2572,6 +2778,10 @@
             },
             "defaults": {
               "bot": "-3"
+            },
+            "deprecated": {
+              "since": "0.1.0-draft.9",
+              "note": "Read by the core through its version 0.3.0 and refused from 0.4.0, which reads this chart's form in the format ontology; the fields, the defaults and the law they state are unchanged."
             }
           },
           {
@@ -2904,6 +3114,18 @@
       "domain_conditions": [
         "count(mu) == count(Sigma)"
       ],
+      "written_as": {
+        "ontology": [
+          {
+            "spelling": "MultivariateNormal(μ, Σ)",
+            "head": "MultivariateNormal",
+            "arguments": [
+              "mu",
+              "Sigma"
+            ]
+          }
+        ]
+      },
       "cross_references": [
         {
           "predicate": "skos:exactMatch",
@@ -3074,7 +3296,19 @@
       ],
       "domain_conditions": [
         "count(mu) == count(Sigma)"
-      ]
+      ],
+      "written_as": {
+        "ontology": [
+          {
+            "spelling": "MultivariateLogNormal(μ, Σ)",
+            "head": "MultivariateLogNormal",
+            "arguments": [
+              "mu",
+              "Sigma"
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "PD_0000084",
@@ -3082,7 +3316,90 @@
       "name": "stationary-distribution",
       "label": "stationary distribution of a kernel",
       "arguments": [],
-      "definition": "For a Markov kernel κ from a set to itself: the law π that the product with the kernel carries to itself, so that the second marginal of π ⊗ κ is π. For a finite Markov kernel with transition matrix Π it is the probability vector with π·Π = π on the kernel's points: a finite discrete law on the points it gives positive mass, or a point mass where there is one such point. It is defined where that law is unique, which for a finite kernel is where the chain has one recurrent class. No format writes it."
+      "written_as": {
+        "ontology": [
+          {
+            "spelling": "Stationary(K)",
+            "head": "Stationary",
+            "arguments": []
+          }
+        ]
+      },
+      "definition": "For a Markov kernel κ from a set to itself: the law π that the product with the kernel carries to itself, so that the second marginal of π ⊗ κ is π. For a finite Markov kernel with transition matrix Π it is the probability vector with π·Π = π on the kernel's points: a finite discrete law on the points it gives positive mass, or a point mass where there is one such point. It is defined where that law is unique, which for a finite kernel is where the chain has one recurrent class. Written Stationary(K), K a kernel: four of the six packages read that compute it call it the stationary distribution (practice.md). The format ontology does not yet spell a kernel, so no composition calls it."
+    },
+    {
+      "id": "PD_0000085",
+      "kind": "operator",
+      "name": "mean-one-scaling",
+      "label": "scaling to mean one",
+      "case_of": "PD_0000002",
+      "arguments": [],
+      "written_as": {
+        "ontology": [
+          {
+            "spelling": "MeanOne(D)",
+            "head": "MeanOne",
+            "arguments": []
+          }
+        ]
+      },
+      "definition": "The pushforward under x ↦ x/E[X], X a draw of the measure it applies to, which must lie in (0, ∞) and have a finite mean: the member with mean one of that measure's scale family. Written MeanOne(D), HARK's word; no package has the operation. Every draw is divided by the mean, so the scale of what it applies to cancels: under exp that is the location of the logarithm, which a form under MeanOne therefore fixes at zero. The ontology's families with mean one are its images."
+    },
+    {
+      "id": "PD_0000086",
+      "kind": "operator",
+      "name": "standardizing",
+      "label": "bringing to a stated mean and standard deviation",
+      "case_of": "PD_0000002",
+      "arguments": [
+        {
+          "name": "mean",
+          "meaning": "the mean m of the result"
+        },
+        {
+          "name": "sd",
+          "meaning": "the standard deviation s of the result, a positive number"
+        }
+      ],
+      "written_as": {
+        "ontology": [
+          {
+            "spelling": "Standardized(D, m, s)",
+            "head": "Standardized",
+            "arguments": [
+              "mean",
+              "sd"
+            ]
+          }
+        ]
+      },
+      "definition": "The pushforward under x ↦ m + s·(x − E[X])/sd(X), X a draw of the measure it applies to, which must have a finite mean and a finite, positive variance: the member with mean m and standard deviation s of that measure's location-scale family. Its map depends on the measure through two of its moments, as the scaling to mean one depends on one. Written Standardized(D, m, s), after the statistician's word for a draw less its mean over its standard deviation; no package read has the operation (practice.md, a constant times a distribution). It lets a file state a result's numbers: Standardized(Truncated(Normal(0, 1), bot, top), 0, s) is the truncated normal whose mean after truncation is zero and whose standard deviation after truncation is s."
+    },
+    {
+      "id": "PD_0000087",
+      "kind": "operator",
+      "name": "scaling",
+      "label": "scaling by a constant",
+      "case_of": "PD_0000005",
+      "arguments": [
+        {
+          "name": "scale",
+          "meaning": "a positive number c"
+        }
+      ],
+      "map": "scale*z",
+      "written_as": {
+        "ontology": [
+          {
+            "spelling": "Scaled(D, c)",
+            "head": "Scaled",
+            "arguments": [
+              "scale"
+            ]
+          }
+        ]
+      },
+      "definition": "The pushforward under z ↦ c·z: the affine map with location zero. Written Scaled(D, c), a call, as the ontology writes every operation. Of the eleven packages read that have a way to write a constant times a distribution, six write arithmetic, and the multiplier is named \"scale\" in six (practice.md, a constant times a distribution)."
     }
   ]
 }

@@ -12,11 +12,17 @@ precision that tolerance asks for, though the formulas remain right.
 
 A family on ℝⁿ is integrated by the tensor product of a rule on the line, at its sample points of dimension two: its
 mean and covariance, its coordinates' meanings, and its marginals against the families on the line that they name.
+
+A chart's form in the ontology's own format, its spellings nested, is integrated by carrying each call through the rule
+of what it spells, and compared with the chart's own measure at every sample point: as the form states it in the
+chart's coordinates, and again as the text a file writes at the point, read back. The sample points, and the file of
+every such form written at them, are the module samples.
 """
 
 from __future__ import annotations
 
-import itertools
+import ast
+import json
 import math
 
 import numpy as np
@@ -24,32 +30,11 @@ import pytest
 
 import formulas
 import generate
+import samples
+from samples import (INF, SAMPLES, charts_of, family_env, forms, from_canonical, heads, holds, identity, point_of,
+                     points, root, text_at, to_canonical, tree_of)
 
 TOLERANCE = 1e-12
-INF = math.inf
-SAMPLES = {
-    "real": (-1.3, 0.0, 0.45),
-    "positive": (0.05, 0.3, 0.9),
-    "negative": (-3.0, -1.3, -0.25),
-    "unit-interval": (0.0, 0.3, 1.0),
-    "extended-real": (-INF, -2.0, 0.5, INF),
-    "extended-nonnegative": (0.0, 0.6, 1.4, INF),
-    # vectors of two and three entries; a chart's joint conditions keep the combinations that fit together
-    "real-vector": ([-0.25, 0.25], [-0.5, 0.0, 0.5], [0.5, 1.5], [0.5, 1.0, 1.5], [0.5, 0.75, 2.0],
-                    [0.5, 0.5, 1.0, 2.0]),
-    "positive-vector": ([0.5, 1.5], [0.5, 1.0, 1.5], [0.05, 0.3], [0.1, 0.2, 0.4], [0.5, 0.75, 2.0],
-                        [0.5, 0.5, 1.0, 2.0]),
-    "unit-interval-vector": ([0.0, 1.0], [0.0, 0.25, 1.0], [0.0, 0.5, 1.0], [0.0, 0.5, 0.5, 1.0]),
-    "extended-real-vector": ([-2.0, -INF], [-3.0, -2.0, -INF], [2.0, INF], [3.0, 2.0, INF]),
-    "extended-nonnegative-vector": ([0.0, 0.5], [0.0, 0.2, 0.5], [0.0, 0.0], [2.0, INF], [3.0, 2.0, INF], [INF, INF]),
-    "probability-vector": ([0.5, 0.5], [0.25, 0.5, 0.25], [0.75, 0.25], [0.0, 1.0]),
-    "positive-probability-vector": ([0.5, 0.5], [0.25, 0.5, 0.25], [0.75, 0.25]),
-    "stochastic-matrix": ([[0.9, 0.1], [0.2, 0.8]], [[0.5, 0.25, 0.25], [0.1, 0.8, 0.1], [0.0, 0.5, 0.5]]),
-    # square matrices of two and three rows; the first of each size is not diagonal, and one of two rows is
-    "positive-definite-matrix": ([[0.25, 0.1], [0.1, 0.5]], [[0.3, 0.0], [0.0, 0.2]],
-                                 [[0.4, -0.15, 0.05], [-0.15, 0.3, 0.1], [0.05, 0.1, 0.5]]),
-    "cholesky-factor": ([[0.5, 0.0], [0.2, 0.6]], [[0.7, 0.0, 0.0], [-0.2, 0.5, 0.0], [0.1, 0.3, 0.6]]),
-}
 MIN_MASS = 1e-3  # the least mass a truncation may keep at a tested point
 CUTOFF = 40.0  # a base measure's mass beyond ±CUTOFF is negligible: the normal's and the Gumbel's both
 PANEL, NODES = 0.5, 16  # composite Gauss-Legendre: panel width and nodes per panel
@@ -77,53 +62,6 @@ def close(a, b) -> bool:
         return False
     a, b = a[~infinite], b[~infinite]
     return bool(np.all(np.abs(a - b) <= TOLERANCE * np.maximum(1.0, np.maximum(np.abs(a), np.abs(b)))))
-
-
-def holds(condition: str, env: dict) -> bool:
-    """A condition holds when it holds at every entry."""
-    return bool(np.all(formulas.evaluate(condition, env)))
-
-
-def points(chart: dict, coordinates: list[dict] | None = None):
-    """Every combination of each coordinate's sample values at which the chart's joint conditions hold."""
-    coordinates = chart["coordinates"] if coordinates is None else coordinates
-    names = [c["name"] for c in coordinates]
-    for values in itertools.product(*(SAMPLES[c["domain"]] for c in coordinates)):
-        p = {n: (np.array(v, dtype=float) if isinstance(v, list) else v) for n, v in zip(names, values)}
-        try:
-            if all(holds(c, p) for c in chart.get("domain_conditions", [])):
-                yield p
-        except (ValueError, IndexError):  # vectors of different lengths do not fit together
-            continue
-
-
-def root(rows: dict, family: dict) -> dict:
-    while "subfamily_of" in family:
-        family = rows[family["subfamily_of"]]
-    return family
-
-
-def charts_of(rows: dict, family: dict) -> list[dict]:
-    return [rows[c] for c in family["charts"]]
-
-
-def to_canonical(chart: dict, point: dict) -> dict:
-    if chart["canonical"]:
-        return dict(point)
-    env = formulas.evaluate_all(chart.get("to_canonical_where", {}), point)
-    return {k: formulas.evaluate(f, env) for k, f in chart["to_canonical"].items()}
-
-
-def from_canonical(chart: dict, point: dict) -> dict:
-    if chart["canonical"]:
-        return dict(point)
-    env = formulas.evaluate_all(chart.get("from_canonical_where", {}), point)
-    return {k: formulas.evaluate(f, env) for k, f in chart["from_canonical"].items()}
-
-
-def family_env(family: dict, point: dict) -> dict:
-    """A point of the canonical chart, with the family's auxiliary quantities."""
-    return formulas.evaluate_all(family.get("where", {}), point)
 
 
 class Degenerate(Exception):
@@ -272,6 +210,131 @@ def _construct(rows: dict, built: dict, env: dict) -> tuple[np.ndarray, np.ndarr
 
 def root_families(rows):
     return [r for r in rows.values() if r["kind"] == "family" and "subfamily_of" not in r]
+
+
+INCREASING = ("affine-pushforward", "exponential-pushforward")  # the maps a truncation can be carried back through
+
+
+def _pending(rows: dict, family: dict, point: dict):
+    """A base distribution at a point of its canonical chart. Where its construction is a measure on the line carried
+    through increasing maps, it is not yet integrated: its base measure, those maps, and the base's conditioning
+    interval and thinnings, which the operations around the call change. Any other is integrated at once."""
+    built = family.get("built_from")
+    if built is None or "mixture" in built or "dimension" in rows[built["base"]] \
+            or any(rows[s["operator"]]["name"] not in INCREASING for s in built["operators"]):
+        return quadrature(rows, family, point)
+    env = family_env(family, point)
+    forward, inverse, identity_map = [], [], True
+    for step in built["operators"]:
+        a = {k: formulas.evaluate(f, env) for k, f in step["arguments"].items()}
+        if rows[step["operator"]]["name"] == "affine-pushforward":
+            assert a["scale"] > 0
+            identity_map = identity_map and a["location"] == 0 and a["scale"] == 1
+            forward.append(lambda z, a=a["location"], b=a["scale"]: a + b * z)
+            inverse.append(lambda y, a=a["location"], b=a["scale"]: (y - a) / b)
+        else:
+            identity_map = False
+            forward.append(np.exp)
+            inverse.append(lambda y: formulas.FUNCTIONS["log"](y))
+    standard = rows[built["base"]]["name"] == "standard-normal" and identity_map  # Normal(0, 1) itself
+    return {"base": rows[built["base"]], "forward": forward, "inverse": inverse, "lower": -INF, "upper": INF,
+            "thinning": [], "standard": standard}
+
+
+def _integrate(d) -> tuple[np.ndarray, np.ndarray]:
+    if isinstance(d, tuple):
+        return d
+    z, w = base_rule(d["base"], d["lower"], d["upper"])
+    for keep in d["thinning"]:
+        w = w * keep(z)
+        mass = float(w.sum())
+        if mass < MIN_MASS:
+            raise Degenerate
+        w = w / mass
+    for f in d["forward"]:
+        z = f(z)
+    return z, w
+
+
+def compose(rows: dict, text: str, env: dict) -> tuple[np.ndarray, np.ndarray]:
+    """Nodes and weights for a composition at a point: each call carried through the rule of what it spells. The text
+    is a form with a chart's coordinates in `env`, or what a file writes, every number written out."""
+    spelled = heads(rows)
+
+    def value(node, env):
+        if isinstance(node, ast.Tuple):  # a vector or a matrix, as a file writes one
+            return np.array([value(e, env) for e in node.elts], dtype=float)
+        return formulas.evaluate(ast.unparse(node), env)
+
+    def ev(node, env):
+        spec = spelled[node.func.id]
+        if spec["kind"] == "family":  # a base distribution, its numbers the coordinates its spelling lists
+            chart = spec["chart"]
+            point = dict(zip(spec["form"]["arguments"], (value(a, env) for a in node.args)))
+            assert set(point) == {c["name"] for c in chart["coordinates"]}
+            return _pending(rows, root(rows, spec["family"]), to_canonical(chart, point))
+        op = spec["operator"]["name"]
+        if spec["mixes"]:
+            pairs = node.args
+            if len(pairs) == 1 and samples._names_j(pairs[0]):
+                each = [{**env, "j": j} for j in range(1, samples._count(pairs[0].elts[0], env) + 1)]
+                pairs = [pairs[0]] * len(each)
+            else:
+                each = [env] * len(pairs)
+            parts = [(value(p.elts[0], e), _integrate(ev(p.elts[1], e))) for p, e in zip(pairs, each)]
+            return (np.concatenate([x for _, (x, _) in parts]), np.concatenate([wj * w for wj, (_, w) in parts]))
+        inner = ev(node.args[0], env)
+        given = dict(zip(spec["form"]["arguments"], (value(a, env) for a in node.args[1:])))  # by the spelling's order
+        if op == "mean-one-scaling":
+            x, w = _integrate(inner)
+            assert np.all(x > 0), "MeanOne applies to a distribution on (0, ∞)"
+            return x / float(w @ x), w
+        if op == "standardizing":
+            x, w = _integrate(inner)
+            mean = float(w @ x)
+            sd = math.sqrt(float(w @ (x - mean) ** 2))
+            assert sd > 0 and given["sd"] > 0, "Standardized applies to a distribution with a positive variance"
+            return given["mean"] + given["sd"] * (x - mean) / sd, w
+        if op in ("exponential-pushforward", "scaling"):  # a map of the draw, as the operator's row states it
+            f = lambda z, m=spec["operator"]["map"], a=given: np.asarray(formulas.evaluate(m, {**a, "z": z}), dtype=float)
+            if op == "scaling":
+                assert given["scale"] > 0
+                g = lambda y, c=given["scale"]: y / c
+            else:
+                g = lambda y: formulas.FUNCTIONS["log"](y)
+            if isinstance(inner, dict):
+                return {**inner, "forward": inner["forward"] + [f], "inverse": inner["inverse"] + [g], "standard": False}
+            return f(inner[0]), inner[1]
+        assert isinstance(inner, dict), f"{node.func.id} applies before any MeanOne, Standardized or Mixture"
+        if op == "interval-conditioning":
+            lo, hi = given["lower"], given["upper"]
+            for g in reversed(inner["inverse"]):
+                lo, hi = g(lo), g(hi)
+            return {**inner, "lower": max(inner["lower"], lo), "upper": min(inner["upper"], hi)}
+        if op == "reflection-thinning":
+            bound = inner["lower"]
+            assert inner["standard"] and inner["upper"] == INF and -INF < bound < 0, \
+                "Jumpless applies to the standard normal truncated below zero and not above"
+            weight = spec["operator"]["weight"]
+            keep = lambda z, b=bound: np.asarray(formulas.evaluate(weight, {"bound": b, "z": z}), dtype=float)
+            return {**inner, "thinning": inner["thinning"] + [keep]}
+        raise AssertionError(f"no rule for the operator {op}")
+
+    return _integrate(ev(ast.parse(text, mode="eval").body, env))
+
+
+def expectations(x: np.ndarray, w: np.ndarray) -> list[float]:
+    """Expectations that tell two distributions on the line apart: bounded ones, the first two moments, and the mean
+    of the logarithm where the draw is positive."""
+    out = [float(w @ np.arctan(x)), float(w @ np.exp(-np.abs(x))), float(w @ x), float(w @ x**2)]
+    if np.all(x > 0):
+        out.append(float(w @ np.log(x)))
+    return out
+
+
+def on_the_line(rows: dict, chart: dict) -> bool:
+    top = root(rows, rows[chart["family"]])
+    return "dimension" not in rows[top.get("built_from", {}).get("base", top["id"])]
 
 
 def test_generated_files_are_current():
@@ -543,23 +606,69 @@ RENAMED_HEADS = {
 
 
 def test_a_renamed_head_writes_the_same_form(rows):
-    """A deprecated parameter-file form and the form that replaces it sit on one chart and differ in the head alone:
-    the same fields, formulas, defaults and token for no bound. So a file written with the old head states the law it
-    stated, and only its spelling, and with it its hash, is another."""
+    """A parameter-file form renamed at draft 6 and the form that replaced it sit on one chart and differ in the head
+    alone: the same fields, formulas, defaults and token for no bound. So a file written with the old head states the
+    law it stated, and only its spelling, and with it its hash, was another."""
     found = {}
     for row in rows.values():
-        forms = row.get("written_as", {}).get("parameter-file", [])
-        live = {f["head"]: f for f in forms if "deprecated" not in f}
-        for old in (f for f in forms if "deprecated" in f):
-            new = live[old["deprecated"]["replaced_by"]]  # on the same chart
+        mappings = row.get("written_as", {}).get("parameter-file", [])
+        by_head = {f["head"]: f for f in mappings}
+        for old in (f for f in mappings if "replaced_by" in f.get("deprecated", {})):
+            new = by_head[old["deprecated"]["replaced_by"]]  # on the same chart
             found[old["head"]] = new["head"]
             assert old["deprecated"]["since"] == "0.1.0-draft.6"
             assert new["spelling"] == old["spelling"].replace(old["head"], new["head"], 1)
             same = lambda f: {k: v for k, v in f.items() if k not in ("spelling", "head", "deprecated")}
             assert same(new) == same(old), row["id"]
     assert found == RENAMED_HEADS
-    heads = [f["head"] for row in rows.values() for f in row.get("written_as", {}).get("parameter-file", [])]
-    assert len(heads) == len(set(heads))  # a parameter file's head names one chart
+    named = [f["head"] for row in rows.values() for f in row.get("written_as", {}).get("parameter-file", [])]
+    assert len(named) == len(set(named))  # a parameter file's head names one chart
+
+
+# The parameter files' mappings that the core read at 0.3.0, each with the chart whose form in the ontology's own format
+# a file writes in its place from 0.4.0.
+MAPPINGS = {
+    "LogNormalMeanOne": "mean-one-lognormal/sd-log",
+    "LogNormalTruncatedMeanOne": "mean-one-truncated-lognormal/sd-log-standardized-bounds",
+    "LogNormalTruncatedJumplessMeanOne": "mean-one-jumpless-truncated-lognormal/sd-log-standardized-bound",
+    "LogNormalMixtureMeanOne": "mean-one-lognormal-mixture/relative-means",
+    "LogNormalTruncatedMixtureMeanOne": "mean-one-truncated-lognormal-mixture/relative-means-standardized-bounds",
+    "UniformMeanOne": "uniform/endpoints",
+    "Degenerate": "point-mass/value",
+    "Discrete": "finite-discrete/values-probabilities",
+    "Tabulated": "quantile-table/points",
+}
+
+
+def test_every_mapping_of_a_parameter_file_is_deprecated_for_a_form_of_the_ontology_s(rows):
+    """No parameter-file mapping is written any longer. Each of the nine the core read at 0.3.0 is deprecated since
+    draft 9, with no replacement among the mappings: from the core's 0.4.0 a file writes instead the form, in the
+    ontology's own format, of the mapping's own chart, or, for the four whose mean is checked and not built in, of
+    its root family's canonical chart. Every point of the mapping's chart is a point that form writes, and the text
+    read back is that point."""
+    written = {chart["qualified_name"]: (chart, composition) for chart, composition in forms(rows)}
+    spelled = heads(rows)
+    found = {}
+    for row in rows.values():
+        for form in row.get("written_as", {}).get("parameter-file", []):
+            assert "deprecated" in form, form["head"]
+            if "replaced_by" in form["deprecated"]:
+                continue
+            assert form["deprecated"]["since"] == "0.1.0-draft.9"
+            found[form["head"]] = row
+    assert set(found) == set(MAPPINGS)
+    for head, row in found.items():
+        chart, composition = written[MAPPINGS[head]]
+        own = chart["id"] == row["id"]
+        assert own or (chart["canonical"] and chart["family"] == root(rows, rows[row["family"]])["id"]), head
+        checked = 0
+        for p in points(row):
+            there = p if own else to_canonical(row, p)
+            text = text_at(composition, there, spelled)
+            back = point_of(composition, text, chart, spelled)
+            assert all(close(back[k], there[k]) for k in there), (head, p)
+            checked += 1
+        assert checked > 0, head
 
 
 def test_a_kernel_s_form_may_name_its_state(rows):
@@ -695,6 +804,175 @@ def test_marginals_and_covariance_belong_to_a_family_on_rn():
     joint["marginals"]["coordinates"] = {"mu": "mu"}
     with pytest.raises(generate.SourceError, match="must give exactly"):
         generate.build(source, digest)
+
+
+# The ontology's own spellings, as the owner took them on 2026-12-03 from the survey of practice: each head with the
+# numbers it takes, in order. A base distribution's are coordinates of its chart; an operation's follow the
+# distribution it applies to, and are its own arguments. Mixture takes pairs, and lists none.
+SPELLINGS = {
+    "Normal": ["mu", "sigma"], "LogNormal": ["mu", "sigma"], "Uniform": ["a", "b"], "PointMass": ["x"],
+    "FiniteDiscrete": ["values", "probs"], "QuantileTable": ["q", "u"], "Bernoulli": ["p"],
+    "MultivariateNormal": ["mu", "Sigma"], "MultivariateLogNormal": ["mu", "Sigma"],
+    "Truncated": ["lower", "upper"], "Jumpless": [], "exp": [], "Standardized": ["mean", "sd"], "Scaled": ["scale"],
+    "MeanOne": [], "Stationary": [], "Mixture": None,
+}
+
+
+def test_the_spellings_are_the_ones_taken(rows):
+    """The heads of the ontology's own format and the order of their numbers are the ones decided, and each is one
+    row's: a base distribution's on a chart of a root family, an operation's on its operator. None takes a default."""
+    spelled = heads(rows)
+    assert {head: spec["form"].get("arguments") for head, spec in spelled.items()} == SPELLINGS
+    for head, spec in spelled.items():
+        assert "defaults" not in spec["form"] and "none" not in spec["form"], head
+        if spec["kind"] == "family":
+            assert "subfamily_of" not in spec["family"], head
+    assert spelled["exp"]["function"] and not any(s["function"] for h, s in spelled.items() if h != "exp")
+
+
+def test_a_form_is_its_chart_s_own_measure(rows):
+    """A chart's form in the ontology's own format, its spellings nested, is the chart's own measure at every sample
+    point: as the form states it in the chart's coordinates, and as the text a file writes there, read back."""
+    spelled = heads(rows)
+    checked: dict[str, int] = {}
+    wanted = set()
+    for chart, composition in forms(rows):
+        if not on_the_line(rows, chart):
+            continue
+        wanted.add(chart["qualified_name"])
+        top = root(rows, rows[chart["family"]])
+        for p in points(chart):
+            try:
+                expected = expectations(*quadrature(rows, top, to_canonical(chart, p)))
+                stated = expectations(*compose(rows, composition, p))
+                read_back = expectations(*compose(rows, text_at(composition, p, spelled), {}))
+            except Degenerate:
+                continue
+            assert close(stated, expected), (chart["qualified_name"], p)
+            assert close(read_back, expected), (chart["qualified_name"], p)
+            checked[chart["qualified_name"]] = checked.get(chart["qualified_name"], 0) + 1
+    assert set(checked) == wanted
+    # the forms the parameter files write, at every sample point of their charts
+    assert checked["mean-one-lognormal/sd-log"] == 3
+    assert checked["mean-one-truncated-lognormal/sd-log-standardized-bounds"] == 15
+    assert checked["mean-one-jumpless-truncated-lognormal/sd-log-standardized-bound"] == 9
+    assert checked["mean-one-lognormal-mixture/relative-means"] == 5
+    assert checked["mean-one-truncated-lognormal-mixture/relative-means-standardized-bounds"] == 5
+
+
+def test_a_text_states_one_point_of_one_chart(rows):
+    """What a file writes is read back to the point it was written at, and it is the form of no other chart: a text
+    has one identity, its chart's identifier and that chart's coordinates."""
+    spelled = heads(rows)
+    every = list(forms(rows))
+    checked = 0
+    for chart, composition in every:
+        for p in points(chart):
+            text = text_at(composition, p, spelled)
+            back = point_of(composition, text, chart, spelled)
+            assert identity(chart, back) == identity(chart, p), (chart["qualified_name"], text)
+            for other, theirs in every:
+                if other["id"] != chart["id"]:
+                    with pytest.raises(ValueError):
+                        point_of(theirs, text, other, spelled)
+            checked += 1
+    assert checked > 0
+
+
+def test_the_location_cancels_under_mean_one(rows):
+    """MeanOne divides every draw by the mean, so the scale of what it is given cancels: under exp, the location of
+    the logarithm. A form under MeanOne therefore fixes that location at zero, and a mixture's means of the logarithm
+    are relative, their weighted sum zero: any other number there would write the same distribution a second way."""
+    same = lambda a, b: close(expectations(*compose(rows, a, {})), expectations(*compose(rows, b, {})))
+    assert same("MeanOne(LogNormal(0, 0.3))", "MeanOne(LogNormal(0.7, 0.3))")
+    assert same("MeanOne(exp(Standardized(Truncated(Normal(0, 1), -2, 0.5), 0, 0.3)))",
+                "MeanOne(exp(Standardized(Truncated(Normal(0, 1), -2, 0.5), 0.7, 0.3)))")
+    assert same("MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -1.3, inf)), 0, 0.3)))",
+                "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -1.3, inf)), -0.4, 0.3)))")
+    assert same("MeanOne(Mixture((0.25, LogNormal(-0.3, 0.1)), (0.75, LogNormal(0.1, 0.2))))",
+                "MeanOne(Mixture((0.25, LogNormal(0.2, 0.1)), (0.75, LogNormal(0.6, 0.2))))")
+    assert not same("MeanOne(LogNormal(0, 0.3))", "MeanOne(LogNormal(0, 0.4))")
+    # so a text that writes another location is the form of no chart
+    spelled = heads(rows)
+    chart, composition = next((c, f) for c, f in forms(rows) if c["qualified_name"] == "mean-one-lognormal/sd-log")
+    assert point_of(composition, "MeanOne(LogNormal(0, 0.3))", chart, spelled) == {"sigma": 0.3}
+    with pytest.raises(ValueError, match="where the form fixes 0"):
+        point_of(composition, "MeanOne(LogNormal(0.7, 0.3))", chart, spelled)
+
+
+def test_the_operations_the_income_shock_needs(rows):
+    """A point mass, a constant times a distribution, and their mixture: with probability p the draw is a point, and
+    otherwise a draw of mean one times a constant that keeps the mixture's mean at one."""
+    p_zero, at, sd = 0.07, 0.3, 0.1
+    scale = (1 - p_zero * at) / (1 - p_zero)
+    employed = f"MeanOne(exp(Standardized(Truncated(Normal(0, 1), -3, 3), 0, {sd})))"
+    x, w = compose(rows, f"Mixture(({p_zero}, PointMass({at})), ({1 - p_zero}, Scaled({employed}, {scale})))", {})
+    assert close(float(w.sum()), 1.0) and close(float(w @ x), 1.0)
+    assert close(float(w[x == at].sum()), p_zero) and float(x.min()) == at
+    y, v = compose(rows, employed, {})
+    assert close(float(w[x != at] @ np.log(x[x != at])) / (1 - p_zero), float(v @ np.log(y)) + math.log(scale))
+    # scaling the whole mixture to mean one would move the point, which is why the scaling is the component's
+    z, _ = compose(rows, f"MeanOne(Mixture(({p_zero}, PointMass({at})), ({1 - p_zero}, {employed})))", {})
+    assert close(float(z.min()), at / (p_zero * at + 1 - p_zero)) and float(z.min()) > at
+
+
+def test_a_form_takes_its_arguments_by_position_and_calls_what_the_ontology_spells():
+    source, digest = generate.load()
+    family = next(f for f in source["families"] if f["name"] == "mean-one-jumpless-truncated-lognormal")
+    form = next(c for c in family["charts"] if c["name"] == "sd-log-standardized-bound")["written_as"]["ontology"][0]
+    good = form["composition"]
+    assert good == "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), bot, inf)), 0, sd_log)))"
+    for broken, refusal in (
+            (good.replace("Normal", "Normel"), "not a call of one"),
+            (good.replace("bot, inf", "bot=bot, top=inf"), "by name"),
+            (good.replace("bot, inf", "bot"), "takes 2 argument"),
+            (good.replace("0, sd_log", "0, d"), "are allowed here"),
+            ("MeanOne(LogNormal(0, sd_log), LogNormal(0, sd_log))", "applies to 1 distribution"),
+            ("MeanOne(exp(sd_log))", "applies to a distribution"),
+            ("MeanOne(Standardized(0, 1, Normal(0, 1)))", "applies to a distribution"),
+            ("MeanOne(Mixture((0.5, 0.5), LogNormal(0, sd_log)))", "takes pairs"),
+            ("MeanOne(Mixture((0.5, LogNormal(bot[j], sd_log)), (0.5, LogNormal(0, sd_log))))", "are allowed here"),
+            (good[len("MeanOne("):-1], "the head of a composition")):
+        form["composition"] = broken
+        with pytest.raises(generate.SourceError, match=refusal):
+            generate.build(source, digest)
+    form["composition"] = good
+    form["arguments"] = ["sd_log", "bot"]
+    with pytest.raises(generate.SourceError, match="are written in it"):
+        generate.build(source, digest)
+
+
+def test_the_file_of_sample_points_is_current_and_reads_back(rows):
+    """The file is what the module writes today, its supports to the tolerance of floating point across machines, and
+    each of its texts parses to the tree beside it and states the identity beside it."""
+    assert samples.main(["--check"]) == 0
+    written = json.loads(samples.FILE.read_text(encoding="utf-8"))
+    today = json.loads(samples.samples_json(generate.build(*generate.load())))
+    assert samples.differences(written, today) == []
+    # a support moved in its last digits is the same file; moved further, or a text or a number written moved, is not
+    shifted = json.loads(json.dumps(written))
+    point = next(p for f in shifted["forms"] for p in f["points"] if p.get("support", {}).get("supremum"))
+    point["support"]["supremum"] *= 1 + 1e-15
+    assert samples.differences(shifted, today) == []
+    point["support"]["supremum"] *= 1 + 1e-9
+    assert samples.differences(shifted, today) != []
+    shifted = json.loads(json.dumps(written))
+    shifted["forms"][0]["points"][0]["identity"][1] = 0.123
+    assert samples.differences(shifted, today) != []
+    content = json.loads(samples.FILE.read_text(encoding="utf-8"))
+    spelled = heads(rows)
+    checked = 0
+    for entry in content["forms"]:
+        chart = rows[entry["chart"]]
+        assert entry["coordinates"] == [c["name"] for c in chart["coordinates"]]
+        for point in entry["points"]:
+            assert tree_of(point["text"]) == point["tree"]
+            assert identity(chart, point_of(entry["form"], point["text"], chart, spelled)) == point["identity"]
+            assert point["identity"][0] == entry["chart"]
+            checked += 1
+    assert checked == sum(len(e["points"]) for e in content["forms"]) > 100
+    assert {"PD_0000019", "PD_0000032", "PD_0000068", "PD_0000054", "PD_0000058",
+            "PD_0000035", "PD_0000021", "PD_0000043", "PD_0000061"} <= {e["chart"] for e in content["forms"]}
 
 
 def test_the_turtle_file_parses():

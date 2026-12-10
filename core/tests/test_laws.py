@@ -1,7 +1,8 @@
-"""The tests of the laws' names, and of the jumpless truncated lognormal, the law shock-laws.md calls
-LogNormalTruncatedJumplessMeanOne: its numbers against HARK's, its closed forms against quadrature of the density it
-states, and the rules of its written form. The names are checked against the validator and against the ontology of
-probability distributions, where this repository holds them beside the package.
+"""The tests of the laws' classes, and of the jumpless truncated lognormal, the class LogNormalTruncatedJumplessMeanOne:
+its numbers against HARK's, its closed forms against quadrature of the density it states, and the rules of its
+written form. Since version 0.4.0 a law is text; each class is reached through `distributions.distribution`, and a
+mapping of version 0.3.0 is refused with the text to write. The validator and the ontology of probability
+distributions are checked where this repository holds them beside the package.
 
     uv run --project core --with pytest pytest -q core/tests
 
@@ -22,7 +23,9 @@ import pytest
 from scipy import integrate
 from scipy.stats import norm
 
-from wg1core.laws import FLOOR_LINEAR, LAWS, RENAMED, filled, law_from_mapping
+from wg1core import laws
+from wg1core.distributions import DistributionError, distribution, forms
+from wg1core.laws import FLOOR_LINEAR, LAWS, RENAMED, law_from_mapping, written_form
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 VALIDATOR = REPOSITORY / "schemas" / "shock-laws.schema.json"
@@ -44,9 +47,8 @@ HARK = {
 }
 
 
-def jumpless(sd_log, bot=None):
-    params = {"sd_log": sd_log} if bot is None else {"sd_log": sd_log, "bot": bot}
-    return law_from_mapping({"LogNormalTruncatedJumplessMeanOne": params})
+def jumpless(sd_log, bot="-3"):
+    return distribution(f"MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), {bot}, inf)), 0, {sd_log})))")
 
 
 def close(a, b, tolerance=TOLERANCE):
@@ -89,16 +91,19 @@ def test_the_closed_forms_are_the_density_s(sd_log, bot):
 
 def test_the_written_form():
     assert "LogNormalTruncatedJumplessMeanOne" in LAWS
-    assert filled({"LogNormalTruncatedJumplessMeanOne": {"sd_log": 0.1}}) == {
-        "LogNormalTruncatedJumplessMeanOne": {"bot": -3.0, "sd_log": 0.1}}
-    assert jumpless(0.1).moment(2.0) == jumpless(0.1, -3.0).moment(2.0)
-    with_null = law_from_mapping({"LogNormalTruncatedJumplessMeanOne": {"sd_log": 0.1, "bot": None}})
-    assert with_null.check() == ["the bound may not be null: a lognormal with no bound is LogNormalMeanOne"]
+    law = jumpless(0.1)
+    assert type(law).__name__ == "LogNormalTruncatedJumplessMeanOne" and law.check() == []
+    assert law.identity == ["PD_0000068", 0.1, -3.0] and law.params == {"sd_log": 0.1, "bot": -3.0}
+    assert jumpless(0.1, "-inf").check() == [
+        "the bound may not be none: a lognormal with no bound is written MeanOne(LogNormal(0, s))"]
     assert jumpless(0.1, 0.0).check() == ["bot must be finite and below zero, the center of the normal"]
     assert jumpless(0.1, 0.5).check() == ["bot must be finite and below zero, the center of the normal"]
     assert jumpless(0.0).check() == ["sd_log must be positive"]
-    with_top = law_from_mapping({"LogNormalTruncatedJumplessMeanOne": {"sd_log": 0.1, "top": None}})
-    assert with_top.check() == ["the law has no upper bound: top is not one of its fields"]
+    # the form has no bound above: it fixes inf there, and nothing is left out
+    with pytest.raises(DistributionError, match="2 is written where the form fixes inf"):
+        distribution("MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -3, 2)), 0, 0.1)))")
+    with pytest.raises(DistributionError, match="Truncated takes 3 argument"):
+        distribution("MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -3)), 0, 0.1)))")
 
 
 def test_the_floor_and_bellman():
@@ -107,68 +112,120 @@ def test_the_floor_and_bellman():
     assert law.bellman() is None  # Bellman-SYM has no family for it
 
 
-# One written law for each name, well formed, with the name it had in version 0.2.0 where it had another.
+# One written law for each class, well formed: the text a parameter file writes since version 0.4.0.
 EXAMPLES = {
-    "Degenerate": {},
-    "LogNormalMeanOne": {"sd_log": 0.1},
-    "LogNormalTruncatedMeanOne": {"sd_log": 0.0548, "top": None},
-    "LogNormalTruncatedJumplessMeanOne": {"sd_log": 0.1},
-    "UniformMeanOne": {"half_width": 0.2},
-    "Discrete": {"values": [0.8, 1.2], "probs": [0.5, 0.5]},
-    "LogNormalMixtureMeanOne": {"components": [{"weight": 0.1, "mean_log": -0.9, "sd_log": 0.30},
-                                               {"weight": 0.9, "mean_log": 0.1, "sd_log": 0.05}]},
-    "LogNormalTruncatedMixtureMeanOne": {"components": [{"weight": 0.1, "mean_log": -0.9, "sd_log": 0.30},
-                                                        {"weight": 0.9, "mean_log": 0.1, "sd_log": 0.05, "bot": None,
-                                                         "top": 2.0}]},
-    "Tabulated": {"points": [[0.0, 0.5], [0.1, 0.5], [0.5, 1.0], [1.0, 1.6]]},
+    "Degenerate": "PointMass(1)",
+    "LogNormalMeanOne": "MeanOne(LogNormal(0, 0.1))",
+    "LogNormalTruncatedMeanOne": "MeanOne(exp(Standardized(Truncated(Normal(0, 1), -3, inf), 0, 0.0548)))",
+    "LogNormalTruncatedJumplessMeanOne": "MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), -3, inf)), 0, 0.1)))",
+    "UniformMeanOne": "Uniform(0.8, 1.2)",
+    "Discrete": "FiniteDiscrete((0.8, 1.2), (0.5, 0.5))",
+    "LogNormalMixtureMeanOne": "MeanOne(Mixture((0.1, LogNormal(-0.9, 0.3)), (0.9, LogNormal(0.1, 0.05))))",
+    "LogNormalTruncatedMixtureMeanOne": (
+        "MeanOne(Mixture((0.1, exp(Standardized(Truncated(Normal(0, 1), -3, 3), -0.9, 0.3))), "
+        "(0.9, exp(Standardized(Truncated(Normal(0, 1), -inf, 2), 0.1, 0.05)))))"),
+    "Tabulated": "QuantileTable((0.5, 0.5, 1, 1.6), (0, 0.1, 0.5, 1))",
+}
+
+# The same nine as version 0.3.0 wrote them, mappings with one key, three of them with a bound left out, which stood
+# for three standard deviations then; and, for each, the class's parameters that 0.3.0 built from it.
+MAPPINGS = {
+    "Degenerate": ({}, {}),
+    "LogNormalMeanOne": ({"sd_log": 0.1}, {"sd_log": 0.1}),
+    "LogNormalTruncatedMeanOne": ({"sd_log": 0.0548, "top": None}, {"sd_log": 0.0548, "bot": -3.0, "top": None}),
+    "LogNormalTruncatedJumplessMeanOne": ({"sd_log": 0.1}, {"sd_log": 0.1, "bot": -3.0}),
+    "UniformMeanOne": ({"half_width": 0.2}, {"a": 0.8, "b": 1.2}),
+    "Discrete": ({"values": [0.8, 1.2], "probs": [0.5, 0.5]}, {"values": [0.8, 1.2], "probs": [0.5, 0.5]}),
+    "LogNormalMixtureMeanOne": (
+        {"components": [{"weight": 0.1, "mean_log": -0.9, "sd_log": 0.30}, {"weight": 0.9, "mean_log": 0.1, "sd_log": 0.05}]},
+        {"components": [{"weight": 0.1, "mean_log": -0.9, "sd_log": 0.30}, {"weight": 0.9, "mean_log": 0.1, "sd_log": 0.05}]}),
+    "LogNormalTruncatedMixtureMeanOne": (
+        {"components": [{"weight": 0.1, "mean_log": -0.9, "sd_log": 0.30},
+                        {"weight": 0.9, "mean_log": 0.1, "sd_log": 0.05, "bot": None, "top": 2.0}]},
+        {"components": [{"weight": 0.1, "mean_log": -0.9, "sd_log": 0.30, "bot": -3.0, "top": 3.0},
+                        {"weight": 0.9, "mean_log": 0.1, "sd_log": 0.05, "bot": None, "top": 2.0}]}),
+    "Tabulated": ({"points": [[0.0, 0.5], [0.1, 0.5], [0.5, 1.0], [1.0, 1.6]]},
+                  {"points": [[0.0, 0.5], [0.1, 0.5], [0.5, 1.0], [1.0, 1.6]]}),
 }
 
 
-def test_the_names_read_are_the_new_ones():
-    """Version 0.3.0 reads each law under one name. A name of version 0.2.0 is refused with the name to write, and
-    nothing fills its defaults, so no file is read, or hashed, under two spellings."""
-    assert set(LAWS) == set(EXAMPLES)
-    assert set(RENAMED.values()) <= set(LAWS) and not set(RENAMED) & set(LAWS)
-    for name, params in EXAMPLES.items():
-        law = law_from_mapping({name: params})
-        assert law.name == name and law.check() == []
+def test_each_class_is_reached_by_its_text():
+    """Version 0.4.0 reads each law as text, and builds the class that answered for its mapping at 0.3.0: the same
+    name, which the adapters of a model repository tell the laws apart by, and a mean of one."""
+    assert set(LAWS) == set(EXAMPLES) == set(MAPPINGS)
+    for name, text in EXAMPLES.items():
+        law = distribution(text)
+        assert type(law).__name__ == name == law.name and law.check() == [], name
         assert close(law.moment(1.0), 1.0, 1e-12), name
-    for old, new in RENAMED.items():
-        with pytest.raises(ValueError, match=f"'{old}' is written '{new}' since the core's version 0.3.0"):
-            law_from_mapping({old: EXAMPLES[new]})
-        assert filled({old: EXAMPLES[new]}) == {old: EXAMPLES[new]}
-    # A law keeps its numbers under its new name: the mean-one lognormal's second moment is exp(sd_log^2).
-    assert close(law_from_mapping({"LogNormalMeanOne": {"sd_log": 0.1}}).moment(2.0), math.exp(0.01))
-    assert filled({"LogNormalTruncatedMeanOne": {"sd_log": 0.1}}) == {
-        "LogNormalTruncatedMeanOne": {"bot": -3.0, "top": 3.0, "sd_log": 0.1}}
-    assert filled({"LogNormalTruncatedMixtureMeanOne": EXAMPLES["LogNormalTruncatedMixtureMeanOne"]})[
-        "LogNormalTruncatedMixtureMeanOne"]["components"][0] == {
-            "bot": -3.0, "top": 3.0, "weight": 0.1, "mean_log": -0.9, "sd_log": 0.30}
+        assert law.text == text
+    # A law keeps its numbers: the mean-one lognormal's second moment is exp(sd_log^2).
+    assert close(distribution("MeanOne(LogNormal(0, 0.1))").moment(2.0), math.exp(0.01))
+
+
+def test_a_mean_that_a_form_does_not_build_in_is_checked():
+    """Four forms are their base distribution's own spelling, with nothing in the text that makes the mean one. The
+    class's check requires it, and the other rules of each law."""
+    assert distribution("Uniform(0.8, 1.2)").check() == []
+    assert distribution("Uniform(0.8, 1.3)").check() == ["the mean is 1.05, not 1"]
+    assert distribution("Uniform(-0.5, 2.5)").check() == ["the endpoints must satisfy 0 < a < b"]
+    assert distribution("Uniform(1.2, 0.8)").check() == ["the endpoints must satisfy 0 < a < b"]
+    assert distribution("FiniteDiscrete((0.8, 1.2), (0.5, 0.5))").check() == []
+    assert [p[:11] for p in distribution("FiniteDiscrete((0.8, 1.2), (0.25, 0.75))").check()] == ["the mean is"]
+    assert distribution("QuantileTable((0.5, 0.5, 1, 1.6), (0, 0.1, 0.5, 1))").check() == []
+    assert any(p.startswith("the mean is") for p in distribution("QuantileTable((0.5, 0.5, 1, 2), (0, 0.1, 0.5, 1))").check())
+    assert distribution("PointMass(1)").check() == []
+
+
+def test_a_mapping_is_refused_with_the_text_to_write():
+    """A mapping of version 0.3.0 is not read, under its name or the name 0.2.0 gave it; the refusal gives the text
+    that states what the mapping stated, a bound left out written as the three standard deviations it stood for.
+    That text, read, builds the class 0.3.0 built, with the same parameters, so every number is the same."""
+    old_names = {new: old for old, new in RENAMED.items()}
+    assert set(RENAMED.values()) <= set(LAWS) and not set(RENAMED) & set(LAWS)
+    for name, (mapping, parameters) in MAPPINGS.items():
+        text = written_form(name, mapping)
+        for head in filter(None, (name, old_names.get(name))):
+            with pytest.raises(ValueError) as refused:
+                law_from_mapping({head: mapping})
+            assert str(refused.value) == f"the mapping {head!r} is written {text} since the core's version 0.4.0"
+        law, before = distribution(text), LAWS[name](parameters)
+        assert type(law) is type(before) and law.params == before.params, name
+        for k in (-2.0, 0.5, 1.0, 2.0, 3.0):
+            assert law.moment(k) == before.moment(k), (name, k)
+        assert (law.infimum, law.supremum, law.mass_at_infimum) == (before.infimum, before.supremum, before.mass_at_infimum)
+    assert written_form("LogNormalTruncatedMeanOne", {"sd_log": 0.1}) == \
+        "MeanOne(exp(Standardized(Truncated(Normal(0, 1), -3, 3), 0, 0.1)))"
+    with pytest.raises(ValueError, match="unknown or reserved law 'Formula'"):
+        law_from_mapping({"Formula": {}})
+    assert not hasattr(laws, "filled") and not hasattr(laws, "DEFAULT_BOUND")  # nothing fills a default in
 
 
 @pytest.mark.skipif(not VALIDATOR.exists(), reason="the package's tests run outside the repository")
-def test_the_validator_accepts_the_same_names():
-    """shock-laws.schema.json lists the laws the module reads, and no other; it refuses the names of version 0.2.0."""
-    schema = json.loads(VALIDATOR.read_text(encoding="utf-8"))
-    accepted = {ref["$ref"].rsplit("/", 1)[1] for ref in schema["$defs"]["ShockLaw"]["oneOf"]}
-    assert accepted == set(LAWS)
-    validator = jsonschema.Draft202012Validator(schema)
-    for name, params in EXAMPLES.items():
-        assert validator.is_valid({name: params}), name
-    for old, new in RENAMED.items():
-        assert old not in schema["$defs"]
-        assert not validator.is_valid({old: EXAMPLES[new]}), old
+def test_the_validator_accepts_text_and_no_mapping():
+    """shock-laws.schema.json admits a string that begins as a call, which the reader then reads, and refuses the
+    mappings of version 0.3.0."""
+    validator = jsonschema.Draft202012Validator(json.loads(VALIDATOR.read_text(encoding="utf-8")))
+    for name, text in EXAMPLES.items():
+        assert validator.is_valid(text), name
+        assert not validator.is_valid({name: MAPPINGS[name][0]}), name
+    for wrong in ("tiny/1", "0.1", "", 0.1, None, ["PointMass(1)"]):
+        assert not validator.is_valid(wrong), wrong
 
 
 @pytest.mark.skipif(not ONTOLOGY.exists(), reason="the package's tests run outside the repository")
-def test_the_names_are_the_ontology_s_written_forms():
-    """Each law's class names a chart of the ontology of probability distributions, and the chart's parameter-file form
-    in use bears the law's name. The names of version 0.2.0 are that table's deprecated forms, each replaced by the
-    name this module gives."""
+def test_the_classes_and_the_forms_are_the_ontology_s():
+    """Each class names the chart of the ontology whose parameter-file mapping bore its name, and that mapping is
+    deprecated there since the draft that came with version 0.4.0, as the names of 0.2.0 were before it. Each form
+    the reader reads is the form, in the ontology's own format, of the chart it is listed under."""
     rows = {row["id"]: row for row in json.loads(ONTOLOGY.read_text(encoding="utf-8"))["rows"]}
-    deprecated = {}
+    renamed = {}
     for name, cls in LAWS.items():
-        forms = rows[cls.ontology]["written_as"]["parameter-file"]
-        assert [f["head"] for f in forms if "deprecated" not in f] == [name]
-        deprecated.update({f["head"]: f["deprecated"]["replaced_by"] for f in forms if "deprecated" in f})
-    assert deprecated == RENAMED
+        mappings = rows[cls.ontology]["written_as"]["parameter-file"]
+        assert all("deprecated" in f for f in mappings), name
+        assert [f["head"] for f in mappings if "replaced_by" not in f["deprecated"]] == [name]
+        renamed.update({f["head"]: f["deprecated"]["replaced_by"] for f in mappings if "replaced_by" in f["deprecated"]})
+    assert renamed == RENAMED
+    for form in forms():
+        written = rows[form["chart"]]["written_as"]["ontology"]
+        assert [f.get("composition") or f"{f['head']}({', '.join(f['arguments'])})" for f in written] == [form["form"]]
+        assert form["coordinates"] == [c["name"] for c in rows[form["chart"]]["coordinates"]]

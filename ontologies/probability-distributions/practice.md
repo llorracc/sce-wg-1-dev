@@ -7,7 +7,11 @@ source, at the address given. MathWorks refuses plain downloads, so MATLAB's pag
 that quoted their syntax lines, and where a MATLAB page is silent, GNU Octave's MATLAB-compatible statistics package is
 cited, as Octave's reading; every other page or source file was read as text. Where a page states a version, it is
 given. The multivariate normal's other constructors were read on 2026-12-03, in each package's source at the tag of its
-version and in Stan's functions reference.
+version and in Stan's functions reference. The sections on the exponential of a distribution, on the point mass, on a
+constant times a distribution, on the Bernoulli and on a chain's stationary distribution, and each paragraph headed
+"Names", were read on 2026-12-03, for the
+names the ontology's own spellings take: in each package's source at the tag of its version or on its reference page,
+with SciPy 1.18.1 and SymPy 1.14.0 run. "Not found" there means not found in the file or page named.
 
 The surveyed packages: SciPy 1.18.0, NumPy 2.5, PyTorch 2.15, TensorFlow Probability (TFP) 0.25.0, PyMC 6.4.0,
 NumPyro 0.22.0, Distributions.jl 0.25.136, R (stats, and the CRAN packages named), Stan 2.40, MATLAB R2026b, the
@@ -136,6 +140,11 @@ NumPy's `choice(a, p)`, R's `sample(x, prob)` and MATLAB's `randsample(populatio
 On labels, by the labels' probabilities: PyTorch's and NumPyro's `Categorical(probs)`, PyMC's `Categorical(p)`, Stan's
 `categorical(theta)`, extraDistr's `dcat(x, prob)` and C++'s `discrete_distribution`.
 
+**Names.** The eight constructors on real points have eight names: `FiniteDiscrete`, `DiscreteNonParametric`,
+`FiniteRV`, `FiniteDistribution`, `rv_discrete`, `DiscreteDistribution`, `dist_categorical` and
+`EmpiricalDistribution`. "Discrete" is in four of them and "finite" in three; only TFP's has both. The points come
+before the probabilities in five and after them in three.
+
 ## Markov chains
 
 By the transition matrix and the states' values: QuantEcon's `MarkovChain(P, state_values)` in Python and in Julia,
@@ -157,6 +166,11 @@ No package names a mixture of lognormals or of truncated lognormals
 ([Mixture](https://www.pymc.io/projects/docs/en/stable/api/distributions/generated/pymc.Mixture.html),
 [MixtureModel](https://juliastats.org/Distributions.jl/stable/mixture/)).
 
+**Names.** `Mixture` is the name in seven of the thirteen: TFP, PyMC, NumPyro, dolo, SciPy and OpenTURNS, and HARK's
+internal `_Mixture`. The other six say `MixtureSameFamily`, `MixtureModel`, `dist_mixture`, `MixtureDistribution`, `gmdistribution` and
+`log_mix`. All thirteen take the weights apart from the components, eight of them the weights first; none pairs a
+weight with its component, as a Bellman-SYM stage file does.
+
 ## Quantile tables
 
 By the values and the probabilities there: R distributional's `dist_quantile(x, quantile)` and MATLAB's
@@ -164,6 +178,10 @@ By the values and the probabilities there: R distributional's `dist_quantile(x, 
 weights, and SciPy's `rv_histogram((contents, edges), density=False)` the increments first
 ([dist_quantile](https://pkg.mitchelloharawild.com/distributional/reference/dist_quantile.html),
 [PiecewiseLinear](https://www.mathworks.com/help/stats/prob.piecewiselineardistribution.html)).
+
+**Names.** The four constructors have four names, `dist_quantile`, `PiecewiseLinear`, `piecewise_constant_distribution`
+and `rv_histogram`; "piecewise" is in two of them, and no word in more. The two that take a table of values and
+probabilities take the values first.
 
 ## The multivariate normal and lognormal
 By the mean vector and the covariance matrix: SciPy's `multivariate_normal(mean, cov)`, NumPy's
@@ -194,3 +212,103 @@ of log X: Distributions.jl's `MvLogNormal`, Wolfram's `LogMultinormalDistributio
 exponential of a multivariate normal
 ([multivariate.py](https://github.com/econ-ark/HARK/blob/c9f3988047/HARK/distributions/multivariate.py),
 [LogMultinormalDistribution](https://reference.wolfram.com/language/ref/LogMultinormalDistribution.html)).
+
+**Names.** For the multivariate normal, the two words written out are the name in six of the thirteen:
+`MultivariateNormal` in PyTorch, NumPyro and HARK, `multivariate_normal` in SciPy and NumPy, and TFP's
+`MultivariateNormalFullCovariance`. `MvNormal` is PyMC's and Distributions.jl's; R's `dmvnorm` and MATLAB's `mvnrnd`
+shorten it further; Stan says `multi_normal`, Wolfram `MultinormalDistribution` and dolo `Normal`. The four names of
+the multivariate lognormal are `MvLogNormal` twice, `LogMultinormalDistribution` and `MultivariateLogNormal`.
+
+## The point mass
+
+The distribution of a draw that takes one value:
+
+| package | constructor | source |
+|---|---|---|
+| Distributions.jl | `Dirac(x)` | [dirac.jl](https://github.com/JuliaStats/Distributions.jl/blob/v0.25.136/src/univariate/discrete/dirac.jl) |
+| OpenTURNS | `Dirac(x)` | [Dirac](https://openturns.github.io/openturns/latest/user_manual/_generated/openturns.Dirac.html) |
+| PyMC | `DiracDelta(c)` | [distribution.py](https://github.com/pymc-devs/pymc/blob/v6.4.0/pymc/distributions/distribution.py) |
+| NumPyro | `Delta(v)` | [distribution.py](https://github.com/pyro-ppl/numpyro/blob/0.22.0/numpyro/distributions/distribution.py) |
+| TFP | `Deterministic(loc)` | [deterministic.py](https://github.com/tensorflow/probability/blob/v0.25.0/tensorflow_probability/python/distributions/deterministic.py) |
+| R | distributional's `dist_degenerate(x)` | [dist_degenerate.R](https://github.com/mitchelloharawild/distributional/blob/master/R/dist_degenerate.R) |
+| dolo | `ConstantProcess(μ)` | [processes.py](https://github.com/EconForge/dolo.py/blob/master/src/dolo/numeric/processes.py) |
+
+So seven of the nineteen packages read name it, and no name has a majority of the seven: "Dirac" is in three, "delta"
+in two, and "deterministic", "degenerate" and "constant" in one each. HARK has no point mass by itself; its
+`PointMassAtInfimum(base, prb)` puts one at the lowest value of another distribution and scales the rest
+([continuous.py](https://github.com/econ-ark/HARK/blob/c9f3988047/HARK/distributions/continuous.py)). Not found: in
+SciPy's and SymPy's names, as run; in PyTorch's list of distributions
+([__init__.py](https://github.com/pytorch/pytorch/blob/v2.15.0/torch/distributions/__init__.py)); in Stan's
+[functions index](https://mc-stan.org/docs/functions-reference/functions_index.html); on MATLAB's
+[makedist](https://www.mathworks.com/help/stats/makedist.html) page; in Wolfram's guides to its
+[discrete](https://reference.wolfram.com/language/guide/DiscreteUnivariateDistributions.html) and
+[derived](https://reference.wolfram.com/language/guide/DerivedDistributions.html) distributions; in NumPy's
+`Generator`, C++'s `<random>`, Boost.Math's list, chaospy's collection and extraDistr's exports.
+
+## The exponential of a distribution
+
+Read on 2026-12-03 in each package's documentation or source, or run. Nine have a way to write it, and all nine call
+it exp:
+
+| package | how | checked by |
+|---|---|---|
+| SciPy 1.18.1 | `stats.exp(X)` | run |
+| SymPy 1.14.0 | `exp(X)`, the same `exp` as on a number | run |
+| R distributional | `dist_transformed(d, exp, log)` | its reference page |
+| Bijectors.jl | the function `exp` as the bijector | its documentation |
+| Wolfram | `TransformedDistribution[Exp[u], …]` | its reference page |
+| OpenTURNS | the method `exp()` | its reference page |
+| TFP | `tfb.Exp()` | its reference page |
+| PyTorch 2.15.0 | `ExpTransform()` | [transforms.py](https://github.com/pytorch/pytorch/blob/v2.15.0/torch/distributions/transforms.py) |
+| NumPyro 0.22.0 | `ExpTransform()` | [transforms.py](https://github.com/pyro-ppl/numpyro/blob/0.22.0/numpyro/distributions/transforms.py) |
+
+So six write their language's own exponential function, applied to the distribution or passed with it, and three name
+a transform. None is recorded as writing a capitalized `Exp(D)` of a distribution. PyMC's page did not load that day
+and is not counted.
+
+## A constant times a distribution, and a shift
+
+| package | how c·X or a + b·X is written | source |
+|---|---|---|
+| SciPy | arithmetic on the random variable: `2.0 * X + 3.0`, a `ShiftedScaledDistribution` | run |
+| SymPy | arithmetic on the random variable: `3 + 2*N` | run |
+| Distributions.jl | arithmetic: `μ + σ * ρ`, an `AffineDistribution(μ, σ, ρ)`, also named `LocationScale`, whose own text recommends the arithmetic over the constructor | [locationscale.jl](https://github.com/JuliaStats/Distributions.jl/blob/v0.25.136/src/univariate/locationscale.jl) |
+| R | distributional's arithmetic on a distribution, `Ops.dist_default`, giving a `dist_transformed` | [default.R](https://github.com/mitchelloharawild/distributional/blob/master/R/default.R) |
+| chaospy | arithmetic: `chaospy.Uniform(0, 1)*4`, a `Multiply(Uniform(), 4)` | [multiply.py](https://github.com/jonathf/chaospy/blob/master/chaospy/distributions/operators/multiply.py) |
+| Wolfram | an expression in a variable that stands for the draw: `TransformedDistribution[expr, x \[Distributed] dist]` | [TransformedDistribution](https://reference.wolfram.com/language/ref/TransformedDistribution.html) |
+| PyTorch | a transform: `AffineTransform(loc, scale)` | [transforms.py](https://github.com/pytorch/pytorch/blob/v2.15.0/torch/distributions/transforms.py) |
+| NumPyro | a transform: `AffineTransform(loc, scale)` | [transforms.py](https://github.com/pyro-ppl/numpyro/blob/0.22.0/numpyro/distributions/transforms.py) |
+| TFP | transforms: `Shift(shift)` and `Scale(scale)` | [bijectors](https://github.com/tensorflow/probability/blob/v0.25.0/tensorflow_probability/python/bijectors/__init__.py) |
+| Stan | on a declared variable: `real<offset=O, multiplier=M>` | [types](https://mc-stan.org/docs/reference-manual/types.html) |
+| HARK | a function: `scaled_law(law, scale)` | [utils.py](https://github.com/econ-ark/HARK/blob/c9f3988047/HARK/distributions/utils.py) |
+
+So eleven have a way. Six write arithmetic: five on the distribution itself, and Wolfram in an expression. Three name a
+transform, one an option of a declaration, one a function. Where the multiplier has a name it is "scale" in six of
+the eleven (SciPy, Distributions.jl, PyTorch, NumPyro, TFP and HARK), and "multiplier" in Stan. Not found: in NumPy,
+on MATLAB's `makedist` page, in C++, Boost.Math or dolo, in PyMC's list of distributions, or among the methods of
+OpenTURNS's [Distribution](https://openturns.github.io/openturns/latest/user_manual/_generated/openturns.Distribution.html),
+which lists `exp()`, `log()` and `abs()`.
+
+**A distribution brought to a stated mean and standard deviation.** No package read has the operation: no name in the
+sources above holds "standardiz". HARK states a result's numbers through a constructor instead, as
+`LogNormalTruncatedMeanOne.from_sd_log(sd_log, bot, top)` and `LogNormal(mu, sigma, mean=None, std=None)` do.
+
+## The Bernoulli
+
+`Bernoulli` is the name in sixteen of the nineteen packages read: PyTorch, NumPyro, TFP, PyMC, Distributions.jl, HARK,
+SymPy and OpenTURNS write `Bernoulli`; R distributional `dist_bernoulli` and extraDistr `dbern`; Stan and SciPy
+`bernoulli`; Wolfram `BernoulliDistribution`; C++ `bernoulli_distribution`; Boost.Math a Bernoulli distribution; and
+dolo `Bernouilli`, in its own spelling. NumPy's `Generator`, MATLAB's `makedist` page and chaospy's collection have a
+binomial and no Bernoulli.
+
+## The stationary distribution of a chain
+
+Six packages compute it. Four call it the stationary distribution: QuantEcon's `MarkovChain.stationary_distributions`
+([core.py](https://github.com/QuantEcon/QuantEcon.py/blob/main/quantecon/markov/core.py)), SymPy's
+`DiscreteMarkovChain.stationary_distribution()`, as run, Wolfram's
+[`StationaryDistribution[proc]`](https://reference.wolfram.com/language/ref/StationaryDistribution.html) and
+OpenTURNS's `computeStationaryDistribution`
+([DiscreteMarkovChain](https://openturns.github.io/openturns/latest/user_manual/_generated/openturns.DiscreteMarkovChain.html)).
+MATLAB's [`asymptotics(mc)`](https://www.mathworks.com/help/econ/dtmc.asymptotics.html) "returns the stationary
+distribution", and R's markovchain exports `steadyStates`. Not found: in HARK's `MarkovProcess`, in dolo's
+`MarkovChain` or in TFP's `MarkovChain`.
