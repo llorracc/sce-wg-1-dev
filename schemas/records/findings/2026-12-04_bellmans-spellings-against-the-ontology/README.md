@@ -77,6 +77,11 @@ Bellman's public commit still d0aef6b. Read at 22:26 on the fork's main (b9f577d
 from copies made by `git archive`: both outputs are byte for byte the third reading's files, so the counts and the line
 put to the owner are the third reading's.
 
+## The fifth reading, at the twelfth memorial, 2026-12-11
+
+Bellman's public commit still d0aef6b. Read at 01:50 on the same two commits: both outputs again the third reading's
+files.
+
 ## What it does not show
 
 - Which spellings Bellman's own files write, or how often; that is Bellman's session's to read.

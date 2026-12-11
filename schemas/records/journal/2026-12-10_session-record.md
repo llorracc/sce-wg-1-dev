@@ -55,8 +55,8 @@ Continues [2026-12-08](2026-12-08_session-record.md). Times from the transcript 
   word there, as merge commit 166bf0df8. Its core pin stayed 6cb39e5, which is in the fork's main, and its copies of the
   ontology stayed at 6cb39e5 by his decision there. The first merge was then complete in the three repositories.
 - **21:09:23 and 21:11:50, his words in the buffer-stock repository's session, checked here:** the three repositories
-  each to have a branch "in full sync and coordination with each other, before we should try to advance", and the fork
-  asked for its answer ([the rulings](../rulings/2026-12-06_approximations-draft-11-and-the-first-merge-in-the-fork.md)).
+  each to have a branch fully in step and coordinated with the others before any of them advances, and the fork asked
+  for its answer ([the rulings](../rulings/2026-12-06_approximations-draft-11-and-the-first-merge-in-the-fork.md)).
   - **21:12, that session's proposal:** a sync point, S0, of the three branches for the next shared work
     ([the finding](../findings/2026-12-10_the-first-sync-point/README.md)), with four questions to the fork.
   - **21:13:45, Bellman's session sent its own answer,** for information: its row, #49 and #50 after S0, and Bellman's
@@ -71,7 +71,7 @@ Continues [2026-12-08](2026-12-08_session-record.md). Times from the transcript 
     - support for the buffer-stock repository's move to b9f577d;
     - a stale core version in its harness's README.
   - **21:19:52, Bellman's session corrected the answer:** the fork's branch stays on this machine by his fifth answer of
-    18:13:03, "for now", with no end set, not by his sixth; "until the export" had been this session's recommendation
+    18:13:03, for now, with no end set, not by his sixth; "until the export" had been this session's recommendation
     ([defects](../defects.md)). Corrected to both sessions at 21:21; the records checked against it.
   - **22:13, the buffer-stock repository's session reported its row done and pushed:** its branch at 097aa26, code at
     2d2c608, the core pinned at b9f577d in its five environments, both ontology copies taken at b9f577d.
@@ -102,3 +102,20 @@ Continues [2026-12-08](2026-12-08_session-record.md). Times from the transcript 
   - the core's 0.4.1 in #49;
   - #50's two sentences;
   - the rulings of 9 and 10 December, kept outside these records until he says.
+
+**After the eleventh memorial.**
+- **22:35:51, his answers in Bellman's session, checked here:**
+  - Bellman's branch for the next shared work to GitHub, in Bellman's development repository; the fork's stays on this
+    machine.
+  - The form of a sync point recorded here is his.
+  - Until things are settled, the buffer-stock models' Bellman files have one source, in the buffer-stock repository,
+    and the paper's folder of them is a copy of it or links to it. Nothing in the fork reads those files, the test of
+    the ontology of buffer-stock models already names the model repository as their home, and his ruling of 2026-11-29
+    that the ontology stays in this fork stands.
+- **22:46:20, his word in Bellman's session, by its report:** his plan in Bellman's records says the first sync point
+  is reached, with the fork's row at b9f577d.
+- **23:33:14, his request in Bellman's session, checked here:** each session to put to him a standing instruction for
+  the night. **23:35:44, his approval here of the fork's**
+  ([the rulings](../rulings/2026-12-06_approximations-draft-11-and-the-first-merge-in-the-fork.md)).
+- **23:39, the first step of Bellman's work not yet public checked:** the fork's test of Bellman's reads at b9f577d, 6
+  passed and 1 skipped (the pin check, by design); unchanged.

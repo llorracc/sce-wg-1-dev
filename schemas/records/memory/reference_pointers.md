@@ -300,4 +300,7 @@ metadata:
   - the buffer-stock repository's row in its records at `schemas/records/findings/2026-12-10_the-first-sync-point/`
     (private), its branch for that work at 097aa26, its code at 2d2c608;
   - Bellman's row and the table of the three, in Bellman's records, kept by its session.
+- The buffer-stock models' Bellman files: their one source is the buffer-stock repository's top-level `bellman/`
+  (private), since its 8721d99 on 2026-12-11, with the paper's folder a copy (the owner's decision of 2026-12-10 at
+  22:35:51).
 

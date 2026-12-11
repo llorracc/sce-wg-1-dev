@@ -1,9 +1,25 @@
 ---
 name: project_state
-description: "What the schema project holds, what is settled and what is open, as of the eleventh memorial, 2026-12-10: the first merge complete in the three repositories; the first sync point S0 of the next shared work, the fork's row b9f577d, the buffer-stock repository's in sync; #49 and #50 the first step after it; as of the tenth memorial, 2026-12-10: the fork's part of the first merge merged (#48 [pd-operations], b9f577d); the rest of the second merge on the next shared branch; drafts 10 and 11 (#49, #50) waiting for it; approximations with the method; two old branches deleted; as of the ninth memorial, 2026-12-05: draft 10 as #49 [pd-more-spellings], a draft merged after #48; #47 closed; the single-row chain not recorded; as of the eighth memorial, 2026-12-04: the first merge ready, every pull request green, waiting on Bellman's maintainer's approval; #47 not to be merged; the branch rule; Bellman's spellings migrating with a nudge at every memorial; as of the seventh memorial, 2026-12-04: two merges, the parameter files first; the fork's part of the first built and pushed on its shared branch at 6cb39e5 (the names survey, draft 9 revised, the core's 0.4.0), none of it on main and no pull request open; the names taken; next the buffer-stock repository's move; earlier blocks below"
+description: "What the schema project holds, what is settled and what is open, as of the twelfth memorial, 2026-12-11: the sync point's form the owner's, S0 reached by his plan; four steps of Bellman's unreleased work checked overnight, each unchanged; the buffer-stock models' Bellman files' one source the buffer-stock repository; as of the eleventh memorial, 2026-12-10: the first merge complete in the three repositories; the first sync point S0 of the next shared work, the fork's row b9f577d, the buffer-stock repository's in sync; #49 and #50 the first step after it; as of the tenth memorial, 2026-12-10: the fork's part of the first merge merged (#48 [pd-operations], b9f577d); the rest of the second merge on the next shared branch; drafts 10 and 11 (#49, #50) waiting for it; approximations with the method; two old branches deleted; as of the ninth memorial, 2026-12-05: draft 10 as #49 [pd-more-spellings], a draft merged after #48; #47 closed; the single-row chain not recorded; as of the eighth memorial, 2026-12-04: the first merge ready, every pull request green, waiting on Bellman's maintainer's approval; #47 not to be merged; the branch rule; Bellman's spellings migrating with a nudge at every memorial; as of the seventh memorial, 2026-12-04: two merges, the parameter files first; the fork's part of the first built and pushed on its shared branch at 6cb39e5 (the names survey, draft 9 revised, the core's 0.4.0), none of it on main and no pull request open; the names taken; next the buffer-stock repository's move; earlier blocks below"
 metadata:
   type: project
 ---
+
+**As of the twelfth memorial, 2026-12-11, 01:51**, what has changed since the blocks below:
+- **The form of the sync point is the owner's** (22:35:51, in Bellman's session, checked), and by his plan in Bellman's
+  records the first, S0, was reached that night.
+- **Four steps of Bellman's work not yet public were checked overnight,** under his standing instruction of 23:35:44
+  here. Against each, the fork's test of Bellman's reads at b9f577d gave 6 passed and 1 skipped with no warning, and
+  nothing in the fork names what they change. The fork answered "unchanged" to each and changed nothing. Their content
+  and commits are kept on the session's machine.
+- **The buffer-stock models' Bellman files have one source, in the buffer-stock repository,** until things are settled
+  (22:35:51, checked). That repository made its top-level folder `bellman/` that source (8721d99), with the paper's
+  folder a copy. The fork is unaffected.
+- **Unchanged:**
+  - the fork's main, b9f577d;
+  - its branch for the next shared work, on this machine for now;
+  - #49 and #50, the first step after S0;
+  - the nudge's reading, the third's.
 
 **As of the eleventh memorial, 2026-12-10, 22:30**, what has changed since the blocks below:
 - **The first merge is complete in the three repositories:** the buffer-stock repository's #5 [harmonize-laws] merged
@@ -19,7 +35,7 @@ metadata:
   - The exceptions: #49 and #50, the first step after S0; Bellman's public commits until its export; readings of
     public pages; the families' links into the buffer-stock repository
     ([the finding](../findings/2026-12-10_the-first-sync-point/README.md)).
-- **The fork's branch for the next shared work stays on this machine "for now"** (his answer of 18:13:03 in Bellman's
+- **The fork's branch for the next shared work stays on this machine for now** (his answer of 18:13:03 in Bellman's
   session, checked), with no end set. Two sentences of these records had given one, and they are corrected.
 - **The nudge's fourth reading:** unchanged from the third.
 
@@ -31,7 +47,7 @@ metadata:
   ([the rulings](../rulings/2026-12-06_approximations-draft-11-and-the-first-merge-in-the-fork.md)).
 - **The rest of the second merge goes on the next shared branch** of the three repositories (his word of 18:22:48 in
   Bellman's session, checked). Its name and subject are kept outside these records while the fork's branch stays on
-  this machine, "for now" by his answer of 18:13:03 (corrected at the eleventh memorial from an end he had not set); in
+  this machine, for now by his answer of 18:13:03 (corrected at the eleventh memorial from an end he had not set); in
   the fork it exists locally, from b9f577d. The rule of 2026-12-04 on distribution changes has ended for the fork, on
   his word here at 18:38:11 ([the rule](feedback_which-branch-a-change-goes-on.md)).
 - **Draft 10 gained the two-sided jumpless truncated lognormal** (d13a2d2); **draft 11 is #50 [pd-equiprobable]**, a

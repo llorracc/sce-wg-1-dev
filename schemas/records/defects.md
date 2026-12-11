@@ -454,8 +454,8 @@ Faults found in this project's own work, with their status.
   fork's answer to the other two sessions on the first sync point, this session wrote three things that were wrong:
   - that the fork's branch for the next shared work stays off GitHub by his sixth answer of 18:13:03, which was the
     housekeeping; it is his fifth;
-  - that it stays off "until Bellman releases" that work, when he said "for now" and set no end; the end was this
-    session's own recommendation;
+  - that it stays off until Bellman releases that work, when his answer keeps it here for now and sets no end; the end
+    was this session's own recommendation;
   - that he had answered where the branch starts, when that was the order of the cleanup.
   Three places in these records gave the same end: a line of the rulings, a line of the project state, and the trigger
   of the deferred row on #49. **Status:** corrected to both sessions at 21:21, on Bellman's session's correction of
@@ -464,3 +464,10 @@ Faults found in this project's own work, with their status.
   retargeted would close #49. GitHub's documentation says that deleting a merged pull request's head branch moves the
   open pull requests based on it to that pull request's base, so #49 would point at main. **Status:** corrected at the
   eleventh memorial.
+- **His words quoted in these records.** At the eleventh memorial his words of 21:09:23 and 21:11:50 on 2026-12-10 were
+  quoted in four records. This repository records his decisions in substance and keeps his words on the session's
+  machine. Seven places also set "for now" in quotation marks. **Status:** restated in substance at the twelfth
+  memorial. The eleventh memorial's commit keeps the quotations, which hold nothing private.
+- **A search that missed one spelling.** In the first overnight check of 2026-12-10, the search of the fork for the
+  names a step changes covered only one of the two ways those names are written. **Status:** caught at the third check
+  and run again with both spellings. Neither is in the fork, so the first answer stood.

@@ -6,10 +6,10 @@ metadata:
 ---
 
 **The rule:** the three repositories' branches for the next shared work are brought to a sync point before any of
-them advances. Each step then moves the sync point to the next the same way. The owner's words, typed on 2026-12-10 at
-21:09:23 in the buffer-stock repository's session and checked here: the three should each have a branch "in full sync
-and coordination with each other, before we should try to advance". At 21:11:50 he had that session ask the fork for
-its answer.
+them advances. Each step then moves the sync point to the next the same way. The owner's decision, typed on
+2026-12-10 at 21:09:23 in the buffer-stock repository's session and checked here: the three should each have a branch
+fully in step and coordinated with the others before any of them advances. At 21:11:50 he had that session ask the fork
+for its answer.
 
 **A sync point:**
 - each repository's branch is at a recorded commit, with nothing uncommitted on it;
@@ -17,8 +17,9 @@ its answer.
 - each session's checks run against the others' commits, and each answers "in sync";
 - one table, kept by Bellman's session, holds the rows, and each repository repeats its own row in its own records.
 
-The buffer-stock repository's session proposed this form, and the three sessions agreed to it. Bellman's session puts
-it to him.
+The buffer-stock repository's session proposed this form, and the three sessions agreed to it. He confirmed it as his
+at 22:35:51 that night in Bellman's session (checked here), and by his plan in Bellman's records the first sync point
+was reached that night (22:46:20, by that session's report).
 
 **Why:** the work spans three repositories with pins between them. A step taken by one against another's moving
 branch leaves the pins and the checks naming different states.

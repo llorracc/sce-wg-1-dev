@@ -83,7 +83,7 @@ session is marked as reported, and as checked where the fork's session found it 
     locally, after a check that no model repository pins a commit found only on it; its head was merged in the working
     group's repository as its #27.
   - The fork's branch for the next shared work made locally from b9f577d; its name and subject are kept outside these
-    records while it stays on this machine, which his answer of 18:13:03 says it does "for now", with no end set.
+    records while it stays on this machine, where his answer of 18:13:03 keeps it for now, with no end set.
     (Corrected at the eleventh memorial: this line first gave an end, Bellman's side of that work made public, which
     was this session's recommendation, not his word; [defects](../defects.md).)
 - **18:38:11, here, after the memorial: the rule of 2026-12-04 has ended for the fork.** Distribution work goes on the
@@ -110,15 +110,34 @@ session is marked as reported, and as checked where the fork's session found it 
 ## A sync point before the next work, 2026-12-10
 
 - **21:09:23, typed in the buffer-stock repository's session, checked here:** the three repositories (Bellman, this
-  fork and the buffer-stock repository) each to have a branch "in full sync and coordination with each other, before
-  we should try to advance". At 21:11:50: "ask the fork for its answer too". That session proposed the form of a sync
-  point at 21:12, and the three sessions agreed to it ([the memory](../memory/feedback_advance-from-a-sync-point.md)).
-  Bellman's session puts the form to him.
+  fork and the buffer-stock repository) each to have a branch fully in step and coordinated with the others before any
+  of them advances. At 21:11:50 he had that session ask the fork for its answer. That session proposed the form of a
+  sync point at 21:12, and the three sessions agreed to it
+  ([the memory](../memory/feedback_advance-from-a-sync-point.md)).
 - **21:14:52, typed there, found by the same check:** his answers to that session's proposals for its row. By its
   report it then pinned the core and took both ontology copies at the fork's b9f577d.
 - **The fork's row at the first sync point, S0:** b9f577d, nothing uncommitted. #49 and #50 are the first step after
   S0, and the exceptions are named with their reasons
   ([the finding](../findings/2026-12-10_the-first-sync-point/README.md)). It needed no change to the fork's code.
+
+- **22:35:51, typed in Bellman's session, checked here:**
+  - the form of the sync point is his;
+  - Bellman's branch for the next shared work goes to GitHub, in its development repository;
+  - until things are settled, the buffer-stock models' Bellman files have one source, in the buffer-stock repository,
+    and the paper's folder of them is a copy of it or links to it.
+  The last leaves the fork as it is: nothing here reads those files, and the ruling of 2026-11-29 that the ontology of
+  buffer-stock models stays in this fork stands. The buffer-stock repository carried it out that night (8721d99).
+- **22:46:20, typed in Bellman's session, by its report:** the first sync point reached, by his plan there.
+- **23:35:44, here: a standing instruction for the night,** put to him at his request of 23:33:14 in Bellman's session
+  (checked here):
+  - check each step of Bellman's work not yet public that Bellman's session sends, with the fork's test of Bellman's
+    reads at b9f577d and a reading of the step's change for names the fork uses;
+  - answer "unchanged" or "needs this change", and make no change a "needs this change" would call for;
+  - record in these records only that a step was checked and the answer, keeping its content and commits on the
+    session's machine;
+  - memorialize and push after the last step;
+  - leave #49, #50 and the fork's branch for the next shared work as they are.
+  Four steps came that night; each was answered "unchanged" ([the journal](../journal/2026-12-11_session-record.md)).
 
 **What it supersedes:** nothing; it adds a step before the next work moves.
 

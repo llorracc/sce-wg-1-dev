@@ -9,8 +9,9 @@ buffer-stock repository) from which the next step starts:
 
 Each step moves the sync point to the next the same way. This one, the first, is called S0. The owner asked for it on
 2026-12-10 at 21:09:23 in the buffer-stock repository's session (checked here): the three repositories should each have
-a branch "in full sync and coordination with each other, before we should try to advance". That session proposed the
-form at 21:12, and the three sessions agreed to it ([the memory](../../memory/feedback_advance-from-a-sync-point.md)).
+a branch fully in step and coordinated with the others before any of them advances. That session proposed the form at
+21:12, and the three sessions agreed to it. He confirmed the form at 22:35:51 in Bellman's session (checked here)
+([the memory](../../memory/feedback_advance-from-a-sync-point.md)).
 
 ## The fork's row at S0
 
@@ -84,6 +85,16 @@ git grep -h -o -I -E 'econ-ark/bellman[^ )"]*[@=]([0-9a-f]{7,40})' 2d2c608 -- . 
     named as exceptions until the export;
   - 40 places still name 6cb39e5, all recording what ran on 2026-12-04: 38 execution records, the comment of its
     file of runs of record, and one sentence of `schemas/shock-laws.md`. They are rightly unchanged.
+
+## After S0: the night of 2026-12-10 to 2026-12-11
+
+- **Four steps of Bellman's work not yet public were checked** under the owner's standing instruction of 23:35:44, at
+  23:39, 00:08, 01:11 and 01:28. Against each, the fork's test of Bellman's reads at b9f577d gave 6 passed and 1
+  skipped, with no warning. A reading of each step's change found nothing in the fork that names what it changes. The
+  fork answered "unchanged" to each. Their content and commits are kept on the session's machine.
+- **The buffer-stock repository** made its top-level folder `bellman/` the one source of the buffer-stock models'
+  Bellman files (8721d99), on the owner's decision of 22:35:51. Its references to the fork were read again and are
+  unchanged.
 
 ## What it establishes, and what it does not
 
