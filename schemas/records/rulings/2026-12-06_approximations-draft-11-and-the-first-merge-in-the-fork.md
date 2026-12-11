@@ -83,7 +83,9 @@ session is marked as reported, and as checked where the fork's session found it 
     locally, after a check that no model repository pins a commit found only on it; its head was merged in the working
     group's repository as its #27.
   - The fork's branch for the next shared work made locally from b9f577d; its name and subject are kept outside these
-    records until Bellman's side of that work is public.
+    records while it stays on this machine, which his answer of 18:13:03 says it does "for now", with no end set.
+    (Corrected at the eleventh memorial: this line first gave an end, Bellman's side of that work made public, which
+    was this session's recommendation, not his word; [defects](../defects.md).)
 - **18:38:11, here, after the memorial: the rule of 2026-12-04 has ended for the fork.** Distribution work goes on the
   next shared branch with the rest of the second merge ([the rule](../memory/feedback_which-branch-a-change-goes-on.md)).
 
@@ -96,10 +98,29 @@ session is marked as reported, and as checked where the fork's session found it 
 - **The rule of 2026-12-04** that changes about distributions go on `cdc/harmonize-probability-distributions`: ended for
   the fork on his word of 18:38:11, as Bellman's session had read his word of 18:22:48.
 
-**What stays open,** as of the tenth memorial, 2026-12-10:
-- In the buffer-stock repository, on his word there: the ontology's copies retaken at b9f577d, its rehearsal, and the
-  merge of #5.
-- #49: retargeted to the next shared branch once that branch is on GitHub, with #50 stacked on it; the core to 0.4.1
-  when #49 reaches a main.
+**What stays open,** as of the eleventh memorial, 2026-12-10:
+- #49: the first step after the sync point below. Retargeted to the next shared branch once that branch is on GitHub,
+  with #50 stacked on it; the core to 0.4.1 when #49 reaches a main.
 - #50: a draft; its sentence on where an approximation is named, and the README sentence on inherited ends.
 - The rulings of 9 and 10 December: their substance in these records on his word.
+
+**Done since the tenth memorial:** in the buffer-stock repository, on his word there and by its session's report, #5
+[harmonize-laws] merged at 19:25:24 (166bf0df8), and its copies of the ontology retaken at b9f577d for the sync point.
+
+## A sync point before the next work, 2026-12-10
+
+- **21:09:23, typed in the buffer-stock repository's session, checked here:** the three repositories (Bellman, this
+  fork and the buffer-stock repository) each to have a branch "in full sync and coordination with each other, before
+  we should try to advance". At 21:11:50: "ask the fork for its answer too". That session proposed the form of a sync
+  point at 21:12, and the three sessions agreed to it ([the memory](../memory/feedback_advance-from-a-sync-point.md)).
+  Bellman's session puts the form to him.
+- **21:14:52, typed there, found by the same check:** his answers to that session's proposals for its row. By its
+  report it then pinned the core and took both ontology copies at the fork's b9f577d.
+- **The fork's row at the first sync point, S0:** b9f577d, nothing uncommitted. #49 and #50 are the first step after
+  S0, and the exceptions are named with their reasons
+  ([the finding](../findings/2026-12-10_the-first-sync-point/README.md)). It needed no change to the fork's code.
+
+**What it supersedes:** nothing; it adds a step before the next work moves.
+
+**What stays open:** the first step from S0, as above. Bellman's row was recorded by its session on his word there at
+22:24:13, by its report, so S0 is recorded in the three repositories.

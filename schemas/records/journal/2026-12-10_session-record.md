@@ -50,3 +50,55 @@ Continues [2026-12-08](2026-12-08_session-record.md). Times from the transcript 
 **After the tenth memorial.**
 - **18:38:11, his word here: the rule of 2026-12-04 on distribution changes has ended for the fork.** Distribution
   work goes on the next shared branch ([the rule](../memory/feedback_which-branch-a-change-goes-on.md)).
+- **18:39:43, his word here: commit and push.** The records at 196def6, pushed.
+- **19:26, the buffer-stock repository's session reported #5 [harmonize-laws] merged into its main** at 19:25:24 on his
+  word there, as merge commit 166bf0df8. Its core pin stayed 6cb39e5, which is in the fork's main, and its copies of the
+  ontology stayed at 6cb39e5 by his decision there. The first merge was then complete in the three repositories.
+- **21:09:23 and 21:11:50, his words in the buffer-stock repository's session, checked here:** the three repositories
+  each to have a branch "in full sync and coordination with each other, before we should try to advance", and the fork
+  asked for its answer ([the rulings](../rulings/2026-12-06_approximations-draft-11-and-the-first-merge-in-the-fork.md)).
+  - **21:12, that session's proposal:** a sync point, S0, of the three branches for the next shared work
+    ([the finding](../findings/2026-12-10_the-first-sync-point/README.md)), with four questions to the fork.
+  - **21:13:45, Bellman's session sent its own answer,** for information: its row, #49 and #50 after S0, and Bellman's
+    public commits as the exception until the export.
+  - **21:14:52, his answers there to that session's proposals for its row,** found typed by him by the same check.
+  - **21:17:56, the fork's check at S0:** its test of Bellman's reads at b9f577d against Bellman's development main, 6
+    passed and 1 skipped. CI on b9f577d green.
+  - **21:19, the fork's answer, to that session and to Bellman's:**
+    - b9f577d as the fork's commit, nothing uncommitted;
+    - #49 [pd-more-spellings] and #50 [pd-equiprobable] as the first step after S0;
+    - the references the fork makes and their exceptions;
+    - support for the buffer-stock repository's move to b9f577d;
+    - a stale core version in its harness's README.
+  - **21:19:52, Bellman's session corrected the answer:** the fork's branch stays on this machine by his fifth answer of
+    18:13:03, "for now", with no end set, not by his sixth; "until the export" had been this session's recommendation
+    ([defects](../defects.md)). Corrected to both sessions at 21:21; the records checked against it.
+  - **22:13, the buffer-stock repository's session reported its row done and pushed:** its branch at 097aa26, code at
+    2d2c608, the core pinned at b9f577d in its five environments, both ontology copies taken at b9f577d.
+  - **22:14, the fork's check of that row: in sync,** told to both sessions.
+  - **22:24:13, his word in Bellman's session, by its report:** Bellman's row recorded. Its branch is at its main,
+    with nothing merged, and it pins no other repository; the table of the three rows is in its records. S0 is then
+    recorded in the three repositories.
+- **22:24:32, his word here: memorialize and push.** The eleventh memorial, with the nudge's fourth reading: Bellman's
+  public package and both readings unchanged since the third, so on main Bellman reads 4 of the ontology's 17
+  spellings, and with draft 11 6 of 21
+  ([the finding](../findings/2026-12-04_bellmans-spellings-against-the-ontology/README.md)).
+
+**State at the eleventh memorial, 22:30.**
+- **Mains:** the fork's at b9f577d; the working group's at 4ef8b9e, the merge of its #30, with its #31 open.
+- **The first merge:** complete in the three repositories.
+- **The first sync point, S0:**
+  - the fork's row b9f577d;
+  - the buffer-stock repository's 2d2c608, in sync;
+  - Bellman's row recorded by its session, its table in Bellman's records.
+- **Drafts:** #49 [pd-more-spellings] and #50 [pd-equiprobable], the first step after S0.
+- **Branches:**
+  - `main`, `records`, `pd-draft-10` and `pd-draft-11`;
+  - `cdc/harmonize-probability-distributions`, kept as #49's base;
+  - the local branch for the next shared work, at b9f577d;
+  - ten older branches on GitHub from November, to which nothing at S0 refers.
+- **The records:** this memorial, pushed on his word.
+- **Open here:**
+  - the core's 0.4.1 in #49;
+  - #50's two sentences;
+  - the rulings of 9 and 10 December, kept outside these records until he says.

@@ -1,7 +1,9 @@
 # Plan: the two merges of the three branches, the parameter files first
 
-**Status at the tenth memorial, 2026-12-10: the first merge is done in Bellman and in the fork, and the buffer-stock
-repository's #5 follows on the owner's word there; the rest of the second merge moves to the next shared branch.**
+**Status at the eleventh memorial, 2026-12-10: the first merge is DONE in the three repositories,** the buffer-stock
+repository's #5 [harmonize-laws] merged at 19:25:24 on the owner's word there, by its session's report. **The rest of
+the second merge moves to the next shared branch,** from the first sync point of the three repositories
+([the finding](../findings/2026-12-10_the-first-sync-point/README.md)).
 - Bellman's maintainer merged Bellman's two pull requests on 7 and 8 December, which the owner took as the approval
   the first merge waited on (his word of 18:13:03 on 2026-12-10 in Bellman's session, checked).
 - The fork's #48 [pd-operations] merged at 18:25:50 on his word here, by a merge commit, b9f577d, at its tested head;

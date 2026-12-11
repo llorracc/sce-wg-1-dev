@@ -1,0 +1,103 @@
+# The first sync point of the next shared work: the fork's row, 2026-12-10
+
+A **sync point** is a recorded state of the three repositories that share the next work (Bellman, this fork and the
+buffer-stock repository) from which the next step starts:
+- each repository's branch for that work is at a recorded commit, with nothing uncommitted on it;
+- every reference between the three is at those commits, or named as a deliberate exception with its reason;
+- each session's checks run against the others' commits, and each answers "in sync";
+- one table, kept by Bellman's session, holds the rows, and each repository repeats its own row in its own records.
+
+Each step moves the sync point to the next the same way. This one, the first, is called S0. The owner asked for it on
+2026-12-10 at 21:09:23 in the buffer-stock repository's session (checked here): the three repositories should each have
+a branch "in full sync and coordination with each other, before we should try to advance". That session proposed the
+form at 21:12, and the three sessions agreed to it ([the memory](../../memory/feedback_advance-from-a-sync-point.md)).
+
+## The fork's row at S0
+
+- **The commit: b9f577d,** the fork's main, the merge commit of #48 [pd-operations]. The fork's branch for the next
+  shared work is at the same commit and stays on this machine for now, by the owner's answer of 18:13:03 in Bellman's
+  session (checked), which set no end; the others pin and check b9f577d as main.
+- **Nothing uncommitted:** the records at 196def6, clean and pushed; the four worktrees (main,
+  `cdc/harmonize-probability-distributions`, `pd-draft-10` and `pd-draft-11`) clean, each equal to its branch on
+  GitHub; no stash; every local commit on GitHub.
+- **Deliberate exceptions:**
+  - #49 [pd-more-spellings] (d13a2d2) and #50 [pd-equiprobable] (6f39a7e), drafts stacked on
+    `cdc/harmonize-probability-distributions` at ef7389f: the first step after S0. #49 changes the core's copy of the
+    forms in its header, so it takes the core to 0.4.1 first; it moves to the next shared branch once that branch is on
+    GitHub. The old base stays until then: GitHub's documentation says that deleting a merged pull request's head branch
+    moves the open pull requests based on it to that pull request's base, which would point #49 at main.
+  - Bellman's public package at d0aef6b, pinned by `ontologies/probability-distributions/test_bellman_reads.py` and the
+    CI job that runs it, until Bellman's next export: the fork's CI can install only a public commit.
+  - Readings of public pages, at no commit: Bellman-SYM's wiki slugs in
+    `ontologies/buffer-stock-models/bellman-concepts.txt` (read 2026-10-31; every page answered on 2026-11-14), and the
+    anchors of the paper's published page in `bst-anchors.txt` (read 2026-10-31 and 2026-11-16). Each is reread when
+    its page changes: the wiki at Bellman's export, the anchors if the paper's rewrite changes its page.
+  - The ontology of buffer-stock models names the buffer-stock repository as the home of its families `bst-natural/1`
+    and `bst-artificial/1`, with their schemas' paths, at no commit: a family's version is in its name, and the
+    repository is private.
+- **Fixed citations outside the three,** which do not move with a sync point: HAFiscal-QE at 1afdf80, the fork's own
+  schemas at d8f65e2, econ-ark's notation registry by its version 8.0.0, ProbOnto at 9a5a702c, HARK at c9f3988047 and
+  Octave's statistics package at d27286c7d5. The core pins nothing.
+
+## The other two rows
+
+- **The buffer-stock repository's:** its code commit 2d2c608, under its branch's head 097aa26, recorded on the owner's
+  word there at 21:14:52. It pins the core and copies both ontologies at b9f577d; the checks below found it in sync.
+- **Bellman's:** recorded by Bellman's session on the owner's word there at 22:24:13, by its report. Its branch for the
+  next shared work is at its main, with nothing merged into it and nothing uncommitted, and it pins no other repository.
+  The table of the three rows is kept in its records.
+
+## The checks
+
+```bash
+# The fork's test of Bellman's reads at S0's commit, against Bellman's development main of 2026-12-10, the commit of
+# Bellman's row; both copied by git archive, nothing built inside either clone
+git archive b9f577d ontologies/probability-distributions core | tar -x -C <copy>/fork
+git -C <Bellman's clone> archive <its row's commit> packages/bellman | tar -x -C <copy>/bellman
+cd <copy>/fork/ontologies/probability-distributions
+env -u REQUIRE_BELLMAN uv run --no-project --python 3.12 --with pyyaml --with jsonschema --with numpy --with pytest \
+    --with ../../core --with "bellman @ <copy>/bellman/packages/bellman" pytest -q -rs test_bellman_reads.py
+
+# The buffer-stock repository's row, read-only in its clone: its ontology copies against the fork's trees, and every
+# commit at which it names the fork or Bellman outside its records
+git rev-parse 2d2c608:ontologies/probability-distributions 2d2c608:ontologies/buffer-stock-models   # there
+git rev-parse b9f577d:ontologies/probability-distributions b9f577d:ontologies/buffer-stock-models   # here
+git grep -h -o -I -E 'sce-wg-1-dev[^ )"]*[@/=]([0-9a-f]{7,40})' 2d2c608 -- . ':!schemas/records'
+git grep -h -o -I -E 'econ-ark/bellman[^ )"]*[@=]([0-9a-f]{7,40})' 2d2c608 -- . ':!schemas/records'
+```
+
+- **Bellman's development main reads S0's forms** (21:17:56): 6 passed, 1 skipped. The skipped test checks that the
+  package came from the pinned commit, and skips for a package installed from a folder. The same test on #48's tested
+  head ef7389f, whose tree b9f577d has, gave the same that afternoon.
+- **Bellman's public package reads them:** CI on b9f577d passed all eight jobs that ran: the core's tests on Python 3.11
+  and 3.13; the ontologies' three, the probability distributions, the buffer-stock models and Bellman's reads at
+  d0aef6b; and the publishing workflow's assemble, wg1 and primer. Its deploy job was skipped, since it runs only in
+  the working group's repository.
+- **The core did not change** between the buffer-stock repository's old pin, 6cb39e5, and b9f577d: the core's tree is
+  533ff00 at both, its version 0.4.0.
+- **The buffer-stock repository's row is in sync** (22:14), at its code commit 2d2c608, under its branch's head
+  097aa26:
+  - both its ontology copies are the fork's trees at b9f577d, 1ed19ea and adac2e5;
+  - outside its records it names the fork at b9f577d 23 times, and at d8f65e2 3 times, the copied ontology's own
+    citation of the schemas;
+  - it pins Bellman's public package at ac243808 nine times and at d0aef6b once, in its copy of the fork's test, both
+    named as exceptions until the export;
+  - 40 places still name 6cb39e5, all recording what ran on 2026-12-04: 38 execution records, the comment of its
+    file of runs of record, and one sentence of `schemas/shock-laws.md`. They are rightly unchanged.
+
+## What it establishes, and what it does not
+
+- **Established:** at S0, Bellman's public package at its pin and its development main at its row's commit both read
+  the fork's forms; and the buffer-stock repository references the fork only at S0's commit, apart from fixed citations
+  and records of runs.
+- **Not established:** what Bellman means by the forms; anything of Bellman's row beyond this test, which Bellman's
+  session records; and that the buffer-stock repository's runs give their old results at S0. Its session reports that
+  they do: every suite at its count, and all 57,879 leaves identical at every level.
+
+## Pending
+
+- The first step from S0:
+  - #49 to the next shared branch with the core's 0.4.1, and #50 on it;
+  - the buffer-stock repository's copies following;
+  - the next shared branch to GitHub on the owner's word.
+- At each later step, the fork's row recorded the same way, with the same checks.

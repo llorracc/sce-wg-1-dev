@@ -450,3 +450,17 @@ Faults found in this project's own work, with their status.
   methods file per model family as if Bellman required it. Bellman lets a stage have several methods files, each one
   complete choice; the one-file rule is the model repository's own. **Status:** corrected at 18:04, two minutes after
   the answer, on a fact from Bellman's session.
+- **An answer of the owner's given to the wrong question, with an end he had not set.** On 2026-12-10 at 21:19, in the
+  fork's answer to the other two sessions on the first sync point, this session wrote three things that were wrong:
+  - that the fork's branch for the next shared work stays off GitHub by his sixth answer of 18:13:03, which was the
+    housekeeping; it is his fifth;
+  - that it stays off "until Bellman releases" that work, when he said "for now" and set no end; the end was this
+    session's own recommendation;
+  - that he had answered where the branch starts, when that was the order of the cleanup.
+  Three places in these records gave the same end: a line of the rulings, a line of the project state, and the trigger
+  of the deferred row on #49. **Status:** corrected to both sessions at 21:21, on Bellman's session's correction of
+  21:19:52; the three corrected at the eleventh memorial.
+- **GitHub's behavior misstated.** The tenth memorial's record of the shared branch said that deleting it before #49 is
+  retargeted would close #49. GitHub's documentation says that deleting a merged pull request's head branch moves the
+  open pull requests based on it to that pull request's base, so #49 would point at main. **Status:** corrected at the
+  eleventh memorial.

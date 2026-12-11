@@ -71,6 +71,12 @@ plus one spelling of the ontology's.
 Bellman reads 4 of the ontology's 17 spellings, and with draft 11 it reads 6 of 21, every one of its 11 heads having a
 spelling of the ontology's, 5 of them a different one to migrate to.
 
+## The fourth reading, at the eleventh memorial, 2026-12-10
+
+Bellman's public commit still d0aef6b. Read at 22:26 on the fork's main (b9f577d) and on draft 11's branch (6f39a7e),
+from copies made by `git archive`: both outputs are byte for byte the third reading's files, so the counts and the line
+put to the owner are the third reading's.
+
 ## What it does not show
 
 - Which spellings Bellman's own files write, or how often; that is Bellman's session's to read.

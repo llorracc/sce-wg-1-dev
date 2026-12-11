@@ -290,9 +290,14 @@ metadata:
 - The first merge's pull requests, on 2026-12-04: the fork's #48 [pd-operations],
   https://github.com/llorracc/sce-wg-1-dev/pull/48 , from the shared branch at ef7389f; the buffer-stock repository's
   #5 [harmonize-laws] at cd120a2; Bellman's two, in its development repository. #47 on the fork, from `records`, is
-  not to be merged.
+  not to be merged. All merged by 2026-12-10: #48 at b9f577d, #5 at 166bf0df8.
 - The nudge on Bellman's spellings: `findings/2026-12-04_bellmans-spellings-against-the-ontology/nudge.py`, run at
   each memorial against Bellman's newest public commit.
 - Draft 10: the fork's #49 [pd-more-spellings], https://github.com/llorracc/sce-wg-1-dev/pull/49 , from `pd-draft-10`
   into the shared branch; its checks in `findings/2026-12-04_the-checks-of-draft-10/`.
+- The first sync point of the next shared work, 2026-12-10:
+  - the fork's row in `findings/2026-12-10_the-first-sync-point/`;
+  - the buffer-stock repository's row in its records at `schemas/records/findings/2026-12-10_the-first-sync-point/`
+    (private), its branch for that work at 097aa26, its code at 2d2c608;
+  - Bellman's row and the table of the three, in Bellman's records, kept by its session.
 
