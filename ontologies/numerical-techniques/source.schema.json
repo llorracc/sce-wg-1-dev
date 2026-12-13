@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The source of the database of numerical techniques",
+  "description": "Validates source.yaml. Draft; see README.md. The generator checks what JSON Schema cannot: that identifiers and names are unique, that references resolve, that an imported row is an approximation of the ontology of probability distributions, and that a limit names only the row's own arguments.",
+  "type": "object",
+  "required": ["ontology", "retired", "computations", "roles", "finished_objects", "techniques"],
+  "additionalProperties": false,
+  "properties": {
+    "ontology": { "$ref": "#/$defs/Ontology" },
+    "retired": {
+      "description": "Identifiers that have left the database. None may be used again.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/Id" },
+      "uniqueItems": true
+    },
+    "computations": { "type": "array", "items": { "$ref": "#/$defs/Computation" } },
+    "roles": { "type": "array", "items": { "$ref": "#/$defs/Role" } },
+    "finished_objects": { "type": "array", "items": { "$ref": "#/$defs/FinishedObject" } },
+    "techniques": { "type": "array", "items": { "$ref": "#/$defs/Technique" } }
+  },
+
+  "$defs": {
+    "Id": {
+      "description": "An opaque, permanent identifier.",
+      "type": "string",
+      "pattern": "^NT_[0-9]{7}$"
+    },
+    "PdId": {
+      "description": "An identifier of the ontology of probability distributions.",
+      "type": "string",
+      "pattern": "^PD_[0-9]{7}$"
+    },
+    "Name": {
+      "description": "A row's name: lower case, words joined by hyphens. References between rows are by name.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "Text": { "type": "string", "minLength": 1 },
+    "Status": {
+      "description": "Every row begins proposed. A technique becomes shared only with a check: two independent constructions agree under a recorded check, one of which may be the working group's own, and a second toolkit can use the result.",
+      "enum": ["proposed", "shared"]
+    },
+    "Ontology": {
+      "type": "object",
+      "required": ["title", "version", "namespace", "prefix", "license", "imports", "cross_references"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "$ref": "#/$defs/Text" },
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-draft\\.[0-9]+)?$" },
+        "namespace": { "type": "string", "format": "uri" },
+        "prefix": { "type": "string", "pattern": "^[a-z]+$" },
+        "license": { "type": "string", "format": "uri" },
+        "imports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["prefix", "title", "folder", "version", "namespace"],
+            "additionalProperties": false,
+            "properties": {
+              "prefix": { "type": "string", "pattern": "^[a-z]+$" },
+              "title": { "$ref": "#/$defs/Text" },
+              "folder": { "$ref": "#/$defs/Text" },
+              "version": { "$ref": "#/$defs/Text" },
+              "namespace": { "type": "string", "format": "uri" }
+            }
+          }
+        },
+        "cross_references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "version", "iri", "note"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "$ref": "#/$defs/Text" },
+              "version": { "$ref": "#/$defs/Text" },
+              "iri": { "type": "string", "format": "uri" },
+              "note": { "$ref": "#/$defs/Text" }
+            }
+          }
+        }
+      }
+    },
+    "Row": {
+      "type": "object",
+      "required": ["id", "name", "label", "status", "definition"],
+      "properties": {
+        "id": { "$ref": "#/$defs/Id" },
+        "name": { "$ref": "#/$defs/Name" },
+        "label": { "$ref": "#/$defs/Text" },
+        "status": { "$ref": "#/$defs/Status" },
+        "definition": { "$ref": "#/$defs/Text" }
+      }
+    },
+    "Computation": {
+      "description": "A kind of computation, defined by its exact object.",
+      "allOf": [{ "$ref": "#/$defs/Row" }],
+      "required": ["exact_object"],
+      "unevaluatedProperties": false,
+      "properties": {
+        "exact_object": { "$ref": "#/$defs/Text" },
+        "bellman_kind": {
+          "description": "The kind of computation Bellman's published stage.places() gives, as a cross-reference only.",
+          "type": "string",
+          "pattern": "^(builder|node|statement|definition|operator [A-Za-z_]+)$"
+        }
+      }
+    },
+    "Role": {
+      "description": "A role a distribution plays at a computation.",
+      "allOf": [{ "$ref": "#/$defs/Row" }],
+      "required": ["at"],
+      "unevaluatedProperties": false,
+      "properties": {
+        "at": { "$ref": "#/$defs/Name", "description": "The kind of computation at which the role is played." }
+      }
+    },
+    "FinishedObject": {
+      "description": "An object built once and handed to each toolkit that accepts one.",
+      "allOf": [{ "$ref": "#/$defs/Row" }],
+      "required": ["written_as"],
+      "unevaluatedProperties": false,
+      "properties": {
+        "written_as": { "$ref": "#/$defs/Text" }
+      }
+    },
+    "Argument": {
+      "type": "object",
+      "required": ["name", "domain", "meaning"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "domain": {
+          "oneOf": [
+            { "enum": ["positive-integer", "positive-real", "integer-from-minus-one", "pd-approximation"] },
+            {
+              "description": "A choice among the words listed.",
+              "type": "array",
+              "items": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
+              "minItems": 2,
+              "uniqueItems": true
+            }
+          ]
+        },
+        "meaning": { "$ref": "#/$defs/Text" }
+      }
+    },
+    "Limit": {
+      "description": "What the technique converges to, and as what: arguments that grow or shrink, or a condition in words.",
+      "type": "object",
+      "required": ["to"],
+      "additionalProperties": false,
+      "anyOf": [{ "required": ["grows"] }, { "required": ["shrinks"] }, { "required": ["as"] }],
+      "properties": {
+        "grows": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true },
+        "shrinks": { "type": "array", "items": { "type": "string" }, "minItems": 1, "uniqueItems": true },
+        "as": { "$ref": "#/$defs/Text" },
+        "to": { "$ref": "#/$defs/Text" }
+      }
+    },
+    "Check": {
+      "description": "The recorded check that makes a technique's name shared.",
+      "type": "object",
+      "required": ["constructions", "agreement", "usable_by", "recorded_in"],
+      "additionalProperties": false,
+      "properties": {
+        "constructions": {
+          "description": "The independent constructions that agree, one of which may be the working group's own.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Text" },
+          "minItems": 2
+        },
+        "agreement": { "$ref": "#/$defs/Text" },
+        "usable_by": {
+          "description": "The second toolkit, or more, that can use the result, by its own routine or as a finished object.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Text" },
+          "minItems": 1
+        },
+        "recorded_in": {
+          "description": "The stones that record the check.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Text" },
+          "minItems": 1
+        }
+      }
+    },
+    "Technique": {
+      "description": "A way of approximating a computation, with its arguments: every setting is an argument of a technique.",
+      "allOf": [{ "$ref": "#/$defs/Row" }],
+      "required": ["computation", "arguments", "limit", "practice"],
+      "unevaluatedProperties": false,
+      "properties": {
+        "computation": { "$ref": "#/$defs/Name" },
+        "imports": { "type": "array", "items": { "$ref": "#/$defs/PdId" }, "minItems": 1, "uniqueItems": true },
+        "arguments": { "type": "array", "items": { "$ref": "#/$defs/Argument" }, "minItems": 1 },
+        "limit": { "$ref": "#/$defs/Limit" },
+        "finished_object": { "$ref": "#/$defs/Name" },
+        "practice": {
+          "description": "The section of practice.md that is this row's evidence, by its anchor.",
+          "$ref": "#/$defs/Name"
+        },
+        "check": { "$ref": "#/$defs/Check" }
+      },
+      "if": { "properties": { "status": { "const": "shared" } } },
+      "then": { "required": ["check"] }
+    }
+  }
+}

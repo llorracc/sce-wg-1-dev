@@ -213,9 +213,11 @@ packages read that have one, HARK and dolo; its point for an interval is the int
 converges to D as n grows. No file of a model names an approximation, since a model states the draw's distribution
 and how a toolkit approximates that distribution is the toolkit's choice: a toolkit's record names the approximation
 at the computation where the toolkit integrates against it, and an experiment's suggestion may name it there. It
-counts as a converging approximation of the draw when its limit is the draw's stated distribution. A truncated distribution's bounds belong to the problem, so the jumpless distribution
-with the same bounds, which converges to the untruncated lognormal as its range widens, approximates no truncated
-one.
+counts as a converging approximation of the draw when its limit is the draw's stated distribution. The
+[database of numerical techniques](../numerical-techniques/) names the technique that integrates against an
+approximation, and imports the approximation from here. A truncated distribution's bounds belong to the problem,
+so the jumpless distribution with the same bounds, which converges to the untruncated lognormal as its range widens,
+approximates no truncated one.
 
 **A kernel** is not a distribution: it gives one for each current state. `MarkovChain(Π, points)` writes the kernel,
 and `MarkovChain(Π, points, x)`, with a third argument, writes it at a state: x is the current point, one of the

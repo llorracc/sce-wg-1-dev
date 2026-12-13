@@ -53,8 +53,9 @@ The four packages that have the rule name it after Gauss and Legendre. How the r
 and HARK's is its own.
 
 **Gauss–Hermite quadrature,** which the comparison does not use, is HARK's default discretization of a normal
-distribution (`discretize(N, method="hermite")`), dolo's `method="gauss-hermite"`, from its own `hermgauss` (`dolo/numeric/discretization/quadrature.py`), and QuantEcon.py's `qnwnorm` and
-`qnwlogn`. It is recorded here because two of the comparison's toolkits offer it.
+distribution (`discretize(N, method="hermite")`), dolo's `method="gauss-hermite"`, from its own `hermgauss`
+(`dolo/numeric/discretization/quadrature.py`), and QuantEcon.py's `qnwnorm` and `qnwlogn`. It is recorded here because
+two of the comparison's toolkits offer it.
 
 ## The points at which the rule is computed
 

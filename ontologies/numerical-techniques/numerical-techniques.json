@@ -1,0 +1,325 @@
+{
+ "ontology": {
+  "title": "Numerical techniques",
+  "version": "0.1.0-draft.1",
+  "namespace": "https://example.org/provisional/ontologies/numerical-techniques/",
+  "prefix": "nt",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "imports": [
+   {
+    "prefix": "pd",
+    "title": "Probability distributions",
+    "folder": "../probability-distributions",
+    "version": "0.1.0-draft.11",
+    "namespace": "https://example.org/provisional/ontologies/probability-distributions/"
+   }
+  ],
+  "cross_references": [
+   {
+    "name": "Bellman-SYM's computations a methods file names",
+    "version": "the documentation at the public repository's commit d0aef6b, the export of 2026-11-18",
+    "iri": "https://github.com/econ-ark/bellman/blob/d0aef6b/docs/Bellman-Sym/04-methodization.md",
+    "note": "Bellman lists the computations of a stage that a methods file can name with `stage.places()`, each with its kind. A kind of computation here names the Bellman kind it corresponds to, where one does, as a cross-reference only: each kind here is defined by its exact object and stands without Bellman."
+   }
+  ],
+  "source_sha256": "9435a80ada91266387d6bfca4875c988bb14797d71ff9339d4264c6f0d2c5ef6"
+ },
+ "retired": [],
+ "rows": [
+  {
+   "id": "NT_0000001",
+   "kind": "computation",
+   "name": "expectation",
+   "label": "expectation",
+   "status": "proposed",
+   "exact_object": "E[f(X)], the integral of a function f against the stated distribution of a draw X: a number, or a function of the state where f depends on it.",
+   "definition": "The integral of a function against a draw's stated distribution. A model states the distribution, and a technique says how a toolkit approximates the integral.",
+   "bellman_kind": "operator E"
+  },
+  {
+   "id": "NT_0000002",
+   "kind": "computation",
+   "name": "function-at-points",
+   "label": "the points at which a function is computed",
+   "status": "proposed",
+   "exact_object": "The function on its whole domain, such as a consumption rule as a function of resources.",
+   "definition": "The finitely many points of a function's domain at which a toolkit computes the function. They approximate the domain; the rule between the points completes the approximation of the function.",
+   "bellman_kind": "operator evaluate"
+  },
+  {
+   "id": "NT_0000003",
+   "kind": "computation",
+   "name": "function-between-points",
+   "label": "the rule between the points",
+   "status": "proposed",
+   "exact_object": "The function's values between the points at which it is computed and beyond them.",
+   "definition": "The rule that gives a function's value anywhere in its domain from its values, and its slopes where they are given, at the points where it was computed.",
+   "bellman_kind": "operator evaluate"
+  },
+  {
+   "id": "NT_0000004",
+   "kind": "computation",
+   "name": "stationary-rule",
+   "label": "the stationary rule",
+   "status": "proposed",
+   "exact_object": "The rule that the one-period map of an infinite-horizon problem leaves unchanged: its fixed point, the map taking next period's rule to this period's.",
+   "definition": "The infinite-horizon solution, as the fixed point of the one-period map. No stage file holds it; a technique says when an iteration of the map stops."
+  },
+  {
+   "id": "NT_0000005",
+   "kind": "computation",
+   "name": "maximization",
+   "label": "maximization",
+   "status": "proposed",
+   "exact_object": "The choice that maximizes a stage's objective at each state.",
+   "definition": "The optimal choice at each state. The solution method carries it out: a model's methods file names the method in Bellman's names, such as the endogenous grid method, and a solution method takes no setting. This database names no technique for it.",
+   "bellman_kind": "operator argmax"
+  },
+  {
+   "id": "NT_0000006",
+   "kind": "computation",
+   "name": "stationary-population",
+   "label": "the stationary population",
+   "status": "proposed",
+   "exact_object": "The distribution of the population's state that the forward map leaves unchanged, the map that moves each member by the stationary rule and the draws, with deaths and newborns where the model states them.",
+   "definition": "The population's distribution in the long run. No stage file holds it. A comparison computes it as an instrument of its own, and this draft names no technique for it."
+  },
+  {
+   "id": "NT_0000007",
+   "kind": "computation",
+   "name": "simulation-sample",
+   "label": "a simulation's sample",
+   "status": "proposed",
+   "exact_object": "The distribution the sample is drawn from, such as a population's.",
+   "definition": "Finitely many draws that stand for a distribution; the sample's statistics converge to the distribution's as the sample grows. No stage file holds it, and this draft names no technique for it."
+  },
+  {
+   "id": "NT_0000008",
+   "kind": "role",
+   "name": "integrated-against",
+   "label": "the distribution integrated against",
+   "status": "proposed",
+   "at": "NT_0000001",
+   "definition": "At an expectation over a draw, the distribution a solution integrated against: the stated distribution itself, or an approximation of it that a technique names. A toolkit's record states it for each draw."
+  },
+  {
+   "id": "NT_0000009",
+   "kind": "role",
+   "name": "drawn-from",
+   "label": "the distribution drawn from",
+   "status": "proposed",
+   "at": "NT_0000007",
+   "definition": "At a draw, the distribution a simulation drew from, or that a population's transition moved with. It need not be the distribution the solution integrated against, and a record states both."
+  },
+  {
+   "id": "NT_0000010",
+   "kind": "finished-object",
+   "name": "approximating-distribution",
+   "label": "the points and probabilities of an approximating distribution",
+   "status": "proposed",
+   "written_as": "FiniteDiscrete((v₁, …, vₙ), (p₁, …, pₙ)), the ontology of probability distributions' text (PD_0000043)",
+   "definition": "A finite distribution that approximates a draw's stated distribution, built once and handed to each toolkit that accepts one in place of its own construction. The record of each toolkit that takes it says so."
+  },
+  {
+   "id": "NT_0000011",
+   "kind": "finished-object",
+   "name": "points",
+   "label": "the points at which a function is computed",
+   "status": "proposed",
+   "written_as": "an increasing list of numbers",
+   "definition": "The points of a function's domain, built once and handed to each toolkit that accepts them in place of its own. The record of each toolkit that takes them says so."
+  },
+  {
+   "id": "NT_0000012",
+   "kind": "technique",
+   "name": "integration-against-an-approximation",
+   "label": "integration against an approximating distribution",
+   "status": "proposed",
+   "computation": "NT_0000001",
+   "imports": [
+    "PD_0000093"
+   ],
+   "arguments": [
+    {
+     "name": "approximation",
+     "domain": "pd-approximation",
+     "meaning": "An approximation of the ontology of probability distributions applied to each shock's stated distribution, written as that ontology writes it with D for the distribution, such as Equiprobable(D, 7)."
+    }
+   ],
+   "definition": "The expectation taken exactly against a finite distribution that approximates the stated one: each independent shock's stated distribution replaced by the approximation named, the joint distribution their product, and the expectation the sum of the function at the points weighted by their probabilities. A point mass of a stated distribution keeps its weight, as the approximation's definition says. The result is fixed by the approximation and its arguments: two toolkits that integrate against the same points compute the same number, up to rounding.",
+   "limit": {
+    "grows": [
+     "approximation"
+    ],
+    "to": "The expectation against the stated distribution, for every function whose expectations converge when the distributions converge, which includes every bounded continuous function, since the limit of each approximation of the ontology of probability distributions is the distribution it applies to."
+   },
+   "finished_object": "NT_0000010",
+   "practice": "practice.md#the-expectation-over-the-shocks"
+  },
+  {
+   "id": "NT_0000013",
+   "kind": "technique",
+   "name": "gauss-legendre-in-pieces",
+   "label": "Gauss–Legendre quadrature in pieces",
+   "status": "proposed",
+   "computation": "NT_0000001",
+   "arguments": [
+    {
+     "name": "n",
+     "domain": "positive-integer",
+     "meaning": "the number of nodes on each piece"
+    }
+   ],
+   "definition": "The expectation taken against the stated distribution itself. The integral is written over a coordinate in which the distribution has a density, its range is cut into closed pieces, and each piece is integrated by the n-point Gauss–Legendre rule: the nodes are the roots of the Legendre polynomial of degree n, carried linearly onto the piece, and the weights make the rule exact for every polynomial of degree below 2n. Where the pieces are cut, and the coordinate, are the toolkit's and its record says them; cuts where the integrand is not smooth make the rule converge fast.",
+   "limit": {
+    "grows": [
+     "n"
+    ],
+    "to": "The expectation against the stated distribution, for an integrand continuous on each closed piece."
+   },
+   "practice": "practice.md#the-expectation-over-the-shocks"
+  },
+  {
+   "id": "NT_0000014",
+   "kind": "technique",
+   "name": "multi-exponential-grid",
+   "label": "multi-exponential grid",
+   "status": "proposed",
+   "computation": "NT_0000002",
+   "arguments": [
+    {
+     "name": "count",
+     "domain": "positive-integer",
+     "meaning": "the number of points above the bound"
+    },
+    {
+     "name": "least",
+     "domain": "positive-real",
+     "meaning": "the least distance above the bound"
+    },
+    {
+     "name": "top",
+     "domain": "positive-real",
+     "meaning": "the greatest distance above the bound"
+    },
+    {
+     "name": "nesting",
+     "domain": "integer-from-minus-one",
+     "meaning": "how many times the map x ↦ ln(1 + x) is applied"
+    }
+   ],
+   "definition": "Points b + x of a function's domain above a bound b, such as end-of-period assets above the borrowing constraint in force, where x runs over count points from least to top that are equally spaced after the map x ↦ ln(1 + x) is applied nesting times, so crowded toward the bound. With nesting 0 they are equally spaced in ln x, and with nesting −1 equally spaced. Where the function is kinked at the bound, as a consumption rule is where an artificial borrowing constraint binds, the bound itself is a point as well.",
+   "limit": {
+    "grows": [
+     "count",
+     "top"
+    ],
+    "shrinks": [
+     "least"
+    ],
+    "to": "The function on its whole domain above the bound, in which the points become dense."
+   },
+   "finished_object": "NT_0000011",
+   "practice": "practice.md#the-points-at-which-the-rule-is-computed"
+  },
+  {
+   "id": "NT_0000015",
+   "kind": "technique",
+   "name": "linear-interpolation",
+   "label": "linear interpolation",
+   "status": "proposed",
+   "computation": "NT_0000003",
+   "arguments": [
+    {
+     "name": "below",
+     "domain": [
+      "none",
+      "linear",
+      "constant"
+     ],
+     "meaning": "The rule below the first point: no value, the first segment continued, or the value at the first point."
+    },
+    {
+     "name": "above",
+     "domain": [
+      "none",
+      "linear",
+      "constant"
+     ],
+     "meaning": "The rule above the last point, read the same way."
+    }
+   ],
+   "definition": "Between two neighboring points, the straight line through the function's values at them. Below the first point and above the last, as the arguments below and above say. Between the points the result is fixed by the values; beyond them the packages surveyed differ, so the arguments say it.",
+   "limit": {
+    "as": "the largest distance between neighboring points goes to zero",
+    "to": "The function between the points, for a continuous function."
+   },
+   "practice": "practice.md#the-rule-between-the-points"
+  },
+  {
+   "id": "NT_0000016",
+   "kind": "technique",
+   "name": "cubic-hermite-interpolation",
+   "label": "cubic Hermite interpolation",
+   "status": "proposed",
+   "computation": "NT_0000003",
+   "arguments": [
+    {
+     "name": "below",
+     "domain": [
+      "none",
+      "linear",
+      "constant"
+     ],
+     "meaning": "The rule below the first point: no value, the line through the first point with its given slope, or the value at the first point."
+    },
+    {
+     "name": "above",
+     "domain": [
+      "none",
+      "linear",
+      "constant"
+     ],
+     "meaning": "The rule above the last point, read the same way."
+    }
+   ],
+   "definition": "Between two neighboring points, the cubic that takes the function's values and its given slopes at both, such as a consumption rule's values and its marginal propensities to consume. The slopes are given with the values, not estimated from them, which sets the rule apart from PCHIP. Below the first point and above the last, as the arguments below and above say.",
+   "limit": {
+    "as": "the largest distance between neighboring points goes to zero",
+    "to": "The function between the points, for a continuously differentiable function given with its own slopes."
+   },
+   "practice": "practice.md#the-rule-between-the-points"
+  },
+  {
+   "id": "NT_0000017",
+   "kind": "technique",
+   "name": "iteration-to-a-tolerance",
+   "label": "iteration to a tolerance",
+   "status": "proposed",
+   "computation": "NT_0000004",
+   "arguments": [
+    {
+     "name": "tolerance",
+     "domain": "positive-real",
+     "meaning": "the distance between two successive rules below which the iteration stops"
+    },
+    {
+     "name": "most",
+     "domain": "positive-integer",
+     "meaning": "the largest number of iterations, after which the iteration stops unconverged and says so"
+    }
+   ],
+   "definition": "The one-period map applied from a starting rule until the distance between two successive rules is below the tolerance, or until the most iterations are done, when the solve has not converged and says so. The distance is the toolkit's own: a suggestion of a tolerance is taken when the toolkit stops at that tolerance on its own distance, and its record says which distance.",
+   "limit": {
+    "shrinks": [
+     "tolerance"
+    ],
+    "grows": [
+     "most"
+    ],
+    "to": "The stationary rule, where the one-period map is a contraction in the toolkit's distance."
+   },
+   "practice": "practice.md#stopping-the-solves-iteration"
+  }
+ ]
+}
