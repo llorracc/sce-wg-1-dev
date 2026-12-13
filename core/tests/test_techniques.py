@@ -21,6 +21,8 @@ from wg1core import techniques
 ROOT = Path(__file__).resolve().parents[2]
 TECHNIQUES_TABLE = ROOT / "ontologies" / "numerical-techniques" / "numerical-techniques.json"
 DISTRIBUTIONS_TABLE = ROOT / "ontologies" / "probability-distributions" / "probability-distributions.json"
+beside_the_database = pytest.mark.skipif(not TECHNIQUES_TABLE.exists(),
+                                         reason="the database of numerical techniques is not in this tree")
 
 SOUND = [
     {"at": "E_ψ_ξ", "technique": "integration-against-an-approximation",
@@ -32,11 +34,13 @@ SOUND = [
 ]
 
 
+@beside_the_database
 def test_the_package_s_copy_is_the_database_s():
     assert json.loads(techniques.TECHNIQUES_FILE.read_text(encoding="utf-8")) == \
         techniques.techniques_from(TECHNIQUES_TABLE, DISTRIBUTIONS_TABLE)
 
 
+@beside_the_database
 def test_the_copy_names_the_database_s_version_and_source():
     table = json.loads(TECHNIQUES_TABLE.read_text(encoding="utf-8"))["ontology"]
     db = techniques.database()["database"]

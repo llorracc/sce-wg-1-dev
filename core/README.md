@@ -34,10 +34,10 @@ was synchronized.
   every experiment and every adapter valid under 0.4 stays valid:
   - **Suggestions in the database's names.** A level's suggestions may hold a list under `techniques`, each
     `{at, technique, arguments}` in the names of the working group's database of numerical techniques
-    ([`../ontologies/numerical-techniques`](../ontologies/numerical-techniques/)). The experiment's checker checks
-    each against the database: the technique is the database's, each argument one of its own and its value in the
-    argument's domain, and a kind of computation named at `at` the kind the technique approximates. The model's
-    suggestions schema is given the rest of the object, as before. A new module, `techniques`, holds the check and the
+    (its folder `ontologies/numerical-techniques`). The experiment's checker checks each against the database: the
+    technique is the database's, each argument one of its own and its value in the argument's domain, and a kind of
+    computation named at `at` the kind the technique approximates. The model's suggestions schema is given the rest of
+    the object, as before. A new module, `techniques`, holds the check and the
     package's copy of the database, `schemas/numerical-techniques.json`, pinned with it.
   - **Suggestions assigned to entries.** `suggestions_to` names the entries given the suggestions, `{entries: [...]}`,
     or those from which they are withheld, `{except: [...]}`; an entry not given them is given an empty object. Left
