@@ -6,7 +6,7 @@ the working group's database of numerical techniques (../../ontologies/numerical
 
     {at: <computation>, technique: <the database's name>, arguments: {<argument>: <value>, ...}}
 
-`at` is where the technique is suggested: a computation's written address in the stage, such as `dcsn_to_arvl.E_ψ_ξ`,
+`at` is where the technique is suggested: a computation's written address in the stage, such as `E_ψ_ξ` or `policy`,
 or, for a computation no stage file holds, the database's name of its kind, such as `stationary-rule`. The arguments are
 those the suggestion cares for; an argument left out is the toolkit's. `suggestion_problems` checks a list against the
 database: the technique is the database's, each argument is one of its own and its value is in the argument's domain,

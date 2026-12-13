@@ -48,13 +48,14 @@ What the reader may not decide for itself. Short, exact, and in one place each.
    the toolkit's entries in the registry and at each kind of computation in the
    [database of numerical techniques](../ontologies/numerical-techniques/): the computation's address in the stage,
    or none for one no stage file holds; the technique the toolkit carries out there, in the database's names; its
-   verdict on a suggestion of it; the toolkit's settings that each of the technique's arguments reaches, with their
-   conversions; the settings no argument reaches, with their values; and what the toolkit does beyond the arguments,
-   such as an approach toward a limiting line above the last point. It names the finished objects the toolkit accepts,
-   and, where a technique's name is shared, the check that made it so. The toolkit's own defaults are read from its
-   documentation at the pin, with the citation. The lexicon describes and never prescribes: the adapter chooses, and
-   the record of each run says what it chose. An adapter on the contract's first form gives its settings at each
-   level in its ladder file, as its own choice, each with its source.
+   verdict on a suggestion of it; the technique's arguments the toolkit fixes, with their values, so that the answer
+   to a suggestion of another value for one of them is adapted or declined; the toolkit's settings that each of the
+   other arguments reaches, with their conversions; the settings no argument reaches, with their values; and what the
+   toolkit does beyond the arguments, such as an approach toward a limiting line above the last point. It names the
+   finished objects the toolkit accepts, and, where a technique's name is shared, the check that made it so. The
+   toolkit's own defaults are read from its documentation at the pin, with the citation. The lexicon describes and
+   never prescribes: the adapter chooses, and the record of each run says what it chose. An adapter on the contract's
+   first form gives its settings at each level in its ladder file, as its own choice, each with its source.
 4. **The conventions that move a reported number** and that neither the math nor the toolkit decides: which
    side's slope is reported at a point that is a node of a grid; how far above a natural limit a grid may start; what
    a solve that stops at its cap is. A convention every toolkit meets is the family's results document's, and the

@@ -13,9 +13,10 @@ first draft holds the techniques of the working group's buffer-stock comparison 
 
 - **Computation.** A part of a run that a technique can approximate: an expectation, a function kept at finitely many
   points, a maximization, a fixed point. A stage's computations are those Bellman's `stage.places()` lists, each a part
-  of the stage that a methods file can name by its written address, such as the expectation `dcsn_to_arvl.E_ψ_ξ` of the
-  buffer-stock stage; Bellman's pages call them places. A run also has computations that no stage file holds: the
-  stationary rule, the stationary population and a simulation's sample.
+  of the stage that a methods file can name by its written address, such as `E_ψ_ξ`, the buffer-stock stage's
+  expectation wherever it occurs, or `dcsn_to_arvl.E_ψ_ξ`, its occurrences in one block; Bellman's pages call them
+  places. A run also has computations that no stage file holds: the stationary rule, the stationary population and a
+  simulation's sample.
 - **Kind of computation.** A class of computations defined by its **exact object**, what the computation gives with
   unbounded resources: the integral itself, the function on its whole domain, the fixed point. A kind names Bellman's
   kind where one corresponds, as a cross-reference only; the database stands without Bellman.

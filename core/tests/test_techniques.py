@@ -23,11 +23,11 @@ TECHNIQUES_TABLE = ROOT / "ontologies" / "numerical-techniques" / "numerical-tec
 DISTRIBUTIONS_TABLE = ROOT / "ontologies" / "probability-distributions" / "probability-distributions.json"
 
 SOUND = [
-    {"at": "dcsn_to_arvl.E_ψ_ξ", "technique": "integration-against-an-approximation",
+    {"at": "E_ψ_ξ", "technique": "integration-against-an-approximation",
      "arguments": {"approximation": "Equiprobable(D, 7)"}},
-    {"at": "cntn_to_dcsn.evaluate", "technique": "multi-exponential-grid",
+    {"at": "policy", "technique": "multi-exponential-grid",
      "arguments": {"count": 300, "least": 1e-6, "top": 100.0, "nesting": 3}},
-    {"at": "cntn_to_dcsn.evaluate", "technique": "linear-interpolation", "arguments": {"above": "linear"}},
+    {"at": "policy", "technique": "linear-interpolation", "arguments": {"above": "linear"}},
     {"at": "stationary-rule", "technique": "iteration-to-a-tolerance", "arguments": {"tolerance": 1e-8}},
 ]
 
