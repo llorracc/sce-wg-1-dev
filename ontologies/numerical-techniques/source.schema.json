@@ -132,7 +132,7 @@
         "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
         "domain": {
           "oneOf": [
-            { "enum": ["positive-integer", "positive-real", "integer-from-minus-one", "pd-approximation"] },
+            { "enum": ["positive-integer", "positive-real", "integer-from-minus-one", "pd-discretization", "pd-continuous"] },
             {
               "description": "A choice among the words listed.",
               "type": "array",

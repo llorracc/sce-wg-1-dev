@@ -2,6 +2,34 @@
 
 Each entry says what a draft adds or changes: a row's definition, its arguments or limit, or only labels and text.
 
+## 0.1.0-draft.3 (unreleased)
+
+On the owner's decisions of 13 December 2026: a technique at an expectation is a method of integration, and each
+applies to one nature of the distribution integrated against, its representation, which every technique of an
+expectation names in one argument, `representation`. One row is renamed, two rows say what they apply to, and the
+argument that holds the representation is named alike in both; no identifier changes, and no row is added or split.
+
+- **The weighted sum.** NT_0000012 is renamed from `integration-against-an-approximation` to `weighted-sum`, its label
+  "weighted sum". Its definition says that it is the method of integration that applies where the distribution
+  integrated against is a discretization, a distribution on finitely many points, each with its probability. Its
+  argument `approximation` is renamed `representation`, its meaning unchanged: the discretization, such as
+  `Equiprobable(D, 7)`. Its limit is unchanged but for the argument's name. In definitions.py its function is
+  `weighted_sum`.
+- **Gauss–Legendre quadrature in pieces** (NT_0000013) applies where the distribution integrated against is
+  continuous: the stated distribution or a continuous one that approximates it. It gains the argument
+  `representation`, the continuous distribution integrated against, written with D for the stated one: `D` itself,
+  which it is where a suggestion writes none, or a continuous approximation of the ontology of probability
+  distributions, of which this draft imports none. Its limit now names the distribution integrated against, which is
+  the stated one where it is integrated against itself.
+- **Domains:** `pd-approximation` is renamed `pd-discretization`, a discretization written with D, which a technique
+  takes only with the approximations it imports; `pd-continuous` is new, a continuous distribution written with D.
+- **Words:** a representation is the distribution a run uses in place of a stated one, for one use of it, and is
+  continuous, discrete or mixed; a discretization is a discrete representation and a distribution, its weights
+  nonnegative and summing to one; a method of integration applies to one nature of representation. A numerical rule
+  whose points and weights form a distribution is a discretization, integrated by the weighted sum; any other rule is
+  a method of continuous integration. The two roles of a distribution at a draw are each a representation, stated
+  for its use, and may differ.
+
 ## 0.1.0-draft.2 (unreleased)
 
 Only labels, names and text, on the owner's decisions of 13 December 2026. No row's identifier, name, definition,

@@ -47,8 +47,8 @@ registered in [the conventions](conventions.md).
   [database of numerical techniques](ontologies/numerical-techniques/). The earlier words for a stage's task, the
   addressable part, the method target and the computation, are retired.
 - **Technique:** a way to approximate one kind of task, with its arguments, a row of the database of numerical
-  techniques, such as integration against an approximating distribution, a multi-exponential grid, linear
-  interpolation or iteration to a tolerance. Its definition fixes its result. **Setting:** an argument of a technique,
+  techniques, such as the weighted sum, a multi-exponential grid, linear interpolation or iteration to a
+  tolerance. Its definition fixes its result. **Setting:** an argument of a technique,
   whatever a toolkit calls it; a solution method takes no setting. **Shared name:** a technique's name once two
   independent constructions of it agree under a recorded check, one of which may be the working group's own, and a
   second toolkit can use the result; each stone that uses the name records the check. **Finished object:** an object

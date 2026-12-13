@@ -53,9 +53,9 @@ def gauss_legendre_in_pieces(f, density, cuts, n: int) -> float:
     return total
 
 
-def integration_against_an_approximation(f, shocks) -> float:
-    """NT_0000012: the exact expectation of f against the product of finite distributions, each given as its points and
-    their probabilities, as an approximation of the ontology of probability distributions gives them."""
+def weighted_sum(f, shocks) -> float:
+    """NT_0000012, the weighted sum: the exact expectation of f against the product of discretizations, each given as
+    its points and their probabilities, as an approximation of the ontology of probability distributions gives them."""
     total = 0.0
     for combo in itertools.product(*(zip(points, probs) for points, probs in shocks)):
         weight = float(np.prod([p for _, p in combo]))

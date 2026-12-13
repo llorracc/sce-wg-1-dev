@@ -1,7 +1,7 @@
 {
  "ontology": {
   "title": "Numerical techniques",
-  "version": "0.1.0-draft.2",
+  "version": "0.1.0-draft.3",
   "namespace": "https://example.org/provisional/ontologies/numerical-techniques/",
   "prefix": "nt",
   "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -22,7 +22,7 @@
     "note": "Bellman lists the tasks of a stage that a methods file can name with `stage.places()`, each with its kind. A kind of task here names the Bellman kind it corresponds to, where one does, as a cross-reference only: each kind here is defined by its exact object and stands without Bellman."
    }
   ],
-  "source_sha256": "84dd28896c504d637087b1f389890f8417dcc94856b8003cbff9f46877b4256d"
+  "source_sha256": "27d66f4a10e5be8d5b5bdaa9d6e81195e2e127038d17b381c548bcfda8a298f7"
  },
  "retired": [],
  "rows": [
@@ -132,8 +132,8 @@
   {
    "id": "NT_0000012",
    "kind": "technique",
-   "name": "integration-against-an-approximation",
-   "label": "integration against an approximating distribution",
+   "name": "weighted-sum",
+   "label": "weighted sum",
    "status": "proposed",
    "task": "NT_0000001",
    "imports": [
@@ -141,15 +141,15 @@
    ],
    "arguments": [
     {
-     "name": "approximation",
-     "domain": "pd-approximation",
-     "meaning": "An approximation of the ontology of probability distributions applied to each shock's stated distribution, written as that ontology writes it with D for the distribution, such as Equiprobable(D, 7)."
+     "name": "representation",
+     "domain": "pd-discretization",
+     "meaning": "The discretization integrated against: an approximation of the ontology of probability distributions applied to each shock's stated distribution, written as that ontology writes it with D for the distribution, such as Equiprobable(D, 7)."
     }
    ],
-   "definition": "The expectation taken exactly against a finite distribution that approximates the stated one: each independent shock's stated distribution replaced by the approximation named, the joint distribution their product, and the expectation the sum of the function at the points weighted by their probabilities. A point mass of a stated distribution keeps its weight, as the approximation's definition says. The result is fixed by the approximation and its arguments: two toolkits that integrate against the same points compute the same number, up to rounding.",
+   "definition": "The method of integration that applies where the distribution integrated against is a discretization: a distribution on finitely many points, each with its probability. The expectation is taken exactly against it: each independent shock's stated distribution replaced by the discretization its representation names, the joint distribution their product, and the expectation the sum of the function at the points weighted by their probabilities. A point mass of a stated distribution keeps its weight, as the approximation's definition says. The result is fixed by the approximation and its arguments: two toolkits that integrate against the same points compute the same number, up to rounding.",
    "limit": {
     "grows": [
-     "approximation"
+     "representation"
     ],
     "to": "The expectation against the stated distribution, for every function whose expectations converge when the distributions converge, which includes every bounded continuous function, since the limit of each approximation of the ontology of probability distributions is the distribution it applies to."
    },
@@ -165,17 +165,22 @@
    "task": "NT_0000001",
    "arguments": [
     {
+     "name": "representation",
+     "domain": "pd-continuous",
+     "meaning": "The continuous distribution integrated against, written with D for the stated distribution: D itself, which it is where a suggestion writes none, or a continuous approximation of the ontology of probability distributions applied to D, of which this draft imports none."
+    },
+    {
      "name": "n",
      "domain": "positive-integer",
      "meaning": "the number of nodes on each piece"
     }
    ],
-   "definition": "The expectation taken against the stated distribution itself. The integral is written over a coordinate in which the distribution has a density, its range is cut into closed pieces, and each piece is integrated by the n-point Gauss–Legendre rule: the nodes are the roots of the Legendre polynomial of degree n, carried linearly onto the piece, and the weights make the rule exact for every polynomial of degree below 2n. Where the pieces are cut, and the coordinate, are the toolkit's and its record says them; cuts where the integrand is not smooth make the rule converge fast.",
+   "definition": "A method of integration that applies where the distribution integrated against, its representation, is continuous: the stated distribution itself, or a continuous distribution that approximates it. The integral is written over a coordinate in which that distribution has a density, its range is cut into closed pieces, and each piece is integrated by the n-point Gauss–Legendre rule: the nodes are the roots of the Legendre polynomial of degree n, carried linearly onto the piece, and the weights make the rule exact for every polynomial of degree below 2n. Where the pieces are cut, and the coordinate, are the toolkit's and its record says them; cuts where the integrand is not smooth make the rule converge fast.",
    "limit": {
     "grows": [
      "n"
     ],
-    "to": "The expectation against the stated distribution, for an integrand continuous on each closed piece."
+    "to": "The expectation against the distribution integrated against, the stated one where it is integrated against itself, for an integrand continuous on each closed piece."
    },
    "practice": "practice.md#the-expectation-over-the-shocks"
   },

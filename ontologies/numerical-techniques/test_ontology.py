@@ -88,15 +88,15 @@ def _role_at_nothing(s):
 
 
 def _import_of_no_approximation(s):
-    _technique(s, "integration-against-an-approximation")["imports"] = ["PD_0000001"]
+    _technique(s, "weighted-sum")["imports"] = ["PD_0000001"]
 
 
 def _import_of_nothing(s):
-    _technique(s, "integration-against-an-approximation")["imports"] = ["PD_9999999"]
+    _technique(s, "weighted-sum")["imports"] = ["PD_9999999"]
 
 
-def _approximation_without_import(s):
-    del _technique(s, "integration-against-an-approximation")["imports"]
+def _discretization_without_import(s):
+    del _technique(s, "weighted-sum")["imports"]
 
 
 def _limit_of_no_argument(s):
@@ -128,7 +128,7 @@ def _wrong_import_version(s):
 
 
 ERRORS = [_duplicate_id, _retired_id, _duplicate_name, _unknown_task, _unknown_finished_object,
-          _role_at_nothing, _import_of_no_approximation, _import_of_nothing, _approximation_without_import,
+          _role_at_nothing, _import_of_no_approximation, _import_of_nothing, _discretization_without_import,
           _limit_of_no_argument, _missing_section, _shared_without_check, _technique_without_limit, _unknown_domain,
           _unknown_field, _wrong_import_version]
 
@@ -185,10 +185,10 @@ def test_gauss_legendre_in_pieces_is_exact_with_a_cut_at_a_kink_and_converges_ag
     assert errors[-1] < 1e-12 and all(a > b for a, b in zip(errors, errors[1:]) if a > 1e-14)
 
 
-def test_integration_against_an_approximation_is_the_exact_sum_over_the_product():
+def test_the_weighted_sum_is_the_exact_sum_over_the_product():
     psi = ([0.8, 1.0, 1.2], [0.25, 0.5, 0.25])
     xi = ([0.0, 1.0], [0.1, 0.9])
-    got = d.integration_against_an_approximation(lambda a, b: a * (1 + b), [psi, xi])
+    got = d.weighted_sum(lambda a, b: a * (1 + b), [psi, xi])
     assert math.isclose(got, 1.0 * 1.9, rel_tol=1e-15)
 
 

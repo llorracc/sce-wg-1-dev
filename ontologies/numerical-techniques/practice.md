@@ -17,8 +17,8 @@ targets, the residuals' expectation, the read-back of an exported rule) are the 
 
 ## The expectation over the shocks
 
-**Against an approximating distribution.** The comparison's three toolkits that solve on points take the expectation as
-an exact sum against a finite distribution that approximates the stated one: the equally probable bins at their means
+**Against a discretization, by the weighted sum.** The comparison's three toolkits that solve on points take the
+expectation as an exact sum against a discretization that approximates the stated distribution: the equally probable bins at their means
 (`Equiprobable(D, n)`, the ontology of probability distributions' PD_0000093), one for each shock, the joint
 distribution their product, with the unemployment's point mass kept with its weight.
 

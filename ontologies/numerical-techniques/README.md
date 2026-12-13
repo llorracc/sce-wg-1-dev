@@ -6,7 +6,7 @@ It is the third of the working group's ontologies, in the form of the other two,
 [ontology of probability distributions](../probability-distributions/) for every approximation of a distribution,
 restating none.
 
-Version 0.1.0-draft.2. Every row is proposed: none is yet a shared name (the section "How a name becomes shared"). The
+Version 0.1.0-draft.3. Every row is proposed: none is yet a shared name (the section "How a name becomes shared"). The
 draft holds the techniques of the working group's buffer-stock comparison that a suggestion can name.
 
 ## Words
@@ -22,6 +22,16 @@ draft holds the techniques of the working group's buffer-stock comparison that a
   kind where one corresponds, as a cross-reference only; the database stands without Bellman.
 - **Technique.** A way to approximate one kind of task, with its arguments. The definition fixes the result:
   two constructions of the same technique with the same arguments give the same numbers, up to rounding.
+- **Representation.** The distribution that a run uses in place of a stated one, for one use of it: the distribution a
+  solution integrates against, or the distribution a simulation draws from. It is continuous, discrete or mixed. A
+  stated distribution may be its own representation.
+- **Discretization.** A discrete representation: a distribution on finitely many points, each with its probability, so
+  that its weights are nonnegative and sum to one.
+- **Method of integration.** A technique at an expectation. Each applies to one nature of representation: the weighted
+  sum to a discretization, and a method of continuous integration, such as Gauss–Legendre quadrature in pieces, to a
+  continuous one. A numerical rule whose points and weights form a distribution is a discretization, integrated by
+  the weighted sum; any other rule, such as one with a negative weight, is a method of continuous integration. Every
+  technique of an expectation names the representation it integrates against in one argument, `representation`.
 - **Setting.** An argument of a technique, such as a count of points, a bound of a grid, a tolerance, or a choice among
   finitely many. A solution method takes no setting.
 - **Run.** One solution or one simulation of a model by one toolkit.
@@ -34,7 +44,7 @@ draft holds the techniques of the working group's buffer-stock comparison that a
 
 ## The rules this database serves
 
-The owner's decisions of 9, 10 and 12 December 2026, which the working group's texts follow:
+The owner's decisions of 9, 10, 12 and 13 December 2026, which the working group's texts follow:
 
 1. **A model is stated exactly.** Its files, with every parameter's value, state the problem whose solution every valid
    solution procedure reaches as its resources grow. A fixed bound, such as a truncation's, is a parameter of the
@@ -57,7 +67,8 @@ The owner's decisions of 9, 10 and 12 December 2026, which the working group's t
 6. **One name for a technique several toolkits offer,** a term of this database, kept in each stone's lexicon and never
    in Bellman's table of methods. The name becomes shared only under the rule of the next section.
 7. **Two roles of a distribution at a draw:** the distribution a solution integrated against, and the distribution a
-   simulation drew from. A record of a run states both. An approximation shared by several toolkits belongs to a
+   simulation drew from. Each is a representation, stated for its use, and the two may differ. A record of a run
+   states both. An approximation shared by several toolkits belongs to a
    comparison's files, never to a model's description.
 8. **The database begins with the techniques of the buffer-stock comparison,** and grows as comparisons need it.
 
@@ -88,8 +99,8 @@ Four kinds of row, each with an `id`, a `name`, a `label`, a `status` and a `def
 
 | technique | approximates | arguments | converges as |
 |---|---|---|---|
-| integration against an approximating distribution (NT_0000012) | an expectation | `approximation`, such as `Equiprobable(D, 7)` | the approximation's own arguments grow |
-| Gauss–Legendre quadrature in pieces (NT_0000013) | an expectation | `n`, the nodes on each piece | `n` grows |
+| weighted sum (NT_0000012) | an expectation against a discretization | `representation`, a discretization such as `Equiprobable(D, 7)` | the discretization's own arguments grow |
+| Gauss–Legendre quadrature in pieces (NT_0000013) | an expectation against a continuous distribution | `representation`, a continuous distribution, `D` where none is written; `n`, the nodes on each piece | `n` grows |
 | multi-exponential grid (NT_0000014) | the points at which a function is computed | `count`, `least`, `top`, `nesting` | `count` and `top` grow, `least` shrinks |
 | linear interpolation (NT_0000015) | the rule between the points | `below`, `above`: none, linear or constant | the points become dense |
 | cubic Hermite interpolation (NT_0000016) | the rule between the points | `below`, `above`: none, linear or constant | the points become dense |
@@ -99,8 +110,9 @@ The maximization has no technique: the solution method carries it out, and a mod
 The stationary population and a simulation's sample are kinds without a technique in this draft; a comparison computes
 them as instruments of its own.
 
-An argument a suggestion leaves out is the toolkit's. A suggestion of `iteration-to-a-tolerance` names the tolerance
-and leaves the distance to each toolkit, since every package surveyed measures its own.
+An argument a suggestion leaves out is the toolkit's, but for the representation of a method of continuous
+integration, which is the stated distribution, `D`, where none is written. A suggestion of `iteration-to-a-tolerance`
+names the tolerance and leaves the distance to each toolkit, since every package surveyed measures its own.
 
 ## Files
 

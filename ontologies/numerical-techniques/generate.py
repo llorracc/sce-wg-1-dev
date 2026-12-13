@@ -120,9 +120,9 @@ def check(source: dict) -> list[str]:
                 problems.append(f"{where} imports {pid}, which the ontology of probability distributions does not hold")
             elif target.get("kind") != "operator" or "limit" not in target:
                 problems.append(f"{where} imports {pid}, which is no approximation of that ontology")
-        takes_pd = any(a["domain"] == "pd-approximation" for a in row["arguments"])
+        takes_pd = any(a["domain"] == "pd-discretization" for a in row["arguments"])
         if takes_pd and not row.get("imports"):
-            problems.append(f"{where} takes an approximation and imports none")
+            problems.append(f"{where} takes a discretization and imports none")
         if row["practice"] not in sections:
             problems.append(f"{where} points to the section {row['practice']}, which practice.md does not have")
     return problems
