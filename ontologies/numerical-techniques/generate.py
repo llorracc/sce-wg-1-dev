@@ -31,7 +31,7 @@ TABLE = HERE / "numerical-techniques.json"
 TURTLE = HERE / "numerical-techniques.ttl"
 
 KINDS = {  # the source's list, the kind a row of it has, and its OWL class
-    "computations": ("computation", "Computation"),
+    "tasks": ("task", "Task"),
     "roles": ("role", "Role"),
     "finished_objects": ("finished-object", "FinishedObject"),
     "techniques": ("technique", "Technique"),
@@ -99,12 +99,12 @@ def check(source: dict) -> list[str]:
         return problems + [str(e)]
     sections = anchors(PRACTICE.read_text(encoding="utf-8"))
     for row in source["roles"]:
-        if row["at"] not in names["computation"]:
-            problems.append(f"the role {row['name']} is at {row['at']}, which is no computation")
+        if row["at"] not in names["task"]:
+            problems.append(f"the role {row['name']} is at {row['at']}, which is no task")
     for row in source["techniques"]:
         where = f"the technique {row['name']}"
-        if row["computation"] not in names["computation"]:
-            problems.append(f"{where} approximates {row['computation']}, which is no computation")
+        if row["task"] not in names["task"]:
+            problems.append(f"{where} approximates {row['task']}, which is no task")
         if "finished_object" in row and row["finished_object"] not in names["finished-object"]:
             problems.append(f"{where} builds {row['finished_object']}, which is no finished object")
         own = [a["name"] for a in row["arguments"]]
@@ -136,9 +136,9 @@ def table(source: dict) -> dict:
         for row in source[key]:
             out = {"id": row["id"], "kind": kind, **{k: v for k, v in row.items() if k != "id"}}
             if kind == "role":
-                out["at"] = ids["computation"][row["at"]]
+                out["at"] = ids["task"][row["at"]]
             if kind == "technique":
-                out["computation"] = ids["computation"][row["computation"]]
+                out["task"] = ids["task"][row["task"]]
                 if "finished_object" in row:
                     out["finished_object"] = ids["finished-object"][row["finished_object"]]
                 out["practice"] = f"practice.md#{row['practice']}"
@@ -199,7 +199,7 @@ def turtle(source: dict) -> str:
             if "written_as" in row:
                 body.append(f"    {p}:writtenAs {literal(row['written_as'])} ;")
             if kind == "technique":
-                body.append(f"    {p}:approximates {p}:{ids[row['computation']]} ;")
+                body.append(f"    {p}:approximates {p}:{ids[row['task']]} ;")
                 for pid in row.get("imports", []):
                     body.append(f"    {p}:imports pd:{pid} ;")
                 for n, a in enumerate(row["arguments"], start=1):

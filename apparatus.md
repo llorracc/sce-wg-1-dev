@@ -70,7 +70,7 @@ to make that test cheap to run, hard to get wrong, and honest about what it esta
 
 1. **The card:** half a page, the first section of the toolkit's stone: the toolkit and its version, the families it
    solves, how it represents the laws, its solution methods, the techniques it offers at each of the stage's
-   [computations](https://bellman.io/wiki/methodization/) in the names of the
+   [tasks](https://bellman.io/wiki/methodization/) in the names of the
    [database of numerical techniques](ontologies/numerical-techniques/), its names, timing and normalization for the
    parameter file's keys and the results objects, and what it does not compute. It describes what the toolkit offers
    and prescribes nothing.

@@ -1,10 +1,10 @@
 {
  "database": {
   "title": "Numerical techniques",
-  "version": "0.1.0-draft.1",
-  "source_sha256": "9435a80ada91266387d6bfca4875c988bb14797d71ff9339d4264c6f0d2c5ef6"
+  "version": "0.1.0-draft.2",
+  "source_sha256": "84dd28896c504d637087b1f389890f8417dcc94856b8003cbff9f46877b4256d"
  },
- "computations": [
+ "tasks": [
   "expectation",
   "function-at-points",
   "function-between-points",
@@ -16,7 +16,7 @@
  "techniques": {
   "cubic-hermite-interpolation": {
    "id": "NT_0000016",
-   "computation": "function-between-points",
+   "task": "function-between-points",
    "status": "proposed",
    "arguments": {
     "below": [
@@ -33,7 +33,7 @@
   },
   "gauss-legendre-in-pieces": {
    "id": "NT_0000013",
-   "computation": "expectation",
+   "task": "expectation",
    "status": "proposed",
    "arguments": {
     "n": "positive-integer"
@@ -41,7 +41,7 @@
   },
   "integration-against-an-approximation": {
    "id": "NT_0000012",
-   "computation": "expectation",
+   "task": "expectation",
    "status": "proposed",
    "arguments": {
     "approximation": "pd-approximation"
@@ -52,7 +52,7 @@
   },
   "iteration-to-a-tolerance": {
    "id": "NT_0000017",
-   "computation": "stationary-rule",
+   "task": "stationary-rule",
    "status": "proposed",
    "arguments": {
     "tolerance": "positive-real",
@@ -61,7 +61,7 @@
   },
   "linear-interpolation": {
    "id": "NT_0000015",
-   "computation": "function-between-points",
+   "task": "function-between-points",
    "status": "proposed",
    "arguments": {
     "below": [
@@ -78,7 +78,7 @@
   },
   "multi-exponential-grid": {
    "id": "NT_0000014",
-   "computation": "function-at-points",
+   "task": "function-at-points",
    "status": "proposed",
    "arguments": {
     "count": "positive-integer",

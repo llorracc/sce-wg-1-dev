@@ -1,7 +1,7 @@
 {
  "ontology": {
   "title": "Numerical techniques",
-  "version": "0.1.0-draft.1",
+  "version": "0.1.0-draft.2",
   "namespace": "https://example.org/provisional/ontologies/numerical-techniques/",
   "prefix": "nt",
   "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -10,25 +10,25 @@
     "prefix": "pd",
     "title": "Probability distributions",
     "folder": "../probability-distributions",
-    "version": "0.1.0-draft.11",
+    "version": "0.1.0-draft.12",
     "namespace": "https://example.org/provisional/ontologies/probability-distributions/"
    }
   ],
   "cross_references": [
    {
-    "name": "Bellman-SYM's computations a methods file names",
+    "name": "Bellman-SYM's tasks a methods file names",
     "version": "the documentation at the public repository's commit d0aef6b, the export of 2026-11-18",
     "iri": "https://github.com/econ-ark/bellman/blob/d0aef6b/docs/Bellman-Sym/04-methodization.md",
-    "note": "Bellman lists the computations of a stage that a methods file can name with `stage.places()`, each with its kind. A kind of computation here names the Bellman kind it corresponds to, where one does, as a cross-reference only: each kind here is defined by its exact object and stands without Bellman."
+    "note": "Bellman lists the tasks of a stage that a methods file can name with `stage.places()`, each with its kind. A kind of task here names the Bellman kind it corresponds to, where one does, as a cross-reference only: each kind here is defined by its exact object and stands without Bellman."
    }
   ],
-  "source_sha256": "9435a80ada91266387d6bfca4875c988bb14797d71ff9339d4264c6f0d2c5ef6"
+  "source_sha256": "84dd28896c504d637087b1f389890f8417dcc94856b8003cbff9f46877b4256d"
  },
  "retired": [],
  "rows": [
   {
    "id": "NT_0000001",
-   "kind": "computation",
+   "kind": "task",
    "name": "expectation",
    "label": "expectation",
    "status": "proposed",
@@ -38,7 +38,7 @@
   },
   {
    "id": "NT_0000002",
-   "kind": "computation",
+   "kind": "task",
    "name": "function-at-points",
    "label": "the points at which a function is computed",
    "status": "proposed",
@@ -48,7 +48,7 @@
   },
   {
    "id": "NT_0000003",
-   "kind": "computation",
+   "kind": "task",
    "name": "function-between-points",
    "label": "the rule between the points",
    "status": "proposed",
@@ -58,7 +58,7 @@
   },
   {
    "id": "NT_0000004",
-   "kind": "computation",
+   "kind": "task",
    "name": "stationary-rule",
    "label": "the stationary rule",
    "status": "proposed",
@@ -67,7 +67,7 @@
   },
   {
    "id": "NT_0000005",
-   "kind": "computation",
+   "kind": "task",
    "name": "maximization",
    "label": "maximization",
    "status": "proposed",
@@ -77,7 +77,7 @@
   },
   {
    "id": "NT_0000006",
-   "kind": "computation",
+   "kind": "task",
    "name": "stationary-population",
    "label": "the stationary population",
    "status": "proposed",
@@ -86,7 +86,7 @@
   },
   {
    "id": "NT_0000007",
-   "kind": "computation",
+   "kind": "task",
    "name": "simulation-sample",
    "label": "a simulation's sample",
    "status": "proposed",
@@ -135,7 +135,7 @@
    "name": "integration-against-an-approximation",
    "label": "integration against an approximating distribution",
    "status": "proposed",
-   "computation": "NT_0000001",
+   "task": "NT_0000001",
    "imports": [
     "PD_0000093"
    ],
@@ -162,7 +162,7 @@
    "name": "gauss-legendre-in-pieces",
    "label": "Gauss–Legendre quadrature in pieces",
    "status": "proposed",
-   "computation": "NT_0000001",
+   "task": "NT_0000001",
    "arguments": [
     {
      "name": "n",
@@ -185,7 +185,7 @@
    "name": "multi-exponential-grid",
    "label": "multi-exponential grid",
    "status": "proposed",
-   "computation": "NT_0000002",
+   "task": "NT_0000002",
    "arguments": [
     {
      "name": "count",
@@ -228,7 +228,7 @@
    "name": "linear-interpolation",
    "label": "linear interpolation",
    "status": "proposed",
-   "computation": "NT_0000003",
+   "task": "NT_0000003",
    "arguments": [
     {
      "name": "below",
@@ -262,7 +262,7 @@
    "name": "cubic-hermite-interpolation",
    "label": "cubic Hermite interpolation",
    "status": "proposed",
-   "computation": "NT_0000003",
+   "task": "NT_0000003",
    "arguments": [
     {
      "name": "below",
@@ -296,7 +296,7 @@
    "name": "iteration-to-a-tolerance",
    "label": "iteration to a tolerance",
    "status": "proposed",
-   "computation": "NT_0000004",
+   "task": "NT_0000004",
    "arguments": [
     {
      "name": "tolerance",

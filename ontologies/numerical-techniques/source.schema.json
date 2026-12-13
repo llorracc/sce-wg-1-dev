@@ -3,7 +3,7 @@
   "title": "The source of the database of numerical techniques",
   "description": "Validates source.yaml. Draft; see README.md. The generator checks what JSON Schema cannot: that identifiers and names are unique, that references resolve, that an imported row is an approximation of the ontology of probability distributions, and that a limit names only the row's own arguments.",
   "type": "object",
-  "required": ["ontology", "retired", "computations", "roles", "finished_objects", "techniques"],
+  "required": ["ontology", "retired", "tasks", "roles", "finished_objects", "techniques"],
   "additionalProperties": false,
   "properties": {
     "ontology": { "$ref": "#/$defs/Ontology" },
@@ -13,7 +13,7 @@
       "items": { "$ref": "#/$defs/Id" },
       "uniqueItems": true
     },
-    "computations": { "type": "array", "items": { "$ref": "#/$defs/Computation" } },
+    "tasks": { "type": "array", "items": { "$ref": "#/$defs/Task" } },
     "roles": { "type": "array", "items": { "$ref": "#/$defs/Role" } },
     "finished_objects": { "type": "array", "items": { "$ref": "#/$defs/FinishedObject" } },
     "techniques": { "type": "array", "items": { "$ref": "#/$defs/Technique" } }
@@ -92,27 +92,27 @@
         "definition": { "$ref": "#/$defs/Text" }
       }
     },
-    "Computation": {
-      "description": "A kind of computation, defined by its exact object.",
+    "Task": {
+      "description": "A kind of task, defined by its exact object.",
       "allOf": [{ "$ref": "#/$defs/Row" }],
       "required": ["exact_object"],
       "unevaluatedProperties": false,
       "properties": {
         "exact_object": { "$ref": "#/$defs/Text" },
         "bellman_kind": {
-          "description": "The kind of computation Bellman's published stage.places() gives, as a cross-reference only.",
+          "description": "The kind of task Bellman's published stage.places() gives, as a cross-reference only.",
           "type": "string",
           "pattern": "^(builder|node|statement|definition|operator [A-Za-z_]+)$"
         }
       }
     },
     "Role": {
-      "description": "A role a distribution plays at a computation.",
+      "description": "A role a distribution plays at a task.",
       "allOf": [{ "$ref": "#/$defs/Row" }],
       "required": ["at"],
       "unevaluatedProperties": false,
       "properties": {
-        "at": { "$ref": "#/$defs/Name", "description": "The kind of computation at which the role is played." }
+        "at": { "$ref": "#/$defs/Name", "description": "The kind of task at which the role is played." }
       }
     },
     "FinishedObject": {
@@ -186,12 +186,12 @@
       }
     },
     "Technique": {
-      "description": "A way of approximating a computation, with its arguments: every setting is an argument of a technique.",
+      "description": "A way of approximating a task, with its arguments: every setting is an argument of a technique.",
       "allOf": [{ "$ref": "#/$defs/Row" }],
-      "required": ["computation", "arguments", "limit", "practice"],
+      "required": ["task", "arguments", "limit", "practice"],
       "unevaluatedProperties": false,
       "properties": {
-        "computation": { "$ref": "#/$defs/Name" },
+        "task": { "$ref": "#/$defs/Name" },
         "imports": { "type": "array", "items": { "$ref": "#/$defs/PdId" }, "minItems": 1, "uniqueItems": true },
         "arguments": { "type": "array", "items": { "$ref": "#/$defs/Argument" }, "minItems": 1 },
         "limit": { "$ref": "#/$defs/Limit" },

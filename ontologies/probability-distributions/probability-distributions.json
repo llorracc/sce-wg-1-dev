@@ -1,7 +1,7 @@
 {
   "ontology": {
     "title": "Probability distributions",
-    "version": "0.1.0-draft.11",
+    "version": "0.1.0-draft.12",
     "namespace": "https://example.org/provisional/ontologies/probability-distributions/",
     "prefix": "pd",
     "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -31,7 +31,7 @@
         "citation": "Project Bellman. Shock distributions, a reference page of Bellman-SYM's documentation: the families a stage file declares a shock's law by, and their arguments. The source of the bellman-sym written forms."
       }
     ],
-    "source_sha256": "56f2c2901be21fa7c6ca140743b2529bd894f27f38a700da0ef920bccb74e94b"
+    "source_sha256": "1132d807e490fbe943d9be531dfe2b23516a1ee67e837c5c16484cfc23f562d4"
   },
   "retired": [],
   "rows": [
@@ -3729,7 +3729,7 @@
           }
         ]
       },
-      "definition": "The finite discrete distribution of n points, each the mean of the distribution it applies to over one of n intervals of equal probability, each point with probability 1/n. With Q the distribution's quantile function, point i is n times the integral of Q over [(i − 1)/n, i/n]. It is the pushforward under the map that sends a draw to the mean of its interval, a map that depends on the distribution, as the scaling to mean one does. The distribution must be on the line with a finite mean, and the points' mean is its mean at every n. A point mass is kept with its weight: a mixture's point masses keep theirs, each of its continuous components gets n points of its own, among which its weight is divided equally, and a finite distribution is unchanged. As n grows it converges to the distribution it applies to (its limit). Written Equiprobable(D, n), the name of the method in the two packages read that have one, HARK and dolo. The point for an interval is its mean, as in HARK, where dolo's default is the interval's median (practice.md, the equiprobable discretization). No file of a model names it, since a model states the draw's distribution and how a toolkit approximates that distribution is the toolkit's choice: a toolkit's record names it at the computation where the toolkit integrates against it, and an experiment's suggestion may name it there."
+      "definition": "The finite discrete distribution of n points, each the mean of the distribution it applies to over one of n intervals of equal probability, each point with probability 1/n. With Q the distribution's quantile function, point i is n times the integral of Q over [(i − 1)/n, i/n]. It is the pushforward under the map that sends a draw to the mean of its interval, a map that depends on the distribution, as the scaling to mean one does. The distribution must be on the line with a finite mean, and the points' mean is its mean at every n. A point mass is kept with its weight: a mixture's point masses keep theirs, each of its continuous components gets n points of its own, among which its weight is divided equally, and a finite distribution is unchanged. As n grows it converges to the distribution it applies to (its limit). Written Equiprobable(D, n), the name of the method in the two packages read that have one, HARK and dolo. The point for an interval is its mean, as in HARK, where dolo's default is the interval's median (practice.md, the equiprobable discretization). No file of a model names it, since a model states the draw's distribution and how a toolkit approximates that distribution is the toolkit's choice: a toolkit's record names it at the task where the toolkit integrates against it, and an experiment's suggestion may name it there."
     }
   ]
 }

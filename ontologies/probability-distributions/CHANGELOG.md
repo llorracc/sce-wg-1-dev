@@ -3,25 +3,40 @@
 Each entry says whether a change alters a measure (a family's definition), a chart (its coordinates or conversions), or
 only labels and text.
 
+## 0.1.0-draft.12 (unreleased)
+
+Only text: no measure, chart, conversion, identifier or parameter-file form changes, and no parameter file's hash
+moves.
+
+- **Where an approximation is named** (PD_0000093's definition, and the README): the owner's later decisions replace
+  the route of 2026-12-06, a declaration in the adapter's methods file at the draw. No file of a model names an
+  approximation, since a model states the draw's distribution and how a toolkit approximates that distribution is
+  the toolkit's choice: a toolkit's record names it at the task where the toolkit integrates against it, and an
+  experiment's suggestion may name it there. It counts as a converging approximation of the draw when its limit is
+  the draw's stated distribution, as before.
+- **Who takes the interval's mean:** draft 11's note that the working group's four adapters take it now names what
+  does: HARK, and the points the buffer-stock comparison builds for the toolkits it hands them to; dolo's default is
+  its median.
+- **"Task"** is the word for what the [database of numerical techniques](../numerical-techniques/) first called a
+  computation, in the definition above.
+
 ## 0.1.0-draft.11 (unreleased)
 
 The first approximation, the equiprobable discretization, with what it converges to recorded, on the owner's
-decisions of 2026-12-06: an adapter chooses how its toolkit approximates a shock; truncation is part of the
-problem; and each approximation records what it converges to. Where the choice is named follows his later decisions,
-which replaced that day's route, a declaration in the adapter's methods file at the draw: no file of a model names
-an approximation, a toolkit's record names it, and an experiment's suggestion may name it. No existing measure, chart, conversion, identifier or parameter-file form changes, and no
+decisions of 2026-12-06: an adapter chooses how its toolkit approximates a shock and declares the choice in its
+methods file, in Bellman's language, at the draw; truncation is part of the problem; and each approximation records
+what it converges to. No existing measure, chart, conversion, identifier or parameter-file form changes, and no
 parameter file's hash moves.
 
 - **`Equiprobable(D, n)`** (PD_0000093): n points, each the mean of D over one of n intervals of equal probability,
   each with probability 1/n, so that D's mean is kept at every n. A point mass keeps its weight: a mixture's point
   masses keep theirs and each continuous component gets n points of its own, and a finite distribution is unchanged.
   It is the name of the method in both packages read that have one, HARK and dolo. The point for an interval is its
-  mean, as in HARK and in the points the buffer-stock comparison builds for the toolkits it hands them to, where
-  dolo's default is its median.
+  mean, as in HARK and the working group's four adapters, where dolo's default is its median.
 - **An approximation records its limit:** an operation's new field `limit` gives the arguments whose growth makes it
-  converge and what it converges to. `Equiprobable`'s is its operand, D, as n grows. A toolkit's record names an
-  approximation at the computation where the toolkit integrates against it, never a file of a model, and it counts
-  as a converging approximation of the draw when its limit is the draw's stated distribution.
+  converge and what it converges to. `Equiprobable`'s is its operand, D, as n grows. A methods file names an
+  approximation at a draw, and it counts as a converging approximation of the draw when its limit is the draw's
+  stated distribution.
 - **The jumpless truncated lognormal's limit as bot goes to −∞** is recorded as a boundary: the lognormal. With the
   two-sided family's limit as top goes to infinity, the one-sided family, it records that the jumpless distributions
   converge to the untruncated lognormal as their range widens. Since a truncated distribution's bounds belong to the

@@ -21,7 +21,7 @@ registered in [the conventions](conventions.md).
   kind is an argument of a technique of the [database of numerical techniques](ontologies/numerical-techniques/).
 - **Valid solution procedure:** a procedure that approximates a member's problem as stated and nothing else, every
   choice of its own refinable without bound: a solution method, which takes no setting, with a technique and its
-  arguments at each computation that must be approximated. A toolkit at fixed settings is an approximation, not a
+  arguments at each task that must be approximated. A toolkit at fixed settings is an approximation, not a
   procedure in this sense; its ladder, with its model-changing settings refined as well, is. The owner's ruling of
   2026-11-04 on the group's purpose, and the texts that quote it, call it a valid solution method; "solution method"
   now names only what a methods file names, such as the endogenous grid method.
@@ -38,15 +38,15 @@ registered in [the conventions](conventions.md).
   probability distributions.
 - **Validator:** a JSON Schema file that checks a parameter or results file's form.
 - **Checker:** a program that checks what a validator cannot express, such as a law's mean or a regularity condition.
-- **Computation:** a part of a stage or of a run that a technique can approximate, such as the expectation over one
-  shock. A stage's computations are named by their written addresses in the family's stage file, as Bellman names them
+- **Task:** a part of a stage or of a run that a technique can approximate, such as the expectation over one
+  shock. A stage's tasks are named by their written addresses in the family's stage file, as Bellman names them
   ([methodization](https://bellman.io/wiki/methodization/)), whose pages call them places: a block by its identifier,
-  the evaluation that closes a block, an operator by its name. A run also has computations no stage file holds: the
-  stationary rule, the stationary population and a simulation's sample. A **kind of computation** is defined by its
-  exact object, what the computation gives with unbounded resources, in the
-  [database of numerical techniques](ontologies/numerical-techniques/). The earlier words for a stage's computation,
-  the addressable part and the method target, are retired.
-- **Technique:** a way to approximate one kind of computation, with its arguments, a row of the database of numerical
+  the evaluation that closes a block, an operator by its name. A run also has tasks no stage file holds: the
+  stationary rule, the stationary population and a simulation's sample. A **kind of task** is defined by its
+  exact object, what the task gives with unbounded resources, in the
+  [database of numerical techniques](ontologies/numerical-techniques/). The earlier words for a stage's task, the
+  addressable part, the method target and the computation, are retired.
+- **Technique:** a way to approximate one kind of task, with its arguments, a row of the database of numerical
   techniques, such as integration against an approximating distribution, a multi-exponential grid, linear
   interpolation or iteration to a tolerance. Its definition fixes its result. **Setting:** an argument of a technique,
   whatever a toolkit calls it; a solution method takes no setting. **Shared name:** a technique's name once two
@@ -60,8 +60,8 @@ registered in [the conventions](conventions.md).
   are no files of a model, also where they are kept beside one.
 - **Run:** one solution or one simulation of a model by one toolkit. **Record of a run:** the files that say how a run
   was carried out, kept beside the model and no part of it. A **methods file in Bellman's form**
-  ([addition](https://bellman.io/wiki/addition/)) stands at the computations of the stage: it names the solution
-  method that was run where the model's files name none, and at each computation a routine of the toolkit computed it
+  ([addition](https://bellman.io/wiki/addition/)) stands at the tasks of the stage: it names the solution
+  method that was run where the model's files name none, and at each task a routine of the toolkit computed it
   writes a handler entry with the settings the routine reads, and declares them. The **settings file** gives each
   declared setting its [value](https://bellman.io/wiki/settings/), and in the working group's form also the settings
   of the method file's entries, with each value's source (the toolkit's default, the adapter's choice, a suggestion,
@@ -70,7 +70,7 @@ registered in [the conventions](conventions.md).
   methods file and settings file, and reads none of the third. **Method registry:** the solution methods, in
   Bellman's table of [method types](https://bellman.io/Bellman-Sym/reference/methods/); the techniques are the
   database's.
-- **Handler:** the routine of a toolkit that a record's entry names at a computation, with the settings it reads
+- **Handler:** the routine of a toolkit that a record's entry names at a task, with the settings it reads
   ([Bellman's handler](https://bellman.io/wiki/handler/)). It stands in a record of a run, never in a model's files.
 - **Ladder:** a solution method run under many settings, so that results show how each quantity converges. **Level:** a
   rung of the ladder, named by the experiment. To an adapter on the contract's first form it is the one input the

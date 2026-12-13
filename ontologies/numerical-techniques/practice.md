@@ -1,6 +1,6 @@
-# How packages carry out the computations: a survey of practice
+# How packages carry out the tasks: a survey of practice
 
-This page is the evidence the database's techniques point to: for each computation that the working group's buffer-stock
+This page is the evidence the database's techniques point to: for each task that the working group's buffer-stock
 comparison sets at its levels, how the packages it uses, and the general numerical libraries beside them, carry it out,
 and what they call it. A technique's name follows the consensus or the majority of the packages that have it, counted;
 where only one package has it, the name is that package's, and the row says so.
@@ -11,7 +11,7 @@ dolo's environment installs; and SciPy 1.18.1 and NumPy 2.5.4, as HARK's environ
 fourth toolkit runs QuantEcon's lecture operator for the endogenous grid method from a file of its adapter. Nothing was
 read on the web for this first survey; a wider one, with Julia's packages and MATLAB, can follow.
 
-The survey is limited to the comparison's own computations, the ones a suggestion can name. Its instruments of
+The survey is limited to the comparison's own tasks, the ones a suggestion can name. Its instruments of
 measurement (the population's transition, the distribution's grid, the stationary population, the search for the
 targets, the residuals' expectation, the read-back of an exported rule) are the experiment's and are surveyed later.
 

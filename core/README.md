@@ -36,7 +36,7 @@ was synchronized.
     `{at, technique, arguments}` in the names of the working group's database of numerical techniques
     (its folder `ontologies/numerical-techniques`). The experiment's checker checks each against the database: the
     technique is the database's, each argument one of its own and its value in the argument's domain, and a kind of
-    computation named at `at` the kind the technique approximates. The model's suggestions schema is given the rest of
+    task named at `at` the kind the technique approximates. The model's suggestions schema is given the rest of
     the object, as before. A new module, `techniques`, holds the check and the
     package's copy of the database, `schemas/numerical-techniques.json`, pinned with it.
   - **Suggestions assigned to entries.** `suggestions_to` names the entries given the suggestions, `{entries: [...]}`,
@@ -51,9 +51,9 @@ was synchronized.
   A job's suggestions, and so its fingerprint, change only where an experiment uses `suggestions_to`. Studies stay on
   contract 1.
 - **0.4.1**, on the owner's word of 2026-12-12: the header of the core's copy of the forms of the ontology of
-  probability distributions names the ontology's draft 11 and the hash of its source, where it named draft 9. The
-  forms themselves are unchanged by drafts 10 and 11, so nothing the core reads or computes changes and no parameter
-  file's hash moves; the version moves so that 0.4.0 keeps naming one file.
+  probability distributions names the ontology's draft 12 and the hash of its source, where it named draft 9. The
+  forms themselves are unchanged by drafts 10, 11 and 12, so nothing the core reads or computes changes and no
+  parameter file's hash moves; the version moves so that 0.4.0 keeps naming one file.
 - **0.4.0**, on the owner's decisions of 2026-12-03: a parameter file writes a law as text, in the own format of the
   ontology of probability distributions, which is text a Bellman-SYM stage file can write: operations applied to a
   base distribution, each a call with its arguments by position, as in

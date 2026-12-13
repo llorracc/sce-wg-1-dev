@@ -68,15 +68,15 @@ def _duplicate_id(s):
 
 
 def _retired_id(s):
-    s["retired"].append(s["computations"][0]["id"])
+    s["retired"].append(s["tasks"][0]["id"])
 
 
 def _duplicate_name(s):
     s["techniques"][1]["name"] = s["techniques"][0]["name"]
 
 
-def _unknown_computation(s):
-    s["techniques"][0]["computation"] = "no-such-computation"
+def _unknown_task(s):
+    s["techniques"][0]["task"] = "no-such-task"
 
 
 def _unknown_finished_object(s):
@@ -84,7 +84,7 @@ def _unknown_finished_object(s):
 
 
 def _role_at_nothing(s):
-    s["roles"][0]["at"] = "no-such-computation"
+    s["roles"][0]["at"] = "no-such-task"
 
 
 def _import_of_no_approximation(s):
@@ -120,14 +120,14 @@ def _unknown_domain(s):
 
 
 def _unknown_field(s):
-    s["computations"][0]["setting"] = 1
+    s["tasks"][0]["setting"] = 1
 
 
 def _wrong_import_version(s):
     s["ontology"]["imports"][0]["version"] = "0.1.0-draft.10"
 
 
-ERRORS = [_duplicate_id, _retired_id, _duplicate_name, _unknown_computation, _unknown_finished_object,
+ERRORS = [_duplicate_id, _retired_id, _duplicate_name, _unknown_task, _unknown_finished_object,
           _role_at_nothing, _import_of_no_approximation, _import_of_nothing, _approximation_without_import,
           _limit_of_no_argument, _missing_section, _shared_without_check, _technique_without_limit, _unknown_domain,
           _unknown_field, _wrong_import_version]

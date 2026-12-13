@@ -4,10 +4,10 @@ An experiment's suggestions at a level are an object in the model's own terms, w
 checks. From the core's version 0.5.0 the object may also hold a list under `techniques`: suggestions in the names of
 the working group's database of numerical techniques (../../ontologies/numerical-techniques), each
 
-    {at: <computation>, technique: <the database's name>, arguments: {<argument>: <value>, ...}}
+    {at: <task>, technique: <the database's name>, arguments: {<argument>: <value>, ...}}
 
-`at` is where the technique is suggested: a computation's written address in the stage, such as `E_ψ_ξ` or `policy`,
-or, for a computation no stage file holds, the database's name of its kind, such as `stationary-rule`. The arguments are
+`at` is where the technique is suggested: a task's written address in the stage, such as `E_ψ_ξ` or `policy`,
+or, for a task no stage file holds, the database's name of its kind, such as `stationary-rule`. The arguments are
 those the suggestion cares for; an argument left out is the toolkit's. `suggestion_problems` checks a list against the
 database: the technique is the database's, each argument is one of its own and its value is in the argument's domain,
 and a kind named at `at` is the kind the technique approximates.
@@ -26,7 +26,7 @@ list under `answers`, each `{at, technique, outcome}` with `reason` or `used` wh
 under the solve step; an unsound answer is reported there, and fails no job.
 
 The database is copied into the package as `schemas/numerical-techniques.json`, pinned with it, in the form this module
-reads: the kinds of computation, and each technique's kind, arguments and domains, with the heads of the
+reads: the kinds of task, and each technique's kind, arguments and domains, with the heads of the
 approximations of the ontology of probability distributions that an argument may name. `main` rewrites the copy from
 the two ontologies' tables.
 """
@@ -54,13 +54,13 @@ def techniques_from(techniques_table: Path, distributions_table: Path) -> dict:
     nt = json.loads(Path(techniques_table).read_text(encoding="utf-8"))
     pd = {row["id"]: row for row in json.loads(Path(distributions_table).read_text(encoding="utf-8"))["rows"]}
     rows = nt["rows"]
-    kinds = {row["id"]: row["name"] for row in rows if row["kind"] == "computation"}
+    kinds = {row["id"]: row["name"] for row in rows if row["kind"] == "task"}
     out = {"database": {"title": nt["ontology"]["title"], "version": nt["ontology"]["version"],
                         "source_sha256": nt["ontology"]["source_sha256"]},
-           "computations": sorted(kinds.values()), "techniques": {}}
+           "tasks": sorted(kinds.values()), "techniques": {}}
     for row in sorted((r for r in rows if r["kind"] == "technique"), key=lambda r: r["name"]):
         heads = sorted({w["head"] for pid in row.get("imports", []) for w in pd[pid]["written_as"]["ontology"]})
-        entry = {"id": row["id"], "computation": kinds[row["computation"]], "status": row["status"],
+        entry = {"id": row["id"], "task": kinds[row["task"]], "status": row["status"],
                  "arguments": {a["name"]: a["domain"] for a in row["arguments"]}}
         if heads:
             entry["approximations"] = heads
@@ -113,7 +113,7 @@ def suggestion_problems(suggested, db: dict | None = None) -> list[str]:
         out += [f"{where} has an unknown key {k}" for k in sorted(set(s) - SUGGESTION_KEYS)]
         at, name = s.get("at"), s.get("technique")
         if not isinstance(at, str) or not at:
-            out.append(f"{where} names no computation at `at`")
+            out.append(f"{where} names no task at `at`")
         if name not in db["techniques"]:
             out.append(f"{where}: {name!r} is no technique of the database")
             continue
@@ -122,8 +122,8 @@ def suggestion_problems(suggested, db: dict | None = None) -> list[str]:
         if (at, name) in seen:
             out.append(f"{where} is suggested twice")
         seen.add((at, name))
-        if at in db["computations"] and at != t["computation"]:
-            out.append(f"{where}: {name} approximates {t['computation']}, not {at}")
+        if at in db["tasks"] and at != t["task"]:
+            out.append(f"{where}: {name} approximates {t['task']}, not {at}")
         arguments = s.get("arguments", {})
         if not isinstance(arguments, dict):
             out.append(f"{where}: its arguments are no mapping")

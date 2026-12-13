@@ -2,6 +2,22 @@
 
 Each entry says what a draft adds or changes: a row's definition, its arguments or limit, or only labels and text.
 
+## 0.1.0-draft.2 (unreleased)
+
+Only labels, names and text, on the owner's decisions of 13 December 2026. No row's identifier, name, definition,
+arguments or limit changes.
+
+- **"Task"** replaces "computation" as the database's central term, in the prose, in the keys and in the class: the
+  source writes `tasks:` and each technique's `task:`, the table's rows are of kind `task` and each technique names its
+  `task`, and the Turtle's class is `nt:Task`. A task's kinds keep their names. Where the README describes Bellman's
+  own listing, `stage.places()`, it keeps Bellman's word.
+- **An adapter should read and honor a suggestion,** which Bellman does not read; it still answers each taken,
+  adapted, declined with its reason, or not applicable (the fourth rule).
+- **A task's written address** is exemplified as the buffer-stock comparison writes it, `E_ψ_ξ`, with Bellman's form
+  for its occurrences in one block, `dcsn_to_arvl.E_ψ_ξ`.
+- The database imports the ontology of probability distributions at its draft 12, whose one change of text is the
+  same word in the definition of the equiprobable discretization.
+
 ## 0.1.0-draft.1 (unreleased)
 
 The first draft, on the owner's decisions of 12 December 2026: a database of numerical techniques in the fork, in the

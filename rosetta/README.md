@@ -39,14 +39,14 @@ What the reader may not decide for itself. Short, exact, and in one place each.
 1. **The model, by reference.** The family's stage file and the member's parameter file. The stone restates neither.
 2. **The solution method, and nothing more.** A model's methods file names the solution method, in Bellman's names
    from its published [method types](https://bellman.io/Bellman-Sym/reference/methods/), with the method's equations.
-   No file of the model, and no stone, prescribes a technique, a handler, a grid or a setting at any computation; a
+   No file of the model, and no stone, prescribes a technique, a handler, a grid or a setting at any task; a
    solution method takes no setting. A toolkit that computes no value function computes nothing at the value's
-   computation: silence there means not computed, and the results file reports what needs the value, such as welfare,
+   task: silence there means not computed, and the results file reports what needs the value, such as welfare,
    as not computed. The harness's own instruments, such as the expectation in the Euler residuals, are no toolkit's
    technique and are in no record; the results file names them.
-3. **What the toolkit offers at each computation, described.** The stone's lexicon of techniques says, for each of
-   the toolkit's entries in the registry and at each kind of computation in the
-   [database of numerical techniques](../ontologies/numerical-techniques/): the computation's address in the stage,
+3. **What the toolkit offers at each task, described.** The stone's lexicon of techniques says, for each of
+   the toolkit's entries in the registry and at each kind of task in the
+   [database of numerical techniques](../ontologies/numerical-techniques/): the task's address in the stage,
    or none for one no stage file holds; the technique the toolkit carries out there, in the database's names; its
    verdict on a suggestion of it; the technique's arguments the toolkit fixes, with their values, so that the answer
    to a suggestion of another value for one of them is adapted or declined; the toolkit's settings that each of the
@@ -77,10 +77,10 @@ What a reader did, so that the next reader can check it.
    toolkit is imported at its pin and never copied and changed; what has to differ is done from outside it, and the
    record says what.
 7. **The record.** The record of each run, beside the model and no part of it ([the vocabulary](../vocabulary.md)):
-   a methods file in Bellman's form at the stage's computations, naming the solution method that was run where the
-   model's files name none, with a handler entry and its declared settings at each computation a routine of the
+   a methods file in Bellman's form at the stage's tasks, naming the solution method that was run where the
+   model's files name none, with a handler entry and its declared settings at each task a routine of the
    toolkit computed, checked by [binding it](https://bellman.io/Bellman-Sym/04-methodization/#7-loading-and-binding) on
-   the stage file, which refuses a computation the stage does not have; the settings file, every value with its source
+   the stage file, which refuses a task the stage does not have; the settings file, every value with its source
    (the toolkit's default, the adapter's choice, a suggestion, or a value derived from the model) and the answer to
    each suggestion, taken, adapted, declined with its reason, or not applicable; and the working group's YAML method
    file, for what no stage file holds, such as the stationary population, naming the methods file by the hash of its

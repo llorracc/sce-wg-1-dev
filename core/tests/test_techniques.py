@@ -54,7 +54,7 @@ def test_sound_suggestions_have_no_problems():
 
 @pytest.mark.parametrize("bad, found", [
     ([{"at": "x", "technique": "no-such-technique"}], "is no technique of the database"),
-    ([{"technique": "linear-interpolation"}], "names no computation at `at`"),
+    ([{"technique": "linear-interpolation"}], "names no task at `at`"),
     ([{"at": "x", "technique": "linear-interpolation", "setting": 1}], "has an unknown key setting"),
     ([{"at": "x", "technique": "linear-interpolation", "arguments": {"degree": 1}}], "degree is none of its arguments"),
     ([{"at": "x", "technique": "linear-interpolation", "arguments": {"above": "cubic"}}], "'cubic' is none of"),

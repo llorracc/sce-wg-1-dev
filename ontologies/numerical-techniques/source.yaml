@@ -10,7 +10,7 @@
 
 ontology:
   title: Numerical techniques
-  version: 0.1.0-draft.1
+  version: 0.1.0-draft.2
   # Provisional until a w3id.org namespace is registered; the name is the owner's to choose.
   namespace: https://example.org/provisional/ontologies/numerical-techniques/
   prefix: nt
@@ -19,20 +19,20 @@ ontology:
     - prefix: pd
       title: Probability distributions
       folder: ../probability-distributions
-      version: 0.1.0-draft.11
+      version: 0.1.0-draft.12
       namespace: https://example.org/provisional/ontologies/probability-distributions/
   cross_references:
-    - name: Bellman-SYM's computations a methods file names
+    - name: Bellman-SYM's tasks a methods file names
       version: the documentation at the public repository's commit d0aef6b, the export of 2026-11-18
       iri: https://github.com/econ-ark/bellman/blob/d0aef6b/docs/Bellman-Sym/04-methodization.md
       note: >-
-        Bellman lists the computations of a stage that a methods file can name with `stage.places()`, each with its
-        kind. A kind of computation here names the Bellman kind it corresponds to, where one does, as a cross-reference
+        Bellman lists the tasks of a stage that a methods file can name with `stage.places()`, each with its
+        kind. A kind of task here names the Bellman kind it corresponds to, where one does, as a cross-reference
         only: each kind here is defined by its exact object and stands without Bellman.
 
 retired: []
 
-computations:
+tasks:
   - id: NT_0000001
     name: expectation
     label: expectation
@@ -143,7 +143,7 @@ techniques:
     name: integration-against-an-approximation
     label: integration against an approximating distribution
     status: proposed
-    computation: expectation
+    task: expectation
     imports: [PD_0000093]
     arguments:
       - name: approximation
@@ -169,7 +169,7 @@ techniques:
     name: gauss-legendre-in-pieces
     label: Gauss–Legendre quadrature in pieces
     status: proposed
-    computation: expectation
+    task: expectation
     arguments:
       - name: n
         domain: positive-integer
@@ -189,7 +189,7 @@ techniques:
     name: multi-exponential-grid
     label: multi-exponential grid
     status: proposed
-    computation: function-at-points
+    task: function-at-points
     arguments:
       - name: count
         domain: positive-integer
@@ -219,7 +219,7 @@ techniques:
     name: linear-interpolation
     label: linear interpolation
     status: proposed
-    computation: function-between-points
+    task: function-between-points
     arguments:
       - name: below
         domain: [none, linear, constant]
@@ -240,7 +240,7 @@ techniques:
     name: cubic-hermite-interpolation
     label: cubic Hermite interpolation
     status: proposed
-    computation: function-between-points
+    task: function-between-points
     arguments:
       - name: below
         domain: [none, linear, constant]
@@ -263,7 +263,7 @@ techniques:
     name: iteration-to-a-tolerance
     label: iteration to a tolerance
     status: proposed
-    computation: stationary-rule
+    task: stationary-rule
     arguments:
       - name: tolerance
         domain: positive-real

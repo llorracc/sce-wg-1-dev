@@ -1,34 +1,34 @@
 # Numerical techniques
 
-The working group's database of numerical techniques: the ways a toolkit approximates the computations of a model's
+The working group's database of numerical techniques: the ways a toolkit approximates the tasks of a model's
 solution and simulation, each with its arguments, what it converges to, and the evidence of how packages carry it out.
 It is the third of the working group's ontologies, in the form of the other two, and imports the
 [ontology of probability distributions](../probability-distributions/) for every approximation of a distribution,
 restating none.
 
-Version 0.1.0-draft.1. Every row is proposed: none is yet a shared name (the section "How a name becomes shared"). The
-first draft holds the techniques of the working group's buffer-stock comparison that a suggestion can name.
+Version 0.1.0-draft.2. Every row is proposed: none is yet a shared name (the section "How a name becomes shared"). The
+draft holds the techniques of the working group's buffer-stock comparison that a suggestion can name.
 
 ## Words
 
-- **Computation.** A part of a run that a technique can approximate: an expectation, a function kept at finitely many
-  points, a maximization, a fixed point. A stage's computations are those Bellman's `stage.places()` lists, each a part
+- **Task.** A part of a run that a technique can approximate: an expectation, a function kept at finitely many
+  points, a maximization, a fixed point. A stage's tasks are those Bellman's `stage.places()` lists, each a part
   of the stage that a methods file can name by its written address, such as `E_ψ_ξ`, the buffer-stock stage's
   expectation wherever it occurs, or `dcsn_to_arvl.E_ψ_ξ`, its occurrences in one block; Bellman's pages call them
-  places. A run also has computations that no stage file holds: the stationary rule, the stationary population and a
+  places. A run also has tasks that no stage file holds: the stationary rule, the stationary population and a
   simulation's sample.
-- **Kind of computation.** A class of computations defined by its **exact object**, what the computation gives with
+- **Kind of task.** A class of tasks defined by its **exact object**, what the task gives with
   unbounded resources: the integral itself, the function on its whole domain, the fixed point. A kind names Bellman's
   kind where one corresponds, as a cross-reference only; the database stands without Bellman.
-- **Technique.** A way to approximate one kind of computation, with its arguments. The definition fixes the result:
+- **Technique.** A way to approximate one kind of task, with its arguments. The definition fixes the result:
   two constructions of the same technique with the same arguments give the same numbers, up to rounding.
 - **Setting.** An argument of a technique, such as a count of points, a bound of a grid, a tolerance, or a choice among
   finitely many. A solution method takes no setting.
 - **Run.** One solution or one simulation of a model by one toolkit.
-- **Suggestion.** A request that a run carries for a technique and its arguments at a computation, in this database's
+- **Suggestion.** A request that a run carries for a technique and its arguments at a task, in this database's
   names. The toolkit's adapter reads it and Bellman does not.
 - **Record of a run.** The files that say how a run was carried out: which solution method was run, which technique
-  or routine computed each computation, and every setting it used, with its source.
+  or routine computed each task, and every setting it used, with its source.
 - **Finished object.** An object built once, such as an approximating distribution's points and probabilities, and
   handed to each toolkit that accepts one in place of its own construction.
 
@@ -49,7 +49,7 @@ The owner's decisions of 9, 10 and 12 December 2026, which the working group's t
 4. **An adapter chooses for itself, and should honor a suggestion.** A toolkit's adapter must be able to solve a
    stage for which nothing is suggested, choosing every technique and every setting. A run may carry suggestions;
    Bellman does not read them, and an adapter should read each and honor it. A suggestion may name a technique of this
-   database and its arguments at a computation; the adapter answers it in its record of the run: taken, adapted,
+   database and its arguments at a task; the adapter answers it in its record of the run: taken, adapted,
    declined with a reason, or not applicable.
 5. **A stone describes; it never prescribes.** A toolkit's stone says what the toolkit offers, and its lexicon maps the
    toolkit's own settings to this database's names, with their conversions. It never prescribes which option an
@@ -76,15 +76,15 @@ stones that record it. The generator refuses a shared row without one.
 
 Four kinds of row, each with an `id`, a `name`, a `label`, a `status` and a `definition`:
 
-- **Computations,** each with its `exact_object` and, where one corresponds, Bellman's kind as `bellman_kind`.
-- **Roles,** each `at` a kind of computation.
+- **Tasks,** each with its `exact_object` and, where one corresponds, Bellman's kind as `bellman_kind`.
+- **Roles,** each `at` a kind of task.
 - **Finished objects,** each with how it is `written_as`.
-- **Techniques,** each with the `computation` it approximates; its `arguments`, each with a `domain` and a `meaning`;
+- **Techniques,** each with the `task` it approximates; its `arguments`, each with a `domain` and a `meaning`;
   its `limit`, the arguments that grow or shrink, or the condition, and what it converges `to`; the `finished_object`
   it builds, where one is handed over; the identifiers it `imports` from the ontology of probability distributions;
   and the section of [practice.md](practice.md) that is its evidence.
 
-**Table: the techniques of the first draft.** A row is one technique; its arguments are those a suggestion can name.
+**Table: the techniques of this draft.** A row is one technique; its arguments are those a suggestion can name.
 
 | technique | approximates | arguments | converges as |
 |---|---|---|---|

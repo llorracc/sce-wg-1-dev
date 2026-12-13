@@ -10,7 +10,7 @@
 
 ontology:
   title: Probability distributions
-  version: 0.1.0-draft.11
+  version: 0.1.0-draft.12
   # Provisional until a w3id.org namespace is registered; the name is the owner's to choose.
   namespace: https://example.org/provisional/ontologies/probability-distributions/
   prefix: pd
@@ -331,7 +331,7 @@ operators:
       the two packages read that have one, HARK and dolo. The point for an interval is its mean, as in HARK, where
       dolo's default is the interval's median (practice.md, the equiprobable discretization). No file of a model names
       it, since a model states the draw's distribution and how a toolkit approximates that distribution is the
-      toolkit's choice: a toolkit's record names it at the computation where the toolkit integrates against it, and an
+      toolkit's choice: a toolkit's record names it at the task where the toolkit integrates against it, and an
       experiment's suggestion may name it there.
 
 properties:
