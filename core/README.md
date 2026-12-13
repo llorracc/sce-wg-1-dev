@@ -30,6 +30,10 @@ was synchronized.
 
 ## Versions
 
+- **0.4.1**, on the owner's word of 2026-12-12: the header of the core's copy of the forms of the ontology of
+  probability distributions names the ontology's draft 11 and the hash of its source, where it named draft 9. The
+  forms themselves are unchanged by drafts 10 and 11, so nothing the core reads or computes changes and no parameter
+  file's hash moves; the version moves so that 0.4.0 keeps naming one file.
 - **0.4.0**, on the owner's decisions of 2026-12-03: a parameter file writes a law as text, in the own format of the
   ontology of probability distributions, which is text a Bellman-SYM stage file can write: operations applied to a
   base distribution, each a call with its arguments by position, as in
