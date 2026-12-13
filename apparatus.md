@@ -69,15 +69,18 @@ to make that test cheap to run, hard to get wrong, and honest about what it esta
 ## How a toolkit takes part
 
 1. **The card:** half a page, the first section of the toolkit's stone: the toolkit and its version, the families it
-   solves, how it represents the laws, its method at each of the stage file's
-   [places](https://bellman.io/wiki/methodization/), its names, timing and
-   normalization for the parameter file's keys and the results objects, and what it does not compute.
+   solves, how it represents the laws, its solution methods, the techniques it offers at each of the stage's
+   [computations](https://bellman.io/wiki/methodization/) in the names of the
+   [database of numerical techniques](ontologies/numerical-techniques/), its names, timing and normalization for the
+   parameter file's keys and the results objects, and what it does not compute. It describes what the toolkit offers
+   and prescribes nothing.
 2. **The adapter:** a command in any language, its words stated in the registry file, reading the parameter and
    request files and, on the contract's second form, the level's suggestions; writing the toolkit's solution, or on
    the first form the results file, with the method and settings files; its environment pinned beside it. It
-   translates the member into the toolkit's terms, calls the toolkit and translates the answer back. It supplies none
-   of the toolkit's numerical choices, and where it reads the toolkit's internals rather than what the toolkit
-   returns, its solution file says so.
+   translates the member into the toolkit's terms, calls the toolkit and translates the answer back. It chooses the
+   run's techniques and settings among the toolkit's own, by its own choice where nothing is suggested, answers each
+   suggestion in its settings file and adds no numerical routine of its own; where it reads the toolkit's internals
+   rather than what the toolkit returns, its solution file says so.
 3. **The run:** the harness runs the adapter on every experiment at the experiment's levels, measures each solution
    with the model's bench where the adapter is on the second form, verifies every results file with the checker,
    compares it with the reference, and registers the records.

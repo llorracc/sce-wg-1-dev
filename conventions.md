@@ -5,8 +5,10 @@ holds one row per spelling, naming the chart of the [ontology of probability dis
 it writes, the packages and objects it follows, with the page cited, and the reason for any departure. A new name
 enters the format a parameter file writes, or a validator, only with its row.
 
-This first part covers the shock laws, the first class surveyed. The method names, settings, parameter-file keys and
-results come with their classes.
+This first part covers the shock laws, the first class surveyed. The names of numerical techniques and of their
+arguments are the [database of numerical techniques](ontologies/numerical-techniques/)'s, taken by the same rule from
+its [survey of practice](ontologies/numerical-techniques/practice.md), and the names of solution methods are
+Bellman's. Parameter-file keys and results come with their classes.
 
 ## Shock laws
 

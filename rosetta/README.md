@@ -9,10 +9,11 @@ each toolkit, one stage file and one parameter file can be solved by every toolk
 results file, the checker verifies each file, and the files are compared.
 
 A stone is written for a competent reader: an AI session or a person who reads the toolkit's documentation and code,
-knows the mathematical structure of the problem, and is given the [parameters](https://bellman.io/wiki/parameters/) and the
-[settings](https://bellman.io/wiki/settings/). It states what the
-toolkit is expected to perform, and it records what a reader did to make the toolkit perform it. It does not prescribe
-how the toolkit is to be called: that is the reader's to work out from the toolkit, and to record.
+knows the mathematical structure of the problem, and is given the [parameters](https://bellman.io/wiki/parameters/)
+and, where an experiment makes them, suggestions. It states what the toolkit is expected to perform, describes what the
+toolkit offers, and records what a reader did to make the toolkit perform it. It prescribes neither how the toolkit is
+to be called nor which of its options an adapter or a handler uses: the adapter chooses, and the record of each run
+says what it chose.
 
 ## The hub and the spokes
 
@@ -36,34 +37,24 @@ A stone has two parts, which answer two questions: what is expected of the toolk
 What the reader may not decide for itself. Short, exact, and in one place each.
 
 1. **The model, by reference.** The family's stage file and the member's parameter file. The stone restates neither.
-2. **The method expected at each of the stage's places:** the endogenous grid method on the policy's block, an
-   interpolation on the evaluation that closes it, a quadrature on an expectation, a histogram on the population's
-   transition, and so on, under the family's rules of attachment. Each place takes one method. The methods are
-   stated in two files, each part in exactly one of them.
-   - *The methods addition* holds whatever Bellman's language can state. It is a methods file in Bellman's form
-     (Bellman's documentation, [*Addition*](https://bellman.io/wiki/addition/) and
-     [*Methodization*](https://bellman.io/Bellman-Sym/04-methodization/)): an addition to the family's stage file, kept beside
-     the adapter, one for each family the toolkit solves. An entry names the place by its path in the stage and the
-     method by Bellman's word for it, from Bellman's published
-     [method types](https://bellman.io/Bellman-Sym/reference/methods/); once a reader has realized the method,
-     the entry also names the [handler](https://bellman.io/wiki/handler/), as a package and a callable in it. A place whose method Bellman has no word
-     for carries its handler alone. The addition is checked by
-     [binding it](https://bellman.io/Bellman-Sym/04-methodization/#7-loading-and-binding) on the stage file under Bellman's package,
-     which refuses a place the stage does not have and a word the place does not admit.
-   - *The YAML method file* holds what an addition cannot: a part the stage has no place for, such as the stationary
-     population, and a method that is neither a word nor a routine at a place. Every run writes it beside its
-     results, with the addition the run used, and names that addition by the hash of its bytes, so that the one hash
-     a record carries covers both.
-
-   A toolkit that computes no value function enters nothing at the value's place, in either file: silence there
-   means not computed, and the results file reports what needs the value, such as welfare, as not computed. The
-   harness's own instruments, such as the expectation in the Euler residuals, are no toolkit's method and are in no
-   method file; the results file names them.
-3. **The settings at each named level**, in the toolkit's own names and with their values, in the stone's ladder file
-   (the numerics document): the grids, the tolerances, the limits of iteration, the nodes. The toolkit's own defaults
-   are an element of their own, read from the toolkit's documentation at the pin, with the citation. Settings are the
-   one thing a reader must not infer. A setting that another toolkit's run produces says so where it is named, and the
-   run's settings file records the value.
+2. **The solution method, and nothing more.** A model's methods file names the solution method, in Bellman's names
+   from its published [method types](https://bellman.io/Bellman-Sym/reference/methods/), with the method's equations.
+   No file of the model, and no stone, prescribes a technique, a handler, a grid or a setting at any computation; a
+   solution method takes no setting. A toolkit that computes no value function computes nothing at the value's
+   computation: silence there means not computed, and the results file reports what needs the value, such as welfare,
+   as not computed. The harness's own instruments, such as the expectation in the Euler residuals, are no toolkit's
+   technique and are in no record; the results file names them.
+3. **What the toolkit offers at each computation, described.** The stone's lexicon of techniques says, for each of
+   the toolkit's entries in the registry and at each kind of computation in the
+   [database of numerical techniques](../ontologies/numerical-techniques/): the computation's address in the stage,
+   or none for one no stage file holds; the technique the toolkit carries out there, in the database's names; its
+   verdict on a suggestion of it; the toolkit's settings that each of the technique's arguments reaches, with their
+   conversions; the settings no argument reaches, with their values; and what the toolkit does beyond the arguments,
+   such as an approach toward a limiting line above the last point. It names the finished objects the toolkit accepts,
+   and, where a technique's name is shared, the check that made it so. The toolkit's own defaults are read from its
+   documentation at the pin, with the citation. The lexicon describes and never prescribes: the adapter chooses, and
+   the record of each run says what it chose. An adapter on the contract's first form gives its settings at each
+   level in its ladder file, as its own choice, each with its source.
 4. **The conventions that move a reported number** and that neither the math nor the toolkit decides: which
    side's slope is reported at a point that is a node of a grid; how far above a natural limit a grid may start; what
    a solve that stops at its cap is. A convention every toolkit meets is the family's results document's, and the
@@ -75,13 +66,24 @@ What the reader may not decide for itself. Short, exact, and in one place each.
 
 What a reader did, so that the next reader can check it.
 
-6. **The adapter.** Code in two legs around the toolkit's call. *Encode* takes a parameter file and the settings to the
-   toolkit's arguments. *Decode* takes the toolkit's output to a results file that reports the toolkit's effective
-   member as the family's results schema asks. The adapter does not change the model: the laws, the transitions and
-   the constraint are the member's, the grids and the nodes are settings, and any randomness has an explicit seed. The
+6. **The adapter.** Code in two legs around the toolkit's call. *Encode* takes a parameter file, and the level's
+   suggestions it takes, to the toolkit's arguments. *Decode* takes the toolkit's output to a results file or a
+   solution file that reports the toolkit's effective member as the family's results schema asks. The adapter must be
+   able to solve a stage for which nothing is suggested, choosing every technique and setting itself. It does not
+   change the model: the laws, the transitions and the constraint are the member's, the grids and the nodes are
+   arguments of the techniques it chooses, and any randomness has an explicit seed. The
    toolkit is imported at its pin and never copied and changed; what has to differ is done from outside it, and the
    record says what.
-7. **The record.** What the reader read in the toolkit's documentation and source, and where; every choice the
+7. **The record.** The record of each run, beside the model and no part of it ([the vocabulary](../vocabulary.md)):
+   a methods file in Bellman's form at the stage's computations, naming the solution method that was run where the
+   model's files name none, with a handler entry and its declared settings at each computation a routine of the
+   toolkit computed, checked by [binding it](https://bellman.io/Bellman-Sym/04-methodization/#7-loading-and-binding) on
+   the stage file, which refuses a computation the stage does not have; the settings file, every value with its source
+   (the toolkit's default, the adapter's choice, a suggestion, or a value derived from the model) and the answer to
+   each suggestion, taken, adapted, declined with its reason, or not applicable; and the working group's YAML method
+   file, for what no stage file holds, such as the stationary population, naming the methods file by the hash of its
+   bytes, so that the one hash a record carries covers both. And what the reader read in the toolkit's documentation
+   and source, and where; every choice the
    desiderata left to it, with its reason; every value it fixed, with its reason; every statement in the stone or the
    hub that it found wrong or stale. A value with no reason is a finding, not a default. What two readers decide
    differently is a desideratum that was missing, and goes into the stone.
@@ -97,8 +99,9 @@ where the toolkit differs, the difference and what the adapter does about it, ci
 the departures. It is written from the record, not before it, and it states no value that the desiderata state: it
 points.
 
-The cards, in the field names of Bellman's registry, are an export from the method and ladder files, made when that
-registry takes cards. Nobody edits them by hand.
+The cards are the lexicon in a file beside the stone, with the lexicon of techniques in the database's names, and a
+check on every commit that every name is the database's, each technique at its own kind and each argument one of its
+own. When Bellman's registry takes cards, they are exported in its field names.
 
 ### What a stone does not hold
 
@@ -121,23 +124,25 @@ By its outcome, not by its form.
 - A reader given the stone's folder and the hub, and nothing of an earlier adapter, produces a toolkit's part whose
   results verify with the checker and stand from the reference within the level's own error, with no quantity the
   experiment asks for missing.
-- Its record names a source for every value that is not in the desiderata: the toolkit's documentation, a decision
-  with its reason, or a convention of the hub.
+- Its record names a source for every value: the toolkit's documentation, a suggestion, a decision with its reason,
+  or a convention of the hub.
 
 This is run when a stone's desiderata change and when the toolkit's pin changes, not on every commit. The checks of
 form, that the lexicon covers every parameter and key and that the cards keep their shape, run on every commit.
 
 ## The vocabulary
 
-A **parameter** is the model's, stated in the parameter file; a **setting** is a method's, stated in the ladder file,
-whatever the toolkit calls it; an **argument** is an input of a call. A **desideratum** states what is expected of
+A **parameter** is the model's, stated in the parameter file; a **setting** is an argument of a technique, whatever
+the toolkit calls it, with its value in the record of a run; an **argument** is an input of a call, and a technique's
+arguments are its settings. A **desideratum** states what is expected of
 the toolkit; a **realization** is what a reader did to meet it; the **reader** is whoever builds or checks an adapter
 from the stone.
 
 ## The workflow
 
-    stage file + parameter file + method files + settings element + request file
-      → each toolkit's adapter → one results file per toolkit
+    a model's files (stage, parameter, periods, methods) + request file + the level's suggestions
+      → each toolkit's adapter, choosing its techniques and settings
+      → one solution or results file per toolkit, with the record of the run
       → check.py --verify-results on each
       → the comparison of the files, at the request file's points
 

@@ -17,7 +17,8 @@ registered in [the conventions](conventions.md).
   borrowing limit; a toolkit uses its effective member's own and reports it.
 - **Model-changing and method-only settings:** descriptions of a toolkit's settings, not requirements on them. The
   first alter its effective member, such as a shock's nodes or a truncation; the second alter only how the solution is
-  approximated, such as a grid or a tolerance. The two converge in different things and are read separately.
+  approximated, such as a grid or a tolerance. The two converge in different things and are read separately. Either
+  kind is an argument of a technique of the [database of numerical techniques](ontologies/numerical-techniques/).
 - **Valid solution procedure:** a procedure that approximates a member's problem as stated and nothing else, every
   choice of its own refinable without bound: a solution method, which takes no setting, with a technique and its
   arguments at each computation that must be approximated. A toolkit at fixed settings is an approximation, not a
@@ -37,26 +38,49 @@ registered in [the conventions](conventions.md).
   probability distributions.
 - **Validator:** a JSON Schema file that checks a parameter or results file's form.
 - **Checker:** a program that checks what a validator cannot express, such as a law's mean or a regularity condition.
-- **Addressable part** and **method target:** a part of a family's model that a method can be attached to, such as the
-  expectation over one shock. It is named by its **place** in the family's stage file, as Bellman names it
-  ([methodization](https://bellman.io/wiki/methodization/)): a block by
-  its identifier, the evaluation that closes a block, an operator by its name.
-- **Method files:** the algorithm chosen for each part of the model, with no numerical values, in two files with each
-  part in exactly one. The **methods addition** is a file in Bellman's language
-  ([addition](https://bellman.io/wiki/addition/)), added to the family's stage file,
-  whose entries name a method word or a handler at a place. The YAML **method file**, which every run writes, holds
-  what an addition cannot, such as a part the stage has no place for, and names the addition with its hash.
-  **Settings file:** plain values for the [settings](https://bellman.io/wiki/settings/) those methods read. **Method registry:** the definitions of the
-  methods, each with its contract and the settings it reads; for a method word, Bellman's table of
-  [method types](https://bellman.io/Bellman-Sym/reference/methods/).
-- **Handler:** the routine a place's entry names ([Bellman's handler](https://bellman.io/wiki/handler/)), which carries out what the method word leaves open, or stands alone
-  where Bellman has no word for the method.
-- **Ladder:** the same methods run under many settings, so that results show how each quantity converges. **Level:** a
+- **Computation:** a part of a stage or of a run that a technique can approximate, such as the expectation over one
+  shock. A stage's computations are named by their written addresses in the family's stage file, as Bellman names them
+  ([methodization](https://bellman.io/wiki/methodization/)), whose pages call them places: a block by its identifier,
+  the evaluation that closes a block, an operator by its name. A run also has computations no stage file holds: the
+  stationary rule, the stationary population and a simulation's sample. A **kind of computation** is defined by its
+  exact object, what the computation gives with unbounded resources, in the
+  [database of numerical techniques](ontologies/numerical-techniques/). The earlier words for a stage's computation,
+  the addressable part and the method target, are retired.
+- **Technique:** a way to approximate one kind of computation, with its arguments, a row of the database of numerical
+  techniques, such as integration against an approximating distribution, a multi-exponential grid, linear
+  interpolation or iteration to a tolerance. Its definition fixes its result. **Setting:** an argument of a technique,
+  whatever a toolkit calls it; a solution method takes no setting. **Shared name:** a technique's name once two
+  independent constructions of it agree under a recorded check, one of which may be the working group's own, and a
+  second toolkit can use the result; each stone that uses the name records the check. **Finished object:** an object
+  built once, such as an approximating distribution's points and probabilities, and handed to each toolkit that
+  accepts one in place of its own construction.
+- **A model's files:** its stage files, its parameter files, the file that joins its stages into periods, and the
+  methods files its author writes, each with a solution method's entry and the equations of that method. None names a
+  technique or a handler, writes a grid or declares a setting. An experiment, a suggestion file and a record of a run
+  are no files of a model, also where they are kept beside one.
+- **Run:** one solution or one simulation of a model by one toolkit. **Record of a run:** the files that say how a run
+  was carried out, kept beside the model and no part of it. A **methods file in Bellman's form**
+  ([addition](https://bellman.io/wiki/addition/)) stands at the computations of the stage: it names the solution
+  method that was run where the model's files name none, and at each computation a routine of the toolkit computed it
+  writes a handler entry with the settings the routine reads, and declares them. The **settings file** gives each
+  declared setting its [value](https://bellman.io/wiki/settings/), and in the working group's form also the settings
+  of the method file's entries, with each value's source (the toolkit's default, the adapter's choice, a suggestion,
+  or a value derived from the model) and the answer to each suggestion. The YAML **method file**, the working group's,
+  holds what no stage file holds, such as the stationary population. Bellman binds the first two as it binds any
+  methods file and settings file, and reads none of the third. **Method registry:** the solution methods, in
+  Bellman's table of [method types](https://bellman.io/Bellman-Sym/reference/methods/); the techniques are the
+  database's.
+- **Handler:** the routine of a toolkit that a record's entry names at a computation, with the settings it reads
+  ([Bellman's handler](https://bellman.io/wiki/handler/)). It stands in a record of a run, never in a model's files.
+- **Ladder:** a solution method run under many settings, so that results show how each quantity converges. **Level:** a
   rung of the ladder, named by the experiment. To an adapter on the contract's first form it is the one input the
   harness passes that is not a parameter, and the toolkit's ladder says what it means. To one on the second the harness
-  passes the level's **suggestions** instead: settings in the model's own terms that the toolkit may take, adapt or
-  decline, saying which in its settings file, judged only by the outcome; an exact entry, which has no settings,
-  answers each **not applicable**. A level with no suggestions is the toolkit's own defaults.
+  passes the level's **suggestions** instead: settings in the model's own terms, or techniques with the arguments they
+  care for in the database's names, which the adapter reads and Bellman does not. The adapter answers each in its
+  settings file, **taken**, **adapted**, **declined** with its reason or, for an exact entry, which has no settings,
+  **not applicable**, and is judged only by the outcome. An experiment may give its suggestions to named entries
+  only, or withhold them from one, as from the reference entry. A level with no suggestions is the adapter's own
+  choice.
 - **Experiment:** what every toolkit is to do with some members, and what the results must show, stated in an
   experiment file. **Reports:** the results-file quantities every run of an experiment must carry beyond what the
   schema requires. **Checks:** the experiment's comparisons across members, toolkits or levels of one quantity, each
@@ -84,18 +108,21 @@ registered in [the conventions](conventions.md).
 ## The apparatus
 
 - **Toolkit:** a solution library that a stone and an adapter serve.
-- **Rosetta Stone,** or **stone:** the document, one per toolkit, that says how the toolkit solves a family's members
-  as the stage file states them: its lexicon, its handlers, its adapter's two legs, its departures. Its **cards** are
-  the lexicon's rows in a file beside it. The family's statement is the **hub** and each toolkit a **spoke** mapped to
-  the hub alone; no stone translates one toolkit into another. Its first section is the **card** an author writes
+- **Rosetta Stone,** or **stone:** the document, one per toolkit, that says how the toolkit solves a family's members as
+  the stage file states them: its lexicon, its handlers, its adapter's two legs, its departures. It describes what the
+  toolkit offers and never prescribes which option an adapter or a handler uses. Its **lexicon of techniques** maps each
+  of the toolkit's settings to an argument of a technique in the database's names, with its conversion. Its **cards**
+  are the lexicon's rows in a file beside it. The family's statement is the **hub** and each toolkit a **spoke** mapped
+  to the hub alone; no stone translates one toolkit into another. Its first section is the **card** an author writes
   before any code.
-- **Adapter:** the program, one per toolkit, started by its **command**, that takes a parameter file, a request file,
-  a folder and a level or the level's suggestions, and writes a results file, on the **contract**'s first form, or the
+- **Adapter:** the program, one per toolkit, started by its **command**, that takes a parameter file, a request file, a
+  folder and a level or the level's suggestions, and writes a results file, on the **contract**'s first form, or the
   toolkit's solution, on its second, with its method and settings files: the stone's mapping as code and the harness's
-  plug-in for the toolkit. Its **encode** leg turns the member into the toolkit's arguments and its **decode** leg
-  turns the toolkit's output into the results file or the solution file. It supplies none of the toolkit's numerical
-  choices. A **reading** is where it reads the toolkit's internals rather than the object the toolkit returns; the
-  solution file declares each and the stone says why.
+  plug-in for the toolkit. Its **encode** leg turns the member into the toolkit's arguments and its **decode** leg turns
+  the toolkit's output into the results file or the solution file. It chooses the run's techniques and settings among
+  the toolkit's own, by its own choice where nothing is suggested, and adds no numerical routine of its own; it may hand
+  the toolkit a finished object where the toolkit accepts one. A **reading** is where it reads the toolkit's internals
+  rather than the object the toolkit returns; the solution file declares each and the stone says why.
 - **Solution file:** what an adapter on the contract's second form writes: the toolkit's rules as the toolkit holds
   them, in a form the bench can read exactly, the representation of the laws it solved on, what the toolkit computes
   for itself, and the toolkit's own evaluations at stated points, by which the bench checks its reading. Its schema is
