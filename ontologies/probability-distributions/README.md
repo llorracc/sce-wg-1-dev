@@ -210,9 +210,10 @@ two-sided distribution, and with `inf` the one-sided one.
 **An approximation** is an operation that approximates the distribution it applies to, and it records what it
 converges to as its settings grow. The first, in draft 11, is `Equiprobable(D, n)`, the name of the method in both
 packages read that have one, HARK and dolo; its point for an interval is the interval's mean, as in HARK. It
-converges to D as n grows. A methods file names an approximation at a draw to declare how a toolkit approximates
-the draw's stated distribution, and it counts as a converging approximation of the draw when its limit is the
-draw's stated distribution. A truncated distribution's bounds belong to the problem, so the jumpless distribution
+converges to D as n grows. No file of a model names an approximation, since a model states the draw's distribution
+and how a toolkit approximates that distribution is the toolkit's choice: a toolkit's record names the approximation
+at the computation where the toolkit integrates against it, and an experiment's suggestion may name it there. It
+counts as a converging approximation of the draw when its limit is the draw's stated distribution. A truncated distribution's bounds belong to the problem, so the jumpless distribution
 with the same bounds, which converges to the untruncated lognormal as its range widens, approximates no truncated
 one.
 
