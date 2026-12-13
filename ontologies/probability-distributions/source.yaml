@@ -329,9 +329,10 @@ operators:
       its own, among which its weight is divided equally, and a finite distribution is unchanged. As n grows it
       converges to the distribution it applies to (its limit). Written Equiprobable(D, n), the name of the method in
       the two packages read that have one, HARK and dolo. The point for an interval is its mean, as in HARK, where
-      dolo's default is the interval's median (practice.md, the equiprobable discretization). A methods file names it
-      at a draw to declare how a toolkit approximates the draw's stated distribution; outside a methods file the text
-      names that approximation.
+      dolo's default is the interval's median (practice.md, the equiprobable discretization). No file of a model names
+      it, since a model states the draw's distribution and how a toolkit approximates that distribution is the
+      toolkit's choice: a toolkit's record names it at the computation where the toolkit integrates against it, and an
+      experiment's suggestion may name it there.
 
 properties:
   - id: PD_0000007
