@@ -22,7 +22,7 @@ which parameter files, stage files and results files are legal, and what each ke
 model class itself, independently of any written form: what a buffer-stock model is, which objects it has, which
 conditions and results relate them, and when two models are one. Each written form then denotes one of its terms. Each
 family of the schemas is meant as a canonical, exact definition of the members it writes, a statement under which every
-valid solution method converges to one solution; the conditions this ontology states are what make such a definition
+valid solution procedure converges to one solution; the conditions this ontology states are what make such a definition
 well-posed.
 
 | part | here | in the schemas |

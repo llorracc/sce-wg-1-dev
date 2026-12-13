@@ -5,8 +5,8 @@ words are fixed in [the vocabulary](vocabulary.md).
 
 ## The purpose it serves
 
-For each model the group takes up, it fixes a canonical definition that is exact: every valid solution method, given
-unbounded computation, converges to the same solution as every other. A toolkit is tested by whether it does. Its
+For each model the group takes up, it fixes a canonical definition that is exact: every valid solution procedure,
+given unbounded computation, converges to the same solution as every other. A toolkit is tested by whether it does. Its
 solution of a member is verified against the definition and measured against a reference solution, and the test is a
 reproduction that anyone can rerun. Two valid methods that converge to different solutions have located a convention
 the definition left unstated, which is a finding of the kind the group exists to report; a method that departs from

@@ -18,10 +18,13 @@ registered in [the conventions](conventions.md).
 - **Model-changing and method-only settings:** descriptions of a toolkit's settings, not requirements on them. The
   first alter its effective member, such as a shock's nodes or a truncation; the second alter only how the solution is
   approximated, such as a grid or a tolerance. The two converge in different things and are read separately.
-- **Valid solution method:** a procedure that approximates a member's problem as stated and nothing else, every choice
-  of its own refinable without bound. A toolkit at fixed settings is an approximation, not a method in this sense; its
-  ladder, with its model-changing settings refined as well, is.
-- **Exact definition:** a definition under which every valid solution method, given unbounded computation, converges
+- **Valid solution procedure:** a procedure that approximates a member's problem as stated and nothing else, every
+  choice of its own refinable without bound: a solution method, which takes no setting, with a technique and its
+  arguments at each computation that must be approximated. A toolkit at fixed settings is an approximation, not a
+  procedure in this sense; its ladder, with its model-changing settings refined as well, is. The owner's ruling of
+  2026-11-04 on the group's purpose, and the texts that quote it, call it a valid solution method; "solution method"
+  now names only what a methods file names, such as the endogenous grid method.
+- **Exact definition:** a definition under which every valid solution procedure, given unbounded computation, converges
   to the same solution as every other. A disagreement between two toolkits in the limit is a gap in the definition or
   a departure in one toolkit, and the toolkit's stone, read against the definition, says which.
 - **Canonical definition:** the exact definition the working group fixes for a model: the hub to which every stone
