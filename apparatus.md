@@ -36,9 +36,10 @@ to make that test cheap to run, hard to get wrong, and honest about what it esta
   thread cap, a scratch space for what the toolkit caches, and caps on processors, memory and wall time. The adapter's
   command, `python <adapter>` or the words its registry entry states, takes the parameter file, the request file, the
   output folder and, by the form of the contract the entry states, the level or the level's suggestions. On the first
-  form it writes the results, method and [settings](https://bellman.io/wiki/settings/) files. On the second it writes
-  the toolkit's solution with the method and settings files, the settings saying which suggestions the toolkit took,
-  adapted or declined, or for an exact entry, which has no settings, that none applies; the model's bench then measures the solution outside the container, in the harness's
+  form it writes the results file with its record of the run, the method and settings files. On the second it writes
+  the toolkit's solution with its record of the run, the method and settings files, the settings saying which
+  suggestions the toolkit took, adapted or declined, or for an exact entry, which has no settings, that none applies;
+  the model's bench then measures the solution outside the container, in the harness's
   environment, and writes the results file, so that every toolkit's solution is measured by one code, once.
   Verification and the comparison run outside the toolkit's container too, so that nothing the toolkit does changes
   the verdict.
@@ -76,7 +77,8 @@ to make that test cheap to run, hard to get wrong, and honest about what it esta
    and prescribes nothing.
 2. **The adapter:** a command in any language, its words stated in the registry file, reading the parameter and
    request files and, on the contract's second form, the level's suggestions; writing the toolkit's solution, or on
-   the first form the results file, with the method and settings files; its environment pinned beside it. It
+   the first form the results file, with its record of the run, the method and settings files, which Bellman neither
+   reads nor binds; its environment pinned beside it. It
    translates the member into the toolkit's terms, calls the toolkit and translates the answer back. It chooses the
    run's techniques and settings among the toolkit's own, by its own choice where nothing is suggested; it should
    read each suggestion and honor it, answers each in its settings file, and adds no numerical routine of its own;

@@ -59,19 +59,19 @@ registered in [the conventions](conventions.md).
   technique or a handler, writes a grid or declares a setting. An experiment, a suggestion file and a record of a run
   are no files of a model, also where they are kept beside one.
 - **Run:** one solution or one simulation of a model by one toolkit. **Record of a run:** the files that say how a run
-  was carried out, kept beside the model and no part of it. A **methods file in Bellman's form**
-  ([addition](https://bellman.io/wiki/addition/)) stands at the tasks of the stage: it names the solution
-  method that was run where the model's files name none, and at each task a routine of the toolkit computed it
-  writes a handler entry with the settings the routine reads, and declares them. The **settings file** gives each
-  declared setting its [value](https://bellman.io/wiki/settings/), and in the working group's form also the settings
-  of the method file's entries, with each value's source (the toolkit's default, the adapter's choice, a suggestion,
-  or a value derived from the model) and the answer to each suggestion. The YAML **method file**, the working group's,
-  holds what no stage file holds, such as the stationary population. Bellman binds the first two as it binds any
-  methods file and settings file, and reads none of the third. **Method registry:** the solution methods, in
-  Bellman's table of [method types](https://bellman.io/Bellman-Sym/reference/methods/); the techniques are the
-  database's.
-- **Handler:** the routine of a toolkit that a record's entry names at a task, with the settings it reads
-  ([Bellman's handler](https://bellman.io/wiki/handler/)). It stands in a record of a run, never in a model's files.
+  was carried out, kept beside the model and no part of it. They are the adapter's own, in the working group's form,
+  and Bellman neither reads nor binds them. They name the solution method that was run, and at each task, by its
+  written address, the technique or the toolkit's routine that computed it, with every setting it used and each
+  value's source (the toolkit's default, the adapter's choice, a suggestion, or a value derived from the model), and
+  the answer to each suggestion. The **settings file** gives the settings, their sources and the answers; the YAML
+  **method file** holds the rest, with what no stage file holds, such as the stationary population. No setting is
+  declared in a file of Bellman's form, and none is bound through Bellman. An adapter may also keep a methods file in
+  Bellman's form ([addition](https://bellman.io/wiki/addition/)) that names its routines at tasks; it declares no
+  setting and holds no number, and it is the adapter's file, never the model's. **Method registry:** the solution
+  methods, in Bellman's table of [method types](https://bellman.io/Bellman-Sym/reference/methods/); the techniques
+  are the database's.
+- **Handler:** the routine of a toolkit that an adapter's record names at a task
+  ([Bellman's handler](https://bellman.io/wiki/handler/)). It stands in an adapter's record, never in a model's files.
 - **Ladder:** a solution method run under many settings, so that results show how each quantity converges. **Level:** a
   rung of the ladder, named by the experiment. To an adapter on the contract's first form it is the one input the
   harness passes that is not a parameter, and the toolkit's ladder says what it means. To one on the second the harness

@@ -77,14 +77,14 @@ What a reader did, so that the next reader can check it.
    toolkit is imported at its pin and never copied and changed; what has to differ is done from outside it, and the
    record says what.
 7. **The record.** The record of each run, beside the model and no part of it ([the vocabulary](../vocabulary.md)):
-   a methods file in Bellman's form at the stage's tasks, naming the solution method that was run where the
-   model's files name none, with a handler entry and its declared settings at each task a routine of the
-   toolkit computed, checked by [binding it](https://bellman.io/Bellman-Sym/04-methodization/#7-loading-and-binding) on
-   the stage file, which refuses a task the stage does not have; the settings file, every value with its source
-   (the toolkit's default, the adapter's choice, a suggestion, or a value derived from the model) and the answer to
-   each suggestion, taken, adapted, declined with its reason, or not applicable; and the working group's YAML method
-   file, for what no stage file holds, such as the stationary population, naming the methods file by the hash of its
-   bytes, so that the one hash a record carries covers both. And what the reader read in the toolkit's documentation
+   the adapter's own files in the working group's form, which Bellman neither reads nor binds. They name the solution
+   method that was run, and at each task, by its written address, checked against the tasks the stage lists, the
+   technique or the toolkit's routine that computed it, with every setting it used and each value's source (the
+   toolkit's default, the adapter's choice, a suggestion, or a value derived from the model); the answer to each
+   suggestion, taken, adapted, declined with its reason, or not applicable; and what no stage file holds, such as
+   the stationary population. No setting is declared in a file of Bellman's form, and none is bound through Bellman;
+   a methods file in Bellman's form that an adapter keeps, naming its routines at tasks, declares no setting and
+   holds no number. And what the reader read in the toolkit's documentation
    and source, and where; every choice the
    desiderata left to it, with its reason; every value it fixed, with its reason; every statement in the stone or the
    hub that it found wrong or stale. A value with no reason is a finding, not a default. What two readers decide

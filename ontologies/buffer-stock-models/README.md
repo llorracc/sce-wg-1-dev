@@ -29,7 +29,7 @@ well-posed.
 |---|---|---|
 | ontology: what exists, and when two things are the same | the classes, axioms, objects, quantities, conditions, properties, results and identities in [`source.yaml`](source.yaml) | — |
 | denotation: what stands for what | each term's `written_as`: its spelling in BST, econ-ark's registry, the families' parameter files and stage files; the divergences | each family's `model.md`, which reads its stage file in BST's notation |
-| syntax: what is written | — | the parameter, stage, results, method and settings files, and their validators |
+| syntax: what is written | — | the parameter, stage and results files, and the methods files, each a method's entry and its equations; their validators. A run's record is the adapter's, not the model's |
 | well-posedness | the membership axioms, the paper's hypotheses, the conditions and the results | each family's `conditions.md`, which the checker enforces |
 | equivalence, adequacy, convergence | the identities | the hash, the effective member, the results files, the precision levels |
 
