@@ -30,6 +30,26 @@ was synchronized.
 
 ## Versions
 
+- **0.5.0**, on the owner's approval of 2026-12-12 of these additions to the experiment's schema, each optional, so that
+  every experiment and every adapter valid under 0.4 stays valid:
+  - **Suggestions in the database's names.** A level's suggestions may hold a list under `techniques`, each
+    `{at, technique, arguments}` in the names of the working group's database of numerical techniques
+    ([`../ontologies/numerical-techniques`](../ontologies/numerical-techniques/)). The experiment's checker checks
+    each against the database: the technique is the database's, each argument one of its own and its value in the
+    argument's domain, and a kind of computation named at `at` the kind the technique approximates. The model's
+    suggestions schema is given the rest of the object, as before. A new module, `techniques`, holds the check and the
+    package's copy of the database, `schemas/numerical-techniques.json`, pinned with it.
+  - **Suggestions assigned to entries.** `suggestions_to` names the entries given the suggestions, `{entries: [...]}`,
+    or those from which they are withheld, `{except: [...]}`; an entry not given them is given an empty object. Left
+    out, every entry on contract 2 is given them, as before.
+  - **One set of outcomes.** An adapter answers each suggestion `taken`, `adapted`, `declined` with its reason, or
+    `not_applicable`: in its settings file's `suggestions` for those in the model's terms, each an outcome or a mapping
+    with its `outcome` and `reason`, and as a list under `answers` for those in the database's names, each
+    `{at, technique, outcome}`, with `used` for one adapted and `reason` for one declined. The runner keeps its verdict
+    on the answers in the job's file, `job.json`, under the solve step, and an unsound answer fails no job.
+
+  A job's suggestions, and so its fingerprint, change only where an experiment uses `suggestions_to`. Studies stay on
+  contract 1.
 - **0.4.1**, on the owner's word of 2026-12-12: the header of the core's copy of the forms of the ontology of
   probability distributions names the ontology's draft 11 and the hash of its source, where it named draft 9. The
   forms themselves are unchanged by drafts 10 and 11, so nothing the core reads or computes changes and no parameter
@@ -130,7 +150,8 @@ An adapter's **contract** has two forms. On the first, the default, the adapter 
 `levels` and writes the results file itself. On the second it is given the level's suggestions, which the experiment
 states in the model's own terms, as a file, `suggestions.yaml`, and writes the toolkit's solution, `solution.json`,
 with its method and settings files, the settings saying which suggestions the toolkit took, adapted or declined, or,
-for an exact entry, which has no settings, that none applies (`not_applicable`). The
+for an exact entry, which has no settings, that none applies (`not_applicable`), in the one set of outcomes of the
+core's 0.5.0 (`techniques`). The
 model's bench then measures the solution on the host, in the harness's environment and outside the container, given
 its settings at the level from the experiment as `bench.yaml`, and writes the results file. Each step has its own
 fingerprint and record, so a change to the bench measures every job again without solving one again, and a change to

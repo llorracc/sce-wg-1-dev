@@ -84,7 +84,7 @@ from pathlib import Path
 import jsonschema
 import yaml
 
-from . import VERSION, canonical, cases, distributions, identity, records
+from . import VERSION, canonical, cases, distributions, identity, records, techniques
 from . import experiment as experiments
 
 THREAD_VARIABLES = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")
@@ -343,6 +343,10 @@ def plan_jobs(exp_path: Path, exp: dict, model: Model, toolkits: list[str], leve
     unknown += [lv for lv in levels if lv not in exp["levels"]]
     if unknown:
         raise SystemExit(f"unknown toolkit, member or level: {unknown}")
+    to = exp.get("suggestions_to") or {}
+    named = [t for t in to.get("entries", []) + to.get("except", []) if t not in model.toolkits]
+    if named:
+        raise SystemExit(f"the experiment's suggestions_to names no toolkit of the registry file: {named}")
     jobs = []
     for name in toolkits:
         tk = model.toolkits[name]
@@ -363,10 +367,37 @@ def plan_jobs(exp_path: Path, exp: dict, model: Model, toolkits: list[str], leve
                        "request_file_sha256": m["request_file_sha256"],
                        "dir": out / name / mid / lv}
                 if tk["contract"] == 2:
-                    job["suggestions"] = {"level": lv, "suggested": (exp.get("suggestions") or {}).get(lv, {})}
+                    given = suggestions_given(exp, name)
+                    job["suggestions"] = {"level": lv,
+                                          "suggested": (exp.get("suggestions") or {}).get(lv, {}) if given else {}}
                     job["bench_settings"] = bench_settings(exp, lv)
                 jobs.append(job)
     return jobs
+
+
+def suggestions_given(exp: dict, toolkit: str) -> bool:
+    """Whether an entry is given the experiment's suggestions: every entry, unless `suggestions_to` lists the entries
+    given them or those from which they are withheld (core 0.5.0)."""
+    to = exp.get("suggestions_to")
+    if not to:
+        return True
+    return toolkit in to["entries"] if "entries" in to else toolkit not in to["except"]
+
+
+def answers_verdict(d: Path, job: dict) -> dict | None:
+    """The solve step's verdict on the settings file's answers to the level's suggestions (techniques.py): sound, or
+    unsound with its problems, kept in the job's file. None when nothing was suggested. An unsound answer fails no
+    job."""
+    suggested = job["suggestions"]["suggested"]
+    if not suggested:
+        return None
+    path = d / "settings.yaml"
+    try:
+        settings = yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else None
+    except yaml.YAMLError as e:
+        return {"verdict": "unsound", "problems": [f"the settings file cannot be read: {e}"]}
+    problems = techniques.answer_problems(settings if isinstance(settings, dict) else None, suggested)
+    return {"verdict": "unsound", "problems": problems} if problems else {"verdict": "sound"}
 
 
 def merged(base: dict, over: dict) -> dict:
@@ -844,6 +875,9 @@ def run_steps(job: dict, tk: dict, ctx: dict) -> dict:
         solve = {"status": "ok" if ok else "failed", "exit_code": code, "command": shown}
         if problems:
             solve["problems"] = problems
+        verdict = answers_verdict(d, job) if ok else None
+        if verdict:
+            solve["answers"] = verdict
         records.write(execution_record(job, tk, ctx, shown if in_container else cmd, when, code, termination, signal,
                                        step="solve"), d / "record.json")
     measure, measure_skipped = {"status": "not run"}, False

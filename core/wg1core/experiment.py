@@ -6,9 +6,10 @@ another member or whose block of distributions is not what its parameter file's 
 undeclared members or levels, a check against the reference for a member that pins none or whose reference states no
 error the check needs, a metric that is neither the core's nor defined by the experiment, a metric's function that is
 missing or changed, quantities the model's results schema does not define, missing report scripts, anchors a
-source's page does not have, and suggestions or bench settings for a level the experiment does not declare, or
-suggestions its model's suggestions schema refuses. The results schema, the anchors and the suggestions schema are the
-model repository's, named in its registry file, the anchors by the key in `sources` they are for; the runner calls this
+source's page does not have, and suggestions or bench settings for a level the experiment does not declare,
+suggestions its model's suggestions schema refuses, or suggestions in the names of the database of numerical
+techniques that the database refuses (techniques.py), which the model's schema is not given. The results schema, the
+anchors and the suggestions schema are the model repository's, named in its registry file, the anchors by the key in `sources` they are for; the runner calls this
 before it runs anything.
 
 A solution has a kind and a role. Its kind is how it is obtained: `exact`, evaluated from a closed form, or
@@ -25,7 +26,7 @@ from pathlib import Path
 
 import jsonschema
 
-from . import canonical, distributions, metrics
+from . import canonical, distributions, metrics, techniques
 
 SCHEMA = json.loads((Path(__file__).resolve().parent / "schemas" / "experiment.schema.json").read_text(encoding="utf-8"))
 
@@ -154,9 +155,12 @@ def problems(experiment: dict, folder: Path, results_schema: dict | None = None,
     for lv, suggested in experiment.get("suggestions", {}).items():
         if lv not in declared:
             out.append(f"suggestions for {lv}, a level the experiment does not declare")
-        elif suggestions_schema is not None:
+            continue
+        in_database, in_terms = techniques.split(suggested)
+        out += [f"the suggestions at {lv}: {p}" for p in techniques.suggestion_problems(in_database)]
+        if suggestions_schema is not None:
             out += [f"the suggestions at {lv}: {'/'.join(map(str, e.path)) or 'the object'}: {e.message}"
-                    for e in jsonschema.Draft202012Validator(suggestions_schema).iter_errors(suggested)]
+                    for e in jsonschema.Draft202012Validator(suggestions_schema).iter_errors(in_terms)]
     out += [f"bench settings for {lv}, a level the experiment does not declare"
             for lv in experiment.get("bench", {}).get("levels", {}) if lv not in declared]
     for s in experiment.get("report_scripts", []):
