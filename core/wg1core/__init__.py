@@ -17,7 +17,7 @@
 - `schemas/`: the validators of an experiment file, of an execution record, and of a model repository's registry entry.
 """
 
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 
 
 def identity() -> dict:
