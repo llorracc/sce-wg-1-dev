@@ -1,4 +1,4 @@
-"""Suggestions in the names of the database of numerical techniques (core 0.5.0): the package's copy of the database,
+"""Suggestions in the names of the database of numerical techniques (core 0.5.0; the weighted sum renamed in 0.6.0): the package's copy of the database,
 the check of a suggestion against it, the one set of outcomes a settings file answers in, the entries an experiment
 gives its suggestions to, and the verdict the runner keeps on a run's answers.
 
@@ -25,8 +25,8 @@ beside_the_database = pytest.mark.skipif(not TECHNIQUES_TABLE.exists(),
                                          reason="the database of numerical techniques is not in this tree")
 
 SOUND = [
-    {"at": "E_ψ_ξ", "technique": "integration-against-an-approximation",
-     "arguments": {"approximation": "Equiprobable(D, 7)"}},
+    {"at": "E_ψ_ξ", "technique": "weighted-sum",
+     "arguments": {"representation": "Equiprobable(D, 7)"}},
     {"at": "policy", "technique": "multi-exponential-grid",
      "arguments": {"count": 300, "least": 1e-6, "top": 100.0, "nesting": 3}},
     {"at": "policy", "technique": "linear-interpolation", "arguments": {"above": "linear"}},
@@ -52,6 +52,18 @@ def test_sound_suggestions_have_no_problems():
     assert techniques.suggestion_problems([]) == []
 
 
+def test_every_technique_of_an_expectation_names_its_representation():
+    """The weighted sum takes a discretization; Gauss–Legendre quadrature in pieces a continuous distribution, the
+    stated one, D, written or left out."""
+    db = techniques.database()
+    expectation = [n for n, t in db["techniques"].items() if t["task"] == "expectation"]
+    assert sorted(expectation) == ["gauss-legendre-in-pieces", "weighted-sum"]
+    assert all("representation" in db["techniques"][n]["arguments"] for n in expectation)
+    assert techniques.suggestion_problems([
+        {"at": "E_ψ_ξ", "technique": "gauss-legendre-in-pieces", "arguments": {"representation": "D", "n": 8}},
+        {"at": "dcsn_to_arvl.E_ψ_ξ", "technique": "gauss-legendre-in-pieces", "arguments": {"n": 8}}]) == []
+
+
 @pytest.mark.parametrize("bad, found", [
     ([{"at": "x", "technique": "no-such-technique"}], "is no technique of the database"),
     ([{"technique": "linear-interpolation"}], "names no task at `at`"),
@@ -63,11 +75,16 @@ def test_sound_suggestions_have_no_problems():
     ([{"at": "x", "technique": "multi-exponential-grid", "arguments": {"count": True}}], "no whole number from one"),
     ([{"at": "x", "technique": "multi-exponential-grid", "arguments": {"nesting": -2}}], "no whole number from -1"),
     ([{"at": "x", "technique": "multi-exponential-grid", "arguments": {"top": -1.0}}], "no positive number"),
-    ([{"at": "x", "technique": "integration-against-an-approximation",
-       "arguments": {"approximation": "Median(D, 7)"}}], "Median is none of the approximations"),
-    ([{"at": "x", "technique": "integration-against-an-approximation",
-       "arguments": {"approximation": "Equiprobable(7)"}}], "written with D for the distribution"),
+    ([{"at": "x", "technique": "weighted-sum",
+       "arguments": {"representation": "Median(D, 7)"}}], "Median is none of the approximations"),
+    ([{"at": "x", "technique": "weighted-sum",
+       "arguments": {"representation": "Equiprobable(7)"}}], "written with D for the distribution"),
+    ([{"at": "x", "technique": "weighted-sum",
+       "arguments": {"approximation": "Equiprobable(D, 7)"}}], "since the core's 0.6.0 it is named 'representation'"),
+    ([{"at": "x", "technique": "gauss-legendre-in-pieces",
+       "arguments": {"representation": "Equiprobable(D, 7)"}}], "no continuous distribution the technique takes"),
     ([{"at": "stationary-population", "technique": "iteration-to-a-tolerance"}], "approximates stationary-rule"),
+    ([{"at": "x", "technique": "integration-against-an-approximation"}], "since the core's 0.6.0 it is named 'weighted-sum'"),
     ([SOUND[0], SOUND[0]], "is suggested twice"),
     ({"at": "x"}, "is a list of suggestions"),
 ])

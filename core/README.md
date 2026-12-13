@@ -30,6 +30,14 @@ was synchronized.
 
 ## Versions
 
+- **0.6.0**, on the owner's decisions of 2026-12-13: the database of numerical techniques at its draft 3. Its
+  technique of integration against a discretization is renamed `weighted-sum`, the weighted sum, from
+  `integration-against-an-approximation`, and its argument `approximation` is renamed `representation`; its
+  identifier, NT_0000012, and the argument's values, such as `Equiprobable(D, 7)`, are unchanged. Gauss–Legendre
+  quadrature in pieces gains the argument `representation`, a continuous distribution written with D, which is the
+  stated distribution, `D`, where a suggestion writes none. A suggestion that writes an old name is refused, with the
+  name that replaced it (`techniques.RENAMED`, `techniques.RENAMED_ARGUMENTS`). Every other experiment and adapter
+  valid under 0.5.0 stays valid. The package's copy of the database names draft 3.
 - **0.5.0**, on the owner's approval of 2026-12-12 of these additions to the experiment's schema, each optional, so that
   every experiment and every adapter valid under 0.4 stays valid:
   - **Suggestions in the database's names.** A level's suggestions may hold a list under `techniques`, each

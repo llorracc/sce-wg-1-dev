@@ -1,8 +1,8 @@
 {
  "database": {
   "title": "Numerical techniques",
-  "version": "0.1.0-draft.2",
-  "source_sha256": "84dd28896c504d637087b1f389890f8417dcc94856b8003cbff9f46877b4256d"
+  "version": "0.1.0-draft.3",
+  "source_sha256": "27d66f4a10e5be8d5b5bdaa9d6e81195e2e127038d17b381c548bcfda8a298f7"
  },
  "tasks": [
   "expectation",
@@ -36,19 +36,9 @@
    "task": "expectation",
    "status": "proposed",
    "arguments": {
+    "representation": "pd-continuous",
     "n": "positive-integer"
    }
-  },
-  "integration-against-an-approximation": {
-   "id": "NT_0000012",
-   "task": "expectation",
-   "status": "proposed",
-   "arguments": {
-    "approximation": "pd-approximation"
-   },
-   "approximations": [
-    "Equiprobable"
-   ]
   },
   "iteration-to-a-tolerance": {
    "id": "NT_0000017",
@@ -86,6 +76,17 @@
     "top": "positive-real",
     "nesting": "integer-from-minus-one"
    }
+  },
+  "weighted-sum": {
+   "id": "NT_0000012",
+   "task": "expectation",
+   "status": "proposed",
+   "arguments": {
+    "representation": "pd-discretization"
+   },
+   "approximations": [
+    "Equiprobable"
+   ]
   }
  }
 }

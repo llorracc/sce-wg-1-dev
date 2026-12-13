@@ -10,7 +10,12 @@ the working group's database of numerical techniques (../../ontologies/numerical
 or, for a task no stage file holds, the database's name of its kind, such as `stationary-rule`. The arguments are
 those the suggestion cares for; an argument left out is the toolkit's. `suggestion_problems` checks a list against the
 database: the technique is the database's, each argument is one of its own and its value is in the argument's domain,
-and a kind named at `at` is the kind the technique approximates.
+and a kind named at `at` is the kind the technique approximates. A name the database has replaced is refused with the
+name that replaced it: `RENAMED` holds the technique's name of the core's 0.5.0 that 0.6.0 replaced, and
+`RENAMED_ARGUMENTS` its argument's. A technique of an expectation names the distribution it integrates against in its
+argument `representation`: a discretization written with D for the stated distribution, such as Equiprobable(D, 7), at
+the weighted sum; a continuous distribution, D itself where a suggestion writes none, at a method of continuous
+integration.
 
 The adapter answers each suggestion in its settings file. The outcomes are one set for every suggestion:
 
@@ -44,6 +49,8 @@ ANSWERS = "answers"     # the key of a settings file that answers them
 OUTCOMES = ("taken", "adapted", "declined", "not_applicable")
 SUGGESTION_KEYS = {"at", "technique", "arguments"}
 ANSWER_KEYS = {"at", "technique", "outcome", "reason", "used"}
+RENAMED = {"integration-against-an-approximation": "weighted-sum"}  # the database's draft 2 names that draft 3 replaced
+RENAMED_ARGUMENTS = {("weighted-sum", "approximation"): "representation"}
 
 _DATABASE: dict | None = None
 
@@ -89,13 +96,21 @@ def value_problems(domain, value, approximations=()) -> list[str]:
         return [] if number and float(value).is_integer() and value >= -1 else [f"{value!r} is no whole number from -1"]
     if domain == "positive-real":
         return [] if number and math.isfinite(value) and value > 0 else [f"{value!r} is no positive number"]
-    if domain == "pd-approximation":
+    if domain == "pd-discretization":
         m = _APPROXIMATION.match(value) if isinstance(value, str) else None
         if m is None:
-            return [f"{value!r} is not an approximation written with D for the distribution, such as Equiprobable(D, 7)"]
+            return [f"{value!r} is not a discretization written with D for the distribution, such as Equiprobable(D, 7)"]
         if m.group(1) not in approximations:
             return [f"{m.group(1)} is none of the approximations the technique takes, {list(approximations)}"]
         return []
+    if domain == "pd-continuous":
+        if isinstance(value, str) and value.strip() == "D":
+            return []
+        m = _APPROXIMATION.match(value) if isinstance(value, str) else None
+        if m is not None and m.group(1) in approximations:
+            return []
+        return [f"{value!r} is no continuous distribution the technique takes: D, the stated distribution"
+                + (f", or one of the approximations {list(approximations)}" if approximations else "")]
     return [f"the database states an unknown domain {domain!r}"]
 
 
@@ -115,7 +130,8 @@ def suggestion_problems(suggested, db: dict | None = None) -> list[str]:
         if not isinstance(at, str) or not at:
             out.append(f"{where} names no task at `at`")
         if name not in db["techniques"]:
-            out.append(f"{where}: {name!r} is no technique of the database")
+            now = f"; since the core's 0.6.0 it is named {RENAMED[name]!r}" if name in RENAMED else ""
+            out.append(f"{where}: {name!r} is no technique of the database{now}")
             continue
         t = db["techniques"][name]
         where = f"{where} ({name} at {at})"
@@ -130,7 +146,9 @@ def suggestion_problems(suggested, db: dict | None = None) -> list[str]:
             continue
         for arg, value in arguments.items():
             if arg not in t["arguments"]:
-                out.append(f"{where}: {arg} is none of its arguments, {sorted(t['arguments'])}")
+                now = RENAMED_ARGUMENTS.get((name, arg))
+                hint = f"; since the core's 0.6.0 it is named {now!r}" if now else ""
+                out.append(f"{where}: {arg} is none of its arguments, {sorted(t['arguments'])}{hint}")
             else:
                 out += [f"{where}: {arg}: {p}" for p in
                         value_problems(t["arguments"][arg], value, t.get("approximations", ()))]
