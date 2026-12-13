@@ -76,11 +76,11 @@ registered in [the conventions](conventions.md).
   rung of the ladder, named by the experiment. To an adapter on the contract's first form it is the one input the
   harness passes that is not a parameter, and the toolkit's ladder says what it means. To one on the second the harness
   passes the level's **suggestions** instead: settings in the model's own terms, or techniques with the arguments they
-  care for in the database's names, which the adapter reads and Bellman does not. The adapter answers each in its
-  settings file, **taken**, **adapted**, **declined** with its reason or, for an exact entry, which has no settings,
-  **not applicable**, and is judged only by the outcome. An experiment may give its suggestions to named entries
-  only, or withhold them from one, as from the reference entry. A level with no suggestions is the adapter's own
-  choice.
+  care for in the database's names, which Bellman does not read but the adapter should read and honor. It answers
+  each in its settings file, **taken**, **adapted**, **declined** with its reason or, for an exact entry, which has no
+  settings, **not applicable**, and is judged only by the outcome. An experiment may give its suggestions to named
+  entries only, or withhold them from one, as from the reference entry. A level with no suggestions is the adapter's
+  own choice.
 - **Experiment:** what every toolkit is to do with some members, and what the results must show, stated in an
   experiment file. **Reports:** the results-file quantities every run of an experiment must carry beyond what the
   schema requires. **Checks:** the experiment's comparisons across members, toolkits or levels of one quantity, each

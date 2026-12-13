@@ -30,10 +30,10 @@ Three rules:
   business, and the harness only maps the names. On the second, the level's suggestions: settings in the model's own
   terms, such as a grid's number of points, spacing and bounds or a tolerance, or, from the core's 0.5.0, techniques
   in the names of the [database of numerical techniques](../ontologies/numerical-techniques/), each with the arguments
-  it cares for at a computation. The toolkit may take, adapt or decline each, saying which in its settings file, with
-  its reason for one it declines; an exact entry, which has no settings, answers each not applicable. Only the
-  outcome is judged; nothing checks that a suggestion was taken, and the runner keeps its verdict on the answers'
-  form in the job's file.
+  it cares for at a computation. Bellman does not read them; the adapter should read each and honor it. It answers
+  each in its settings file, taken, adapted or declined, with its reason for one it declines; an exact entry, which
+  has no settings, answers each not applicable. Only the outcome is judged; nothing checks that a suggestion was
+  taken, and the runner keeps its verdict on the answers' form in the job's file.
   An adapter translates the member into the toolkit's terms, calls the toolkit and translates its answer back. It
   supplies none of the toolkit's numerical choices, and where it reads the toolkit's internals rather than what the
   toolkit returns, its solution file says so and the stone says why.

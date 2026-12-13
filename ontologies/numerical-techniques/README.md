@@ -46,10 +46,11 @@ The owner's decisions of 9, 10 and 12 December 2026, which the working group's t
 3. **No file of a model names a technique or a handler, writes a grid or declares a setting.** Bellman names solution
    methods only, and no numerical technique: no quadrature, root-finder, search, interpolation, grid or approximation
    of a shock. Every setting is an argument of a technique.
-4. **An adapter chooses for itself.** A toolkit's adapter must be able to solve a stage for which nothing is
-   suggested, choosing every technique and every setting. A suggestion may name a technique of this database and its
-   arguments at a computation; the adapter reads it and answers it in its record of the run: taken, adapted, declined
-   with a reason, or not applicable.
+4. **An adapter chooses for itself, and should honor a suggestion.** A toolkit's adapter must be able to solve a
+   stage for which nothing is suggested, choosing every technique and every setting. A run may carry suggestions;
+   Bellman does not read them, and an adapter should read each and honor it. A suggestion may name a technique of this
+   database and its arguments at a computation; the adapter answers it in its record of the run: taken, adapted,
+   declined with a reason, or not applicable.
 5. **A stone describes; it never prescribes.** A toolkit's stone says what the toolkit offers, and its lexicon maps the
    toolkit's own settings to this database's names, with their conversions. It never prescribes which option an
    adapter or a handler uses.

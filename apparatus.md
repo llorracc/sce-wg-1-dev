@@ -78,9 +78,9 @@ to make that test cheap to run, hard to get wrong, and honest about what it esta
    request files and, on the contract's second form, the level's suggestions; writing the toolkit's solution, or on
    the first form the results file, with the method and settings files; its environment pinned beside it. It
    translates the member into the toolkit's terms, calls the toolkit and translates the answer back. It chooses the
-   run's techniques and settings among the toolkit's own, by its own choice where nothing is suggested, answers each
-   suggestion in its settings file and adds no numerical routine of its own; where it reads the toolkit's internals
-   rather than what the toolkit returns, its solution file says so.
+   run's techniques and settings among the toolkit's own, by its own choice where nothing is suggested; it should
+   read each suggestion and honor it, answers each in its settings file, and adds no numerical routine of its own;
+   where it reads the toolkit's internals rather than what the toolkit returns, its solution file says so.
 3. **The run:** the harness runs the adapter on every experiment at the experiment's levels, measures each solution
    with the model's bench where the adapter is on the second form, verifies every results file with the checker,
    compares it with the reference, and registers the records.

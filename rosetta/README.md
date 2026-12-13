@@ -70,9 +70,10 @@ What a reader did, so that the next reader can check it.
 6. **The adapter.** Code in two legs around the toolkit's call. *Encode* takes a parameter file, and the level's
    suggestions it takes, to the toolkit's arguments. *Decode* takes the toolkit's output to a results file or a
    solution file that reports the toolkit's effective member as the family's results schema asks. The adapter must be
-   able to solve a stage for which nothing is suggested, choosing every technique and setting itself. It does not
-   change the model: the laws, the transitions and the constraint are the member's, the grids and the nodes are
-   arguments of the techniques it chooses, and any randomness has an explicit seed. The
+   able to solve a stage for which nothing is suggested, choosing every technique and setting itself, and it should
+   read each of an experiment's suggestions, which Bellman does not read, and honor it. It does not change the model:
+   the distributions, the transitions and the constraint are the member's, the grids and the nodes are arguments of
+   the techniques it chooses, and any randomness has an explicit seed. The
    toolkit is imported at its pin and never copied and changed; what has to differ is done from outside it, and the
    record says what.
 7. **The record.** The record of each run, beside the model and no part of it ([the vocabulary](../vocabulary.md)):
