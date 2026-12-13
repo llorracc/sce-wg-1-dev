@@ -37,12 +37,33 @@ def close(a, b, tolerance=1e-12):
     return abs(a - b) <= tolerance * max(1.0, abs(a), abs(b))
 
 
+def later(a: str, b: str) -> bool:
+    """Whether version `a` of the ontology is later than version `b`, a version's drafts coming before it."""
+    def key(version):
+        head, _, draft = version.partition("-draft.")
+        return tuple(int(x) for x in head.split(".")), (int(draft) if draft else math.inf)
+    return key(a) > key(b)
+
+
 @beside_the_ontology
 def test_the_package_s_forms_are_the_ontology_s():
     """The forms inside the package are those of the ontology's file of sample points today: the same forms, for the
-    same charts and coordinates, from the same source."""
-    assert json.loads(distributions.FORMS_FILE.read_text(encoding="utf-8")) == distributions.forms_from(SAMPLES)
+    same charts and coordinates, in the same format."""
+    copy, today = json.loads(distributions.FORMS_FILE.read_text(encoding="utf-8")), distributions.forms_from(SAMPLES)
+    assert (copy["format"], copy["forms"]) == (today["format"], today["forms"])
     assert [f["chart"] for f in distributions.forms()] == list(distributions.READS)
+
+
+@beside_the_ontology
+def test_the_package_s_forms_name_the_ontology_s_source():
+    """The copy names the draft and the source of the ontology beside it. A tree that holds the core without the
+    draft its copy names, as when the core is published ahead of its ontology, holds an earlier draft; the forms are
+    checked above, and the copy's source where its draft is."""
+    copy, today = json.loads(distributions.FORMS_FILE.read_text(encoding="utf-8")), distributions.forms_from(SAMPLES)
+    if later(copy["ontology"]["version"], today["ontology"]["version"]):
+        pytest.skip(f"the copy names the ontology's {copy['ontology']['version']}, later than the "
+                    f"{today['ontology']['version']} beside it")
+    assert copy["ontology"] == today["ontology"]
 
 
 @beside_the_ontology
