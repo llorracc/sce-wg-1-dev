@@ -139,6 +139,11 @@ registered in [the conventions](conventions.md).
   registered toolkit's solution measured against it. A reference of the exact kind is the true solution, and one of
   the numerical kind is a reference solution. An entry may be of either kind: an exact entry is the closed form
   written in a toolkit's language, and is no second method.
+- **True simulation:** of a solution, true or computed, what its rule gives when a population follows it forward
+  exactly: the stationary population where one exists, and otherwise the sequence of populations from a stated initial
+  one. **Computed simulation:** what a toolkit, or the bench, computes, which approximates the true simulation of the
+  solution it takes. **Reference simulation:** a computed simulation of a stated solution, of very high precision,
+  with its own error stated: the standard that a computed simulation of the same solution is compared to.
 - **The bench:** the organizer's own numerical code, which is no toolkit: the model's bench, which measures every
   solution of an adapter on the contract's second form by one code, outside the toolkit's container (the effective
   member, the stationary population, the statistics, the residuals and the results file), with its settings named
