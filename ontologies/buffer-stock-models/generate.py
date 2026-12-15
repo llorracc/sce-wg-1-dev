@@ -10,9 +10,10 @@ source always gives the same bytes.
 Beyond the schema, the generator refuses a source whose identifiers repeat or reuse a retired one, whose names repeat,
 whose references do not resolve, whose formulas leave the formula syntax or name a symbol not defined before them, whose
 results assume or conclude anything but a condition or a property, whose perches and states do not resolve or disagree,
-or whose citations are not pinned: a bst anchor not in bst-anchors.txt, a registry key not in registry-keys.txt, a
-Bellman-SYM concept not in bellman-concepts.txt or named without the source that gives its page, a law or law property
-not a row of the ontology of probability distributions, a source, format or format role the source does not declare.
+or whose citations are not pinned: a bst anchor not in bst-anchors.txt, a tbs anchor not in tbs-anchors.txt, a registry
+key not in registry-keys.txt, a Bellman-SYM concept not in bellman-concepts.txt or named without the source that gives
+its page, a law or law property not a row of the ontology of probability distributions, a source, format or format
+role the source does not declare.
 
 The formula syntax is the ontology of probability distributions' (its formulas.py), shared rather than copied.
 """
@@ -38,6 +39,7 @@ SCHEMA = HERE / "source.schema.json"
 TURTLE = HERE / "buffer-stock-models.ttl"
 TABLE = HERE / "buffer-stock-models.json"
 BST_ANCHORS = HERE / "bst-anchors.txt"
+TBS_ANCHORS = HERE / "tbs-anchors.txt"
 REGISTRY_KEYS = HERE / "registry-keys.txt"
 BELLMAN_CONCEPTS = HERE / "bellman-concepts.txt"
 PD_TABLE = PD / "probability-distributions.json"
@@ -195,6 +197,7 @@ def check(source: dict) -> None:
 
     # citations and written forms
     anchors, registry, concepts = _pinned(BST_ANCHORS), _pinned(REGISTRY_KEYS), _pinned(BELLMAN_CONCEPTS)
+    tbs_anchors = _pinned(TBS_ANCHORS)
     pd_ids = {r["id"] for r in json.loads(PD_TABLE.read_text(encoding="utf-8"))["rows"]}
     if (source["category_concepts"] or any("bellman_concept" in row for _, row in all_rows)) \
             and "bellman-sym" not in source["ontology"]["sources"]:
@@ -209,6 +212,8 @@ def check(source: dict) -> None:
                 problems.append(f"{row['name']}: source {key!r} is not declared")
             if key == "bst":
                 problems += [f"{row['name']}: bst anchor {a!r} is not pinned" for a in cited if a not in anchors]
+            if key == "tbs":
+                problems += [f"{row['name']}: tbs anchor {a!r} is not pinned" for a in cited if a not in tbs_anchors]
         for fmt, spelling in row.get("written_as", {}).items():
             if fmt not in formats:
                 problems.append(f"{row['name']}: format {fmt!r} is not declared")
@@ -292,12 +297,16 @@ PAPERS = ("mst-2020", "mst-2022")
 
 
 def source_urls(source: dict, cited: dict) -> list[str]:
-    """The URLs of a row's citations: a bst anchor on the published page; a file and line at a pinned commit; a paper
-    cited by its own numbering, as the paper's page."""
+    """The URLs of a row's citations: a bst anchor on the published page; a tbs anchor on the Tractable model's
+    published pages, the handout's or, written <page>#<anchor>, another page's; a file and line at a pinned commit; a
+    paper cited by its own numbering, as the paper's page."""
     base = {k: v["url"] for k, v in source["ontology"]["sources"].items()}
     out = []
     for a in cited.get("bst", []):
         out.append(f"{base['bst']}#{a}")
+    for a in cited.get("tbs", []):
+        page, _, anchor = a.rpartition("#")
+        out.append(f"{base['tbs']}{page + '/' if page else ''}#{anchor}")
     for key in PAPERS:
         if cited.get(key):
             out.append(base[key])

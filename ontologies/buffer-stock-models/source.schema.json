@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.org/provisional/ontologies/buffer-stock-models/source.schema.json",
   "title": "The source of the ontology of buffer-stock models",
-  "description": "Validates source.yaml. The generator checks what a schema cannot: that identifiers and names are unique, that references resolve, that formulas parse and name only defined symbols, and that every source cited is pinned. Since 0.1.0-draft.2 it also checks perches, the states a value or function is of, Bellman-SYM's concepts against their pinned list, and the laws' properties against the ontology of probability distributions.",
+  "description": "Validates source.yaml. The generator checks what a schema cannot: that identifiers and names are unique, that references resolve, that formulas parse and name only defined symbols, and that every source cited is pinned. Since 0.1.0-draft.2 it also checks perches, the states a value or function is of, Bellman-SYM's concepts against their pinned list, and the laws' properties against the ontology of probability distributions. Since 0.1.0-draft.4 a row may cite the Tractable model's text, by an anchor of its published pages, which the generator checks against their pinned list.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -55,6 +55,15 @@
             "type": "string",
             "pattern": "^[a-z0-9][a-z0-9-]*$"
           }
+        },
+        "tbs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^([a-z0-9][a-z0-9-]*#)?[a-z0-9][a-z0-9-]*$"
+          },
+          "description": "The Tractable model's text, cited by an anchor of its published pages: the handout's as it is, another page's as <page>#<anchor>"
         },
         "hafiscal-qe": {
           "type": "array",

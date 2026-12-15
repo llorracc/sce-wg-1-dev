@@ -1,7 +1,7 @@
 {
  "ontology": {
   "title": "Buffer-stock models",
-  "version": "0.1.0-draft.3",
+  "version": "0.1.0-draft.4",
   "namespace": "https://example.org/provisional/ontologies/buffer-stock-models/",
   "prefix": "bsm",
   "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -12,6 +12,10 @@
    "bst": {
     "citation": "Carroll, C. D., and A. Shanker. Theoretical Foundations of Buffer Stock Saving. The published page, read on 2026-10-31.",
     "url": "https://llorracc.github.io/BufferStockTheory/"
+   },
+   "tbs": {
+    "citation": "Carroll, C. D. A Tractable Model of Buffer Stock Saving, lecture notes, with their appendix. The published pages, read on 2026-12-15.",
+    "url": "https://llorracc.github.io/TractableBufferStock/"
    },
    "registry": {
     "citation": "econ-ark's notation registry, version 8.0.0, @resources/notation/notation.yml in econ-ark/econ-ark-tools.",
@@ -60,7 +64,7 @@
     "text": "a name in the buffer-stock families' Bellman-SYM stage files as the language now writes it: a declared field, parameter, set or function, a perch mark, a derivative term, or the id of a block or line, which is the address of where a relation is written, not an object"
    }
   },
-  "source_digest": "sha256:0aa2992064c887be9efa1ecc6bf0d892bd8c675f9224ee99cd0a86e5c80aba68"
+  "source_digest": "sha256:48eb322c5b42f7eec62087ee4f4d0f9d273900c46687b81629e03b438053ebe1"
  },
  "kinds": {
   "model-class": "A class of models, defined by axioms. A model is a member when it satisfies every membership axiom.",
@@ -123,7 +127,7 @@
    "kind": "model-class",
    "name": "buffer-stock-model",
    "label": "buffer-stock model",
-   "definition": "A consumption-saving problem of one agent, with CRRA utility and relative risk aversion above one, assets that earn a return, and risky noncapital income that is permanent income times a transitory shock, permanent income growing by a factor and a mean-one permanent shock; and borrowing in one of the four borrowing-constraint scenarios: the natural constraint in force with a point mass at the joint worst income, or without one, an artificial constraint tighter than the natural one, or zero infima. Whether a member exhibits buffer-stock saving is a property of its solution, not of its membership.",
+   "definition": "A consumption-saving problem of one agent, with CRRA utility and relative risk aversion above one, assets that earn a return, and risky noncapital income that is permanent income times a transitory shock, permanent income growing by a factor and a mean-one permanent shock; and borrowing in one of the five borrowing-constraint scenarios: the natural constraint in force with a point mass at the joint worst income, or without one, an artificial constraint tighter than the natural one, zero infima, or the Tractable model's, in which alone the permanent shock is zero with positive probability. Whether a member exhibits buffer-stock saving is a property of its solution, not of its membership.",
    "axioms": [
     {
      "name": "one-agent-saving",
@@ -661,6 +665,49 @@
    ]
   },
   {
+   "id": "BSM_0000233",
+   "kind": "model-class",
+   "name": "tractable-model",
+   "label": "the Tractable model of buffer-stock saving",
+   "definition": "The buffer-stock models whose one risk is the loss of all noncapital income for good: the permanent shock is zero with probability ℧ and 1/(1 − ℧) otherwise, there is no transitory shock, and there is no artificial constraint. Permanent income grows by the factor G̊ = 𝒢/(1 − ℧) until ψ = 0 and is zero ever after: in the words of the model's text, an employed consumer's income grows by G̊ until the consumer becomes unemployed, for good. By the owner's ruling of 2026-12-15 it is the only class of buffer-stock models whose permanent shock is zero with positive probability, and so a borrowing-constraint scenario of its own, the fifth: the natural constraint is a > 0, since h_min = 0, and no agent ever ends a period at it. While permanent income is positive the class's objects apply as they stand, with m′ = R a/G̊ + 1. After ψ = 0 the problem has no ratio to permanent income: it is the perfect-foresight problem without income, whose rule is linear in the level of resources. The text's own model has a riskless and constant return, infinite lives and one type; it also treats logarithmic utility, which the class's ϱ > 1 leaves out. No family of the schemas writes the class yet.",
+   "subclass_of": {
+    "name": "buffer-stock-model",
+    "id": "BSM_0000001"
+   },
+   "axioms": [
+    {
+     "name": "point-mass-at-zero-permanent-shock",
+     "id": "BSM_0000234"
+    },
+    {
+     "name": "no-transitory-shock",
+     "id": "BSM_0000235"
+    },
+    {
+     "name": "natural-constraint-at-zero",
+     "id": "BSM_0000236"
+    },
+    {
+     "name": "tractable-text-hypotheses",
+     "id": "BSM_0000237"
+    }
+   ],
+   "sources": {
+    "tbs": [
+     "introduction",
+     "the-microeconomic-consumers-problem",
+     "sec-tbs-fred",
+     "sec-tbs-umps"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#introduction",
+    "https://llorracc.github.io/TractableBufferStock/#the-microeconomic-consumers-problem",
+    "https://llorracc.github.io/TractableBufferStock/#sec-tbs-fred",
+    "https://llorracc.github.io/TractableBufferStock/#sec-tbs-umps"
+   ]
+  },
+  {
    "id": "BSM_0000010",
    "kind": "axiom",
    "name": "one-agent-saving",
@@ -671,7 +718,7 @@
    },
    "tier": "membership",
    "status": "bst",
-   "statement": "Each period one agent splits market resources m between consumption c > 0 and end-of-period assets a = m − c, maximizing expected discounted utility; resources next period are R a/(𝒢ψ′) + ξ′ in ratios to permanent income.",
+   "statement": "Each period one agent splits market resources m between consumption c > 0 and end-of-period assets a = m − c, maximizing expected discounted utility; resources next period are R a/(𝒢ψ′) + ξ′ in ratios to permanent income, wherever ψ′ is positive.",
    "sources": {
     "bst": [
      "eq-levelrecproblem",
@@ -720,8 +767,9 @@
     "id": "BSM_0000001"
    },
    "tier": "membership",
-   "status": "bst",
-   "statement": "Noncapital income is 𝐩 ξ, with permanent income 𝐩′ = 𝒢 ψ′ 𝐩; the permanent shock ψ is positive with E[ψ] = 1, and the transitory shock ξ is nonnegative with a finite positive mean.",
+   "status": "ruling",
+   "ruled": "2026-12-15",
+   "statement": "Noncapital income is 𝐩 ξ, with permanent income 𝐩′ = 𝒢 ψ′ 𝐩 and E[ψ] = 1; the transitory shock ξ is nonnegative with a finite positive mean. The permanent shock ψ is positive with probability one, as BST assumes, in every scenario but the Tractable model's: by the owner's ruling of 2026-12-15 that class alone admits ψ = 0 with positive probability. Until then the axiom was BST's as it stood, with ψ positive.",
    "sources": {
     "bst": [
      "ass-shocks",
@@ -1253,12 +1301,17 @@
    "status": "ruling",
    "ruled": "2026-11-01",
    "statement": "E[θ^(−ϱ)] < ∞, and E[ψ^(−ϱ)] < ∞ when ψ's infimum is zero: the expected marginal value of ending a period at a = 0 is then finite, and the constraint binds. A law with a positive density at zero fails it for ϱ ≥ 1.",
+   "check": "psi_min > 0 or E_psi_mrho < inf",
    "sources": {
     "mst-2020": [
      "Assumption 2.3",
      "Lemma C.2"
     ]
    },
+   "depends_on": [
+    "BSM_0000046",
+    "BSM_0000197"
+   ],
    "source_urls": [
     "https://arxiv.org/abs/1905.13045v3"
    ]
@@ -1274,8 +1327,8 @@
    },
    "tier": "membership",
    "status": "ruling",
-   "ruled": "2026-11-01",
-   "statement": "The model is in one of the four borrowing-constraint scenarios: natural-with-point-mass, natural-without-point-mass, with-artificial-constraint, or zero-infima. A model in none, such as unbounded laws with a zero-income event and no artificial constraint, is not a buffer-stock model. The schemas write each scenario as a family of its own, with its own stage file.",
+   "ruled": "2026-12-15",
+   "statement": "The model is in one of the five borrowing-constraint scenarios: natural-with-point-mass, natural-without-point-mass, with-artificial-constraint, zero-infima, or tractable-model. A model in none, such as unbounded laws with a zero-income event and no artificial constraint, is not a buffer-stock model; nor is any model but the Tractable one whose permanent shock is zero with positive probability. The schemas write each scenario as a family of its own, with its own stage file. The scenarios were four, by the ruling of 2026-11-01, until the owner's ruling of 2026-12-15 made the Tractable model's the fifth.",
    "sources": {
     "bst": [
      "pdv"
@@ -1283,6 +1336,119 @@
    },
    "source_urls": [
     "https://llorracc.github.io/BufferStockTheory/#pdv"
+   ]
+  },
+  {
+   "id": "BSM_0000234",
+   "kind": "axiom",
+   "name": "point-mass-at-zero-permanent-shock",
+   "label": "a point mass at a permanent shock of zero",
+   "of": {
+    "name": "tractable-model",
+    "id": "BSM_0000233"
+   },
+   "tier": "membership",
+   "status": "ruling",
+   "ruled": "2026-12-15",
+   "statement": "Under the true distribution the permanent shock is zero with probability ℧, 0 < ℧ < 1, and 1/(1 − ℧) otherwise, so that E[ψ] = 1. Once ψ = 0, permanent income is zero in every later period, and noncapital income with it: the permanent unemployment of the model's text, which writes its probability ℧. By the owner's ruling of 2026-12-15 the Tractable model is the only buffer-stock model that admits ψ = 0 with positive probability. The other scenarios' own axioms exclude it: bounded support in the two natural scenarios, positive floors in the artificial one, and finite negative moments in the zero-infima one.",
+   "check": "psi_min == 0 and p_worst > 0 and p_worst < 1",
+   "sources": {
+    "tbs": [
+     "sec-tbs-fred",
+     "sec-tbs-umps",
+     "eq-tbs-meanpreserve"
+    ]
+   },
+   "depends_on": [
+    "BSM_0000046",
+    "BSM_0000049"
+   ],
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#sec-tbs-fred",
+    "https://llorracc.github.io/TractableBufferStock/#sec-tbs-umps",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-meanpreserve"
+   ]
+  },
+  {
+   "id": "BSM_0000235",
+   "kind": "axiom",
+   "name": "no-transitory-shock",
+   "label": "no transitory shock",
+   "of": {
+    "name": "tractable-model",
+    "id": "BSM_0000233"
+   },
+   "tier": "membership",
+   "status": "proposed",
+   "statement": "ξ = 1 with probability one: there is no unemployment event and no employed draw, so that noncapital income is permanent income, and the probability of the worst income is the probability ℧ that ψ = 0.",
+   "check": "wp == 0 and theta_min == 1 and theta_max == 1",
+   "sources": {
+    "tbs": [
+     "eq-tbs-dbc"
+    ]
+   },
+   "depends_on": [
+    "BSM_0000042",
+    "BSM_0000222",
+    "BSM_0000223"
+   ],
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-dbc"
+   ]
+  },
+  {
+   "id": "BSM_0000236",
+   "kind": "axiom",
+   "name": "natural-constraint-at-zero",
+   "label": "the natural constraint in force, at zero",
+   "of": {
+    "name": "tractable-model",
+    "id": "BSM_0000233"
+   },
+   "tier": "membership",
+   "status": "proposed",
+   "statement": "No artificial constraint is tighter than the natural one, which is a > 0: ψ = 0 is possible in every period, so minimum human wealth is zero. An agent who ended a period with no assets would have nothing to consume after ψ = 0, so none does.",
+   "check": "a_min == a_Nat",
+   "sources": {
+    "tbs": [
+     "sec-tbs-findingtarget",
+     "the-consumption-function"
+    ]
+   },
+   "depends_on": [
+    "BSM_0000057",
+    "BSM_0000058"
+   ],
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#sec-tbs-findingtarget",
+    "https://llorracc.github.io/TractableBufferStock/#the-consumption-function"
+   ]
+  },
+  {
+   "id": "BSM_0000237",
+   "kind": "axiom",
+   "name": "tractable-text-hypotheses",
+   "label": "the hypotheses of the Tractable model's text",
+   "of": {
+    "name": "tractable-model",
+    "id": "BSM_0000233"
+   },
+   "tier": "hypothesis",
+   "status": "proposed",
+   "statement": "A riskless and constant return, infinite lives and one type, as BST assumes of its own model (its axioms riskless-constant-return, infinite-lives and one-type): what the text's results assume beyond membership.",
+   "check": "L == 1",
+   "sources": {
+    "tbs": [
+     "the-microeconomic-consumers-problem",
+     "eq-tbs-cpfinfhorunemp"
+    ]
+   },
+   "depends_on": [
+    "BSM_0000039"
+   ],
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#the-microeconomic-consumers-problem",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-cpfinfhorunemp"
    ]
   },
   {
@@ -3081,6 +3247,66 @@
    ]
   },
   {
+   "id": "BSM_0000238",
+   "kind": "quantity",
+   "name": "tractable-target-value",
+   "label": "the Tractable model's target, computed",
+   "symbol": "m_target_tbs",
+   "formula": "1 + R/(G/(1 - p_worst) + R*(1 - thorn_R)*max([0, ((thorn_G*(1 - p_worst))**(-rho) - 1 + p_worst)/p_worst])**(1/rho) - R)",
+   "domain": {
+    "name": "gic-harmenberg",
+    "id": "BSM_0000091"
+   },
+   "domain_note": "positive and finite exactly when, under return impatience, GIC-Harmenberg holds, which for the Tractable model's permanent shock is Þ_𝒢 (1 − ℧) < 1",
+   "definition": "m̂ᵉ = 1 + R/(G̊ + R κ Π − R), the target of the Tractable model (tractable-target-exists). Here ℧ is the probability of the worst income, which in that model is the probability that ψ = 0; G̊ = 𝒢/(1 − ℧); κ = 1 − Þ_R, the MPC after ψ = 0; and Π = ((Þ_G̊^(−ϱ) − 1 + ℧)/℧)^(1/ϱ), with Þ_G̊ = Þ_𝒢 (1 − ℧). Π is the ratio, at the target, of consumption to what it would be next period after ψ = 0. The patience factors are written without survival, since the Tractable model's lives are infinite. It is a formula of the Tractable model alone: of any other model it says nothing.",
+   "sources": {
+    "tbs": [
+     "eq-tbs-straightdef",
+     "eq-tbs-cdeleqzero",
+     "eq-tbs-mdeleqzero",
+     "tractablebufferstock-appendix#sec-tbs-mtargexact"
+    ]
+   },
+   "depends_on": [
+    "BSM_0000037",
+    "BSM_0000040",
+    "BSM_0000041",
+    "BSM_0000049",
+    "BSM_0000069",
+    "BSM_0000070"
+   ],
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-straightdef",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-cdeleqzero",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-mdeleqzero",
+    "https://llorracc.github.io/TractableBufferStock/tractablebufferstock-appendix/#sec-tbs-mtargexact"
+   ]
+  },
+  {
+   "id": "BSM_0000239",
+   "kind": "quantity",
+   "name": "tractable-mpc-max",
+   "label": "limiting MPC in the Tractable model as resources fall to zero",
+   "symbol": "mpc_max_tbs",
+   "formula": "(1 - thorn_R)/(1 - thorn_R + thorn_R*p_worst**(1/rho))",
+   "definition": "κ̄ᵉ = κ/(κ + Þ_R ℧^(1/ϱ)), with κ = 1 − Þ_R and ℧ the probability that ψ = 0: the limit of the MPC as m falls to zero in the Tractable model, while permanent income is positive. It lies between κ and one, and tends to one as ℧ falls to zero. It is not κ_max = 1 − ℧^(1/ϱ) Þ_R, the limit in BST's model with a zero-income event of the same probability: there the loss of income lasts one period, and here it lasts for good.",
+   "sources": {
+    "tbs": [
+     "tractablebufferstock-appendix#sec-tractablebufferstock-mpc",
+     "tractablebufferstock-appendix#eq-tbs-mpcat0"
+    ]
+   },
+   "depends_on": [
+    "BSM_0000037",
+    "BSM_0000049",
+    "BSM_0000069"
+   ],
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/tractablebufferstock-appendix/#sec-tractablebufferstock-mpc",
+    "https://llorracc.github.io/TractableBufferStock/tractablebufferstock-appendix/#eq-tbs-mpcat0"
+   ]
+  },
+  {
    "id": "BSM_0000082",
    "kind": "condition",
    "name": "aic",
@@ -3629,6 +3855,26 @@
    "source_urls": [
     "https://llorracc.github.io/BufferStockTheory/#table-liqconstrscenarios",
     "https://llorracc.github.io/BufferStockTheory/#subsubsec-whenthericfails"
+   ]
+  },
+  {
+   "id": "BSM_0000240",
+   "kind": "property",
+   "name": "tractable-target-exists",
+   "label": "a target while permanent income is positive",
+   "symbol": "m̂ᵉ",
+   "definition": "There is a unique m̂ᵉ > 0 at which the market resources of an agent whose permanent shock is not zero are unchanged from one period to the next; below it they rise, and above it they fall. In the words of the Tractable model's text it is the target of a consumer who stays employed. It takes no expectation over the permanent shock, and so is neither BST's target nor its pseudo-target.",
+   "sources": {
+    "tbs": [
+     "sec-tbs-findingtarget",
+     "the-target-level-of-mnrme",
+     "the-phase-diagram"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#sec-tbs-findingtarget",
+    "https://llorracc.github.io/TractableBufferStock/#the-target-level-of-mnrme",
+    "https://llorracc.github.io/TractableBufferStock/#the-phase-diagram"
    ]
   },
   {
@@ -5161,6 +5407,132 @@
    ]
   },
   {
+   "id": "BSM_0000241",
+   "kind": "result",
+   "name": "tractable-existence",
+   "label": "existence in the Tractable model",
+   "result_kind": "proposition",
+   "status": "deduced",
+   "assumes": [
+    {
+     "literal": "ric",
+     "id": "BSM_0000083",
+     "holds": true
+    }
+   ],
+   "within": {
+    "name": "tractable-model",
+    "id": "BSM_0000233"
+   },
+   "concludes": [
+    {
+     "literal": "nondegenerate-limiting-solution",
+     "id": "BSM_0000093",
+     "holds": true
+    }
+   ],
+   "note": "The text's result, read in the ontology's terms. After ψ = 0 the agent has the perfect-foresight problem without income and consumes κ times its resources, κ = 1 − Þ_R, which return impatience makes positive, with a finite value; without return impatience that problem has no solution with positive consumption. While permanent income is positive, with ϱ > 1, the finite-horizon values fall as the horizon lengthens and are bounded below by the value after ψ = 0 at the same resources, so they converge, and the consumption functions with them, to a rule between κ m and m. No growth condition is assumed, and neither is the finite value of autarky, which fails in every Tractable model, since E[ψ^(1−ϱ)] is infinite. BST's own theorem of existence, under the WRIC and the FVAC, is of another class.",
+   "sources": {
+    "tbs": [
+     "eq-tbs-cpfinfhorunemp",
+     "eq-tbs-ric",
+     "tractablebufferstock-appendix#sec-tractablebufferstock-clocusexists",
+     "tractablebufferstock-appendix#sec-tractablebufferstock-valuefunction"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-cpfinfhorunemp",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-ric",
+    "https://llorracc.github.io/TractableBufferStock/tractablebufferstock-appendix/#sec-tractablebufferstock-clocusexists",
+    "https://llorracc.github.io/TractableBufferStock/tractablebufferstock-appendix/#sec-tractablebufferstock-valuefunction"
+   ]
+  },
+  {
+   "id": "BSM_0000242",
+   "kind": "result",
+   "name": "tractable-target",
+   "label": "the Tractable model's target",
+   "result_kind": "proposition",
+   "status": "deduced",
+   "assumes": [
+    {
+     "literal": "ric",
+     "id": "BSM_0000083",
+     "holds": true
+    },
+    {
+     "literal": "gic-harmenberg",
+     "id": "BSM_0000091",
+     "holds": true
+    }
+   ],
+   "within": {
+    "name": "tractable-model",
+    "id": "BSM_0000233"
+   },
+   "concludes": [
+    {
+     "literal": "tractable-target-exists",
+     "id": "BSM_0000240",
+     "holds": true
+    }
+   ],
+   "note": "If and only if, given return impatience. The text proves it for its growth impatience condition at G̊ = 𝒢/(1 − ℧), Þ/G̊ < 1. For the Tractable model's permanent shock E[ψ log ψ] = −log(1 − ℧), so that condition is this ontology's GIC-Harmenberg, Þ_𝒢 < exp(E[ψ log ψ]) = 1/(1 − ℧): deduced here, and not in the text. Under the income measure, which gives an agent whose permanent income is zero no weight, the permanent shock is 1/(1 − ℧) with certainty, and the target is the m that is then unchanged. Its value is tractable-target-value. Where 𝒢 ≥ R (1 − ℧), return impatience alone gives the condition. The plain GIC, Þ_𝒢 < 1, implies it and is not needed. The strong and the log growth impatience conditions fail in every Tractable model, since E[ψ⁻¹] is infinite and E[log ψ] is −∞.",
+   "sources": {
+    "tbs": [
+     "sec-tbs-findingtarget",
+     "eq-tbs-gpfacraw",
+     "tractablebufferstock-appendix#sec-tbs-mtargexists",
+     "tractablebufferstock-appendix#sec-tbs-mtargexact"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#sec-tbs-findingtarget",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-gpfacraw",
+    "https://llorracc.github.io/TractableBufferStock/tractablebufferstock-appendix/#sec-tbs-mtargexists",
+    "https://llorracc.github.io/TractableBufferStock/tractablebufferstock-appendix/#sec-tbs-mtargexact"
+   ]
+  },
+  {
+   "id": "BSM_0000243",
+   "kind": "result",
+   "name": "tractable-constraint-never-binds",
+   "label": "in the Tractable model the natural constraint never binds",
+   "result_kind": "remark",
+   "status": "deduced",
+   "assumes": [
+    {
+     "literal": "ric",
+     "id": "BSM_0000083",
+     "holds": true
+    }
+   ],
+   "within": {
+    "name": "tractable-model",
+    "id": "BSM_0000233"
+   },
+   "concludes": [
+    {
+     "literal": "not constraint-binds",
+     "id": "BSM_0000182",
+     "holds": false
+    }
+   ],
+   "note": "The text's results, read in the ontology's terms. An agent who ended a period with no assets would have nothing to consume after ψ = 0, so none does, and the MPC stays below one: as m falls to zero it tends to κ/(κ + Þ_R ℧^(1/ϱ)) (tractable-mpc-max), where BST's model has κ_max. As m grows, the consumption function approaches κ m in ratio and, where 𝒢 < R, the perfect-foresight function κ (m − 1 + h).",
+   "sources": {
+    "tbs": [
+     "the-consumption-function",
+     "tractablebufferstock-appendix#sec-tractablebufferstock-mpc",
+     "tractablebufferstock-appendix#sec-tbs-pgrogeqrfree"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#the-consumption-function",
+    "https://llorracc.github.io/TractableBufferStock/tractablebufferstock-appendix/#sec-tractablebufferstock-mpc",
+    "https://llorracc.github.io/TractableBufferStock/tractablebufferstock-appendix/#sec-tbs-pgrogeqrfree"
+   ]
+  },
+  {
    "id": "BSM_0000129",
    "kind": "identity",
    "name": "levels-and-ratios",
@@ -5270,6 +5642,28 @@
    },
    "source_urls": [
     "https://llorracc.github.io/BufferStockTheory/#sec-mortality"
+   ]
+  },
+  {
+   "id": "BSM_0000244",
+   "kind": "identity",
+   "name": "tractable-text-and-ontology-statements",
+   "label": "the Tractable model in its text's terms and in this ontology's",
+   "identity_kind": "equivalence",
+   "definition": "The Tractable model's text names no permanent shock. It states an employment state, one while a consumer is employed and zero from the loss of employment on, which multiplies a permanent labor income, the wage times labor productivity, that grows by G̊ = G/(1 − ℧) for every consumer, employed or not. In this ontology's terms the same income, path by path, is permanent income with a permanent shock that is zero with probability ℧ and 1/(1 − ℧) otherwise, a growth factor 𝒢 = G and no transitory shock: the two are one model. The text divides by its permanent labor income, which stays positive, so its ratios exist after the loss of employment as well; for an agent whose permanent income is positive they are this ontology's m, c and a.",
+   "sources": {
+    "tbs": [
+     "eq-tbs-dbc",
+     "sec-tbs-fred",
+     "eq-tbs-meanpreserve",
+     "eq-tbs-explicit"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-dbc",
+    "https://llorracc.github.io/TractableBufferStock/#sec-tbs-fred",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-meanpreserve",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-explicit"
    ]
   },
   {
@@ -5404,6 +5798,74 @@
    },
    "source_urls": [
     "https://llorracc.github.io/BufferStockTheory/#subsec-cgroeqpermgrofacq"
+   ]
+  },
+  {
+   "id": "BSM_0000245",
+   "kind": "divergence",
+   "name": "tbs-xi-is-the-employment-state",
+   "divergence_kind": "meaning",
+   "term": {
+    "name": "transitory-shock",
+    "id": "BSM_0000033"
+   },
+   "where": "tbs",
+   "statement": "The Tractable model's text writes ξ for the employment state, one or zero, which never returns from zero. BST's ξ is transitory income, drawn anew each period. In this ontology's terms the Tractable model has no transitory shock, and its loss of employment is the permanent shock at zero.",
+   "sources": {
+    "tbs": [
+     "eq-tbs-dbc",
+     "sec-tbs-fred"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-dbc",
+    "https://llorracc.github.io/TractableBufferStock/#sec-tbs-fred"
+   ]
+  },
+  {
+   "id": "BSM_0000246",
+   "kind": "divergence",
+   "name": "tbs-target-is-of-the-employed",
+   "divergence_kind": "meaning",
+   "term": {
+    "name": "target-exists",
+    "id": "BSM_0000097"
+   },
+   "where": "tbs",
+   "statement": "The text's target is the m at which the resources of a consumer who stays employed are unchanged (tractable-target-exists), with no expectation over the loss of employment. It is not BST's target, at which expected m is unchanged.",
+   "sources": {
+    "tbs": [
+     "sec-tbs-findingtarget"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#sec-tbs-findingtarget"
+   ]
+  },
+  {
+   "id": "BSM_0000247",
+   "kind": "divergence",
+   "name": "tbs-growth-factors-and-conditions",
+   "divergence_kind": "notation",
+   "term": {
+    "name": "gic",
+    "id": "BSM_0000088"
+   },
+   "where": "tbs",
+   "statement": "The text writes G for the growth factor of the wage, which is this ontology's 𝒢, and G̊ = G/(1 − ℧) for the growth factor of an employed consumer's income. Its ℛ, the return normalized by growth, is R/G̊, where this ontology's is R/𝒢. It states growth impatience at both: at G, this ontology's GIC; at G̊, this ontology's GIC-Harmenberg for the Tractable model's permanent shock (tractable-target). Its third and weaker condition, the GIC-TBS, Þ_G̊ (1 − ℧)^(1/ϱ) < 1, governs only a locus of its phase diagram, and is no condition of this ontology.",
+   "sources": {
+    "tbs": [
+     "eq-tbs-gpfacraw",
+     "eq-tbs-gicexistssoln",
+     "eq-tbs-gicpgro",
+     "eq-tbs-metp1"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-gpfacraw",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-gicexistssoln",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-gicpgro",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-metp1"
    ]
   }
  ]

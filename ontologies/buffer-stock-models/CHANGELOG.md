@@ -3,6 +3,77 @@
 Each entry says whether a change alters a class (its axioms), a term's meaning (a definition or a formula), a written
 form, or only labels and text.
 
+## 0.1.0-draft.4 (unreleased)
+
+The Tractable model, on the owner's rulings of 2026-12-15: it is a buffer-stock model, a borrowing-constraint scenario
+of its own, and the only class whose permanent shock is zero with positive probability. One class and its four axioms
+are added, with two quantities, a property, three results, an identity and three divergences. Three axioms of the
+whole class change their statements, and one axiom of the zero-infima scenario gains a check. No model that was a
+member changes its scenario.
+
+**Classes and axioms.**
+- The row `BSM_0000233`, `tractable-model`: the buffer-stock models whose one risk is the loss of all noncapital income
+  for good. The permanent shock is zero with probability ℧ and 1/(1 − ℧) otherwise; there is no transitory shock; and
+  the natural constraint, a > 0, is the one in force. It is a subclass of `buffer-stock-model` and the fifth scenario.
+  Its axioms are `BSM_0000234` to `BSM_0000237`: the point mass at a permanent shock of zero, which is the owner's
+  ruling; no transitory shock; the natural constraint in force at zero; and, as the hypothesis of its text's results,
+  a riskless and constant return, infinite lives and one type.
+- The row `BSM_0000220`, `in-a-constraint-scenario`: the scenarios are five. A model whose permanent shock is zero with
+  positive probability, and which is not the Tractable model, is in none, and is no buffer-stock model.
+- The row `BSM_0000012`, `friedman-muth-income`: the permanent shock is positive with probability one in every scenario
+  but the Tractable model's. The axiom was BST's as it stood, with ψ positive; it is now a ruling of the owner's.
+- The row `BSM_0000010`, `one-agent-saving`: next period's resources are a ratio to permanent income wherever ψ′ is
+  positive. After ψ = 0 there is no such ratio.
+- The row `BSM_0000219`, `finite-negative-moments`, gains a check on its clause for ψ, `psi_min > 0 or E_psi_mrho <
+  inf`; its statement is unchanged. With it, each of the four other scenarios excludes by a checkable axiom a permanent
+  shock that is zero with positive probability: bounded support, positive floors, and this one.
+- The row `BSM_0000001`, `buffer-stock-model`, names the five scenarios in its definition.
+
+**New terms.**
+- Two quantities, with formulas in the ontology's existing symbols, in which the probability of the worst income is
+  the Tractable model's ℧ and 𝒢 its wage's growth factor:
+  - `BSM_0000238`, `tractable-target-value`: 1 + R/(G̊ + R κ Π − R), with G̊ = 𝒢/(1 − ℧), κ = 1 − Þ_R and
+    Π = ((Þ_G̊^(−ϱ) − 1 + ℧)/℧)^(1/ϱ);
+  - `BSM_0000239`, `tractable-mpc-max`: κ/(κ + Þ_R ℧^(1/ϱ)), the limit of the MPC as m falls to zero, which is not
+    BST's κ_max.
+- The property `BSM_0000240`, `tractable-target-exists`: the m at which the resources of an agent whose permanent shock
+  is not zero are unchanged. It is neither BST's target nor its pseudo-target.
+- Three results, each the text's, read in the ontology's terms, and so deduced:
+  - `BSM_0000241`, `tractable-existence`: a non-degenerate solution under the RIC alone, for ϱ > 1;
+  - `BSM_0000242`, `tractable-target`: given the RIC, the target exists if and only if the GIC-Harmenberg holds. The
+    text states the condition as growth impatience at G̊. That the two are one, since exp(E[ψ log ψ]) = 1/(1 − ℧) for
+    this permanent shock, is deduced here and is not in the text;
+  - `BSM_0000243`, `tractable-constraint-never-binds`.
+- The identity `BSM_0000244`, `tractable-text-and-ontology-statements`: the text states an employment state and a
+  permanent labor income that grows for everyone, and names no permanent shock; the ontology states the same income
+  with a permanent shock that is zero with probability ℧. The two are one model.
+- Three divergences of the text, `BSM_0000245` to `BSM_0000247`: its ξ is the employment state; its target is of a
+  consumer who stays employed; and its G is this ontology's 𝒢, its ℛ is R/G̊, and of its three growth impatience
+  conditions one is this ontology's GIC, one its GIC-Harmenberg for the Tractable model's shock, and one no condition
+  of this ontology.
+
+The new formulas and checks use only symbols the ontology already had, and no condition is added, so a model's
+environment needs no new input to evaluate the ontology.
+
+**Sources and written forms.**
+- The source `tbs`: the published pages of the Tractable model's text, read on 2026-12-15. A row cites it by an anchor
+  of the handout's page or, written `<page>#<anchor>`, of its appendix's. `tbs-anchors.txt` pins the anchors, and the
+  generator refuses a citation that is not among them. The pages are cited, and not their repository.
+- The new rows name no written form. The Tractable model's notation is in later versions of econ-ark's notation
+  registry than version 8.0.0, which this ontology pins, and no stage file states the model.
+
+**Tests.** Nine more, 52 in all. They evaluate the ontology's formulas and solve no model:
+- the Tractable model at its text's benchmark meets the checkable axioms of its class and of `buffer-stock-model`, and
+  fails a checkable membership axiom of each other scenario;
+- `tractable-target-value` gives the targets the text reports, to its two decimals: 5.48 at the benchmark, and 6.89,
+  7.50 and 7.19 after its three experiments;
+- on sampled Tractable models, the GIC-Harmenberg is the text's growth impatience condition at G̊, the target's formula
+  is positive and finite exactly when it holds under the RIC, and the GIC-Mod, the GIC-Szeidl and the FVAC fail;
+- `tractable-mpc-max` lies between κ and one, has the limits the text gives, and is far from κ_max;
+- a tbs citation links to its page, and the generator refuses one that is not pinned.
+
+**Labels and text.** The README has a section on the Tractable model, and counts five scenarios.
+
 ## 0.1.0-draft.3 (unreleased)
 
 Bellman-SYM's documentation is public, at bellman.io, so the ontology links its concepts. With them, two corrections
