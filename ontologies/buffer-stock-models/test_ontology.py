@@ -13,7 +13,9 @@ claims:
 - the classes form a tree and the two constraints are told apart; the ontology names no toolkit;
 - the Tractable model is a scenario of its own, the only one whose permanent shock is zero with positive probability;
   its target's formula gives the values its text reports, its growth condition is Harmenberg's, and its limiting MPC
-  is not BST's. These tests evaluate the ontology's formulas, and solve no model.
+  is not BST's. These tests evaluate the ontology's formulas, and solve no model;
+- the class's rule on the permanent shock: one that is not degenerate has no mass at its lowest value, in every
+  scenario but the Tractable model's.
 
 The tests that hold the ontology to the buffer-stock families, that every condition evaluated from the ontology's own
 formulas gives the families' checker's verdict for every type of every member, that the axioms classify the members
@@ -288,8 +290,8 @@ def tractable_environment(mho: float = 0.005, rate: float = 0.10, R: float = 1.0
     and ϱ. There is no transitory shock and no artificial constraint."""
     primitives = {"rho": rho, "beta": 1.0 / (1.0 + rate), "L": 1.0, "R": R, "G": G, "wp": 0.0, "xi_u": 0.0,
                   "a_Art": -math.inf}
-    bounds = {"psi_min": 0.0, "psi_max": 1.0 / (1.0 - mho), "theta_min": 1.0, "theta_max": 1.0, "xi_min": 1.0,
-              "xi_atom": 1.0, "p_worst": mho}
+    bounds = {"psi_min": 0.0, "psi_max": 1.0 / (1.0 - mho), "psi_atom": mho, "theta_min": 1.0, "theta_max": 1.0,
+              "xi_min": 1.0, "xi_atom": 1.0, "p_worst": mho}
     with np.errstate(divide="ignore", invalid="ignore"):
         env = environment(primitives, tractable_shock(mho), bounds)
     env["a_Nat"] = env["a_Nat_value"]
@@ -364,6 +366,26 @@ def test_the_tractable_limiting_mpc_is_not_bst_s():
     assert tractable_environment(mho=1e-12)["mpc_max_tbs"] == pytest.approx(1.0, abs=1e-4)
     assert tractable_environment(mho=1 - 1e-12)["mpc_max_tbs"] == pytest.approx(kappa, rel=1e-6)
     assert abs(env["mpc_max_tbs"] - env["mpc_max"]) > 0.4
+
+
+def test_no_point_mass_at_the_lowest_permanent_shock():
+    """The class's rule on the permanent shock: one that is not degenerate has no mass at its lowest value, in every
+    scenario but the Tractable model's. The axiom is the whole class's. It holds of a permanent shock with a density at
+    its lowest value, of a degenerate one, and of the Tractable model's, whose mass is at zero; it fails for a mass at
+    a positive lowest value, the setup of BST's appendix on a positive minimum income, whatever the mass."""
+    classes = {c["name"]: c for c in SOURCE["model-classes"]}
+    axiom = BY_NAME["no-point-mass-at-lowest-permanent-shock"][1]
+    assert axiom["of"] == "buffer-stock-model" and axiom["name"] in classes["buffer-stock-model"]["axioms"]
+    assert axiom["check"] == "psi_atom == 0 or psi_min == psi_max or psi_min == 0"
+    assert BY_NAME["permanent-atom-prob"][1]["symbol"] == "psi_atom"
+    holds_of = lambda **bounds: axiom_holds("no-point-mass-at-lowest-permanent-shock", bounds)
+    assert holds_of(psi_min=0.74, psi_max=1.35, psi_atom=0.0)       # a lognormal truncated on both sides
+    assert holds_of(psi_min=0.0, psi_max=math.inf, psi_atom=0.0)    # a lognormal with no bounds
+    assert holds_of(psi_min=1.0, psi_max=1.0, psi_atom=1.0)         # no permanent shock
+    env = tractable_environment()
+    assert env["psi_atom"] == 0.005 and holds_of(**{k: env[k] for k in ("psi_min", "psi_max", "psi_atom")})
+    for mass in (0.005, 0.5, 0.999):
+        assert not holds_of(psi_min=0.9, psi_max=1.2, psi_atom=mass)
 
 
 def test_each_tbs_citation_links_to_its_page():

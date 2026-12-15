@@ -78,6 +78,8 @@ The **membership axioms** of the class `buffer-stock-model`:
 - **CRRA utility with ϱ > 1**, so u(0⁺) = −∞;
 - **the Friedman–Muth income process**: noncapital income 𝐩ξ, with 𝐩′ = 𝒢ψ′𝐩, E[ψ] = 1 and ξ ≥ 0; ψ is positive with
   probability one in every scenario but the Tractable model's;
+- **no point mass at the lowest permanent shock**: under the true distribution a permanent shock that is not
+  degenerate has probability zero of taking its lowest value, in every scenario but the Tractable model's;
 - **income risk**: at least one of the shocks is not degenerate;
 - **assets earn a return**, R > 0;
 - **the constraint in force** is `a_min` = max(`a_Art`, `a_Nat`): the natural constraint, or a tighter artificial one;
@@ -102,6 +104,14 @@ The **membership axioms** of the class `buffer-stock-model`:
   the only one whose permanent shock is zero with positive probability. The other four exclude such a shock by their
   own axioms: bounded support in the two natural scenarios, positive floors in the artificial one, and finite negative
   moments in the zero-infima one (the tests check this).
+
+  By the owner's ruling of the same day, no buffer-stock model but the Tractable one has a point mass at the lowest
+  value of a permanent shock that is not degenerate. The rule is of the true distribution: every discretization of it
+  has a mass at its lowest point, and is a toolkit's approximation. BST's appendix on a positive minimum income sets
+  out a permanent shock with such a mass at a positive lowest value, and treats the shock without one as a problem of
+  its own; the class takes the second, and a model of the first kind is outside it. So in the natural scenario with a
+  point mass, the mass at the joint worst income is the zero-income event's or, where there is no permanent shock, the
+  worst transitory income's.
 
 The **hypotheses** of BST's own class, `bst-model`, which its theorems assume beyond membership: iid shocks, the
 zero-income event (ξ = 0 with probability ℘ > 0), a riskless and constant return, no artificial constraint, infinite
@@ -437,8 +447,8 @@ conventions silently differ.
 - **The schemas.** Two schema changes, each to be proposed with its consequences before it is made:
   - **Identifiers on the schemas' keys.** Should each key carry its term's identifier, as SBML components carry SBO
     terms?
-  - **Stage files for the other laws.** A positive benefit in the natural scenario with a point mass needs a discrete ψ,
-    and so a stage file written with that law's family; so does any member whose laws the four files do not write.
+  - **Stage files for the other laws.** A member whose laws the families' stage files do not write needs a stage file
+    written with that law's family.
 - **Existence in the artificial scenario with `a_Art` < 0**: no theorem is stated. The same question in the natural
   scenario without a point mass lost its family on 2026-11-03.
 - **The Tractable model.** Three things are open:

@@ -169,9 +169,9 @@ model-classes:
       factor and a mean-one permanent shock; and borrowing in one of the five borrowing-constraint scenarios: the natural
       constraint in force with a point mass at the joint worst income, or without one, an artificial constraint tighter
       than the natural one, zero infima, or the Tractable model's, in which alone the permanent shock is zero with
-      positive probability. Whether a member exhibits buffer-stock saving is a property of its solution, not of its
-      membership.
-    axioms: [one-agent-saving, crra-above-one, friedman-muth-income, income-risk, asset-return, constraint-in-force, in-a-constraint-scenario]
+      positive probability. In every other scenario a permanent shock that is not degenerate has no mass at its lowest
+      value. Whether a member exhibits buffer-stock saving is a property of its solution, not of its membership.
+    axioms: [one-agent-saving, crra-above-one, friedman-muth-income, income-risk, asset-return, constraint-in-force, in-a-constraint-scenario, no-point-mass-at-lowest-permanent-shock]
     sources: {bst: [sec-intro, subsec-setup, ass-shocks]}
   - id: BSM_0000002
     name: bst-model
@@ -433,7 +433,9 @@ axioms:
       natural constraint is in force; the condition is now the joint one, since with a positive
       worst transitory income and a continuous ψ a point mass in ξ alone has probability zero jointly, and made the
       model without one a scenario of its own (natural-without-point-mass). The paper calls such an atom inessential to
-      its proofs.
+      its proofs. Under the class's rule of 2026-12-15 on the permanent shock's lowest value
+      (no-point-mass-at-lowest-permanent-shock), the probability is positive only where the worst transitory income is
+      zero, as with the zero-income event, or where the permanent shock is degenerate.
     check: "p_worst > 0"
     sources: {bst: [pdv, wric]}
   - id: BSM_0000016
@@ -631,6 +633,25 @@ axioms:
       scenario as a family of its own, with its own stage file. The scenarios were four, by the ruling of 2026-11-01,
       until the owner's ruling of 2026-12-15 made the Tractable model's the fifth.
     sources: {bst: [pdv]}
+  - id: BSM_0000249
+    name: no-point-mass-at-lowest-permanent-shock
+    label: no point mass at the lowest permanent shock
+    of: buffer-stock-model
+    tier: membership
+    status: ruling
+    ruled: "2026-12-15"
+    statement: >-
+      Under the true distribution a permanent shock that is not degenerate has no mass at its lowest value,
+      P(ψ = ψ_min) = 0, in every scenario but the Tractable model's, whose permanent shock is zero with positive
+      probability. A degenerate permanent shock, all of whose mass is at one, is admitted: the model then has no
+      permanent shock. The rule is of the true distribution: a toolkit's discretization of it has a mass at its lowest
+      point, and is the toolkit's approximation, not the model's distribution. BST's appendix on a positive minimum
+      income sets out a permanent shock with a point mass at a positive lowest value, and treats the shock without one
+      as a problem of its own. By the owner's ruling of 2026-12-15 the class takes the second, and a model of the first
+      kind is no buffer-stock model here. The check exempts a mass at zero, which no scenario but the Tractable
+      model's admits.
+    check: "psi_atom == 0 or psi_min == psi_max or psi_min == 0"
+    sources: {bst: [subsec-positiveminimumsetup, item-nopointmass, the-permanent-shock-has-no-point-mass-at-its-lowest-value]}
   - id: BSM_0000234
     name: point-mass-at-zero-permanent-shock
     label: a point mass at a permanent shock of zero
@@ -644,7 +665,8 @@ axioms:
       permanent unemployment of the model's text, which writes its probability ℧. By the owner's ruling of 2026-12-15
       the Tractable model is the only buffer-stock model that admits ψ = 0 with positive probability. The other
       scenarios' own axioms exclude it: bounded support in the two natural scenarios, positive floors in the artificial
-      one, and finite negative moments in the zero-infima one.
+      one, and finite negative moments in the zero-infima one. The class's rule that a permanent shock has no mass at
+      its lowest value exempts this scenario alone.
     check: "psi_min == 0 and p_worst > 0 and p_worst < 1"
     sources: {tbs: [sec-tbs-fred, sec-tbs-umps, eq-tbs-meanpreserve]}
   - id: BSM_0000235
@@ -896,6 +918,17 @@ objects:
     definition: ψ_max, the supremum of the permanent shock's support under the true law; infinite for a law unbounded above.
     written_as: {bellman-sym: ψ_max}
     sources: {bst: [ass-shocks]}
+  - id: BSM_0000248
+    name: permanent-atom-prob
+    law_property: {pd: [PD_0000011]}
+    label: probability of the lowest permanent shock
+    category: bound
+    symbol: psi_atom
+    definition: >-
+      P(ψ = ψ_min), the mass the true distribution of the permanent shock puts at its infimum: zero for a distribution
+      with a density there, and one for a degenerate permanent shock.
+    written_as: {bst: '\pZeroPerm'}
+    sources: {bst: [subsec-positiveminimumsetup]}
   - id: BSM_0000222
     name: employed-draw-min
     law_property: {pd: [PD_0000007]}
@@ -941,7 +974,9 @@ objects:
     symbol: p_worst
     definition: >-
       The probability that income ψξ takes its lowest value: ℘ when the unemployment event pays nothing, otherwise the
-      product of the two laws' masses at their infima.
+      product of the two laws' masses at their infima, the transitory shock's and the permanent shock's
+      (transitory-atom-prob, permanent-atom-prob). With a positive worst transitory income it is therefore zero in
+      this class unless the permanent shock is degenerate (no-point-mass-at-lowest-permanent-shock).
     written_as: {registry: worst-income-prob}
     sources: {bst: [wric]}
   - id: BSM_0000050
@@ -1880,7 +1915,7 @@ families:
     writes: [natural-with-point-mass, with-survival, with-types]
     definition: >-
       The schemas' family for the natural scenario with a point mass: its stage file states BST's own model, with
-      truncated lognormals and the zero-income event; a positive benefit with a discrete ψ has no stage file yet.
+      truncated lognormals and the zero-income event.
     schema: schemas/bst/natural/parameters.schema.json
     repository: https://github.com/llorracc/wg1-buffer-stock
   - id: BSM_0000226

@@ -5,11 +5,13 @@ form, or only labels and text.
 
 ## 0.1.0-draft.4 (unreleased)
 
-The Tractable model, on the owner's rulings of 2026-12-15: it is a buffer-stock model, a borrowing-constraint scenario
-of its own, and the only class whose permanent shock is zero with positive probability. One class and its four axioms
-are added, with two quantities, a property, three results, an identity and three divergences. Three axioms of the
-whole class change their statements, and one axiom of the zero-infima scenario gains a check. No model that was a
-member changes its scenario.
+Two rulings of the owner of 2026-12-15. The Tractable model is a buffer-stock model, a borrowing-constraint scenario
+of its own, and the only class whose permanent shock is zero with positive probability. And in every other scenario a
+permanent shock that is not degenerate has no mass at its lowest value. One class and its four axioms are added, with
+an axiom of the whole class, a bound, two quantities, a property, three results, an identity and three divergences.
+Three axioms of the whole class change their statements, and one axiom of the zero-infima scenario gains a check. A
+model whose permanent shock has a point mass at a positive lowest value, and is not degenerate, leaves the class. No
+other model that was a member changes its scenario.
 
 **Classes and axioms.**
 - The row `BSM_0000233`, `tractable-model`: the buffer-stock models whose one risk is the loss of all noncapital income
@@ -27,9 +29,25 @@ member changes its scenario.
 - The row `BSM_0000219`, `finite-negative-moments`, gains a check on its clause for ψ, `psi_min > 0 or E_psi_mrho <
   inf`; its statement is unchanged. With it, each of the four other scenarios excludes by a checkable axiom a permanent
   shock that is zero with positive probability: bounded support, positive floors, and this one.
-- The row `BSM_0000001`, `buffer-stock-model`, names the five scenarios in its definition.
+- The row `BSM_0000001`, `buffer-stock-model`, names the five scenarios in its definition, and the rule below.
+- The row `BSM_0000249`, `no-point-mass-at-lowest-permanent-shock`, a membership axiom of the whole class: under the
+  true distribution a permanent shock that is not degenerate has no mass at its lowest value, in every scenario but
+  the Tractable model's. Its check is `psi_atom == 0 or psi_min == psi_max or psi_min == 0`; a mass at zero is the
+  Tractable model's alone. BST's appendix on a positive minimum income sets out a permanent shock with a point mass at
+  a positive lowest value, and treats the shock without one as a problem of its own. The class takes the second, and
+  a model of the first kind is no buffer-stock model here. The rule is of the true distribution: a toolkit's
+  discretization of it is the toolkit's approximation.
+- With the rule, three rows' text says more, and no formula changes:
+  - `BSM_0000015`, `point-mass-at-joint-worst-income`: the probability is positive only where the worst transitory
+    income is zero, or where the permanent shock is degenerate;
+  - `BSM_0000049`, `worst-income-prob`: with a positive worst transitory income it is zero in this class unless the
+    permanent shock is degenerate;
+  - `BSM_0000224`, the natural family's row, no longer says that a positive benefit with a discrete ψ has no stage
+    file yet: such a model is outside the class.
 
 **New terms.**
+- The bound `BSM_0000248`, `permanent-atom-prob`: P(ψ = ψ_min), the mass the true distribution of the permanent shock
+  puts at its infimum, with the symbol `psi_atom` and BST's `\pZeroPerm`. It is the one new symbol of this draft.
 - Two quantities, with formulas in the ontology's existing symbols, in which the probability of the worst income is
   the Tractable model's ℧ and 𝒢 its wage's growth factor:
   - `BSM_0000238`, `tractable-target-value`: 1 + R/(G̊ + R κ Π − R), with G̊ = 𝒢/(1 − ℧), κ = 1 − Þ_R and
@@ -52,8 +70,9 @@ member changes its scenario.
   conditions one is this ontology's GIC, one its GIC-Harmenberg for the Tractable model's shock, and one no condition
   of this ontology.
 
-The new formulas and checks use only symbols the ontology already had, and no condition is added, so a model's
-environment needs no new input to evaluate the ontology.
+No condition is added. The Tractable model's formulas and checks use only symbols the ontology already had. The rule
+on the permanent shock adds one, `psi_atom`: a model's environment must give it before the class's axioms can be
+checked, so a repository that holds its members to this ontology adds it to the environment it builds for each.
 
 **Sources and written forms.**
 - The source `tbs`: the published pages of the Tractable model's text, read on 2026-12-15. A row cites it by an anchor
@@ -62,7 +81,7 @@ environment needs no new input to evaluate the ontology.
 - The new rows name no written form. The Tractable model's notation is in later versions of econ-ark's notation
   registry than version 8.0.0, which this ontology pins, and no stage file states the model.
 
-**Tests.** Nine more, 52 in all. They evaluate the ontology's formulas and solve no model:
+**Tests.** Ten more, 53 in all. They evaluate the ontology's formulas and solve no model:
 - the Tractable model at its text's benchmark meets the checkable axioms of its class and of `buffer-stock-model`, and
   fails a checkable membership axiom of each other scenario;
 - `tractable-target-value` gives the targets the text reports, to its two decimals: 5.48 at the benchmark, and 6.89,
@@ -70,9 +89,12 @@ environment needs no new input to evaluate the ontology.
 - on sampled Tractable models, the GIC-Harmenberg is the text's growth impatience condition at G̊, the target's formula
   is positive and finite exactly when it holds under the RIC, and the GIC-Mod, the GIC-Szeidl and the FVAC fail;
 - `tractable-mpc-max` lies between κ and one, has the limits the text gives, and is far from κ_max;
-- a tbs citation links to its page, and the generator refuses one that is not pinned.
+- a tbs citation links to its page, and the generator refuses one that is not pinned;
+- the rule on the permanent shock holds of one with a density at its lowest value, of a degenerate one and of the
+  Tractable model's, and fails for a mass at a positive lowest value.
 
-**Labels and text.** The README has a section on the Tractable model, and counts five scenarios.
+**Labels and text.** The README has a section on the Tractable model, counts five scenarios, and states the rule on
+the permanent shock; its open question on a stage file for a positive benefit with a discrete ψ is withdrawn.
 
 ## 0.1.0-draft.3 (unreleased)
 
