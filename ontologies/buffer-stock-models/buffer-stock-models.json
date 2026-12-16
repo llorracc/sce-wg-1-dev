@@ -10,7 +10,7 @@
   },
   "sources": {
    "bst": {
-    "citation": "Carroll, C. D., and A. Shanker. Theoretical Foundations of Buffer Stock Saving. The published page, read on 2026-10-31.",
+    "citation": "Carroll, C. D., and A. Shanker. Theoretical Foundations of Buffer Stock Saving. The published page as rebuilt on 2026-11-29, read on 2026-12-15.",
     "url": "https://llorracc.github.io/BufferStockTheory/"
    },
    "tbs": {
@@ -64,7 +64,7 @@
     "text": "a name in the buffer-stock families' Bellman-SYM stage files as the language now writes it: a declared field, parameter, set or function, a perch mark, a derivative term, or the id of a block or line, which is the address of where a relation is written, not an object"
    }
   },
-  "source_digest": "sha256:6ecbdf3921748a3aa81dbaf1759ff0bb96f8d80dbb01a5869f5d21b813cff780"
+  "source_digest": "sha256:d6e859b4f1bf3dad2cccd33673ca2dae86474f082b68bc5d47406cde3eb345f1"
  },
  "kinds": {
   "model-class": "A class of parameterized models, defined by axioms. A parameterized model, a model with a value for every parameter, is a member when it satisfies every membership axiom.",
@@ -850,7 +850,7 @@
    "sources": {
     "bst": [
      "pdv",
-     "wric"
+     "ass-wric"
     ]
    },
    "depends_on": [
@@ -858,7 +858,7 @@
    ],
    "source_urls": [
     "https://llorracc.github.io/BufferStockTheory/#pdv",
-    "https://llorracc.github.io/BufferStockTheory/#wric"
+    "https://llorracc.github.io/BufferStockTheory/#ass-wric"
    ]
   },
   {
@@ -2193,11 +2193,11 @@
    },
    "sources": {
     "bst": [
-     "wric"
+     "ass-wric"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#wric"
+    "https://llorracc.github.io/BufferStockTheory/#ass-wric"
    ]
   },
   {
@@ -2766,14 +2766,14 @@
    "formula": "E(X**(1 - rho))",
    "sources": {
     "bst": [
-     "fvac"
+     "ass-fvac"
     ]
    },
    "depends_on": [
     "BSM_0000037"
    ],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#fvac"
+    "https://llorracc.github.io/BufferStockTheory/#ass-fvac"
    ]
   },
   {
@@ -2810,12 +2810,12 @@
    "formula": "E(X*log(X))",
    "sources": {
     "bst": [
-     "growth-impatience-implies-harmenberg-impatience"
+     "sec-appxharmimpgic"
     ]
    },
    "depends_on": [],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#growth-impatience-implies-harmenberg-impatience"
+    "https://llorracc.github.io/BufferStockTheory/#sec-appxharmimpgic"
    ]
   },
   {
@@ -2883,7 +2883,7 @@
    },
    "sources": {
     "bst": [
-     "apfac"
+     "eq-apfac"
     ]
    },
    "depends_on": [
@@ -2892,7 +2892,7 @@
     "BSM_0000040"
    ],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#apfac"
+    "https://llorracc.github.io/BufferStockTheory/#eq-apfac"
    ]
   },
   {
@@ -2908,7 +2908,7 @@
    },
    "sources": {
     "bst": [
-     "apfac",
+     "eq-apfac",
      "sec-mortality"
     ]
    },
@@ -2919,7 +2919,7 @@
     "BSM_0000040"
    ],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#apfac",
+    "https://llorracc.github.io/BufferStockTheory/#eq-apfac",
     "https://llorracc.github.io/BufferStockTheory/#sec-mortality"
    ]
   },
@@ -2937,7 +2937,7 @@
    },
    "sources": {
     "bst": [
-     "ric"
+     "rpfacdefn"
     ]
    },
    "depends_on": [
@@ -2945,7 +2945,7 @@
     "BSM_0000068"
    ],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#ric"
+    "https://llorracc.github.io/BufferStockTheory/#rpfacdefn"
    ]
   },
   {
@@ -3130,7 +3130,7 @@
    "definition": "β̊ 𝒢^(1−ϱ) E[ψ^(1−ϱ)], the factor of the value of consuming permanent income forever.",
    "sources": {
     "bst": [
-     "fvac"
+     "ass-fvac"
     ]
    },
    "depends_on": [
@@ -3141,7 +3141,7 @@
     "BSM_0000063"
    ],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#fvac"
+    "https://llorracc.github.io/BufferStockTheory/#ass-fvac"
    ]
   },
   {
@@ -3154,7 +3154,7 @@
    "definition": "p_worst^(1/ϱ) Þ̊_R, the return patience factor scaled by the probability of the worst income.",
    "sources": {
     "bst": [
-     "wric"
+     "ass-wric"
     ]
    },
    "depends_on": [
@@ -3163,7 +3163,7 @@
     "BSM_0000069"
    ],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#wric"
+    "https://llorracc.github.io/BufferStockTheory/#ass-wric"
    ]
   },
   {
@@ -3403,7 +3403,7 @@
    "holds": "thorn_R < 1",
    "sources": {
     "bst": [
-     "ric",
+     "rpfacdefn",
      "ass-ric"
     ]
    },
@@ -3411,7 +3411,7 @@
     "BSM_0000069"
    ],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#ric",
+    "https://llorracc.github.io/BufferStockTheory/#rpfacdefn",
     "https://llorracc.github.io/BufferStockTheory/#ass-ric"
    ]
   },
@@ -3428,14 +3428,14 @@
    "holds": "wrp < 1",
    "sources": {
     "bst": [
-     "wric"
+     "ass-wric"
     ]
    },
    "depends_on": [
     "BSM_0000078"
    ],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#wric"
+    "https://llorracc.github.io/BufferStockTheory/#ass-wric"
    ]
   },
   {
@@ -3500,14 +3500,14 @@
    "holds": "vaf < 1",
    "sources": {
     "bst": [
-     "fvac"
+     "ass-fvac"
     ]
    },
    "depends_on": [
     "BSM_0000077"
    ],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#fvac"
+    "https://llorracc.github.io/BufferStockTheory/#ass-fvac"
    ]
   },
   {
@@ -3593,7 +3593,7 @@
    "holds": "thorn_G < exp(E_psi_log_psi)",
    "sources": {
     "bst": [
-     "growth-impatience-implies-harmenberg-impatience"
+     "sec-appxharmimpgic"
     ]
    },
    "depends_on": [
@@ -3601,7 +3601,7 @@
     "BSM_0000070"
    ],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#growth-impatience-implies-harmenberg-impatience"
+    "https://llorracc.github.io/BufferStockTheory/#sec-appxharmimpgic"
    ]
   },
   {
@@ -3768,11 +3768,13 @@
    },
    "sources": {
     "bst": [
-     "collective-stability"
+     "balgrostablesolve",
+     "fn-a-third-stable"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#collective-stability"
+    "https://llorracc.github.io/BufferStockTheory/#balgrostablesolve",
+    "https://llorracc.github.io/BufferStockTheory/#fn-a-third-stable"
    ]
   },
   {
@@ -3970,11 +3972,11 @@
    ],
    "sources": {
     "bst": [
-     "sufficient-conditions-for-non-degenerate-solution"
+     "thm-convgtobellman"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#sufficient-conditions-for-non-degenerate-solution"
+    "https://llorracc.github.io/BufferStockTheory/#thm-convgtobellman"
    ]
   },
   {
@@ -4033,12 +4035,12 @@
    "note": "The maximal MPC converges to κ_max > 0; under the RIC the minimal MPC converges to 1 − Þ_R > 0.",
    "sources": {
     "bst": [
-     "limiting-mpcs",
+     "lemm-mpc",
      "cfuncbounds"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#limiting-mpcs",
+    "https://llorracc.github.io/BufferStockTheory/#lemm-mpc",
     "https://llorracc.github.io/BufferStockTheory/#cfuncbounds"
    ]
   },
@@ -4197,11 +4199,13 @@
    "note": "Stated in a footnote, without proof; the three points are ordered m̌ < m̃ < m̂ where they exist.",
    "sources": {
     "bst": [
-     "collective-stability"
+     "balgrostablesolve",
+     "fn-a-third-stable"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#collective-stability"
+    "https://llorracc.github.io/BufferStockTheory/#balgrostablesolve",
+    "https://llorracc.github.io/BufferStockTheory/#fn-a-third-stable"
    ]
   },
   {
@@ -4478,11 +4482,11 @@
    ],
    "sources": {
     "bst": [
-     "vafacdefn"
+     "subsec-gictheorysetup"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#vafacdefn"
+    "https://llorracc.github.io/BufferStockTheory/#subsec-gictheorysetup"
    ]
   },
   {
@@ -4513,11 +4517,13 @@
    ],
    "sources": {
     "bst": [
-     "claim-pfconspc"
+     "subsec-pfuncon",
+     "pfbproofs"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#claim-pfconspc"
+    "https://llorracc.github.io/BufferStockTheory/#subsec-pfuncon",
+    "https://llorracc.github.io/BufferStockTheory/#pfbproofs"
    ]
   },
   {
@@ -4548,11 +4554,13 @@
    ],
    "sources": {
     "bst": [
-     "claim-pfconspc"
+     "subsec-pfuncon",
+     "pfbproofs"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#claim-pfconspc"
+    "https://llorracc.github.io/BufferStockTheory/#subsec-pfuncon",
+    "https://llorracc.github.io/BufferStockTheory/#pfbproofs"
    ]
   },
   {
@@ -4614,11 +4622,13 @@
    "note": "Jensen's inequality, with ϱ > 1 and E[ψ] = 1, gives E[ψ^(1−ϱ)] ≥ 1.",
    "sources": {
     "bst": [
-     "vafacdefn"
+     "subsec-gictheorysetup",
+     "table-comparison"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#vafacdefn"
+    "https://llorracc.github.io/BufferStockTheory/#subsec-gictheorysetup",
+    "https://llorracc.github.io/BufferStockTheory/#table-comparison"
    ]
   },
   {
@@ -4644,11 +4654,11 @@
    ],
    "sources": {
     "bst": [
-     "wric"
+     "ass-wric"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#wric"
+    "https://llorracc.github.io/BufferStockTheory/#ass-wric"
    ]
   },
   {
@@ -4734,13 +4744,11 @@
    ],
    "sources": {
     "bst": [
-     "growth-impatience-implies-harmenberg-impatience",
-     "claim-gicimpliesharmimp"
+     "sec-appxharmimpgic"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#growth-impatience-implies-harmenberg-impatience",
-    "https://llorracc.github.io/BufferStockTheory/#claim-gicimpliesharmimp"
+    "https://llorracc.github.io/BufferStockTheory/#sec-appxharmimpgic"
    ]
   },
   {
@@ -4803,12 +4811,12 @@
    "note": "From no-ric-no-gic, the FVAC with the RIC failing gives the GIC; from gic-without-ric, the GIC with the RIC failing gives infinite human wealth. Uses ϱ > 1.",
    "sources": {
     "bst": [
-     "vafacdefn",
+     "subsec-gictheorysetup",
      "prop-pfcexist"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#vafacdefn",
+    "https://llorracc.github.io/BufferStockTheory/#subsec-gictheorysetup",
     "https://llorracc.github.io/BufferStockTheory/#prop-pfcexist"
    ]
   },
@@ -5165,15 +5173,15 @@
    "note": "The paper says weak return impatience \"cannot be relaxed further without an artificial liquidity constraint\", and that the condition does not become irrelevant as ℘ → 0. Read here as necessity within the paper's class. The paper gives no proof. The ontology treats the claim as true until the paper proves it, and the paper's own tracker asks for that proof. A route through results the paper already has: each finite-horizon c_t is concave with c_t(0) = 0 and slope κ̄_t at zero, so c_t(m) ≤ κ̄_t m; the recursion κ̄_t⁻¹ = 1 + ℘^(1/ϱ) Þ_R κ̄_{t+1}⁻¹ needs no WRIC; and when the WRIC fails, κ̄_{T−n} ≤ 1/(n+1), so c_{T−n} → 0.",
    "sources": {
     "bst": [
-     "wric",
-     "limiting-mpcs",
+     "ass-wric",
+     "lemm-mpc",
      "prop-cfuncprop",
      "cfuncbounds"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#wric",
-    "https://llorracc.github.io/BufferStockTheory/#limiting-mpcs",
+    "https://llorracc.github.io/BufferStockTheory/#ass-wric",
+    "https://llorracc.github.io/BufferStockTheory/#lemm-mpc",
     "https://llorracc.github.io/BufferStockTheory/#prop-cfuncprop",
     "https://llorracc.github.io/BufferStockTheory/#cfuncbounds"
    ]
@@ -5195,7 +5203,7 @@
    "sources": {
     "bst": [
      "remark-stochdiscmst",
-     "cite-mstincfluct"
+     "cite-mstIncFluct"
     ],
     "mst-2020": [
      "equations (4) and (5)"
@@ -5203,7 +5211,7 @@
    },
    "source_urls": [
     "https://llorracc.github.io/BufferStockTheory/#remark-stochdiscmst",
-    "https://llorracc.github.io/BufferStockTheory/#cite-mstincfluct",
+    "https://llorracc.github.io/BufferStockTheory/#cite-mstIncFluct",
     "https://arxiv.org/abs/1905.13045v3"
    ]
   },
@@ -5225,7 +5233,7 @@
     "bst": [
      "subsubsec-challengesdp",
      "remark-notcompact",
-     "cite-ma2022"
+     "cite-maUnboundedDP"
     ],
     "mst-2022": [
      "Assumption 3.2",
@@ -5235,7 +5243,7 @@
    "source_urls": [
     "https://llorracc.github.io/BufferStockTheory/#subsubsec-challengesdp",
     "https://llorracc.github.io/BufferStockTheory/#remark-notcompact",
-    "https://llorracc.github.io/BufferStockTheory/#cite-ma2022",
+    "https://llorracc.github.io/BufferStockTheory/#cite-maUnboundedDP",
     "https://arxiv.org/abs/2012.00219v2"
    ]
   },
@@ -5273,7 +5281,7 @@
    "sources": {
     "bst": [
      "remark-stochdiscmst",
-     "fvac"
+     "ass-fvac"
     ],
     "mst-2020": [
      "Assumptions 2.1–2.3",
@@ -5284,7 +5292,7 @@
    },
    "source_urls": [
     "https://llorracc.github.io/BufferStockTheory/#remark-stochdiscmst",
-    "https://llorracc.github.io/BufferStockTheory/#fvac",
+    "https://llorracc.github.io/BufferStockTheory/#ass-fvac",
     "https://arxiv.org/abs/1905.13045v3"
    ]
   },
@@ -5327,7 +5335,7 @@
    "sources": {
     "bst": [
      "gicmod",
-     "ric"
+     "ass-ric"
     ],
     "mst-2020": [
      "Assumption 3.1",
@@ -5337,7 +5345,7 @@
    },
    "source_urls": [
     "https://llorracc.github.io/BufferStockTheory/#gicmod",
-    "https://llorracc.github.io/BufferStockTheory/#ric",
+    "https://llorracc.github.io/BufferStockTheory/#ass-ric",
     "https://arxiv.org/abs/1905.13045v3"
    ]
   },
@@ -5399,7 +5407,7 @@
    "sources": {
     "bst": [
      "aic",
-     "cite-maunboundeddp"
+     "cite-maUnboundedDP"
     ],
     "mst-2022": [
      "Theorems 3.1 and 3.2",
@@ -5410,7 +5418,7 @@
    },
    "source_urls": [
     "https://llorracc.github.io/BufferStockTheory/#aic",
-    "https://llorracc.github.io/BufferStockTheory/#cite-maunboundeddp",
+    "https://llorracc.github.io/BufferStockTheory/#cite-maUnboundedDP",
     "https://arxiv.org/abs/2012.00219v2"
    ]
   },

@@ -70,6 +70,21 @@ other model that was a member changes its scenario.
   conditions one is this ontology's GIC, one its GIC-Harmenberg for the Tractable model's shock, and one no condition
   of this ontology.
 
+**Citations of BST.** The paper's published page was rebuilt on 2026-11-29, and 14 of the 85 anchors cited here were
+dropped with it, so 32 links, in 30 rows, led to the top of the page; those of draft 3 still do. The page's anchors
+are read again (`bst-anchors.txt`), and each of the 32 citations names where its passage is now, after a reading of the
+passage in both versions of the page. No formula changes.
+- An assumption, a definition or a theorem that has another anchor is cited by it: `ass-fvac`, `ass-wric`, `ass-ric`,
+  `rpfacdefn`, `eq-apfac`, `lemm-mpc` and `thm-convgtobellman`.
+- Three claims have no anchor of their own now. Each is cited by its section, and by its proof or table where those
+  have one: `subsec-gictheorysetup`, `subsec-pfuncon` with `pfbproofs`, `table-comparison`, and `sec-appxharmimpgic`.
+- The log target is cited by the paragraph that carries its footnote, `balgrostablesolve`, and by the footnote,
+  `fn-a-third-stable`.
+- Two passages say something else since the rebuild: Proposition 2, on the constrained perfect-foresight model when
+  return impatience fails, and the footnote on the log target. The rows that rest on them are unchanged in this entry.
+- The page's two entries for one paper of Ma, Stachurski and Toda are one, `cite-maUnboundedDP`. Its citations hold
+  capitals now, so `source.schema.json` admits them in a bst anchor.
+
 No condition is added. The Tractable model's formulas and checks use only symbols the ontology already had. The rule
 on the permanent shock adds one, `psi_atom`: a model's environment must give it before the class's axioms can be
 checked, so a repository that holds its members to this ontology adds it to the environment it builds for each.

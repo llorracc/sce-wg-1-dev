@@ -22,7 +22,7 @@
     dcterms:source <https://arxiv.org/abs/2012.00219v2> ;
     dcterms:source <https://github.com/llorracc/HAFiscal-QE/tree/1afdf80de4325e436a0c1c20895f754aefefd38c> ;
     dcterms:source <https://bellman.io/wiki/> ;
-    bsm:sourceDigest "sha256:6ecbdf3921748a3aa81dbaf1759ff0bb96f8d80dbb01a5869f5d21b813cff780" .
+    bsm:sourceDigest "sha256:d6e859b4f1bf3dad2cccd33673ca2dae86474f082b68bc5d47406cde3eb345f1" .
 
 skos:definition a owl:AnnotationProperty .
 skos:notation a owl:AnnotationProperty .
@@ -632,7 +632,7 @@ bsm:BSM_0000015
     bsm:axiomOf bsm:BSM_0000210 ;
     bsm:dependsOn bsm:BSM_0000049 ;
     dcterms:source <https://llorracc.github.io/BufferStockTheory/#pdv> ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#wric> .
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#ass-wric> .
 
 bsm:BSM_0000016
     a owl:NamedIndividual, bsm:Axiom ;
@@ -1314,7 +1314,7 @@ bsm:BSM_0000049
     bsm:category "bound" ;
     bsm:lawProperty pd:PD_0000011 ;
     bsm:registryKey "worst-income-prob" ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#wric> .
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#ass-wric> .
 
 bsm:BSM_0000050
     a owl:NamedIndividual, bsm:Function ;
@@ -1637,7 +1637,7 @@ bsm:BSM_0000063
     bsm:formula "E(X**(1 - rho))" ;
     bsm:momentOf bsm:BSM_0000032 ;
     bsm:dependsOn bsm:BSM_0000037 ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#fvac> .
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#ass-fvac> .
 
 bsm:BSM_0000064
     a owl:NamedIndividual, bsm:Moment ;
@@ -1655,7 +1655,7 @@ bsm:BSM_0000065
     bsm:symbol "E_psi_log_psi" ;
     bsm:formula "E(X*log(X))" ;
     bsm:momentOf bsm:BSM_0000032 ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#growth-impatience-implies-harmenberg-impatience> .
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#sec-appxharmimpgic> .
 
 bsm:BSM_0000197
     a owl:NamedIndividual, bsm:Moment ;
@@ -1692,7 +1692,7 @@ bsm:BSM_0000067
     bsm:dependsOn bsm:BSM_0000037 ;
     bsm:inBST "\\APFac" ;
     bsm:registryKey "patience-abs" ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#apfac> .
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#eq-apfac> .
 
 bsm:BSM_0000068
     a owl:NamedIndividual, bsm:Quantity ;
@@ -1706,7 +1706,7 @@ bsm:BSM_0000068
     bsm:dependsOn bsm:BSM_0000038 ;
     bsm:dependsOn bsm:BSM_0000037 ;
     bsm:registryKey "patience-abs-liv" ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#apfac> ;
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#eq-apfac> ;
     dcterms:source <https://llorracc.github.io/BufferStockTheory/#sec-mortality> .
 
 bsm:BSM_0000069
@@ -1720,7 +1720,7 @@ bsm:BSM_0000069
     bsm:dependsOn bsm:BSM_0000068 ;
     bsm:inBST "\\RPFac" ;
     bsm:registryKey "patience-return-liv" ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#ric> .
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#rpfacdefn> .
 
 bsm:BSM_0000070
     a owl:NamedIndividual, bsm:Quantity ;
@@ -1823,7 +1823,7 @@ bsm:BSM_0000077
     bsm:dependsOn bsm:BSM_0000039 ;
     bsm:dependsOn bsm:BSM_0000038 ;
     bsm:dependsOn bsm:BSM_0000037 ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#fvac> .
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#ass-fvac> .
 
 bsm:BSM_0000078
     a owl:NamedIndividual, bsm:Quantity ;
@@ -1835,7 +1835,7 @@ bsm:BSM_0000078
     bsm:dependsOn bsm:BSM_0000049 ;
     bsm:dependsOn bsm:BSM_0000037 ;
     bsm:dependsOn bsm:BSM_0000069 ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#wric> .
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#ass-wric> .
 
 bsm:BSM_0000079
     a owl:NamedIndividual, bsm:Quantity ;
@@ -1965,7 +1965,7 @@ bsm:BSM_0000083
     bsm:shortName "RIC" ;
     bsm:hasFactor bsm:BSM_0000069 ;
     bsm:dependsOn bsm:BSM_0000069 ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#ric> ;
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#rpfacdefn> ;
     dcterms:source <https://llorracc.github.io/BufferStockTheory/#ass-ric> .
 
 bsm:BSM_0000084
@@ -1976,7 +1976,7 @@ bsm:BSM_0000084
     bsm:shortName "WRIC" ;
     bsm:hasFactor bsm:BSM_0000078 ;
     bsm:dependsOn bsm:BSM_0000078 ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#wric> .
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#ass-wric> .
 
 bsm:BSM_0000085
     a owl:NamedIndividual, bsm:Condition ;
@@ -2008,7 +2008,7 @@ bsm:BSM_0000087
     bsm:shortName "FVAC" ;
     bsm:hasFactor bsm:BSM_0000077 ;
     bsm:dependsOn bsm:BSM_0000077 ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#fvac> .
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#ass-fvac> .
 
 bsm:BSM_0000088
     a owl:NamedIndividual, bsm:Condition ;
@@ -2050,7 +2050,7 @@ bsm:BSM_0000091
     bsm:hasFactor bsm:BSM_0000070 ;
     bsm:dependsOn bsm:BSM_0000065 ;
     bsm:dependsOn bsm:BSM_0000070 ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#growth-impatience-implies-harmenberg-impatience> .
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#sec-appxharmimpgic> .
 
 bsm:BSM_0000092
     a owl:NamedIndividual, bsm:Condition ;
@@ -2131,7 +2131,8 @@ bsm:BSM_0000099
     skos:definition "There is an m̃ at which E_t[log 𝐦_{t+1}] = log 𝒢 𝐦_t; the paper states its existence under log growth impatience in a footnote, without proof."@en ;
     bsm:symbol "m̃" ;
     bsm:inBST "\\mBalLog" ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#collective-stability> .
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#balgrostablesolve> ;
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#fn-a-third-stable> .
 
 bsm:BSM_0000100
     a owl:NamedIndividual, bsm:Property ;
@@ -2220,7 +2221,7 @@ bsm:BSM_0000105
     bsm:assumes bsm:BSM_0000084 ;
     bsm:assumes bsm:BSM_0000087 ;
     bsm:concludes bsm:BSM_0000093 ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#sufficient-conditions-for-non-degenerate-solution> .
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#thm-convgtobellman> .
 
 bsm:BSM_0000106
     a owl:NamedIndividual, bsm:Result ;
@@ -2243,7 +2244,7 @@ bsm:BSM_0000107
     bsm:resultKind "lemma" ;
     bsm:within bsm:BSM_0000002 ;
     bsm:assumes bsm:BSM_0000084 ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#limiting-mpcs> ;
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#lemm-mpc> ;
     dcterms:source <https://llorracc.github.io/BufferStockTheory/#cfuncbounds> .
 
 bsm:BSM_0000108
@@ -2294,7 +2295,8 @@ bsm:BSM_0000111
     bsm:within bsm:BSM_0000002 ;
     bsm:assumes bsm:BSM_0000090 ;
     bsm:concludes bsm:BSM_0000099 ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#collective-stability> .
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#balgrostablesolve> ;
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#fn-a-third-stable> .
 
 bsm:BSM_0000112
     a owl:NamedIndividual, bsm:Result ;
@@ -2388,7 +2390,7 @@ bsm:BSM_0000119
     bsm:assumesFailureOf bsm:BSM_0000083 ;
     bsm:assumesFailureOf bsm:BSM_0000088 ;
     bsm:concludesFailureOf bsm:BSM_0000087 ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#vafacdefn> .
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#subsec-gictheorysetup> .
 
 bsm:BSM_0000120
     a owl:NamedIndividual, bsm:Result ;
@@ -2399,7 +2401,8 @@ bsm:BSM_0000120
     bsm:assumes bsm:BSM_0000085 ;
     bsm:assumes bsm:BSM_0000088 ;
     bsm:concludes bsm:BSM_0000086 ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#claim-pfconspc> .
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#subsec-pfuncon> ;
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#pfbproofs> .
 
 bsm:BSM_0000121
     a owl:NamedIndividual, bsm:Result ;
@@ -2410,7 +2413,8 @@ bsm:BSM_0000121
     bsm:assumes bsm:BSM_0000085 ;
     bsm:assumes bsm:BSM_0000086 ;
     bsm:concludes bsm:BSM_0000083 ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#claim-pfconspc> .
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#subsec-pfuncon> ;
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#pfbproofs> .
 
 bsm:BSM_0000122
     a owl:NamedIndividual, bsm:Result ;
@@ -2432,7 +2436,8 @@ bsm:BSM_0000123
     bsm:resultKind "remark" ;
     bsm:assumes bsm:BSM_0000087 ;
     bsm:concludes bsm:BSM_0000086 ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#vafacdefn> .
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#subsec-gictheorysetup> ;
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#table-comparison> .
 
 bsm:BSM_0000124
     a owl:NamedIndividual, bsm:Result ;
@@ -2442,7 +2447,7 @@ bsm:BSM_0000124
     bsm:resultKind "remark" ;
     bsm:assumes bsm:BSM_0000083 ;
     bsm:concludes bsm:BSM_0000084 ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#wric> .
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#ass-wric> .
 
 bsm:BSM_0000125
     a owl:NamedIndividual, bsm:Result ;
@@ -2472,8 +2477,7 @@ bsm:BSM_0000127
     bsm:resultKind "property" ;
     bsm:assumes bsm:BSM_0000088 ;
     bsm:concludes bsm:BSM_0000091 ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#growth-impatience-implies-harmenberg-impatience> ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#claim-gicimpliesharmimp> .
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#sec-appxharmimpgic> .
 
 bsm:BSM_0000128
     a owl:NamedIndividual, bsm:Result ;
@@ -2496,7 +2500,7 @@ bsm:BSM_0000153
     bsm:assumes bsm:BSM_0000087 ;
     bsm:assumesFailureOf bsm:BSM_0000083 ;
     bsm:concludesFailureOf bsm:BSM_0000085 ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#vafacdefn> ;
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#subsec-gictheorysetup> ;
     dcterms:source <https://llorracc.github.io/BufferStockTheory/#prop-pfcexist> .
 
 bsm:BSM_0000190
@@ -2616,8 +2620,8 @@ bsm:BSM_0000194
     bsm:within bsm:BSM_0000002 ;
     bsm:assumesFailureOf bsm:BSM_0000084 ;
     bsm:concludesFailureOf bsm:BSM_0000093 ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#wric> ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#limiting-mpcs> ;
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#ass-wric> ;
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#lemm-mpc> ;
     dcterms:source <https://llorracc.github.io/BufferStockTheory/#prop-cfuncprop> ;
     dcterms:source <https://llorracc.github.io/BufferStockTheory/#cfuncbounds> .
 
@@ -2630,7 +2634,7 @@ bsm:BSM_0000195
     bsm:resultKind "remark" ;
     bsm:within bsm:BSM_0000200 ;
     dcterms:source <https://llorracc.github.io/BufferStockTheory/#remark-stochdiscmst> ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#cite-mstincfluct> ;
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#cite-mstIncFluct> ;
     dcterms:source <https://arxiv.org/abs/1905.13045v3> .
 
 bsm:BSM_0000196
@@ -2643,7 +2647,7 @@ bsm:BSM_0000196
     bsm:within bsm:BSM_0000007 ;
     dcterms:source <https://llorracc.github.io/BufferStockTheory/#subsubsec-challengesdp> ;
     dcterms:source <https://llorracc.github.io/BufferStockTheory/#remark-notcompact> ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#cite-ma2022> ;
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#cite-maUnboundedDP> ;
     dcterms:source <https://arxiv.org/abs/2012.00219v2> .
 
 bsm:BSM_0000202
@@ -2658,7 +2662,7 @@ bsm:BSM_0000202
     bsm:assumes bsm:BSM_0000199 ;
     bsm:concludes bsm:BSM_0000093 ;
     dcterms:source <https://llorracc.github.io/BufferStockTheory/#remark-stochdiscmst> ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#fvac> ;
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#ass-fvac> ;
     dcterms:source <https://arxiv.org/abs/1905.13045v3> .
 
 bsm:BSM_0000203
@@ -2674,7 +2678,7 @@ bsm:BSM_0000203
     bsm:assumes bsm:BSM_0000083 ;
     bsm:concludes bsm:BSM_0000100 ;
     dcterms:source <https://llorracc.github.io/BufferStockTheory/#gicmod> ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#ric> ;
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#ass-ric> ;
     dcterms:source <https://arxiv.org/abs/1905.13045v3> .
 
 bsm:BSM_0000204
@@ -2699,7 +2703,7 @@ bsm:BSM_0000205
     bsm:within bsm:BSM_0000200 ;
     bsm:assumes bsm:BSM_0000087 ;
     dcterms:source <https://llorracc.github.io/BufferStockTheory/#aic> ;
-    dcterms:source <https://llorracc.github.io/BufferStockTheory/#cite-maunboundeddp> ;
+    dcterms:source <https://llorracc.github.io/BufferStockTheory/#cite-maUnboundedDP> ;
     dcterms:source <https://arxiv.org/abs/2012.00219v2> .
 
 bsm:BSM_0000230

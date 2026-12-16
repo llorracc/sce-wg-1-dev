@@ -30,8 +30,8 @@ ontology:
   sources:
     bst:
       citation: >-
-        Carroll, C. D., and A. Shanker. Theoretical Foundations of Buffer Stock Saving. The published page, read on
-        2026-10-31.
+        Carroll, C. D., and A. Shanker. Theoretical Foundations of Buffer Stock Saving. The published page as rebuilt on
+        2026-11-29, read on 2026-12-15.
       url: https://llorracc.github.io/BufferStockTheory/
     tbs:
       citation: >-
@@ -438,7 +438,7 @@ axioms:
       (no-point-mass-at-lowest-permanent-shock), the probability is positive only where the worst transitory income is
       zero, as with the zero-income event, or where the permanent shock is degenerate.
     check: "p_worst > 0"
-    sources: {bst: [pdv, wric]}
+    sources: {bst: [pdv, ass-wric]}
   - id: BSM_0000016
     name: iid-shocks
     label: iid shocks
@@ -979,7 +979,7 @@ objects:
       (transitory-atom-prob, permanent-atom-prob). With a positive worst transitory income it is therefore zero in
       this class unless the permanent shock is degenerate (no-point-mass-at-lowest-permanent-shock).
     written_as: {registry: worst-income-prob}
-    sources: {bst: [wric]}
+    sources: {bst: [ass-wric]}
   - id: BSM_0000050
     name: utility-function
     label: utility function
@@ -1269,9 +1269,9 @@ objects:
 
 moments:
   - {id: BSM_0000062, name: e-psi-inv, label: "E[ψ⁻¹]", of: permanent-shock, symbol: E_psi_inv, formula: "E(X**-1)", written_as: {bst: '\EPermShkInv', registry: e-perm-shk-inv}, sources: {bst: [eq-gpfacmod]}}
-  - {id: BSM_0000063, name: e-psi-pow-1-minus-rho, label: "E[ψ^(1−ϱ)]", of: permanent-shock, symbol: E_psi_1mrho, formula: "E(X**(1 - rho))", sources: {bst: [fvac]}}
+  - {id: BSM_0000063, name: e-psi-pow-1-minus-rho, label: "E[ψ^(1−ϱ)]", of: permanent-shock, symbol: E_psi_1mrho, formula: "E(X**(1 - rho))", sources: {bst: [ass-fvac]}}
   - {id: BSM_0000064, name: e-log-psi, label: "E[log ψ]", of: permanent-shock, symbol: E_log_psi, formula: "E(log(X))", sources: {bst: [gicsdl]}}
-  - {id: BSM_0000065, name: e-psi-log-psi, label: "E[ψ log ψ]", of: permanent-shock, symbol: E_psi_log_psi, formula: "E(X*log(X))", sources: {bst: [growth-impatience-implies-harmenberg-impatience]}}
+  - {id: BSM_0000065, name: e-psi-log-psi, label: "E[ψ log ψ]", of: permanent-shock, symbol: E_psi_log_psi, formula: "E(X*log(X))", sources: {bst: [sec-appxharmimpgic]}}
   - {id: BSM_0000197, name: e-psi-pow-minus-rho, label: "E[ψ^(−ϱ)]", of: permanent-shock, symbol: E_psi_mrho, formula: "E(X**(-rho))", sources: {bst: [remark-stochdiscmst], mst-2020: ["Assumption 2.2"]}}
 
 quantities:
@@ -1290,7 +1290,7 @@ quantities:
     formula: "(R*beta)**(1/rho)"
     definition: Þ = (R β)^(1/ϱ), the growth factor of consumption under perfect foresight with infinite lives.
     written_as: {bst: '\APFac', registry: patience-abs}
-    sources: {bst: [apfac]}
+    sources: {bst: [eq-apfac]}
   - id: BSM_0000068
     name: patience-abs-liv
     label: absolute patience factor with survival
@@ -1298,7 +1298,7 @@ quantities:
     formula: "(R*beta*L)**(1/rho)"
     definition: Þ̊ = (R β̊)^(1/ϱ), the absolute patience factor with survival and no annuity; Þ when ℒ = 1.
     written_as: {registry: patience-abs-liv}
-    sources: {bst: [apfac, sec-mortality]}
+    sources: {bst: [eq-apfac, sec-mortality]}
   - id: BSM_0000069
     name: patience-return-liv
     label: return patience factor
@@ -1306,7 +1306,7 @@ quantities:
     formula: "thorn/R"
     definition: Þ̊_R = Þ̊/R.
     written_as: {bst: '\RPFac', registry: patience-return-liv}
-    sources: {bst: [ric]}
+    sources: {bst: [rpfacdefn]}
   - id: BSM_0000070
     name: patience-growth-liv
     label: growth patience factor
@@ -1370,14 +1370,14 @@ quantities:
     symbol: vaf
     formula: "beta*L*G**(1 - rho)*E_psi_1mrho"
     definition: β̊ 𝒢^(1−ϱ) E[ψ^(1−ϱ)], the factor of the value of consuming permanent income forever.
-    sources: {bst: [fvac]}
+    sources: {bst: [ass-fvac]}
   - id: BSM_0000078
     name: weak-return-patience-factor
     label: weak return patience factor
     symbol: wrp
     formula: "p_worst**(1/rho)*thorn_R"
     definition: p_worst^(1/ϱ) Þ̊_R, the return patience factor scaled by the probability of the worst income.
-    sources: {bst: [wric]}
+    sources: {bst: [ass-wric]}
   - id: BSM_0000079
     name: mpc-min
     label: limiting MPC as resources grow
@@ -1468,15 +1468,15 @@ quantities:
 
 conditions:
   - {id: BSM_0000082, name: aic, label: absolute impatience, short: AIC, factor: patience-abs-liv, holds: "thorn < 1", sources: {bst: [aic]}}
-  - {id: BSM_0000083, name: ric, label: return impatience, short: RIC, factor: patience-return-liv, holds: "thorn_R < 1", sources: {bst: [ric, ass-ric]}}
-  - {id: BSM_0000084, name: wric, label: weak return impatience, short: WRIC, factor: weak-return-patience-factor, holds: "wrp < 1", sources: {bst: [wric]}}
+  - {id: BSM_0000083, name: ric, label: return impatience, short: RIC, factor: patience-return-liv, holds: "thorn_R < 1", sources: {bst: [rpfacdefn, ass-ric]}}
+  - {id: BSM_0000084, name: wric, label: weak return impatience, short: WRIC, factor: weak-return-patience-factor, holds: "wrp < 1", sources: {bst: [ass-wric]}}
   - {id: BSM_0000085, name: fhwc, label: finite human wealth, short: FHWC, factor: human-wealth-factor, holds: "fhw < 1", sources: {bst: [ass-fhwc, eq-fhwc2]}}
   - {id: BSM_0000086, name: fvac-pf, label: perfect-foresight finite value of autarky, short: FVAC-PF, factor: value-of-autarky-factor-pf, holds: "vaf_pf < 1", note: "A modified condition's signifier follows its base name, as in GIC-Mod and GIC-Liv. BST writes \\PFFVAC, and the schemas' checker PF-FVAC.", sources: {bst: [pffvac]}}
-  - {id: BSM_0000087, name: fvac, label: finite value of autarky, short: FVAC, factor: value-of-autarky-factor, holds: "vaf < 1", sources: {bst: [fvac]}}
+  - {id: BSM_0000087, name: fvac, label: finite value of autarky, short: FVAC, factor: value-of-autarky-factor, holds: "vaf < 1", sources: {bst: [ass-fvac]}}
   - {id: BSM_0000088, name: gic, label: growth impatience, short: GIC, factor: patience-growth-liv, holds: "thorn_G < 1", sources: {bst: [gicraw]}}
   - {id: BSM_0000089, name: gic-mod, label: strong growth impatience, short: GIC-Mod, factor: patience-growth-mod, holds: "thorn_G_mod < 1", sources: {bst: [gicmod]}}
   - {id: BSM_0000090, name: gic-szeidl, label: log growth impatience, short: GIC-Szeidl, factor: patience-growth-liv, holds: "log(thorn_G) < E_log_psi", sources: {bst: [gicsdl]}}
-  - {id: BSM_0000091, name: gic-harmenberg, label: Harmenberg growth impatience, short: GIC-Harmenberg, factor: patience-growth-liv, holds: "thorn_G < exp(E_psi_log_psi)", sources: {bst: [growth-impatience-implies-harmenberg-impatience]}}
+  - {id: BSM_0000091, name: gic-harmenberg, label: Harmenberg growth impatience, short: GIC-Harmenberg, factor: patience-growth-liv, holds: "thorn_G < exp(E_psi_log_psi)", sources: {bst: [sec-appxharmimpgic]}}
   - {id: BSM_0000092, name: gic-liv, label: mortality-adjusted growth impatience, short: GIC-Liv, factor: patience-growth-mortality-adj, holds: "thorn_G_liv < 1", note: "The paper writes ℒ Þ_𝒢 < 1 without saying whether Þ carries survival. econ-ark's notation registry fixes the condition as ℒ Þ̊_𝒢 < 1: a survivor discounts by βℒ, so its wealth grows at Þ̊, and the cohort shrinks at ℒ. It assumes, as the paper does, that newborns' permanent income grows with aggregate productivity.", sources: {bst: [giclivmoddefn]}}
   - {id: BSM_0000199, name: discounted-return, label: "the discounted-return condition of Ma, Stachurski and Toda", short: MST-βR, factor: discounted-return-factor, holds: "g_beta_R < 1", note: "Their generalization of the condition βR < 1 to random discounting and returns, which the normalized problem has. It bounds the ϱ-th moment of Þ̊_𝒢/ψ, where the GIC-Mod bounds its mean.", sources: {mst-2020: ["Assumption 2.2"]}}
 
@@ -1487,7 +1487,7 @@ properties:
   - {id: BSM_0000096, name: finite-human-wealth, label: finite human wealth, definition: "The present value of noncapital income is finite in the limit of an infinite horizon.", sources: {bst: [eq-hdef]}}
   - {id: BSM_0000097, name: target-exists, label: an individual buffer-stock target, symbol: m̂, definition: "There is a unique m̂ > 0 with E_t[m_{t+1}] = m_t at m_t = m̂, below which expected m rises and above which it falls.", written_as: {bst: '\mTrgNrm', registry: target}, sources: {bst: [thm-target, eq-mtarget]}}
   - {id: BSM_0000098, name: pseudo-target-exists, label: a pseudo-target, symbol: m̌, definition: "There is a unique m̌ > 0 at which the expected growth factor of the level of market resources equals 𝒢, below which it is higher and above which it is lower.", written_as: {bst: '\mBalLvl', registry: pseudo-target}, sources: {bst: [thm-mssbalexists, eq-mballvl]}}
-  - {id: BSM_0000099, name: log-target-exists, label: a log target, symbol: m̃, definition: "There is an m̃ at which E_t[log 𝐦_{t+1}] = log 𝒢 𝐦_t; the paper states its existence under log growth impatience in a footnote, without proof.", written_as: {bst: '\mBalLog'}, sources: {bst: [collective-stability]}}
+  - {id: BSM_0000099, name: log-target-exists, label: a log target, symbol: m̃, definition: "There is an m̃ at which E_t[log 𝐦_{t+1}] = log 𝒢 𝐦_t; the paper states its existence under log growth impatience in a footnote, without proof.", written_as: {bst: '\mBalLog'}, sources: {bst: [balgrostablesolve, fn-a-third-stable]}}
   - {id: BSM_0000100, name: invariant-population-distribution, label: an invariant distribution under the population measure, definition: "A population following the limiting rule has invariant distributions of m, c and a, each agent weighted equally.", sources: {bst: [gicsdl]}}
   - {id: BSM_0000101, name: invariant-income-distribution, label: an invariant distribution under the income measure, definition: "A population following the limiting rule has invariant distributions of m and c weighted by permanent income.", sources: {bst: [growth-rates-of-aggregate-income-and-consumption, eq-harmcdf]}}
   - {id: BSM_0000102, name: aggregate-balanced-growth, label: aggregate balanced growth, definition: "Aggregate consumption, market resources and assets grow in the long run at the growth factor of aggregate permanent income.", sources: {bst: [growth-rates-of-aggregate-income-and-consumption, subsec-cgroeqpermgrofacq]}}
@@ -1523,13 +1523,13 @@ properties:
     sources: {tbs: [sec-tbs-findingtarget, the-target-level-of-mnrme, the-phase-diagram]}
 
 results:
-  - {id: BSM_0000105, name: existence, label: existence of a non-degenerate solution, kind: theorem, status: bst, assumes: [wric, fvac], within: bst-model, concludes: [nondegenerate-limiting-solution], sources: {bst: [sufficient-conditions-for-non-degenerate-solution]}}
+  - {id: BSM_0000105, name: existence, label: existence of a non-degenerate solution, kind: theorem, status: bst, assumes: [wric, fvac], within: bst-model, concludes: [nondegenerate-limiting-solution], sources: {bst: [thm-convgtobellman]}}
   - {id: BSM_0000106, name: contraction, label: contraction under consumption bounds, kind: theorem, status: bst, assumes: [wric, fvac], within: bst-model, concludes: [], note: "The MPC-bounded Bellman operator is eventually a contraction on a weighted-norm space.", sources: {bst: [thm-cmap]}}
-  - {id: BSM_0000107, name: limiting-mpcs, label: the limiting MPCs, kind: lemma, status: bst, assumes: [wric], within: bst-model, concludes: [], note: "The maximal MPC converges to κ_max > 0; under the RIC the minimal MPC converges to 1 − Þ_R > 0.", sources: {bst: [limiting-mpcs, cfuncbounds]}}
+  - {id: BSM_0000107, name: limiting-mpcs, label: the limiting MPCs, kind: lemma, status: bst, assumes: [wric], within: bst-model, concludes: [], note: "The maximal MPC converges to κ_max > 0; under the RIC the minimal MPC converges to 1 − Þ_R > 0.", sources: {bst: [lemm-mpc, cfuncbounds]}}
   - {id: BSM_0000108, name: mpc-bounds-of-the-limit, label: the limiting rule's MPC bounds, kind: lemma, status: bst, assumes: [wric, ric], within: bst-model, concludes: [positive-limiting-mpc], sources: {bst: [lemma-mpcboundsconvg]}}
   - {id: BSM_0000109, name: target, label: the buffer-stock target, kind: theorem, status: bst, assumes: [wric, fvac, gic-mod], within: bst-model, concludes: [target-exists], sources: {bst: [thm-target]}}
   - {id: BSM_0000110, name: pseudo-target, label: the pseudo-target, kind: theorem, status: bst, assumes: [wric, fvac, gic], within: bst-model, concludes: [pseudo-target-exists], sources: {bst: [thm-mssbalexists]}}
-  - {id: BSM_0000111, name: log-target, label: the log target, kind: remark, status: stated, assumes: [gic-szeidl], within: bst-model, concludes: [log-target-exists], note: "Stated in a footnote, without proof; the three points are ordered m̌ < m̃ < m̂ where they exist.", sources: {bst: [collective-stability]}}
+  - {id: BSM_0000111, name: log-target, label: the log target, kind: remark, status: stated, assumes: [gic-szeidl], within: bst-model, concludes: [log-target-exists], note: "Stated in a footnote, without proof; the three points are ordered m̌ < m̃ < m̂ where they exist.", sources: {bst: [balgrostablesolve, fn-a-third-stable]}}
   - {id: BSM_0000112, name: szeidl, label: Szeidl's invariance theorem, kind: theorem, status: cited, assumes: [gic-szeidl], within: bst-model, concludes: [invariant-population-distribution], sources: {bst: [gicsdl]}}
   - {id: BSM_0000113, name: harmenberg, label: Harmenberg's invariance theorem, kind: theorem, status: cited, assumes: [gic], within: bst-model, concludes: [invariant-income-distribution, aggregate-balanced-growth], sources: {bst: [growth-rates-of-aggregate-income-and-consumption]}}
   - {id: BSM_0000114, name: mortality-balanced-growth, label: balanced growth with estates destroyed, kind: remark, status: bst, assumes: [gic-liv], within: with-survival, concludes: [aggregate-balanced-growth], sources: {bst: [giclivmoddefn]}}
@@ -1538,17 +1538,17 @@ results:
   - {id: BSM_0000117, name: pf-constraint-relevance, label: when the constraint binds under perfect foresight, kind: remark, status: bst, assumes: [gic], within: perfect-foresight-constrained, concludes: [constraint-relevant], note: "If and only if; pf-constraint-slack states the converse.", sources: {bst: [eq-liqconstrbinds]}}
   - {id: BSM_0000118, name: liquidity-constrained-limit, label: the constrained solution as a limit, kind: theorem, status: bst, assumes: [], within: bst-model, limit_in: liquidity-constrained, concludes: [], note: "As ℘ ↓ 0, each finite-horizon consumption function c_t(m; ℘) converges to that of the liquidity-constrained problem: ℘ = 0, a positive minimum income and the constraint a ≥ 0, a member of the liquidity-constrained class. With ℘ > 0 the same constraint changes nothing (loose-artificial-constraint).", sources: {bst: [subsubsec-deatonislimit, sec-liqconstraslimit]}}
   # Implications among the conditions alone, which the tests check on sampled members.
-  - {id: BSM_0000119, name: no-ric-no-gic, label: return and growth patience together rule out a finite value of autarky, kind: property, status: bst, assumes: [not ric, not gic], concludes: [not fvac], sources: {bst: [vafacdefn]}}
-  - {id: BSM_0000120, name: gic-implies-fvac-pf, label: growth impatience and finite human wealth give the perfect-foresight finite value of autarky, kind: property, status: bst, assumes: [fhwc, gic], concludes: [fvac-pf], sources: {bst: [claim-pfconspc]}}
-  - {id: BSM_0000121, name: fvac-pf-implies-ric, label: the perfect-foresight finite value of autarky and finite human wealth give return impatience, kind: property, status: bst, assumes: [fhwc, fvac-pf], concludes: [ric], sources: {bst: [claim-pfconspc]}}
+  - {id: BSM_0000119, name: no-ric-no-gic, label: return and growth patience together rule out a finite value of autarky, kind: property, status: bst, assumes: [not ric, not gic], concludes: [not fvac], sources: {bst: [subsec-gictheorysetup]}}
+  - {id: BSM_0000120, name: gic-implies-fvac-pf, label: growth impatience and finite human wealth give the perfect-foresight finite value of autarky, kind: property, status: bst, assumes: [fhwc, gic], concludes: [fvac-pf], sources: {bst: [subsec-pfuncon, pfbproofs]}}
+  - {id: BSM_0000121, name: fvac-pf-implies-ric, label: the perfect-foresight finite value of autarky and finite human wealth give return impatience, kind: property, status: bst, assumes: [fhwc, fvac-pf], concludes: [ric], sources: {bst: [subsec-pfuncon, pfbproofs]}}
   - {id: BSM_0000122, name: gic-without-ric, label: growth impatience without return impatience means infinite human wealth, kind: remark, status: bst, assumes: [gic, not ric], concludes: [not fhwc], sources: {bst: [prop-pfcexist]}}
-  - {id: BSM_0000123, name: fvac-implies-fvac-pf, label: the finite value of autarky implies its perfect-foresight version, kind: remark, status: deduced, assumes: [fvac], concludes: [fvac-pf], note: "Jensen's inequality, with ϱ > 1 and E[ψ] = 1, gives E[ψ^(1−ϱ)] ≥ 1.", sources: {bst: [vafacdefn]}}
-  - {id: BSM_0000124, name: ric-implies-wric, label: return impatience implies weak return impatience, kind: remark, status: bst, assumes: [ric], concludes: [wric], sources: {bst: [wric]}}
+  - {id: BSM_0000123, name: fvac-implies-fvac-pf, label: the finite value of autarky implies its perfect-foresight version, kind: remark, status: deduced, assumes: [fvac], concludes: [fvac-pf], note: "Jensen's inequality, with ϱ > 1 and E[ψ] = 1, gives E[ψ^(1−ϱ)] ≥ 1.", sources: {bst: [subsec-gictheorysetup, table-comparison]}}
+  - {id: BSM_0000124, name: ric-implies-wric, label: return impatience implies weak return impatience, kind: remark, status: bst, assumes: [ric], concludes: [wric], sources: {bst: [ass-wric]}}
   - {id: BSM_0000125, name: gic-mod-implies-gic-szeidl, label: strong growth impatience implies log growth impatience, kind: remark, status: bst, assumes: [gic-mod], concludes: [gic-szeidl], sources: {bst: [gicsdl]}}
   - {id: BSM_0000126, name: gic-szeidl-implies-gic, label: log growth impatience implies growth impatience, kind: remark, status: bst, assumes: [gic-szeidl], concludes: [gic], sources: {bst: [gicsdl]}}
-  - {id: BSM_0000127, name: gic-implies-gic-harmenberg, label: growth impatience implies Harmenberg's condition, kind: property, status: bst, assumes: [gic], concludes: [gic-harmenberg], sources: {bst: [growth-impatience-implies-harmenberg-impatience, claim-gicimpliesharmimp]}}
+  - {id: BSM_0000127, name: gic-implies-gic-harmenberg, label: growth impatience implies Harmenberg's condition, kind: property, status: bst, assumes: [gic], concludes: [gic-harmenberg], sources: {bst: [sec-appxharmimpgic]}}
   - {id: BSM_0000128, name: gic-implies-gic-liv, label: growth impatience implies its mortality-adjusted version, kind: remark, status: bst, assumes: [gic], concludes: [gic-liv], note: "The mortality-adjusted condition is looser, since ℒ ≤ 1.", sources: {bst: [giclivmoddefn]}}
-  - {id: BSM_0000153, name: fvac-without-ric, label: "with a finite value of autarky, return patience means infinite human wealth", kind: remark, status: deduced, assumes: [fvac, not ric], concludes: [not fhwc], note: "From no-ric-no-gic, the FVAC with the RIC failing gives the GIC; from gic-without-ric, the GIC with the RIC failing gives infinite human wealth. Uses ϱ > 1.", sources: {bst: [vafacdefn, prop-pfcexist]}}
+  - {id: BSM_0000153, name: fvac-without-ric, label: "with a finite value of autarky, return patience means infinite human wealth", kind: remark, status: deduced, assumes: [fvac, not ric], concludes: [not fhwc], note: "From no-ric-no-gic, the FVAC with the RIC failing gives the GIC; from gic-without-ric, the GIC with the RIC failing gives infinite human wealth. Uses ϱ > 1.", sources: {bst: [subsec-gictheorysetup, prop-pfcexist]}}
   - {id: BSM_0000190, name: ric-without-gic, label: return impatience without growth impatience means finite human wealth, kind: remark, status: bst, assumes: [ric, not gic], concludes: [fhwc], note: "𝒢 ≤ Þ̊ < R. The paper's table states it for the constrained perfect-foresight model; it holds of the conditions alone.", sources: {bst: [table-liqconstrscenarios]}}
 
   # The two constraints: the constrained perfect-foresight benchmark, BST's class, and the class with an artificial
@@ -1655,7 +1655,7 @@ results:
       proves it, and the paper's own tracker asks for that proof. A route through results the paper already has: each
       finite-horizon c_t is concave with c_t(0) = 0 and slope κ̄_t at zero, so c_t(m) ≤ κ̄_t m; the recursion
       κ̄_t⁻¹ = 1 + ℘^(1/ϱ) Þ_R κ̄_{t+1}⁻¹ needs no WRIC; and when the WRIC fails, κ̄_{T−n} ≤ 1/(n+1), so c_{T−n} → 0.
-    sources: {bst: [wric, limiting-mpcs, prop-cfuncprop, cfuncbounds]}
+    sources: {bst: [ass-wric, lemm-mpc, prop-cfuncprop, cfuncbounds]}
   - id: BSM_0000195
     name: mst-special-case
     label: the constrained problem as a case of Ma, Stachurski and Toda
@@ -1672,7 +1672,7 @@ results:
       separate innovations, while in the normalized problem the discount factor and the return share ψ′. That fits their
       statement exactly when ψ has finite support, by taking ψ as their Markov state. For a continuous law of ψ it rests
       on their proofs not needing the separation, which has not been checked.
-    sources: {bst: [remark-stochdiscmst, cite-mstincfluct], mst-2020: ["equations (4) and (5)"]}
+    sources: {bst: [remark-stochdiscmst, cite-mstIncFluct], mst-2020: ["equations (4) and (5)"]}
   - id: BSM_0000196
     name: compact-feasible-set
     label: what an artificial constraint does for the proof of existence
@@ -1687,7 +1687,7 @@ results:
       [0, m] for the constraint a ≥ 0 (Ma, Stachurski and Toda, 2022). Under the natural constraint, the feasible set
       (0, m) is not compact and Berge's maximum theorem does not apply, so the paper proves existence another way
       (contraction).
-    sources: {bst: [subsubsec-challengesdp, remark-notcompact, cite-ma2022], mst-2022: ["Assumption 3.2", "Theorem 3.2"]}
+    sources: {bst: [subsubsec-challengesdp, remark-notcompact, cite-maUnboundedDP], mst-2022: ["Assumption 3.2", "Theorem 3.2"]}
   - id: BSM_0000202
     name: mst-existence
     label: existence in the liquidity-constrained model
@@ -1710,7 +1710,7 @@ results:
       conditions are sufficient: mst-2022-value-existence shows the discounted-return condition is not necessary
       without permanent shocks. Their necessity result for the discount condition, Proposition 2.1, assumes positive
       utility, which ϱ > 1 rules out.
-    sources: {bst: [remark-stochdiscmst, fvac], mst-2020: ["Assumptions 2.1–2.3", "Theorem 2.2", "Example 2.2", "Proposition 2.6"]}
+    sources: {bst: [remark-stochdiscmst, ass-fvac], mst-2020: ["Assumptions 2.1–2.3", "Theorem 2.2", "Example 2.2", "Proposition 2.6"]}
   - id: BSM_0000203
     name: mst-stationary-distribution
     label: a stationary distribution in the liquidity-constrained model
@@ -1726,7 +1726,7 @@ results:
       follows from the discounted-return condition (discounted-return-implies-gic-mod), so it is not listed. Their
       households do not die. With ℒ < 1 the population also replaces the dead, which their theorem does not cover. Its
       stationary distribution is of normalized market resources, each household weighted equally.
-    sources: {bst: [gicmod, ric], mst-2020: ["Assumption 3.1", "Theorem 3.1", "Example 2.2"]}
+    sources: {bst: [gicmod, ass-ric], mst-2020: ["Assumption 3.1", "Theorem 3.1", "Example 2.2"]}
   - id: BSM_0000204
     name: discounted-return-implies-gic-mod
     label: the discounted-return condition implies strong growth impatience
@@ -1755,7 +1755,7 @@ results:
       consumption functions converge, so the property is not concluded. With permanent shocks the discount factor
       β̊(𝒢ψ′)^(1−ϱ) is random. Their footnote 20 says the extension to random discounting is straightforward, but does
       not give it. The paper cites this work where it says βR < 1 is not necessary.
-    sources: {bst: [aic, cite-maunboundeddp], mst-2022: ["Theorems 3.1 and 3.2", "Section 4.1", "Remark 4.1", "footnote 20"]}
+    sources: {bst: [aic, cite-maUnboundedDP], mst-2022: ["Theorems 3.1 and 3.2", "Section 4.1", "Remark 4.1", "footnote 20"]}
   - id: BSM_0000230
     name: natural-limit-reached-only-below-k
     label: the natural limit is reached only when ϱ < k

@@ -388,6 +388,22 @@ def test_no_point_mass_at_the_lowest_permanent_shock():
         assert not holds_of(psi_min=0.9, psi_max=1.2, psi_atom=mass)
 
 
+def test_each_bst_citation_links_to_its_anchor_in_the_anchors_own_case():
+    """A citation of BST's text links to its anchor on the published page. A link reaches an anchor only in the
+    anchor's own case, so the same anchor without its capitals is refused."""
+    table = json.loads(generate.TABLE.read_text(encoding="utf-8"))
+    base = SOURCE["ontology"]["sources"]["bst"]["url"]
+    cited = [(r, a) for r in table["rows"] for a in r.get("sources", {}).get("bst", [])]
+    assert any(a != a.lower() for _, a in cited)
+    for r, a in cited:
+        assert f"{base}#{a}" in r["source_urls"], r["name"]
+    broken = copy.deepcopy(SOURCE)
+    sources = next(r for r in broken["results"] if r["name"] == "mst-special-case")["sources"]
+    sources["bst"] = [a.lower() for a in sources["bst"]]
+    with pytest.raises(generate.SourceError, match="cite-mstincfluct"):
+        generate.check(broken)
+
+
 def test_each_tbs_citation_links_to_its_page():
     """A citation of the Tractable model's text links to its anchor on the published page it is on: the handout's, or,
     written <page>#<anchor>, the appendix's."""
