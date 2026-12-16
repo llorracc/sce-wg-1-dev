@@ -342,8 +342,33 @@ def compose(rows: dict, text: str, env: dict) -> tuple[np.ndarray, np.ndarray]:
             return (np.concatenate([x for _, (x, _) in parts]), np.concatenate([wj * w for wj, (_, w) in parts]))
         return equiprobable(node, env, n)
 
+    def operation(node) -> str | None:
+        spec = spelled[node.func.id] if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) else None
+        return spec["operator"]["name"] if spec and spec["kind"] == "operator" else None
+
+    def truncated_standard_normal(node) -> bool:
+        return operation(node) == "interval-conditioning" and ast.unparse(node.args[0]).replace(" ", "") == "Normal(0,1)"
+
+    def stand_in(node):
+        """Jumpless(D) for D a truncated lognormal, as the operator's stands_in reads it: D with its truncated normal
+        thinned, keeping D's bounds, its standard deviation of the logarithm and its mean. These tests read it at a D
+        written with mean one, MeanOne(exp(Standardized(Truncated(Normal(0, 1), bot, top), 0, σ))), where thinning the
+        truncated normal under Standardized and MeanOne keeps both."""
+        assert operation(node) == "mean-one-scaling", "the tests read Jumpless(D) at a truncated lognormal with mean one"
+
+        def swap(n):
+            if truncated_standard_normal(n):
+                return ast.Call(func=ast.Name(id="Jumpless", ctx=ast.Load()), args=[n], keywords=[])
+            assert operation(n) in ("mean-one-scaling", "exponential-pushforward", "standardizing"), \
+                f"{ast.unparse(n)}: Jumpless stands in only for a truncated lognormal"
+            return ast.Call(func=n.func, args=[swap(n.args[0]), *n.args[1:]], keywords=[])
+        return swap(node)
+
     def ev(node, env):
         spec = spelled[node.func.id]
+        if spec["kind"] == "operator" and spec["operator"]["name"] == "reflection-thinning" \
+                and not truncated_standard_normal(node.args[0]):
+            return ev(stand_in(node.args[0]), env)
         if spec["kind"] == "family":  # a base distribution, its numbers the coordinates its spelling lists
             chart = spec["chart"]
             values = [value(a, env) for a in node.args]
@@ -1175,6 +1200,35 @@ def test_an_approximation_records_what_it_converges_to(rows):
     equiprobable["limit"]["grows"] = ["m"]
     with pytest.raises(generate.SourceError, match="not its arguments"):
         generate.build(source, digest)
+
+
+def test_jumpless_stands_in_for_a_truncated_lognormal(rows):
+    """Jumpless(D), D a truncated lognormal, is a stand-in for D and no approximation of it: it keeps D's bounds, its
+    standard deviation of the logarithm and its mean, and departs from D by an amount the bounds fix. The departure the
+    row states is checked against the operator's own weight, integrated against the normal: the mass the truncation
+    leaves out of the normal, and the mass the thinning leaves out."""
+    jumpless = rows["PD_0000064"]
+    s = jumpless["stands_in"]
+    assert "limit" not in jumpless and s["for"] == ["PD_0000029"] and s["gives"] == ["PD_0000065", "PD_0000088"]
+    for sd, bot, top in ((0.05, -3, "inf"), (0.1, -3, 3), (0.2, -2.5, 2)):
+        d = f"MeanOne(exp(Standardized(Truncated(Normal(0, 1), {bot}, {top}), 0, {sd})))"
+        x, w = compose(rows, f"Jumpless({d})", {})
+        same = compose(rows, f"MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), {bot}, {top})), 0, {sd})))", {})
+        assert np.allclose(x, same[0]) and np.allclose(w, same[1])
+        log_x = np.log(x)
+        assert close(float(w @ x), 1.0) and close(math.sqrt(float(w @ log_x ** 2) - float(w @ log_x) ** 2), sd)
+        assert not np.allclose(expectations(x, w), expectations(*compose(rows, d, {})), rtol=1e-6)
+    normal = next(r for r in rows.values() if r["kind"] == "measure" and r["name"] == "standard-normal")
+    stated = {(-3, INF): ("0.135", "0.270"), (-3, 3): ("0.270", "0.540"), (-2, 2): ("4.55", "9.10")}
+    for (bot, top), (truncated, thinned) in stated.items():
+        z, w = base_rule(normal, -CUTOFF, CUTOFF, (bot, top))
+        inside = (z >= bot) & (z <= top)
+        keep = np.asarray(formulas.evaluate(jumpless["weight"], {"lower": bot, "upper": top, "z": z[inside]}), dtype=float)
+        for figure, mass in ((truncated, 1 - float(w[inside].sum())), (thinned, 1 - float(w[inside] @ keep))):
+            assert f"{figure} " in s["departure"] or f"{figure} percent" in s["departure"], figure
+            assert abs(100 * mass - float(figure)) < 0.5 * 10 ** -(len(figure.split(".")[1])), (bot, top, figure, mass)
+    with pytest.raises(AssertionError, match="stands in only"):
+        compose(rows, "Jumpless(MeanOne(exp(Normal(0, 0.1))))", {})
 
 
 def test_the_location_cancels_under_mean_one(rows):

@@ -308,6 +308,13 @@ def build(source: dict, digest: str) -> dict:
             if unknown:
                 raise SourceError(f"{where}: its limit grows {sorted(unknown)}, which are not its arguments")
             row["limit"] = {"grows": list(op["limit"]["grows"]), "to": op["limit"]["to"]}
+        if "stands_in" in op:
+            if "limit" in op:
+                raise SourceError(f"{where}: an operation is an approximation or a stand-in, not both")
+            s = op["stands_in"]
+            row["stands_in"] = {"for": [ident("families", f, f"{where}, stands in for") for f in s["for"]],
+                                "gives": [ident("families", f, f"{where}, gives") for f in s["gives"]],
+                                "keeps": s["keeps"], "departure": s["departure"], "limit": s["limit"]}
         if "written_as" in op:
             for fmt in op["written_as"]:
                 if fmt not in meta["formats"]:
@@ -612,6 +619,9 @@ VOCABULARY = {
         "writtenAs": "How a format writes a point of the chart.",
         "argument": "An argument of an operator, or of one step of a construction.",
         "limit": "For an operation that approximates the distribution it applies to: what it converges to as some of its arguments grow.",
+        "standsIn": "For an operation whose result a run may use in place of the distribution it applies to, with a departure that no argument shrinks: what it applies to, gives and keeps, its departure, and its limit.",
+        "standsInFor": "A family whose members a stand-in applies to.",
+        "gives": "A family the result of a stand-in is in.",
         "state": "A kernel's state argument.",
     },
     "data": {
@@ -659,6 +669,9 @@ VOCABULARY = {
         "mixtureWeights": "The weights of a construction's components, as a formula.",
         "grows": "An argument of an approximation whose growth makes it converge to its limit.",
         "limitTo": "What an approximation converges to: operand, the distribution the operation applies to.",
+        "keeps": "What a stand-in keeps of the distribution it applies to.",
+        "departure": "How a stand-in departs from the distribution it applies to, fixed by that distribution and shrunk by no argument.",
+        "standInLimit": "What a stand-in and the distribution it applies to converge to as the departure vanishes.",
         "composition": "A chart's point in the ontology's own format, as operations applied to base distributions: the ontology's spellings, nested, with formulas in the chart's coordinates as their numbers.",
         "sourceDigest": "The SHA-256 of the source file the ontology was generated from.",
     },
@@ -787,6 +800,13 @@ def turtle(table: dict) -> str:
             if "limit" in row:
                 pairs.append((f"{pd}:limit", _bnode([(f"{pd}:grows", _lit(g)) for g in row["limit"]["grows"]]
                                                     + [(f"{pd}:limitTo", _lit(row["limit"]["to"]))])))
+            if "stands_in" in row:
+                s = row["stands_in"]
+                pairs.append((f"{pd}:standsIn", _bnode([(f"{pd}:standsInFor", ref(f)) for f in s["for"]]
+                                                       + [(f"{pd}:gives", ref(g)) for g in s["gives"]]
+                                                       + [(f"{pd}:keeps", _lit(s["keeps"], "en")),
+                                                          (f"{pd}:departure", _lit(s["departure"], "en")),
+                                                          (f"{pd}:standInLimit", _lit(s["limit"], "en"))])))
             pairs += _written_pairs(pd, row)
         elif kind == "constraint":
             pairs += [(f"{pd}:constrains", ref(row["property"])), (f"{pd}:relation", _lit(row["relation"])),

@@ -7,7 +7,7 @@ compared, a toolkit's laws can be checked against one standard, and the provenan
 The ontology gives definitions, charts and conversion formulas. It provides no routines for sampling or evaluating a
 distribution.
 
-**Status: draft, version 0.1.0-draft.12.** The design below is settled, and [the catalog](#the-catalog) holds every
+**Status: draft, version 0.1.0-draft.13.** The design below is settled, and [the catalog](#the-catalog) holds every
 family the schemas' parameter files and Bellman-SYM's stage files write, and the multivariate normal and lognormal,
 for which neither of those formats has a recorded spelling yet. Since draft 9 the ontology also has a format of its
 own: base distributions and operations by name, and a variant of a distribution written as operations
@@ -191,7 +191,7 @@ Bellman-SYM's grammar parses, which a test checks against Bellman's own parser.
 | operation | spelled | what it does |
 |---|---|---|
 | truncation to an interval | `Truncated(D, l, u)` | conditions D on [l, u], the bounds in the draw's units, `inf` or `-inf` for none. On `Normal(0, 1)` those units are standard deviations |
-| thinning by the bounds' reflections | `Jumpless(D)` | for D the standard normal truncated below zero, and above zero or not at all, takes away the reflections of its density in the bounds, each reflected again in the other bound, so that the density is zero at each bound and moves linearly away from it |
+| thinning by the bounds' reflections | `Jumpless(D)` | for D the standard normal truncated below zero, and above zero or not at all, takes away the reflections of its density in the bounds, each reflected again in the other bound, so that the density is zero at each bound and moves linearly away from it. For D a truncated lognormal, it is a stand-in for D: D with its truncated normal thinned, keeping D's bounds, standard deviation of the logarithm and mean |
 | exponential map | `exp(D)` | the distribution of the exponential of a draw of D. Applied to a number, `exp` is the number's exponential |
 | bringing to a stated mean and standard deviation | `Standardized(D, m, s)` | moves and scales D so that its mean is m and its standard deviation s |
 | scaling by a constant | `Scaled(D, c)` | the distribution of c times a draw of D |
@@ -218,6 +218,20 @@ database of numerical techniques names the technique that integrates against an
 approximation, and imports the approximation from here. A truncated distribution's bounds belong to the problem,
 so the jumpless distribution with the same bounds, which converges to the untruncated lognormal as its range widens,
 approximates no truncated one.
+
+**A stand-in** is an operation whose result a run may use in place of the distribution it applies to, with a departure
+from it that no argument shrinks. It records the families it applies to and the families its result is in, what it
+keeps of the distribution, its departure, and what both converge to as the departure vanishes. The first, in draft 13,
+is `Jumpless(D)` at a truncated lognormal D, on the owner's decisions of 2026-12-15: the jumpless truncated lognormal
+with D's bounds in standard deviations, D's standard deviation of the logarithm and D's mean, which is D with its
+truncated normal thinned. At D with mean one, `MeanOne(exp(Standardized(Truncated(Normal(0, 1), bot, top), 0, σ)))`,
+it is `MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), bot, top)), 0, σ)))`, the parameter files' jumpless
+truncated lognormal with mean one with the same fields. Its departure is fixed by the bounds: of the normal, the
+truncation at −3 and 3 standard deviations leaves out 0.27 percent and the thinning 0.54 percent. As the bounds widen,
+D and its stand-in both converge to the lognormal without bounds, and the stand-in to D only in that limit. A solution
+that integrates against the stand-in solves the model with the jumpless distribution, not the model with D: the
+database of numerical techniques records that a technique integrates against it, and a
+toolkit's Rosetta Stone lists such a run among its departures.
 
 **A kernel** is not a distribution: it gives one for each current state. `MarkovChain(Π, points)` writes the kernel,
 and `MarkovChain(Π, points, x)`, with a third argument, writes it at a state: x is the current point, one of the
@@ -327,7 +341,9 @@ by identifier.
 - An **operator** gives its `arguments`, each with a name and a meaning; for a named case of another, the operator it is
   a `case_of`, with its `map`, `set` or `weight` as a formula where one can be written; for an approximation, its
   `limit`, the arguments whose growth makes it converge (`grows`) and what it converges to (`to`: `operand`, the
-  distribution it applies to); then `written_as`, per format, and `cross_references`.
+  distribution it applies to); for a stand-in, `stands_in`, the families it is `for`, the families it `gives`, what it
+  `keeps`, its `departure` and its `limit`, and no `limit` of its own; then `written_as`, per format, and
+  `cross_references`.
 
 The source is the same, organized by kind, with charts inside their families and references by name.
 
@@ -428,6 +444,7 @@ laws an operator makes, not the operator.
 | jumpless truncated lognormal, the exponential of a normal truncated below and thinned by its reflection in the bound, so that its density is zero at the bound and rises linearly from it, with no bound above; its canonical chart is (μ, σ, bot), bot being the number of standard deviations below the center at which the density reaches zero, as the parameter files and HARK state it (since version 0.1.0-draft.4; before, the infimum l in the draw's units); and its subfamily of mean one, written by the parameter files' `JumplessTruncatedLogNormal` (the standard deviation of the logarithm, and the bound in standard deviations below the center, an omitted bound meaning three), and since version 0.1.0-draft.4 by (σ, bot), σ the scale before the reflection | in version 0.1.0-draft.3 |
 | two-sided jumpless truncated lognormal, the exponential of a normal truncated on both sides and thinned by its reflections in both bounds, each reflected again in the other (the method of images), so that its density is zero at each bound and moves linearly away from it: the distribution at time one of a Brownian motion from zero that has touched neither bound; its canonical chart is (μ, σ, bot, top), as HARK states it, and its subfamily of mean one has HARK's two charts, (sd_log, bot, top), written `MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), bot, top)), 0, σ)))`, and (σ, bot, top); every chart admits only bounds that leave the Brownian motion a probability of at least 10⁻⁶ of staying between them, as HARK does; as top goes to infinity it becomes the jumpless truncated lognormal; no parameter file writes it | in version 0.1.0-draft.10 |
 | equiprobable discretization, an operator and an approximation: n points, each the mean of a distribution over one of n intervals of equal probability, with a point mass kept with its weight; it records its limit, the distribution it applies to, as n grows; spelled `Equiprobable(D, n)`; and, since the same version, the jumpless truncated lognormal's limit as bot goes to −∞, the lognormal, as a boundary | in version 0.1.0-draft.11 |
+| the jumpless stand-in for a truncated lognormal, the thinning's reading at a truncated lognormal: D with its truncated normal thinned, keeping D's bounds, standard deviation of the logarithm and mean; a stand-in, not an approximation, with its departure fixed by the bounds | in version 0.1.0-draft.13 |
 | a point mass at the infimum, the rest scaled, an operator: for a law with infimum 0 < m ≤ 1, the infimum with probability p and the law's draws times (1 − p·m)/(1 − p) otherwise, which keeps a mean of one; no family is built with it yet | in version 0.1.0-draft.4 |
 | multivariate normal on ℝⁿ, the standard normal on ℝⁿ under an affine map, with charts mean vector and covariance matrix (canonical), mean vector and Cholesky factor, and mean vector and precision matrix; its marginals are normal; a singular covariance matrix is outside it; no written form yet | in version 0.1.0-draft.8 |
 | multivariate lognormal on (0, ∞)ⁿ, the exponential of a multivariate normal entry by entry, by the mean vector and covariance matrix of the logarithm; its marginals are lognormal; no written form yet | in version 0.1.0-draft.8 |

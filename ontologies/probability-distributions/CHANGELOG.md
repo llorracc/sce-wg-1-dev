@@ -3,6 +3,26 @@
 Each entry says whether a change alters a measure (a family's definition), a chart (its coordinates or conversions), or
 only labels and text.
 
+## 0.1.0-draft.13 (unreleased)
+
+A stand-in, on the owner's decisions of 2026-12-15: the jumpless lognormal is a distribution that a run may use in
+place of the stated one, with its fixed departure stated, and a solution that uses it is not a valid solution of a
+model with the truncated lognormal. Its written name is `Jumpless(D)`, the operation's own. No measure, chart,
+conversion, identifier or parameter-file form changes, and no parameter file's hash moves.
+
+- **A stand-in** is a second kind of operation beside the approximation: its result may be used in place of the
+  distribution it applies to, and its departure from it is fixed, shrunk by no argument. An operator states one in
+  `stands_in`: the families it is `for` and the families it `gives`, what it `keeps`, its `departure` and its `limit`.
+  An operation is an approximation or a stand-in, not both. The Turtle file writes it as `pd:standsIn`.
+- **`Jumpless(D)` at a truncated lognormal** (PD_0000064): D with its truncated normal thinned, keeping D's bounds in
+  standard deviations, its standard deviation of the logarithm and its mean, so a truncated lognormal with mean one
+  becomes the jumpless one with the same fields. Its departure: of the normal, the truncation leaves out Φ(bot) +
+  Φ(−top) and the thinning the probability that a Brownian motion from zero leaves (bot, top) by time one, 0.27 and
+  0.54 percent at −3 and 3. As the bounds widen both converge to the lognormal without bounds. The reading at the
+  truncated standard normal is unchanged.
+- **The tests** read `Jumpless(D)` at a truncated lognormal with mean one, and check the departure the row states
+  against the operator's own weight integrated against the normal.
+
 ## 0.1.0-draft.12 (unreleased)
 
 Only text: no measure, chart, conversion, identifier or parameter-file form changes, and no parameter file's hash

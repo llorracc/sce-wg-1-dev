@@ -10,7 +10,7 @@
 
 ontology:
   title: Probability distributions
-  version: 0.1.0-draft.12
+  version: 0.1.0-draft.13
   # Provisional until a w3id.org namespace is registered; the name is the owner's to choose.
   namespace: https://example.org/provisional/ontologies/probability-distributions/
   prefix: pd
@@ -202,7 +202,28 @@ operators:
       infinity it becomes the density with no upper bound. Written Jumpless(D), HARK's word, for D the standard normal
       truncated below zero, and above zero or not at all, Truncated(Normal(0, 1), bot, top) with bot < 0 < top ≤ inf:
       the bounds a and b are D's. No package has the operation alone; HARK builds it into its jumpless truncated
-      lognormal, one-sided and two-sided (practice.md, the jumpless truncated lognormal).
+      lognormal, one-sided and two-sided (practice.md, the jumpless truncated lognormal). Applied to a truncated
+      lognormal D, whose bounds in standard deviations of its normal are bot and top with bot < 0 < top ≤ inf,
+      Jumpless(D) is D with its truncated normal thinned: the jumpless truncated lognormal with D's bounds, D's standard
+      deviation of the logarithm and D's mean. It is a stand-in for D, which a run may use in place of D, and not an
+      approximation of D: its departure from D is fixed by the bounds, and no argument shrinks it.
+    stands_in:
+      for: [truncated-lognormal]
+      gives: [jumpless-truncated-lognormal, two-sided-jumpless-truncated-lognormal]
+      keeps: >-
+        The bounds in standard deviations of the normal, the standard deviation of the logarithm, and the mean. A
+        truncated lognormal with mean one is written MeanOne(exp(Standardized(Truncated(Normal(0, 1), bot, top), 0, σ))),
+        and its stand-in MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), bot, top)), 0, σ))): the parameter
+        files' jumpless truncated lognormal with mean one with the same fields, one-sided where top is inf.
+      departure: >-
+        Of the normal before truncation, the truncation leaves out the mass outside the bounds, Φ(bot) + Φ(−top); the
+        thinning leaves out the probability that a Brownian motion from zero leaves (bot, top) by time one, which is
+        2Φ(bot) with one bound and nearly twice the truncation's with two. At bot = −3 and no top they are 0.135 and
+        0.270 percent; at −3 and 3, 0.270 and 0.540 percent; at −2 and 2, 4.55 and 9.10 percent.
+      limit: >-
+        As bot goes to −∞ and top to ∞, D and its stand-in both converge to the lognormal without bounds, with the
+        standard deviation of the logarithm and the mean they keep. The stand-in converges to nothing else, and to D
+        only in that limit.
     written_as:
       ontology:
         - {spelling: "Jumpless(D)", head: Jumpless, arguments: []}

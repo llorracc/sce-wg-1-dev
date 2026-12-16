@@ -1,8 +1,8 @@
 {
  "ontology": {
   "title": "Probability distributions",
-  "version": "0.1.0-draft.12",
-  "source_sha256": "1132d807e490fbe943d9be531dfe2b23516a1ee67e837c5c16484cfc23f562d4"
+  "version": "0.1.0-draft.13",
+  "source_sha256": "89da094aca00437b090832d0e1e2793301e463c35aa250804f592a6c32e5ff30"
  },
  "format": "ontology",
  "none": "null stands for no bound: −∞ where a lower bound or an infimum is written, ∞ where an upper bound or a supremum is",
