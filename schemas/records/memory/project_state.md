@@ -1,9 +1,31 @@
 ---
 name: project_state
-description: "What the schema project holds, what is settled and what is open, as of the twelfth memorial, 2026-12-11: the sync point's form the owner's, S0 reached by his plan; four steps of Bellman's unreleased work checked overnight, each unchanged; the buffer-stock models' Bellman files' one source the buffer-stock repository; as of the eleventh memorial, 2026-12-10: the first merge complete in the three repositories; the first sync point S0 of the next shared work, the fork's row b9f577d, the buffer-stock repository's in sync; #49 and #50 the first step after it; as of the tenth memorial, 2026-12-10: the fork's part of the first merge merged (#48 [pd-operations], b9f577d); the rest of the second merge on the next shared branch; drafts 10 and 11 (#49, #50) waiting for it; approximations with the method; two old branches deleted; as of the ninth memorial, 2026-12-05: draft 10 as #49 [pd-more-spellings], a draft merged after #48; #47 closed; the single-row chain not recorded; as of the eighth memorial, 2026-12-04: the first merge ready, every pull request green, waiting on Bellman's maintainer's approval; #47 not to be merged; the branch rule; Bellman's spellings migrating with a nudge at every memorial; as of the seventh memorial, 2026-12-04: two merges, the parameter files first; the fork's part of the first built and pushed on its shared branch at 6cb39e5 (the names survey, draft 9 revised, the core's 0.4.0), none of it on main and no pull request open; the names taken; next the buffer-stock repository's move; earlier blocks below"
+description: "What the schema project holds, what is settled and what is open, as of the thirteenth memorial, 2026-12-15: the session winding down until Bellman's maintainer answers; the next shared work's decisions of 12 to 15 December and the fork's two local branches kept outside; 32 dead citations of the paper on main repaired locally, two changed statements of the paper waiting for his word; Bellman's public package reading six more of the ontology's spellings; as of the twelfth memorial, 2026-12-11: the sync point's form the owner's, S0 reached by his plan; four steps of Bellman's unreleased work checked overnight, each unchanged; the buffer-stock models' Bellman files' one source the buffer-stock repository; as of the eleventh memorial, 2026-12-10: the first merge complete in the three repositories; the first sync point S0 of the next shared work, the fork's row b9f577d, the buffer-stock repository's in sync; #49 and #50 the first step after it; as of the tenth memorial, 2026-12-10: the fork's part of the first merge merged (#48 [pd-operations], b9f577d); the rest of the second merge on the next shared branch; drafts 10 and 11 (#49, #50) waiting for it; approximations with the method; two old branches deleted; as of the ninth memorial, 2026-12-05: draft 10 as #49 [pd-more-spellings], a draft merged after #48; #47 closed; the single-row chain not recorded; as of the eighth memorial, 2026-12-04: the first merge ready, every pull request green, waiting on Bellman's maintainer's approval; #47 not to be merged; the branch rule; Bellman's spellings migrating with a nudge at every memorial; as of the seventh memorial, 2026-12-04: two merges, the parameter files first; the fork's part of the first built and pushed on its shared branch at 6cb39e5 (the names survey, draft 9 revised, the core's 0.4.0), none of it on main and no pull request open; the names taken; next the buffer-stock repository's move; earlier blocks below"
 metadata:
   type: project
 ---
+
+**As of the thirteenth memorial, 2026-12-15, 23:50**, what has changed since the blocks below:
+- **The session winds down for the night and starts nothing new until Bellman's maintainer has answered** (the owner's
+  word of 23:42:06 in Bellman's session, checked). Read narrowly, the repository being public: this memorial is pushed;
+  the two local branches stay where they are.
+- **The next shared work went on, on the fork's local branch for it,** on the owner's decisions of 12 to 15 December and
+  his standing instruction of 2026-12-13 10:53:46, by which this session carries out what Bellman's session asks of the
+  fork for that work, within stated bounds ([the journal](../journal/2026-12-13_session-record.md)). The branch is 39
+  commits past b9f577d; a second local branch made from it on his word of 2026-12-15 19:37:02 holds 4 more. Their names,
+  subject and content, and those decisions, are kept outside these records until he says. Parts of the first are
+  published only once Bellman's part of the work is merged (his decision of 2026-12-14 06:28:04, checked).
+- **The paper's page, rebuilt on 2026-11-29, left 32 of the ontology of buffer-stock models' citations dead on main**
+  (14 anchors, 30 rows). Repaired on the first local branch; main keeps them until it is merged. Two statements of the
+  paper changed in the rebuild, Proposition 2 and the footnote on the log target, and five rows on main follow the old
+  ones; corrections proposed, waiting for his word
+  ([the finding](../findings/2026-12-15_the-papers-rebuilt-page.md)).
+- **The nudge's sixth reading:** Bellman's public package at a513b3b reads six more of the ontology's spellings, keeping
+  its old ones: on main 10 of 17, with draft 11 12 of 21.
+- **The working group's main is at c07c60d:** three of its own pull requests merged there by a co-chair on the evening
+  of 2026-12-15, touching none of the fork's files.
+- **jhu-dell crashed on 2026-12-14 at about 17:03;** nothing in git was lost.
+- **Unchanged:** the fork's main, b9f577d; #49 and #50.
 
 **As of the twelfth memorial, 2026-12-11, 01:51**, what has changed since the blocks below:
 - **The form of the sync point is the owner's** (22:35:51, in Bellman's session, checked), and by his plan in Bellman's

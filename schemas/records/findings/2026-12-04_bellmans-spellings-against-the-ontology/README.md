@@ -82,6 +82,29 @@ put to the owner are the third reading's.
 Bellman's public commit still d0aef6b. Read at 01:50 on the same two commits: both outputs again the third reading's
 files.
 
+## The sixth reading, at the thirteenth memorial, 2026-12-15
+
+Bellman's public commit is now a513b3b, its main's head on GitHub at 23:45. Read at 23:45 on the fork's main (b9f577d)
+and on draft 11's branch (6f39a7e), from copies made by `git archive` (`nudge_2026-12-15_main.txt`,
+`nudge_2026-12-15_draft-11.txt`). For the first time since the first reading the counts moved:
+
+| | on main | with draft 11 |
+|---|---|---|
+| heads of Bellman's table | 17 (11 before) | 17 |
+| the ontology's spellings Bellman reads | 10 of 17 (4 before) | 12 of 21 (6 before) |
+| Bellman's heads with a different spelling of the ontology's to migrate to | 3 | 5 |
+| Bellman's heads the ontology's own format does not spell yet | 4 | 0 |
+| the ontology's spellings Bellman does not read yet | 7 | 9 |
+
+The six new heads are the ontology's own: `Normal`, `PointMass`, `Truncated`, `Standardized`, `Scaled` and `MeanOne`.
+Bellman's older spellings `N`, `TruncatedNormal` and `TruncatedLogNormal` are still read beside them, as the migration
+asks.
+
+**The line put to the owner:** Bellman's public package now reads six more of the ontology's spellings, keeping its old
+ones readable: on main 10 of the ontology's 17, with draft 11 12 of 21; with draft 11, 5 of its 17 heads still have a
+spelling of the ontology's to migrate to (`N`, `TruncatedNormal`, `TruncatedLogNormal`, `DiscreteMarkov`,
+`TypeIExtremeValue`).
+
 ## What it does not show
 
 - Which spellings Bellman's own files write, or how often; that is Bellman's session's to read.

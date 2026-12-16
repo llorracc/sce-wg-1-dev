@@ -471,3 +471,32 @@ Faults found in this project's own work, with their status.
 - **A search that missed one spelling.** In the first overnight check of 2026-12-10, the search of the fork for the
   names a step changes covered only one of the two ways those names are written. **Status:** caught at the third check
   and run again with both spellings. Neither is in the fork, so the first answer stood.
+- **Checks run in an inherited environment.** On 2026-12-14 this session's shell was found to carry another
+  repository's virtual environment, which `uv run --no-project --with …` keeps. The ontology of probability distributions'
+  suite then imported Bellman's working copy and partly ran the test of Bellman's reads: 42 passed and 2 skipped, where
+  CI's environment gives 37 and 1. Two counts quoted to the owner came from that environment; the code was the same.
+  **Status:** every check of the fork run without that variable since (`env -u VIRTUAL_ENV`); Bellman's reads are checked
+  separately against a pinned reference.
+- **Advice against a decision in force.** On 2026-12-14 at about 21:50 this session advised pushing the local branch
+  for the next shared work at once, so that Bellman's maintainer could read its current texts, when the owner had decided
+  at 06:28:04 that parts of it are published only after Bellman's part is merged. **Status:** withdrawn the same evening;
+  nothing was pushed.
+- **Dead citations of the paper on main.** The paper's page, rebuilt on 2026-11-29, dropped 14 anchors that 32 of the
+  ontology of buffer-stock models' citations use, in 30 rows. The ontology's tests checked the citations against its own
+  list of the page's anchors, which was older than the rebuild, so they passed.
+  **Status:** repaired on the fork's local branch for the next shared work on 2026-12-15, with the list rebuilt and a test
+  of each citation's case; main keeps the dead citations until that branch is merged
+  ([the finding](findings/2026-12-15_the-papers-rebuilt-page.md)).
+- **Five rows behind the paper.** The same rebuild changed Proposition 2 and the footnote on the log target; five rows
+  of the ontology on main, three of them by their notes, and two lines of its README follow the old statements. **Status:** corrections
+  proposed to the owner on 2026-12-15; waiting for his word.
+- **The core's README on main asks for a tag no model repository pins.** It tells model repositories to pin the core at
+  `v0.2.0`; they pin the fork by commit. **Status:** corrected on the second local branch, to reach main with it.
+- **Two records disagreed on the comparator survey's recommendations.** The deferred list's row waited on the owner's
+  decisions on eight of them; the plan of 2026-11-29 says he took them that day. He did, at 13:24:25 on 2026-11-29,
+  taking the recommendations given at 12:41: the comparator's fixes, a command for the run of record and the cheap parts
+  of change tracking next, together (that day's plan, still proposed); the core's tests in CI separately; three items
+  held with their triggers; the five that overlap the plan for other models left to the buffer-stock repository's
+  session. **Status:** the row mended at the
+  thirteenth memorial. The project state's block of 2026-11-20, which listed them as open, was right then and is left as
+  it was.
