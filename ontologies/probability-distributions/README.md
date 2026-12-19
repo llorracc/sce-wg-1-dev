@@ -7,7 +7,7 @@ compared, a toolkit's laws can be checked against one standard, and the provenan
 The ontology gives definitions, charts and conversion formulas. It provides no routines for sampling or evaluating a
 distribution.
 
-**Status: draft, version 0.1.0-draft.11.** The design below is settled, and [the catalog](#the-catalog) holds every
+**Status: draft, version 0.1.0-draft.12.** The design below is settled, and [the catalog](#the-catalog) holds every
 family the schemas' parameter files and Bellman-SYM's stage files write, and the multivariate normal and lognormal,
 for which neither of those formats has a recorded spelling yet. Since draft 9 the ontology also has a format of its
 own: base distributions and operations by name, and a variant of a distribution written as operations
@@ -212,10 +212,12 @@ converges to as its settings grow. The first, in draft 11, is `Equiprobable(D, n
 packages read that have one, HARK and dolo; its point for an interval is the interval's mean, as in HARK. It
 converges to D as n grows. No file of a model names an approximation, since a model states the draw's distribution
 and how a toolkit approximates that distribution is the toolkit's choice: a toolkit's record names the approximation
-at the computation where the toolkit integrates against it, and an experiment's suggestion may name it there. It
-counts as a converging approximation of the draw when its limit is the draw's stated distribution. A truncated distribution's bounds belong to the problem, so the jumpless distribution
-with the same bounds, which converges to the untruncated lognormal as its range widens, approximates no truncated
-one.
+at the task where the toolkit integrates against it, and an experiment's suggestion may name it there. It
+counts as a converging approximation of the draw when its limit is the draw's stated distribution. The
+database of numerical techniques names the technique that integrates against an
+approximation, and imports the approximation from here. A truncated distribution's bounds belong to the problem,
+so the jumpless distribution with the same bounds, which converges to the untruncated lognormal as its range widens,
+approximates no truncated one.
 
 **A kernel** is not a distribution: it gives one for each current state. `MarkovChain(Π, points)` writes the kernel,
 and `MarkovChain(Π, points, x)`, with a third argument, writes it at a state: x is the current point, one of the
