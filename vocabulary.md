@@ -122,17 +122,23 @@ registered in [the conventions](conventions.md).
   own fields under its namespace. **Run registry:** a model repository's folder of registered records, one per job,
   two for a job on the contract's second form (its solve and its measure), and one per build of each registered run, with the file that names, for each experiment, toolkit and mode, its run of
   record.
-- **Reference solution,** or **the reference:** the organizer's solve of a member to very high precision by continuous
-  methods, the standard every solution at default settings is compared to; its own error is reported beside every
-  distance. Where the model has a closed form, the reference is the closed form, evaluated exactly. **The continuous
-  methods:** the expectation integrated against the shocks' continuous laws and split at the kink's preimage, the
-  cubic Hermite interpolation that makes legal, the natural limit from the laws' infima, and the continuous landing
-  of the transition's mass on the distribution grid.
+- **True solution:** of a member, the solution that every valid solution method converges to, given unbounded
+  computation: a limit. It is available only where the model has a closed form. **Computed solution:** what a toolkit,
+  or the organizer's own code, computes, which approximates the true solution.
+- **The reference:** in an experiment, the standard every solution at default settings is compared to; its own error
+  is reported beside every distance. Where the model has a closed form, the reference is the true solution, evaluated
+  from the closed form, with no error but round-off. Where it has none, the reference is a reference solution.
+  **Reference solution:** the organizer's computed solution of a member to very high precision by continuous methods,
+  with its own error stated. It is not the true solution. **The continuous methods:** the expectation integrated
+  against the shocks' continuous laws and split at the kink's preimage, the cubic Hermite interpolation that makes
+  legal, the natural limit from the laws' infima, and the continuous landing of the transition's mass on the
+  distribution grid.
 - **Kind of a solution:** how it is obtained: **exact,** evaluated from a closed form, with no settings and no error
   but round-off, or **numerical,** approximated by a method with settings at a level. **Role of a solution:** what it
   is for in an experiment: the **reference,** which a member pins with its stated errors, or an **entry,** a
-  registered toolkit's solution measured against it. A reference may be of either kind, and so may an entry: an exact
-  entry is the closed form written in a toolkit's language, and is no second method.
+  registered toolkit's solution measured against it. A reference of the exact kind is the true solution, and one of
+  the numerical kind is a reference solution. An entry may be of either kind: an exact entry is the closed form
+  written in a toolkit's language, and is no second method.
 - **The bench:** the organizer's own numerical code, which is no toolkit: the model's bench, which measures every
   solution of an adapter on the contract's second form by one code, outside the toolkit's container (the effective
   member, the stationary population, the statistics, the residuals and the results file), with its settings named

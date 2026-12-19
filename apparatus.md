@@ -6,19 +6,20 @@ words are fixed in [the vocabulary](vocabulary.md).
 ## The purpose it serves
 
 For each model the group takes up, it fixes a canonical definition that is exact: every valid solution method, given
-unbounded computation, converges to the same solution as every other. A toolkit is tested by whether it does. Its
-solution of a member is verified against the definition and measured against a reference solution, and the test is a
-reproduction that anyone can rerun. Two valid methods that converge to different solutions have located a convention
-the definition left unstated, which is a finding of the kind the group exists to report; a method that departs from
-the definition is located by its Rosetta Stone, which says how the toolkit reads the definition. The apparatus exists
-to make that test cheap to run, hard to get wrong, and honest about what it establishes.
+unbounded computation, converges to the same solution as every other, the true solution. A toolkit is tested by
+whether it does. Its solution of a member is verified against the definition and measured against the reference,
+which is the true solution where the model has a closed form and a reference solution where it has none, and the test
+is a reproduction that anyone can rerun. Two valid methods that converge to different solutions have located a
+convention the definition left unstated, which is a finding of the kind the group exists to report; a method that
+departs from the definition is located by its Rosetta Stone, which says how the toolkit reads the definition. The
+apparatus exists to make that test cheap to run, hard to get wrong, and honest about what it establishes.
 
 ## The parts
 
 - **A canonical model's repository.** One repository per model, holding the definition: the families'
   [stage files](https://bellman.io/wiki/stage/),
   the parameter and results schemas, the members and their conditions, the syntax of the model class's ontology; the
-  experiments; the reference solutions; the toolkits' stones and adapters; the runs of record and their registry. It
+  experiments; the references; the toolkits' stones and adapters; the runs of record and their registry. It
   is a REMARK, a reproducible project in econ-ark's sense: its reproduce script builds each toolkit's image, runs every
   experiment, verifies every results file, compares against the reference, registers the records, and exits nonzero on
   any failure. A tagged release with a DOI is a results of record. The first such repository is the buffer-stock
