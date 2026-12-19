@@ -126,7 +126,7 @@ def _check_composition(text: str, spellings: dict, allowed: set[str], where: str
         if any(is_distribution(a, spellings) for a in numbers):
             raise SourceError(f"{where}: {head} applies to {len(operands)} distribution(s), not "
                               f"{len(operands) + sum(is_distribution(a, spellings) for a in numbers)}")
-        if len(numbers) != spec["positional"]:
+        if len(numbers) not in spec["arities"]:
             raise SourceError(f"{where}: {head} takes {spec['positional']} argument(s) besides "
                               f"{'its distribution' if operands else 'no distribution'}, not {len(numbers)}")
         for a in numbers:
@@ -228,7 +228,8 @@ def build(source: dict, digest: str) -> dict:
             format_heads.setdefault(fmt, set()).update(f["head"] for f in forms)
 
     # The ontology's own spellings: a base distribution's, on a chart of a root family, and an operator's. A chart's
-    # form that is a composition spells nothing new: it nests these.
+    # form that is a composition spells nothing new: it nests these. A kernel's spelling may have a second form, with
+    # one more argument, the last, that names the kernel's state: the kernel at that state.
     spellings: dict[str, dict] = {}
     for fam in source["families"]:
         for chart in fam["charts"]:
@@ -241,10 +242,30 @@ def build(source: dict, digest: str) -> dict:
                 if "subfamily_of" in fam:
                     raise SourceError(f"{cwhere}: the format {ONTOLOGY} spells a base distribution on a chart of a root "
                                       f"family; a subfamily's chart is written by a composition")
-                if form["head"] in spellings or not isinstance(form.get("arguments", []), list):
-                    raise SourceError(f"{cwhere}: {form['head']} must be one positional spelling in {ONTOLOGY}")
-                spellings[form["head"]] = {"kind": "family", "positional": len(form.get("arguments", [])),
-                                           "mixes": False, "function": False}
+                args = form.get("arguments", [])
+                if not isinstance(args, list):
+                    raise SourceError(f"{cwhere}: {form['head']} must be a positional spelling in {ONTOLOGY}")
+                state = fam.get("state", {}).get("name")
+                at_state = bool(state) and bool(args) and state in formulas.names(args[-1])
+                if any(state in formulas.names(a) for a in args[:-1]) if state else False:
+                    raise SourceError(f"{cwhere}: only the last argument of a kernel's form may name its state")
+                spec = spellings.get(form["head"])
+                if spec is None:
+                    spellings[form["head"]] = {"kind": "family", "positional": len(args) - at_state,
+                                               "arities": {len(args)}, "at_state": at_state, "chart": cwhere,
+                                               "mixes": False, "function": False}
+                elif spec.get("chart") == cwhere and spec["positional"] == len(args) - at_state \
+                        and len(args) not in spec["arities"] and at_state != spec["at_state"]:
+                    spec["arities"].add(len(args))  # the kernel, and the kernel at a state
+                else:
+                    raise SourceError(f"{cwhere}: {form['head']} must be one positional spelling in {ONTOLOGY}, or, for "
+                                      f"a kernel, that spelling and one at its state")
+    for head, spec in spellings.items():
+        if spec["kind"] == "family" and spec["positional"] not in spec["arities"]:
+            raise SourceError(f"{spec['chart']}: {head} has a form at the kernel's state and none of the kernel itself, "
+                              f"under the same head")
+        spec.pop("at_state", None)
+        spec.pop("chart", None)
     for op in source["operators"]:
         forms = op.get("written_as", {}).get(ONTOLOGY, [])
         if not forms:
@@ -254,6 +275,7 @@ def build(source: dict, digest: str) -> dict:
             raise SourceError(f"operator {op['name']}: it has one spelling in {ONTOLOGY}, positional, with a head used "
                               f"by no other row")
         spellings[forms[0]["head"]] = {"kind": "operator", "positional": len(forms[0].get("arguments", [])),
+                                       "arities": {len(forms[0].get("arguments", []))},
                                        "mixes": op["name"] == MIXING,
                                        "function": forms[0]["head"] in formulas.FUNCTIONS}
 
@@ -281,6 +303,18 @@ def build(source: dict, digest: str) -> dict:
         for key in ("map", "set", "weight"):
             if key in op:
                 row[key] = _check_formula(op[key], {"z"} | {a["name"] for a in op["arguments"]}, where)
+        if "limit" in op:
+            unknown = set(op["limit"]["grows"]) - {a["name"] for a in op["arguments"]}
+            if unknown:
+                raise SourceError(f"{where}: its limit grows {sorted(unknown)}, which are not its arguments")
+            row["limit"] = {"grows": list(op["limit"]["grows"]), "to": op["limit"]["to"]}
+        if "stands_in" in op:
+            if "limit" in op:
+                raise SourceError(f"{where}: an operation is an approximation or a stand-in, not both")
+            s = op["stands_in"]
+            row["stands_in"] = {"for": [ident("families", f, f"{where}, stands in for") for f in s["for"]],
+                                "gives": [ident("families", f, f"{where}, gives") for f in s["gives"]],
+                                "keeps": s["keeps"], "departure": s["departure"], "limit": s["limit"]}
         if "written_as" in op:
             for fmt in op["written_as"]:
                 if fmt not in meta["formats"]:
@@ -584,6 +618,10 @@ VOCABULARY = {
         "fromCanonical": "A formula giving one of this chart's coordinates in the canonical coordinates.",
         "writtenAs": "How a format writes a point of the chart.",
         "argument": "An argument of an operator, or of one step of a construction.",
+        "limit": "For an operation that approximates the distribution it applies to: what it converges to as some of its arguments grow.",
+        "standsIn": "For an operation whose result a run may use in place of the distribution it applies to, with a departure that no argument shrinks: what it applies to, gives and keeps, its departure, and its limit.",
+        "standsInFor": "A family whose members a stand-in applies to.",
+        "gives": "A family the result of a stand-in is in.",
         "state": "A kernel's state argument.",
     },
     "data": {
@@ -629,6 +667,11 @@ VOCABULARY = {
         "provenance": "Where a row's content comes from, when it is copied.",
         "range": "The number of positions a kernel's state takes, as a formula.",
         "mixtureWeights": "The weights of a construction's components, as a formula.",
+        "grows": "An argument of an approximation whose growth makes it converge to its limit.",
+        "limitTo": "What an approximation converges to: operand, the distribution the operation applies to.",
+        "keeps": "What a stand-in keeps of the distribution it applies to.",
+        "departure": "How a stand-in departs from the distribution it applies to, fixed by that distribution and shrunk by no argument.",
+        "standInLimit": "What a stand-in and the distribution it applies to converge to as the departure vanishes.",
         "composition": "A chart's point in the ontology's own format, as operations applied to base distributions: the ontology's spellings, nested, with formulas in the chart's coordinates as their numbers.",
         "sourceDigest": "The SHA-256 of the source file the ontology was generated from.",
     },
@@ -754,6 +797,16 @@ def turtle(table: dict) -> str:
             for key in ("map", "set", "weight"):
                 if key in row:
                     pairs.append((f"{pd}:{key}", _lit(row[key])))
+            if "limit" in row:
+                pairs.append((f"{pd}:limit", _bnode([(f"{pd}:grows", _lit(g)) for g in row["limit"]["grows"]]
+                                                    + [(f"{pd}:limitTo", _lit(row["limit"]["to"]))])))
+            if "stands_in" in row:
+                s = row["stands_in"]
+                pairs.append((f"{pd}:standsIn", _bnode([(f"{pd}:standsInFor", ref(f)) for f in s["for"]]
+                                                       + [(f"{pd}:gives", ref(g)) for g in s["gives"]]
+                                                       + [(f"{pd}:keeps", _lit(s["keeps"], "en")),
+                                                          (f"{pd}:departure", _lit(s["departure"], "en")),
+                                                          (f"{pd}:standInLimit", _lit(s["limit"], "en"))])))
             pairs += _written_pairs(pd, row)
         elif kind == "constraint":
             pairs += [(f"{pd}:constrains", ref(row["property"])), (f"{pd}:relation", _lit(row["relation"])),

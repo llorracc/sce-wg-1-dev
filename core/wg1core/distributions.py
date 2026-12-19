@@ -14,7 +14,7 @@ Nothing is left out and nothing is given by name: a bound that is none is writte
   followed by that parameterization's coordinates, the numbers the text writes, `None` where a bound is none. A text
   that is the form of none of them is refused, with the form it came nearest to.
 - `distribution` gives the object of `laws` that answers for a text: its moments, its support and its checks.
-- `member_hash` is the hash that identifies a model: the canonical hash of a parameter file in which every
+- `member_hash` is the hash that identifies a parameterized model: the canonical hash of a parameter file in which every
   distribution has been replaced by its identity. So a spelling, a space or the way a number is written moves no
   hash, and an identifier that has entered a hash keeps its meaning. `distributions_in` finds a file's distributions:
   every string that begins as a call, wherever it stands; one that cannot be read is an error, never hashed as text.
@@ -427,7 +427,7 @@ def identified(value, path: str = ""):
 
 
 def member_hash(member) -> str:
-    """The hash that identifies a model: the canonical hash of the parameter file with every distribution replaced by
+    """The hash that identifies a parameterized model: the canonical hash of the parameter file with every distribution replaced by
     its identity."""
     return canonical.model_hash(identified(member))
 

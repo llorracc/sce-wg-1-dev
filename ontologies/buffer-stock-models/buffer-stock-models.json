@@ -1,7 +1,7 @@
 {
  "ontology": {
   "title": "Buffer-stock models",
-  "version": "0.1.0-draft.3",
+  "version": "0.1.0-draft.4",
   "namespace": "https://example.org/provisional/ontologies/buffer-stock-models/",
   "prefix": "bsm",
   "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -10,8 +10,12 @@
   },
   "sources": {
    "bst": {
-    "citation": "Carroll, C. D., and A. Shanker. Theoretical Foundations of Buffer Stock Saving. The published page, read on 2026-10-31.",
+    "citation": "Carroll, C. D., and A. Shanker. Theoretical Foundations of Buffer Stock Saving. The published page as rebuilt on 2026-11-29, read on 2026-12-15.",
     "url": "https://llorracc.github.io/BufferStockTheory/"
+   },
+   "tbs": {
+    "citation": "Carroll, C. D. A Tractable Model of Buffer Stock Saving, lecture notes, with their appendix. The published pages, read on 2026-12-15.",
+    "url": "https://llorracc.github.io/TractableBufferStock/"
    },
    "registry": {
     "citation": "econ-ark's notation registry, version 8.0.0, @resources/notation/notation.yml in econ-ark/econ-ark-tools.",
@@ -60,10 +64,10 @@
     "text": "a name in the buffer-stock families' Bellman-SYM stage files as the language now writes it: a declared field, parameter, set or function, a perch mark, a derivative term, or the id of a block or line, which is the address of where a relation is written, not an object"
    }
   },
-  "source_digest": "sha256:0aa2992064c887be9efa1ecc6bf0d892bd8c675f9224ee99cd0a86e5c80aba68"
+  "source_digest": "sha256:d6e859b4f1bf3dad2cccd33673ca2dae86474f082b68bc5d47406cde3eb345f1"
  },
  "kinds": {
-  "model-class": "A class of models, defined by axioms. A model is a member when it satisfies every membership axiom.",
+  "model-class": "A class of parameterized models, defined by axioms. A parameterized model, a model with a value for every parameter, is a member when it satisfies every membership axiom.",
   "axiom": "A statement a model must satisfy to be a member of a class (membership), or one a class's results assume (hypothesis).",
   "object": "An economic or mathematical entity of the model, independent of any written form.",
   "quantity": "A number the model's primitives determine, stated by a formula in the ontology's formula syntax.",
@@ -123,7 +127,7 @@
    "kind": "model-class",
    "name": "buffer-stock-model",
    "label": "buffer-stock model",
-   "definition": "A consumption-saving problem of one agent, with CRRA utility and relative risk aversion above one, assets that earn a return, and risky noncapital income that is permanent income times a transitory shock, permanent income growing by a factor and a mean-one permanent shock; and borrowing in one of the four borrowing-constraint scenarios: the natural constraint in force with a point mass at the joint worst income, or without one, an artificial constraint tighter than the natural one, or zero infima. Whether a member exhibits buffer-stock saving is a property of its solution, not of its membership.",
+   "definition": "A consumption-saving problem of one agent, with CRRA utility and relative risk aversion above one, assets that earn a return, and risky noncapital income that is permanent income times a transitory shock, permanent income growing by a factor and a mean-one permanent shock; and borrowing in one of the five borrowing-constraint scenarios: the natural constraint in force with a point mass at the joint worst income, or without one, an artificial constraint tighter than the natural one, zero infima, or the Tractable model's, in which alone the permanent shock is zero with positive probability. In every other scenario a permanent shock that is not degenerate has no mass at its lowest value. Whether a member exhibits buffer-stock saving is a property of its solution, not of its membership.",
    "axioms": [
     {
      "name": "one-agent-saving",
@@ -152,6 +156,10 @@
     {
      "name": "in-a-constraint-scenario",
      "id": "BSM_0000220"
+    },
+    {
+     "name": "no-point-mass-at-lowest-permanent-shock",
+     "id": "BSM_0000249"
     }
    ],
    "sources": {
@@ -661,6 +669,49 @@
    ]
   },
   {
+   "id": "BSM_0000233",
+   "kind": "model-class",
+   "name": "tractable-model",
+   "label": "the Tractable model of buffer-stock saving",
+   "definition": "The buffer-stock models whose one risk is the loss of all noncapital income for good: the permanent shock is zero with probability ℧ and 1/(1 − ℧) otherwise, there is no transitory shock, and there is no artificial constraint. Permanent income grows by the factor G̊ = 𝒢/(1 − ℧) until ψ = 0 and is zero ever after: in the words of the model's text, an employed consumer's income grows by G̊ until the consumer becomes unemployed, for good. By the owner's ruling of 2026-12-15 it is the only class of buffer-stock models whose permanent shock is zero with positive probability, and so a borrowing-constraint scenario of its own, the fifth: the natural constraint is a > 0, since h_min = 0, and no agent ever ends a period at it. While permanent income is positive the class's objects apply as they stand, with m′ = R a/G̊ + 1. After ψ = 0 the problem has no ratio to permanent income: it is the perfect-foresight problem without income, whose rule is linear in the level of resources. The text's own model has a riskless and constant return, infinite lives and one type; it also treats logarithmic utility, which the class's ϱ > 1 leaves out. No family of the schemas writes the class yet.",
+   "subclass_of": {
+    "name": "buffer-stock-model",
+    "id": "BSM_0000001"
+   },
+   "axioms": [
+    {
+     "name": "point-mass-at-zero-permanent-shock",
+     "id": "BSM_0000234"
+    },
+    {
+     "name": "no-transitory-shock",
+     "id": "BSM_0000235"
+    },
+    {
+     "name": "natural-constraint-at-zero",
+     "id": "BSM_0000236"
+    },
+    {
+     "name": "tractable-text-hypotheses",
+     "id": "BSM_0000237"
+    }
+   ],
+   "sources": {
+    "tbs": [
+     "introduction",
+     "the-microeconomic-consumers-problem",
+     "sec-tbs-fred",
+     "sec-tbs-umps"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#introduction",
+    "https://llorracc.github.io/TractableBufferStock/#the-microeconomic-consumers-problem",
+    "https://llorracc.github.io/TractableBufferStock/#sec-tbs-fred",
+    "https://llorracc.github.io/TractableBufferStock/#sec-tbs-umps"
+   ]
+  },
+  {
    "id": "BSM_0000010",
    "kind": "axiom",
    "name": "one-agent-saving",
@@ -671,7 +722,7 @@
    },
    "tier": "membership",
    "status": "bst",
-   "statement": "Each period one agent splits market resources m between consumption c > 0 and end-of-period assets a = m − c, maximizing expected discounted utility; resources next period are R a/(𝒢ψ′) + ξ′ in ratios to permanent income.",
+   "statement": "Each period one agent splits market resources m between consumption c > 0 and end-of-period assets a = m − c, maximizing expected discounted utility; resources next period are R a/(𝒢ψ′) + ξ′ in ratios to permanent income, wherever ψ′ is positive.",
    "sources": {
     "bst": [
      "eq-levelrecproblem",
@@ -720,8 +771,9 @@
     "id": "BSM_0000001"
    },
    "tier": "membership",
-   "status": "bst",
-   "statement": "Noncapital income is 𝐩 ξ, with permanent income 𝐩′ = 𝒢 ψ′ 𝐩; the permanent shock ψ is positive with E[ψ] = 1, and the transitory shock ξ is nonnegative with a finite positive mean.",
+   "status": "ruling",
+   "ruled": "2026-12-15",
+   "statement": "Noncapital income is 𝐩 ξ, with permanent income 𝐩′ = 𝒢 ψ′ 𝐩 and E[ψ] = 1; the transitory shock ξ is nonnegative with a finite positive mean. The permanent shock ψ is positive with probability one, as BST assumes, in every scenario but the Tractable model's: by the owner's ruling of 2026-12-15 that class alone admits ψ = 0 with positive probability. Until then the axiom was BST's as it stood, with ψ positive.",
    "sources": {
     "bst": [
      "ass-shocks",
@@ -793,12 +845,12 @@
    "tier": "membership",
    "status": "ruling",
    "ruled": "2026-10-31",
-   "statement": "The joint worst income, the worst transitory income with ψ at its floor, carries positive probability under the true law: p_worst > 0. An earlier draft required the worst transitory realization to be a point mass where the natural constraint is in force; the condition is now the joint one, since with a positive worst transitory income and a continuous ψ a point mass in ξ alone has probability zero jointly, and made the model without one a scenario of its own (natural-without-point-mass). The paper calls such an atom inessential to its proofs.",
+   "statement": "The joint worst income, the worst transitory income with ψ at its floor, carries positive probability under the true law: p_worst > 0. An earlier draft required the worst transitory realization to be a point mass where the natural constraint is in force; the condition is now the joint one, since with a positive worst transitory income and a continuous ψ a point mass in ξ alone has probability zero jointly, and made the model without one a scenario of its own (natural-without-point-mass). The paper calls such an atom inessential to its proofs. Under the class's rule of 2026-12-15 on the permanent shock's lowest value (no-point-mass-at-lowest-permanent-shock), the probability is positive only where the worst transitory income is zero, as with the zero-income event, or where the permanent shock is degenerate.",
    "check": "p_worst > 0",
    "sources": {
     "bst": [
      "pdv",
-     "wric"
+     "ass-wric"
     ]
    },
    "depends_on": [
@@ -806,7 +858,7 @@
    ],
    "source_urls": [
     "https://llorracc.github.io/BufferStockTheory/#pdv",
-    "https://llorracc.github.io/BufferStockTheory/#wric"
+    "https://llorracc.github.io/BufferStockTheory/#ass-wric"
    ]
   },
   {
@@ -1253,12 +1305,17 @@
    "status": "ruling",
    "ruled": "2026-11-01",
    "statement": "E[θ^(−ϱ)] < ∞, and E[ψ^(−ϱ)] < ∞ when ψ's infimum is zero: the expected marginal value of ending a period at a = 0 is then finite, and the constraint binds. A law with a positive density at zero fails it for ϱ ≥ 1.",
+   "check": "psi_min > 0 or E_psi_mrho < inf",
    "sources": {
     "mst-2020": [
      "Assumption 2.3",
      "Lemma C.2"
     ]
    },
+   "depends_on": [
+    "BSM_0000046",
+    "BSM_0000197"
+   ],
    "source_urls": [
     "https://arxiv.org/abs/1905.13045v3"
    ]
@@ -1274,8 +1331,8 @@
    },
    "tier": "membership",
    "status": "ruling",
-   "ruled": "2026-11-01",
-   "statement": "The model is in one of the four borrowing-constraint scenarios: natural-with-point-mass, natural-without-point-mass, with-artificial-constraint, or zero-infima. A model in none, such as unbounded laws with a zero-income event and no artificial constraint, is not a buffer-stock model. The schemas write each scenario as a family of its own, with its own stage file.",
+   "ruled": "2026-12-15",
+   "statement": "The model is in one of the five borrowing-constraint scenarios: natural-with-point-mass, natural-without-point-mass, with-artificial-constraint, zero-infima, or tractable-model. A model in none, such as unbounded laws with a zero-income event and no artificial constraint, is not a buffer-stock model; nor is any model but the Tractable one whose permanent shock is zero with positive probability. The schemas write each scenario as a family of its own, with its own stage file. The scenarios were four, by the ruling of 2026-11-01, until the owner's ruling of 2026-12-15 made the Tractable model's the fifth.",
    "sources": {
     "bst": [
      "pdv"
@@ -1283,6 +1340,151 @@
    },
    "source_urls": [
     "https://llorracc.github.io/BufferStockTheory/#pdv"
+   ]
+  },
+  {
+   "id": "BSM_0000249",
+   "kind": "axiom",
+   "name": "no-point-mass-at-lowest-permanent-shock",
+   "label": "no point mass at the lowest permanent shock",
+   "of": {
+    "name": "buffer-stock-model",
+    "id": "BSM_0000001"
+   },
+   "tier": "membership",
+   "status": "ruling",
+   "ruled": "2026-12-15",
+   "statement": "Under the true distribution a permanent shock that is not degenerate has no mass at its lowest value, P(ψ = ψ_min) = 0, in every scenario but the Tractable model's, whose permanent shock is zero with positive probability. A degenerate permanent shock, all of whose mass is at one, is admitted: the model then has no permanent shock. The rule is of the true distribution: a toolkit's discretization of it has a mass at its lowest point, and is the toolkit's approximation, not the model's distribution. BST's appendix on a positive minimum income sets out a permanent shock with a point mass at a positive lowest value, and treats the shock without one as a problem of its own. By the owner's ruling of 2026-12-15 the class takes the second, and a model of the first kind is no buffer-stock model here. The check exempts a mass at zero, which no scenario but the Tractable model's admits.",
+   "check": "psi_atom == 0 or psi_min == psi_max or psi_min == 0",
+   "sources": {
+    "bst": [
+     "subsec-positiveminimumsetup",
+     "item-nopointmass",
+     "the-permanent-shock-has-no-point-mass-at-its-lowest-value"
+    ]
+   },
+   "depends_on": [
+    "BSM_0000046",
+    "BSM_0000221",
+    "BSM_0000248"
+   ],
+   "source_urls": [
+    "https://llorracc.github.io/BufferStockTheory/#subsec-positiveminimumsetup",
+    "https://llorracc.github.io/BufferStockTheory/#item-nopointmass",
+    "https://llorracc.github.io/BufferStockTheory/#the-permanent-shock-has-no-point-mass-at-its-lowest-value"
+   ]
+  },
+  {
+   "id": "BSM_0000234",
+   "kind": "axiom",
+   "name": "point-mass-at-zero-permanent-shock",
+   "label": "a point mass at a permanent shock of zero",
+   "of": {
+    "name": "tractable-model",
+    "id": "BSM_0000233"
+   },
+   "tier": "membership",
+   "status": "ruling",
+   "ruled": "2026-12-15",
+   "statement": "Under the true distribution the permanent shock is zero with probability ℧, 0 < ℧ < 1, and 1/(1 − ℧) otherwise, so that E[ψ] = 1. Once ψ = 0, permanent income is zero in every later period, and noncapital income with it: the permanent unemployment of the model's text, which writes its probability ℧. By the owner's ruling of 2026-12-15 the Tractable model is the only buffer-stock model that admits ψ = 0 with positive probability. The other scenarios' own axioms exclude it: bounded support in the two natural scenarios, positive floors in the artificial one, and finite negative moments in the zero-infima one. The class's rule that a permanent shock has no mass at its lowest value exempts this scenario alone.",
+   "check": "psi_min == 0 and p_worst > 0 and p_worst < 1",
+   "sources": {
+    "tbs": [
+     "sec-tbs-fred",
+     "sec-tbs-umps",
+     "eq-tbs-meanpreserve"
+    ]
+   },
+   "depends_on": [
+    "BSM_0000046",
+    "BSM_0000049"
+   ],
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#sec-tbs-fred",
+    "https://llorracc.github.io/TractableBufferStock/#sec-tbs-umps",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-meanpreserve"
+   ]
+  },
+  {
+   "id": "BSM_0000235",
+   "kind": "axiom",
+   "name": "no-transitory-shock",
+   "label": "no transitory shock",
+   "of": {
+    "name": "tractable-model",
+    "id": "BSM_0000233"
+   },
+   "tier": "membership",
+   "status": "proposed",
+   "statement": "ξ = 1 with probability one: there is no unemployment event and no employed draw, so that noncapital income is permanent income, and the probability of the worst income is the probability ℧ that ψ = 0.",
+   "check": "wp == 0 and theta_min == 1 and theta_max == 1",
+   "sources": {
+    "tbs": [
+     "eq-tbs-dbc"
+    ]
+   },
+   "depends_on": [
+    "BSM_0000042",
+    "BSM_0000222",
+    "BSM_0000223"
+   ],
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-dbc"
+   ]
+  },
+  {
+   "id": "BSM_0000236",
+   "kind": "axiom",
+   "name": "natural-constraint-at-zero",
+   "label": "the natural constraint in force, at zero",
+   "of": {
+    "name": "tractable-model",
+    "id": "BSM_0000233"
+   },
+   "tier": "membership",
+   "status": "proposed",
+   "statement": "No artificial constraint is tighter than the natural one, which is a > 0: ψ = 0 is possible in every period, so minimum human wealth is zero. An agent who ended a period with no assets would have nothing to consume after ψ = 0, so none does.",
+   "check": "a_min == a_Nat",
+   "sources": {
+    "tbs": [
+     "sec-tbs-findingtarget",
+     "the-consumption-function"
+    ]
+   },
+   "depends_on": [
+    "BSM_0000057",
+    "BSM_0000058"
+   ],
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#sec-tbs-findingtarget",
+    "https://llorracc.github.io/TractableBufferStock/#the-consumption-function"
+   ]
+  },
+  {
+   "id": "BSM_0000237",
+   "kind": "axiom",
+   "name": "tractable-text-hypotheses",
+   "label": "the hypotheses of the Tractable model's text",
+   "of": {
+    "name": "tractable-model",
+    "id": "BSM_0000233"
+   },
+   "tier": "hypothesis",
+   "status": "proposed",
+   "statement": "A riskless and constant return, infinite lives and one type, as BST assumes of its own model (its axioms riskless-constant-return, infinite-lives and one-type): what the text's results assume beyond membership.",
+   "check": "L == 1",
+   "sources": {
+    "tbs": [
+     "the-microeconomic-consumers-problem",
+     "eq-tbs-cpfinfhorunemp"
+    ]
+   },
+   "depends_on": [
+    "BSM_0000039"
+   ],
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#the-microeconomic-consumers-problem",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-cpfinfhorunemp"
    ]
   },
   {
@@ -1851,6 +2053,31 @@
    ]
   },
   {
+   "id": "BSM_0000248",
+   "kind": "object",
+   "name": "permanent-atom-prob",
+   "law_property": {
+    "pd": [
+     "PD_0000011"
+    ]
+   },
+   "label": "probability of the lowest permanent shock",
+   "category": "bound",
+   "symbol": "psi_atom",
+   "definition": "P(ψ = ψ_min), the mass the true distribution of the permanent shock puts at its infimum: zero for a distribution with a density there, and one for a degenerate permanent shock.",
+   "written_as": {
+    "bst": "\\pZeroPerm"
+   },
+   "sources": {
+    "bst": [
+     "subsec-positiveminimumsetup"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/BufferStockTheory/#subsec-positiveminimumsetup"
+   ]
+  },
+  {
    "id": "BSM_0000222",
    "kind": "object",
    "name": "employed-draw-min",
@@ -1960,17 +2187,17 @@
    "label": "probability of the worst income",
    "category": "bound",
    "symbol": "p_worst",
-   "definition": "The probability that income ψξ takes its lowest value: ℘ when the unemployment event pays nothing, otherwise the product of the two laws' masses at their infima.",
+   "definition": "The probability that income ψξ takes its lowest value: ℘ when the unemployment event pays nothing, otherwise the product of the two laws' masses at their infima, the transitory shock's and the permanent shock's (transitory-atom-prob, permanent-atom-prob). With a positive worst transitory income it is therefore zero in this class unless the permanent shock is degenerate (no-point-mass-at-lowest-permanent-shock).",
    "written_as": {
     "registry": "worst-income-prob"
    },
    "sources": {
     "bst": [
-     "wric"
+     "ass-wric"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#wric"
+    "https://llorracc.github.io/BufferStockTheory/#ass-wric"
    ]
   },
   {
@@ -2539,14 +2766,14 @@
    "formula": "E(X**(1 - rho))",
    "sources": {
     "bst": [
-     "fvac"
+     "ass-fvac"
     ]
    },
    "depends_on": [
     "BSM_0000037"
    ],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#fvac"
+    "https://llorracc.github.io/BufferStockTheory/#ass-fvac"
    ]
   },
   {
@@ -2583,12 +2810,12 @@
    "formula": "E(X*log(X))",
    "sources": {
     "bst": [
-     "growth-impatience-implies-harmenberg-impatience"
+     "sec-appxharmimpgic"
     ]
    },
    "depends_on": [],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#growth-impatience-implies-harmenberg-impatience"
+    "https://llorracc.github.io/BufferStockTheory/#sec-appxharmimpgic"
    ]
   },
   {
@@ -2656,7 +2883,7 @@
    },
    "sources": {
     "bst": [
-     "apfac"
+     "eq-apfac"
     ]
    },
    "depends_on": [
@@ -2665,7 +2892,7 @@
     "BSM_0000040"
    ],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#apfac"
+    "https://llorracc.github.io/BufferStockTheory/#eq-apfac"
    ]
   },
   {
@@ -2681,7 +2908,7 @@
    },
    "sources": {
     "bst": [
-     "apfac",
+     "eq-apfac",
      "sec-mortality"
     ]
    },
@@ -2692,7 +2919,7 @@
     "BSM_0000040"
    ],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#apfac",
+    "https://llorracc.github.io/BufferStockTheory/#eq-apfac",
     "https://llorracc.github.io/BufferStockTheory/#sec-mortality"
    ]
   },
@@ -2710,7 +2937,7 @@
    },
    "sources": {
     "bst": [
-     "ric"
+     "rpfacdefn"
     ]
    },
    "depends_on": [
@@ -2718,7 +2945,7 @@
     "BSM_0000068"
    ],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#ric"
+    "https://llorracc.github.io/BufferStockTheory/#rpfacdefn"
    ]
   },
   {
@@ -2903,7 +3130,7 @@
    "definition": "β̊ 𝒢^(1−ϱ) E[ψ^(1−ϱ)], the factor of the value of consuming permanent income forever.",
    "sources": {
     "bst": [
-     "fvac"
+     "ass-fvac"
     ]
    },
    "depends_on": [
@@ -2914,7 +3141,7 @@
     "BSM_0000063"
    ],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#fvac"
+    "https://llorracc.github.io/BufferStockTheory/#ass-fvac"
    ]
   },
   {
@@ -2927,7 +3154,7 @@
    "definition": "p_worst^(1/ϱ) Þ̊_R, the return patience factor scaled by the probability of the worst income.",
    "sources": {
     "bst": [
-     "wric"
+     "ass-wric"
     ]
    },
    "depends_on": [
@@ -2936,7 +3163,7 @@
     "BSM_0000069"
    ],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#wric"
+    "https://llorracc.github.io/BufferStockTheory/#ass-wric"
    ]
   },
   {
@@ -3081,6 +3308,66 @@
    ]
   },
   {
+   "id": "BSM_0000238",
+   "kind": "quantity",
+   "name": "tractable-target-value",
+   "label": "the Tractable model's target, computed",
+   "symbol": "m_target_tbs",
+   "formula": "1 + R/(G/(1 - p_worst) + R*(1 - thorn_R)*max([0, ((thorn_G*(1 - p_worst))**(-rho) - 1 + p_worst)/p_worst])**(1/rho) - R)",
+   "domain": {
+    "name": "gic-harmenberg",
+    "id": "BSM_0000091"
+   },
+   "domain_note": "positive and finite exactly when, under return impatience, GIC-Harmenberg holds, which for the Tractable model's permanent shock is Þ_𝒢 (1 − ℧) < 1",
+   "definition": "m̂ᵉ = 1 + R/(G̊ + R κ Π − R), the target of the Tractable model (tractable-target-exists). Here ℧ is the probability of the worst income, which in that model is the probability that ψ = 0; G̊ = 𝒢/(1 − ℧); κ = 1 − Þ_R, the MPC after ψ = 0; and Π = ((Þ_G̊^(−ϱ) − 1 + ℧)/℧)^(1/ϱ), with Þ_G̊ = Þ_𝒢 (1 − ℧). Π is the ratio, at the target, of consumption to what it would be next period after ψ = 0. The patience factors are written without survival, since the Tractable model's lives are infinite. It is a formula of the Tractable model alone: of any other model it says nothing.",
+   "sources": {
+    "tbs": [
+     "eq-tbs-straightdef",
+     "eq-tbs-cdeleqzero",
+     "eq-tbs-mdeleqzero",
+     "tractablebufferstock-appendix#sec-tbs-mtargexact"
+    ]
+   },
+   "depends_on": [
+    "BSM_0000037",
+    "BSM_0000040",
+    "BSM_0000041",
+    "BSM_0000049",
+    "BSM_0000069",
+    "BSM_0000070"
+   ],
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-straightdef",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-cdeleqzero",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-mdeleqzero",
+    "https://llorracc.github.io/TractableBufferStock/tractablebufferstock-appendix/#sec-tbs-mtargexact"
+   ]
+  },
+  {
+   "id": "BSM_0000239",
+   "kind": "quantity",
+   "name": "tractable-mpc-max",
+   "label": "limiting MPC in the Tractable model as resources fall to zero",
+   "symbol": "mpc_max_tbs",
+   "formula": "(1 - thorn_R)/(1 - thorn_R + thorn_R*p_worst**(1/rho))",
+   "definition": "κ̄ᵉ = κ/(κ + Þ_R ℧^(1/ϱ)), with κ = 1 − Þ_R and ℧ the probability that ψ = 0: the limit of the MPC as m falls to zero in the Tractable model, while permanent income is positive. It lies between κ and one, and tends to one as ℧ falls to zero. It is not κ_max = 1 − ℧^(1/ϱ) Þ_R, the limit in BST's model with a zero-income event of the same probability: there the loss of income lasts one period, and here it lasts for good.",
+   "sources": {
+    "tbs": [
+     "tractablebufferstock-appendix#sec-tractablebufferstock-mpc",
+     "tractablebufferstock-appendix#eq-tbs-mpcat0"
+    ]
+   },
+   "depends_on": [
+    "BSM_0000037",
+    "BSM_0000049",
+    "BSM_0000069"
+   ],
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/tractablebufferstock-appendix/#sec-tractablebufferstock-mpc",
+    "https://llorracc.github.io/TractableBufferStock/tractablebufferstock-appendix/#eq-tbs-mpcat0"
+   ]
+  },
+  {
    "id": "BSM_0000082",
    "kind": "condition",
    "name": "aic",
@@ -3116,7 +3403,7 @@
    "holds": "thorn_R < 1",
    "sources": {
     "bst": [
-     "ric",
+     "rpfacdefn",
      "ass-ric"
     ]
    },
@@ -3124,7 +3411,7 @@
     "BSM_0000069"
    ],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#ric",
+    "https://llorracc.github.io/BufferStockTheory/#rpfacdefn",
     "https://llorracc.github.io/BufferStockTheory/#ass-ric"
    ]
   },
@@ -3141,14 +3428,14 @@
    "holds": "wrp < 1",
    "sources": {
     "bst": [
-     "wric"
+     "ass-wric"
     ]
    },
    "depends_on": [
     "BSM_0000078"
    ],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#wric"
+    "https://llorracc.github.io/BufferStockTheory/#ass-wric"
    ]
   },
   {
@@ -3213,14 +3500,14 @@
    "holds": "vaf < 1",
    "sources": {
     "bst": [
-     "fvac"
+     "ass-fvac"
     ]
    },
    "depends_on": [
     "BSM_0000077"
    ],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#fvac"
+    "https://llorracc.github.io/BufferStockTheory/#ass-fvac"
    ]
   },
   {
@@ -3306,7 +3593,7 @@
    "holds": "thorn_G < exp(E_psi_log_psi)",
    "sources": {
     "bst": [
-     "growth-impatience-implies-harmenberg-impatience"
+     "sec-appxharmimpgic"
     ]
    },
    "depends_on": [
@@ -3314,7 +3601,7 @@
     "BSM_0000070"
    ],
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#growth-impatience-implies-harmenberg-impatience"
+    "https://llorracc.github.io/BufferStockTheory/#sec-appxharmimpgic"
    ]
   },
   {
@@ -3481,11 +3768,13 @@
    },
    "sources": {
     "bst": [
-     "collective-stability"
+     "balgrostablesolve",
+     "fn-a-third-stable"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#collective-stability"
+    "https://llorracc.github.io/BufferStockTheory/#balgrostablesolve",
+    "https://llorracc.github.io/BufferStockTheory/#fn-a-third-stable"
    ]
   },
   {
@@ -3632,6 +3921,26 @@
    ]
   },
   {
+   "id": "BSM_0000240",
+   "kind": "property",
+   "name": "tractable-target-exists",
+   "label": "a target while permanent income is positive",
+   "symbol": "m̂ᵉ",
+   "definition": "There is a unique m̂ᵉ > 0 at which the market resources of an agent whose permanent shock is not zero are unchanged from one period to the next; below it they rise, and above it they fall. In the words of the Tractable model's text it is the target of a consumer who stays employed. It takes no expectation over the permanent shock, and so is neither BST's target nor its pseudo-target.",
+   "sources": {
+    "tbs": [
+     "sec-tbs-findingtarget",
+     "the-target-level-of-mnrme",
+     "the-phase-diagram"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#sec-tbs-findingtarget",
+    "https://llorracc.github.io/TractableBufferStock/#the-target-level-of-mnrme",
+    "https://llorracc.github.io/TractableBufferStock/#the-phase-diagram"
+   ]
+  },
+  {
    "id": "BSM_0000105",
    "kind": "result",
    "name": "existence",
@@ -3663,11 +3972,11 @@
    ],
    "sources": {
     "bst": [
-     "sufficient-conditions-for-non-degenerate-solution"
+     "thm-convgtobellman"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#sufficient-conditions-for-non-degenerate-solution"
+    "https://llorracc.github.io/BufferStockTheory/#thm-convgtobellman"
    ]
   },
   {
@@ -3726,12 +4035,12 @@
    "note": "The maximal MPC converges to κ_max > 0; under the RIC the minimal MPC converges to 1 − Þ_R > 0.",
    "sources": {
     "bst": [
-     "limiting-mpcs",
+     "lemm-mpc",
      "cfuncbounds"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#limiting-mpcs",
+    "https://llorracc.github.io/BufferStockTheory/#lemm-mpc",
     "https://llorracc.github.io/BufferStockTheory/#cfuncbounds"
    ]
   },
@@ -3890,11 +4199,13 @@
    "note": "Stated in a footnote, without proof; the three points are ordered m̌ < m̃ < m̂ where they exist.",
    "sources": {
     "bst": [
-     "collective-stability"
+     "balgrostablesolve",
+     "fn-a-third-stable"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#collective-stability"
+    "https://llorracc.github.io/BufferStockTheory/#balgrostablesolve",
+    "https://llorracc.github.io/BufferStockTheory/#fn-a-third-stable"
    ]
   },
   {
@@ -4171,11 +4482,11 @@
    ],
    "sources": {
     "bst": [
-     "vafacdefn"
+     "subsec-gictheorysetup"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#vafacdefn"
+    "https://llorracc.github.io/BufferStockTheory/#subsec-gictheorysetup"
    ]
   },
   {
@@ -4206,11 +4517,13 @@
    ],
    "sources": {
     "bst": [
-     "claim-pfconspc"
+     "subsec-pfuncon",
+     "pfbproofs"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#claim-pfconspc"
+    "https://llorracc.github.io/BufferStockTheory/#subsec-pfuncon",
+    "https://llorracc.github.io/BufferStockTheory/#pfbproofs"
    ]
   },
   {
@@ -4241,11 +4554,13 @@
    ],
    "sources": {
     "bst": [
-     "claim-pfconspc"
+     "subsec-pfuncon",
+     "pfbproofs"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#claim-pfconspc"
+    "https://llorracc.github.io/BufferStockTheory/#subsec-pfuncon",
+    "https://llorracc.github.io/BufferStockTheory/#pfbproofs"
    ]
   },
   {
@@ -4307,11 +4622,13 @@
    "note": "Jensen's inequality, with ϱ > 1 and E[ψ] = 1, gives E[ψ^(1−ϱ)] ≥ 1.",
    "sources": {
     "bst": [
-     "vafacdefn"
+     "subsec-gictheorysetup",
+     "table-comparison"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#vafacdefn"
+    "https://llorracc.github.io/BufferStockTheory/#subsec-gictheorysetup",
+    "https://llorracc.github.io/BufferStockTheory/#table-comparison"
    ]
   },
   {
@@ -4337,11 +4654,11 @@
    ],
    "sources": {
     "bst": [
-     "wric"
+     "ass-wric"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#wric"
+    "https://llorracc.github.io/BufferStockTheory/#ass-wric"
    ]
   },
   {
@@ -4427,13 +4744,11 @@
    ],
    "sources": {
     "bst": [
-     "growth-impatience-implies-harmenberg-impatience",
-     "claim-gicimpliesharmimp"
+     "sec-appxharmimpgic"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#growth-impatience-implies-harmenberg-impatience",
-    "https://llorracc.github.io/BufferStockTheory/#claim-gicimpliesharmimp"
+    "https://llorracc.github.io/BufferStockTheory/#sec-appxharmimpgic"
    ]
   },
   {
@@ -4496,12 +4811,12 @@
    "note": "From no-ric-no-gic, the FVAC with the RIC failing gives the GIC; from gic-without-ric, the GIC with the RIC failing gives infinite human wealth. Uses ϱ > 1.",
    "sources": {
     "bst": [
-     "vafacdefn",
+     "subsec-gictheorysetup",
      "prop-pfcexist"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#vafacdefn",
+    "https://llorracc.github.io/BufferStockTheory/#subsec-gictheorysetup",
     "https://llorracc.github.io/BufferStockTheory/#prop-pfcexist"
    ]
   },
@@ -4858,15 +5173,15 @@
    "note": "The paper says weak return impatience \"cannot be relaxed further without an artificial liquidity constraint\", and that the condition does not become irrelevant as ℘ → 0. Read here as necessity within the paper's class. The paper gives no proof. The ontology treats the claim as true until the paper proves it, and the paper's own tracker asks for that proof. A route through results the paper already has: each finite-horizon c_t is concave with c_t(0) = 0 and slope κ̄_t at zero, so c_t(m) ≤ κ̄_t m; the recursion κ̄_t⁻¹ = 1 + ℘^(1/ϱ) Þ_R κ̄_{t+1}⁻¹ needs no WRIC; and when the WRIC fails, κ̄_{T−n} ≤ 1/(n+1), so c_{T−n} → 0.",
    "sources": {
     "bst": [
-     "wric",
-     "limiting-mpcs",
+     "ass-wric",
+     "lemm-mpc",
      "prop-cfuncprop",
      "cfuncbounds"
     ]
    },
    "source_urls": [
-    "https://llorracc.github.io/BufferStockTheory/#wric",
-    "https://llorracc.github.io/BufferStockTheory/#limiting-mpcs",
+    "https://llorracc.github.io/BufferStockTheory/#ass-wric",
+    "https://llorracc.github.io/BufferStockTheory/#lemm-mpc",
     "https://llorracc.github.io/BufferStockTheory/#prop-cfuncprop",
     "https://llorracc.github.io/BufferStockTheory/#cfuncbounds"
    ]
@@ -4888,7 +5203,7 @@
    "sources": {
     "bst": [
      "remark-stochdiscmst",
-     "cite-mstincfluct"
+     "cite-mstIncFluct"
     ],
     "mst-2020": [
      "equations (4) and (5)"
@@ -4896,7 +5211,7 @@
    },
    "source_urls": [
     "https://llorracc.github.io/BufferStockTheory/#remark-stochdiscmst",
-    "https://llorracc.github.io/BufferStockTheory/#cite-mstincfluct",
+    "https://llorracc.github.io/BufferStockTheory/#cite-mstIncFluct",
     "https://arxiv.org/abs/1905.13045v3"
    ]
   },
@@ -4918,7 +5233,7 @@
     "bst": [
      "subsubsec-challengesdp",
      "remark-notcompact",
-     "cite-ma2022"
+     "cite-maUnboundedDP"
     ],
     "mst-2022": [
      "Assumption 3.2",
@@ -4928,7 +5243,7 @@
    "source_urls": [
     "https://llorracc.github.io/BufferStockTheory/#subsubsec-challengesdp",
     "https://llorracc.github.io/BufferStockTheory/#remark-notcompact",
-    "https://llorracc.github.io/BufferStockTheory/#cite-ma2022",
+    "https://llorracc.github.io/BufferStockTheory/#cite-maUnboundedDP",
     "https://arxiv.org/abs/2012.00219v2"
    ]
   },
@@ -4966,7 +5281,7 @@
    "sources": {
     "bst": [
      "remark-stochdiscmst",
-     "fvac"
+     "ass-fvac"
     ],
     "mst-2020": [
      "Assumptions 2.1–2.3",
@@ -4977,7 +5292,7 @@
    },
    "source_urls": [
     "https://llorracc.github.io/BufferStockTheory/#remark-stochdiscmst",
-    "https://llorracc.github.io/BufferStockTheory/#fvac",
+    "https://llorracc.github.io/BufferStockTheory/#ass-fvac",
     "https://arxiv.org/abs/1905.13045v3"
    ]
   },
@@ -5020,7 +5335,7 @@
    "sources": {
     "bst": [
      "gicmod",
-     "ric"
+     "ass-ric"
     ],
     "mst-2020": [
      "Assumption 3.1",
@@ -5030,7 +5345,7 @@
    },
    "source_urls": [
     "https://llorracc.github.io/BufferStockTheory/#gicmod",
-    "https://llorracc.github.io/BufferStockTheory/#ric",
+    "https://llorracc.github.io/BufferStockTheory/#ass-ric",
     "https://arxiv.org/abs/1905.13045v3"
    ]
   },
@@ -5092,7 +5407,7 @@
    "sources": {
     "bst": [
      "aic",
-     "cite-maunboundeddp"
+     "cite-maUnboundedDP"
     ],
     "mst-2022": [
      "Theorems 3.1 and 3.2",
@@ -5103,7 +5418,7 @@
    },
    "source_urls": [
     "https://llorracc.github.io/BufferStockTheory/#aic",
-    "https://llorracc.github.io/BufferStockTheory/#cite-maunboundeddp",
+    "https://llorracc.github.io/BufferStockTheory/#cite-maUnboundedDP",
     "https://arxiv.org/abs/2012.00219v2"
    ]
   },
@@ -5158,6 +5473,132 @@
    },
    "source_urls": [
     "https://arxiv.org/abs/1905.13045v3"
+   ]
+  },
+  {
+   "id": "BSM_0000241",
+   "kind": "result",
+   "name": "tractable-existence",
+   "label": "existence in the Tractable model",
+   "result_kind": "proposition",
+   "status": "deduced",
+   "assumes": [
+    {
+     "literal": "ric",
+     "id": "BSM_0000083",
+     "holds": true
+    }
+   ],
+   "within": {
+    "name": "tractable-model",
+    "id": "BSM_0000233"
+   },
+   "concludes": [
+    {
+     "literal": "nondegenerate-limiting-solution",
+     "id": "BSM_0000093",
+     "holds": true
+    }
+   ],
+   "note": "The text's result, read in the ontology's terms. After ψ = 0 the agent has the perfect-foresight problem without income and consumes κ times its resources, κ = 1 − Þ_R, which return impatience makes positive, with a finite value; without return impatience that problem has no solution with positive consumption. While permanent income is positive, with ϱ > 1, the finite-horizon values fall as the horizon lengthens and are bounded below by the value after ψ = 0 at the same resources, so they converge, and the consumption functions with them, to a rule between κ m and m. No growth condition is assumed, and neither is the finite value of autarky, which fails in every Tractable model, since E[ψ^(1−ϱ)] is infinite. BST's own theorem of existence, under the WRIC and the FVAC, is of another class.",
+   "sources": {
+    "tbs": [
+     "eq-tbs-cpfinfhorunemp",
+     "eq-tbs-ric",
+     "tractablebufferstock-appendix#sec-tractablebufferstock-clocusexists",
+     "tractablebufferstock-appendix#sec-tractablebufferstock-valuefunction"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-cpfinfhorunemp",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-ric",
+    "https://llorracc.github.io/TractableBufferStock/tractablebufferstock-appendix/#sec-tractablebufferstock-clocusexists",
+    "https://llorracc.github.io/TractableBufferStock/tractablebufferstock-appendix/#sec-tractablebufferstock-valuefunction"
+   ]
+  },
+  {
+   "id": "BSM_0000242",
+   "kind": "result",
+   "name": "tractable-target",
+   "label": "the Tractable model's target",
+   "result_kind": "proposition",
+   "status": "deduced",
+   "assumes": [
+    {
+     "literal": "ric",
+     "id": "BSM_0000083",
+     "holds": true
+    },
+    {
+     "literal": "gic-harmenberg",
+     "id": "BSM_0000091",
+     "holds": true
+    }
+   ],
+   "within": {
+    "name": "tractable-model",
+    "id": "BSM_0000233"
+   },
+   "concludes": [
+    {
+     "literal": "tractable-target-exists",
+     "id": "BSM_0000240",
+     "holds": true
+    }
+   ],
+   "note": "If and only if, given return impatience. The text proves it for its growth impatience condition at G̊ = 𝒢/(1 − ℧), Þ/G̊ < 1. For the Tractable model's permanent shock E[ψ log ψ] = −log(1 − ℧), so that condition is this ontology's GIC-Harmenberg, Þ_𝒢 < exp(E[ψ log ψ]) = 1/(1 − ℧): deduced here, and not in the text. Under the income measure, which gives an agent whose permanent income is zero no weight, the permanent shock is 1/(1 − ℧) with certainty, and the target is the m that is then unchanged. Its value is tractable-target-value. Where 𝒢 ≥ R (1 − ℧), return impatience alone gives the condition. The plain GIC, Þ_𝒢 < 1, implies it and is not needed. The strong and the log growth impatience conditions fail in every Tractable model, since E[ψ⁻¹] is infinite and E[log ψ] is −∞.",
+   "sources": {
+    "tbs": [
+     "sec-tbs-findingtarget",
+     "eq-tbs-gpfacraw",
+     "tractablebufferstock-appendix#sec-tbs-mtargexists",
+     "tractablebufferstock-appendix#sec-tbs-mtargexact"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#sec-tbs-findingtarget",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-gpfacraw",
+    "https://llorracc.github.io/TractableBufferStock/tractablebufferstock-appendix/#sec-tbs-mtargexists",
+    "https://llorracc.github.io/TractableBufferStock/tractablebufferstock-appendix/#sec-tbs-mtargexact"
+   ]
+  },
+  {
+   "id": "BSM_0000243",
+   "kind": "result",
+   "name": "tractable-constraint-never-binds",
+   "label": "in the Tractable model the natural constraint never binds",
+   "result_kind": "remark",
+   "status": "deduced",
+   "assumes": [
+    {
+     "literal": "ric",
+     "id": "BSM_0000083",
+     "holds": true
+    }
+   ],
+   "within": {
+    "name": "tractable-model",
+    "id": "BSM_0000233"
+   },
+   "concludes": [
+    {
+     "literal": "not constraint-binds",
+     "id": "BSM_0000182",
+     "holds": false
+    }
+   ],
+   "note": "The text's results, read in the ontology's terms. An agent who ended a period with no assets would have nothing to consume after ψ = 0, so none does, and the MPC stays below one: as m falls to zero it tends to κ/(κ + Þ_R ℧^(1/ϱ)) (tractable-mpc-max), where BST's model has κ_max. As m grows, the consumption function approaches κ m in ratio and, where 𝒢 < R, the perfect-foresight function κ (m − 1 + h).",
+   "sources": {
+    "tbs": [
+     "the-consumption-function",
+     "tractablebufferstock-appendix#sec-tractablebufferstock-mpc",
+     "tractablebufferstock-appendix#sec-tbs-pgrogeqrfree"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#the-consumption-function",
+    "https://llorracc.github.io/TractableBufferStock/tractablebufferstock-appendix/#sec-tractablebufferstock-mpc",
+    "https://llorracc.github.io/TractableBufferStock/tractablebufferstock-appendix/#sec-tbs-pgrogeqrfree"
    ]
   },
   {
@@ -5273,6 +5714,28 @@
    ]
   },
   {
+   "id": "BSM_0000244",
+   "kind": "identity",
+   "name": "tractable-text-and-ontology-statements",
+   "label": "the Tractable model in its text's terms and in this ontology's",
+   "identity_kind": "equivalence",
+   "definition": "The Tractable model's text names no permanent shock. It states an employment state, one while a consumer is employed and zero from the loss of employment on, which multiplies a permanent labor income, the wage times labor productivity, that grows by G̊ = G/(1 − ℧) for every consumer, employed or not. In this ontology's terms the same income, path by path, is permanent income with a permanent shock that is zero with probability ℧ and 1/(1 − ℧) otherwise, a growth factor 𝒢 = G and no transitory shock: the two are one model. The text divides by its permanent labor income, which stays positive, so its ratios exist after the loss of employment as well; for an agent whose permanent income is positive they are this ontology's m, c and a.",
+   "sources": {
+    "tbs": [
+     "eq-tbs-dbc",
+     "sec-tbs-fred",
+     "eq-tbs-meanpreserve",
+     "eq-tbs-explicit"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-dbc",
+    "https://llorracc.github.io/TractableBufferStock/#sec-tbs-fred",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-meanpreserve",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-explicit"
+   ]
+  },
+  {
    "id": "BSM_0000224",
    "kind": "family",
    "name": "bst-natural-1",
@@ -5291,7 +5754,7 @@
      "id": "BSM_0000008"
     }
    ],
-   "definition": "The schemas' family for the natural scenario with a point mass: its stage file states BST's own model, with truncated lognormals and the zero-income event; a positive benefit with a discrete ψ has no stage file yet.",
+   "definition": "The schemas' family for the natural scenario with a point mass: its stage file states BST's own model, with truncated lognormals and the zero-income event.",
    "schema": "schemas/bst/natural/parameters.schema.json",
    "repository": "https://github.com/llorracc/wg1-buffer-stock"
   },
@@ -5404,6 +5867,74 @@
    },
    "source_urls": [
     "https://llorracc.github.io/BufferStockTheory/#subsec-cgroeqpermgrofacq"
+   ]
+  },
+  {
+   "id": "BSM_0000245",
+   "kind": "divergence",
+   "name": "tbs-xi-is-the-employment-state",
+   "divergence_kind": "meaning",
+   "term": {
+    "name": "transitory-shock",
+    "id": "BSM_0000033"
+   },
+   "where": "tbs",
+   "statement": "The Tractable model's text writes ξ for the employment state, one or zero, which never returns from zero. BST's ξ is transitory income, drawn anew each period. In this ontology's terms the Tractable model has no transitory shock, and its loss of employment is the permanent shock at zero.",
+   "sources": {
+    "tbs": [
+     "eq-tbs-dbc",
+     "sec-tbs-fred"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-dbc",
+    "https://llorracc.github.io/TractableBufferStock/#sec-tbs-fred"
+   ]
+  },
+  {
+   "id": "BSM_0000246",
+   "kind": "divergence",
+   "name": "tbs-target-is-of-the-employed",
+   "divergence_kind": "meaning",
+   "term": {
+    "name": "target-exists",
+    "id": "BSM_0000097"
+   },
+   "where": "tbs",
+   "statement": "The text's target is the m at which the resources of a consumer who stays employed are unchanged (tractable-target-exists), with no expectation over the loss of employment. It is not BST's target, at which expected m is unchanged.",
+   "sources": {
+    "tbs": [
+     "sec-tbs-findingtarget"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#sec-tbs-findingtarget"
+   ]
+  },
+  {
+   "id": "BSM_0000247",
+   "kind": "divergence",
+   "name": "tbs-growth-factors-and-conditions",
+   "divergence_kind": "notation",
+   "term": {
+    "name": "gic",
+    "id": "BSM_0000088"
+   },
+   "where": "tbs",
+   "statement": "The text writes G for the growth factor of the wage, which is this ontology's 𝒢, and G̊ = G/(1 − ℧) for the growth factor of an employed consumer's income. Its ℛ, the return normalized by growth, is R/G̊, where this ontology's is R/𝒢. It states growth impatience at both: at G, this ontology's GIC; at G̊, this ontology's GIC-Harmenberg for the Tractable model's permanent shock (tractable-target). Its third and weaker condition, the GIC-TBS, Þ_G̊ (1 − ℧)^(1/ϱ) < 1, governs only a locus of its phase diagram, and is no condition of this ontology.",
+   "sources": {
+    "tbs": [
+     "eq-tbs-gpfacraw",
+     "eq-tbs-gicexistssoln",
+     "eq-tbs-gicpgro",
+     "eq-tbs-metp1"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-gpfacraw",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-gicexistssoln",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-gicpgro",
+    "https://llorracc.github.io/TractableBufferStock/#eq-tbs-metp1"
    ]
   }
  ]

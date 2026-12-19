@@ -30,6 +30,15 @@ was synchronized.
 
 ## Versions
 
+- **0.4.2**, on the owner's decisions of 2026-12-15: the header of the core's copy of the forms of the ontology of
+  probability distributions names the ontology's draft 13 and the hash of its source. The forms are unchanged by
+  drafts 12 and 13, so nothing the core reads or computes changes and no parameter file's hash moves. In the core's
+  texts, the hash a parameter file's distributions give is the hash that identifies a parameterized model, and a
+  member's `reference` is its true solution where its kind is exact and a reference solution where it is numerical.
+- **0.4.1**, on the owner's word of 2026-12-12: the header of the core's copy of the forms of the ontology of
+  probability distributions names the ontology's draft 11 and the hash of its source, where it named draft 9. The
+  forms themselves are unchanged by drafts 10 and 11, so nothing the core reads or computes changes and no parameter
+  file's hash moves; the version moves so that 0.4.0 keeps naming one file.
 - **0.4.0**, on the owner's decisions of 2026-12-03: a parameter file writes a law as text, in the own format of the
   ontology of probability distributions, which is text a Bellman-SYM stage file can write: operations applied to a
   base distribution, each a call with its arguments by position, as in
@@ -42,7 +51,7 @@ was synchronized.
     its place ([the mappings before](../schemas/shock-laws.md#the-mappings-before-the-cores-version-040)). A
     truncation bound left out, three standard deviations until now, has no default: both bounds are written, `inf`
     or `-inf` for none.
-  - **Every parameter file's hash moves once.** The hash that identifies a model is `distributions.member_hash`,
+  - **Every parameter file's hash moves once.** The hash that identifies a parameterized model is `distributions.member_hash`,
     taken over the file with each law replaced by what it states, so that from here on a spelling, a space or the
     way a number is written moves no hash. A program that took a parameter file's hash with `canonical.model_hash`
     takes it with `member_hash`.
@@ -276,7 +285,7 @@ and this package offers the reader for that kind, `wg1core.status:read`, as an e
 | `runner` | the commands above |
 | `records` | the records: the repository's state from git, the environment's hash over what git records, the machine, the stamps and durations, the validation |
 | `canonical` | the strict YAML subset, the canonical serialization and its hash |
-| `distributions` | a law as a parameter file writes it, text in the ontology's format: the reader, what a text states, the hash that identifies a model, and a request file's block |
+| `distributions` | a law as a parameter file writes it, text in the ontology's format: the reader, what a text states, the hash that identifies a parameterized model, and a request file's block |
 | `laws` | the shock laws a parameter file states, with their moments in closed form and their counterparts in the stage files' language ([shock distributions](https://bellman.io/Bellman-Sym/reference/laws/)) |
 | `experiment` | experiment files and what their validator cannot say |
 | `metrics` | the distance between two files' numbers: the core's three metrics, and those an experiment defines |

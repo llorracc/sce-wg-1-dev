@@ -1,4 +1,4 @@
-"""Strict YAML loading, the canonical serialization, and the hash that identifies a model.
+"""Strict YAML loading, the canonical serialization, and the hash that identifies a parameterized model.
 
 A parameter file is YAML in a strict subset: no anchors, aliases, tags or merge keys, no repeated keys, no booleans, no
 infinities or NaN. Null appears only where a validator admits it, which is a truncation bound's "no bound". Its hash is the SHA-256 of a canonical JSON serialization of the parsed values: keys sorted, no white space, every

@@ -5,11 +5,13 @@ A semantic ontology of buffer-stock saving models, in the sense of the working g
 what stands for what (the *denotation*), and what is written down (the *syntax*). It also records when the reading holds
 and when two statements of a model are the same. Its primary source is Carroll and Shanker's *Theoretical Foundations of
 Buffer Stock Saving* (BST), cited by the anchors of [its published page](https://llorracc.github.io/BufferStockTheory/).
-Where another paper, a notation or a schema uses BST's terms in another sense, the ontology records the divergence. It
+Where another paper, a notation or a schema uses BST's terms in another sense, the ontology records the divergence. The
+Tractable model is stated from its own text, *A Tractable Model of Buffer Stock Saving*, cited by the anchors of
+[its published pages](https://llorracc.github.io/TractableBufferStock/). The ontology
 names no toolkit, and nothing peculiar to how a toolkit solves or simulates a model: how each toolkit holds the terms,
 and where it departs from them, is in that toolkit's [Rosetta Stone](https://github.com/llorracc/sce-wg-1-dev/blob/main/rosetta/README.md).
 
-**Status: draft, version 0.1.0-draft.3.** Its decisions are the working group's to confirm; the questions still open
+**Status: draft, version 0.1.0-draft.4.** Its decisions are the working group's to confirm; the questions still open
 are listed [at the end](#open-questions). Its namespace is provisional, as the ontology of probability distributions'
 is. Since draft.2 it states its objects in Bellman-SYM's terms, the language of the schemas' stage files
 ([below](#in-bellman-syms-terms)).
@@ -24,6 +26,12 @@ conditions and results relate them, and when two models are one. Each written fo
 family of the schemas is meant as a canonical, exact definition of the members it writes, a statement under which every
 valid solution method converges to one solution; the conditions this ontology states are what make such a definition
 well-posed.
+
+In the working group's [vocabulary](https://github.com/llorracc/sce-wg-1-dev/blob/main/vocabulary.md) a model is the
+math of a problem with no parameter's value, a parameterization gives every parameter a value, and the two together
+are a parameterized model. The classes here are defined by axioms that test the parameters' values, such as ϱ > 1, so
+their members are parameterized models. This ontology says "buffer-stock model" of one, as the literature does, and
+"model" for short.
 
 | part | here | in the schemas |
 |---|---|---|
@@ -44,8 +52,8 @@ a *model-class* paper, and this is its ontology.
 
 Every row of the source is one of these, and the generator writes each as an OWL class.
 
-- A **model class** is a class of models, defined by axioms. A model is a member when it satisfies every membership
-  axiom.
+- A **model class** is a class of parameterized models, defined by axioms. A parameterized model, a model with a
+  value for every parameter, is a member when it satisfies every membership axiom.
 - An **axiom** is a statement a member must satisfy (*membership*), or one the class's results assume (*hypothesis*).
 - An **object** is an entity of the model, in one of nineteen categories:
   - agents and time: an agent, a population, the time index, a structure (a stage or a trellis);
@@ -59,7 +67,8 @@ Every row of the source is one of these, and the generator writes each as an OWL
 - A **condition** is an inequality on quantities, which holds or fails.
 - A **property** is a statement about a solution or a population, such as the existence of a target.
 - A **result** relates conditions and properties. Each records its source: proved in BST, cited there, stated without
-  proof, or deduced here.
+  proof, or deduced here. A result of another text read in the ontology's terms, as Ma, Stachurski and Toda's and the
+  Tractable model's are, is deduced.
 - An **identity** is a criterion for when two models, or two statements of one model, are the same.
 - A **family** is a written family of the schemas, with the classes whose members it writes.
 - A **divergence** is a place where another paper, a notation or a schema uses a term in another sense.
@@ -73,29 +82,50 @@ The **membership axioms** of the class `buffer-stock-model`:
 - **one agent's consumption-saving problem**: each period, market resources m are split between consumption c and
   end-of-period assets a = m − c;
 - **CRRA utility with ϱ > 1**, so u(0⁺) = −∞;
-- **the Friedman–Muth income process**: noncapital income 𝐩ξ, with 𝐩′ = 𝒢ψ′𝐩, E[ψ] = 1 and ξ ≥ 0;
+- **the Friedman–Muth income process**: noncapital income 𝐩ξ, with 𝐩′ = 𝒢ψ′𝐩, E[ψ] = 1 and ξ ≥ 0; ψ is positive with
+  probability one in every scenario but the Tractable model's;
+- **no point mass at the lowest permanent shock**: under the true distribution a permanent shock that is not
+  degenerate has probability zero of taking its lowest value, in every scenario but the Tractable model's;
 - **income risk**: at least one of the shocks is not degenerate;
 - **assets earn a return**, R > 0;
 - **the constraint in force** is `a_min` = max(`a_Art`, `a_Nat`): the natural constraint, or a tighter artificial one;
-- **one of the four borrowing-constraint scenarios** (the families' statement of them is the buffer-stock model's
-  repository's `schemas/constraint-scenarios.md`), each a class:
+- **one of the five borrowing-constraint scenarios** (the families' statement of the first four is the buffer-stock
+  model's repository's `schemas/constraint-scenarios.md`), each a class:
   - `natural-with-point-mass`: the natural constraint in force, both laws bounded with strictly positive floors and
     finite ceilings, and a point mass at the joint worst income, the worst transitory income with ψ at its floor
     (p_worst > 0). BST's own model is here;
   - `natural-without-point-mass`: the same, with p_worst = 0;
   - `with-artificial-constraint`: positive floors, so that h_min > 0, and `a_Art` > `a_Nat`;
   - `zero-infima`: ψ's or θ's infimum zero, so that the natural constraint is a ≥ 0; no zero-income event; and
-    E[θ^(−ϱ)] finite, with E[ψ^(−ϱ)] where ψ's infimum is zero.
+    E[θ^(−ϱ)] finite, with E[ψ^(−ϱ)] where ψ's infimum is zero;
+  - `tractable-model`: the permanent shock zero with probability ℧ and 1/(1 − ℧) otherwise, no transitory shock, and
+    the natural constraint in force, which is a > 0. [The Tractable model](#the-tractable-model) is here, and nothing
+    else.
 
   An earlier draft required a point mass at the worst transitory realization wherever the natural constraint is in
   force. The point mass is now at the joint worst income, the model without one is a scenario of its own, and bounded
   support is a condition of the natural scenarios.
 
+  The scenarios were four until 2026-12-15, when the owner ruled that the Tractable model is a buffer-stock model, and
+  the only one whose permanent shock is zero with positive probability. The other four exclude such a shock by their
+  own axioms: bounded support in the two natural scenarios, positive floors in the artificial one, and finite negative
+  moments in the zero-infima one (the tests check this).
+
+  By the owner's ruling of the same day, no buffer-stock model but the Tractable one has a point mass at the lowest
+  value of a permanent shock that is not degenerate. The rule is of the true distribution: every discretization of it
+  has a mass at its lowest point, and is a toolkit's approximation. BST's appendix on a positive minimum income sets
+  out a permanent shock with such a mass at a positive lowest value, and treats the shock without one as a problem of
+  its own; the class takes the second, and a model of the first kind is outside it. So in the natural scenario with a
+  point mass, the mass at the joint worst income is the zero-income event's or, where there is no permanent shock, the
+  worst transitory income's.
+
 The **hypotheses** of BST's own class, `bst-model`, which its theorems assume beyond membership: iid shocks, the
 zero-income event (ξ = 0 with probability ℘ > 0), a riskless and constant return, no artificial constraint, infinite
 lives and one type. Bounded support was one of them until 2026-11-01; it is now a condition of the natural scenarios. A
 model with untruncated lognormal shocks and a ≥ 0 is a buffer-stock model, in the zero-infima scenario, and lies outside
-the reach of BST's theorems. Keeping the two tiers apart is one of the draft's proposals.
+the reach of BST's theorems. Keeping the two tiers apart is one of the draft's proposals. The Tractable model's class
+has a hypothesis of its own, beyond its membership: a riskless and constant return, infinite lives and one type, as its
+text assumes.
 
 **Buffer-stock saving** is a property of a member's solution, not a condition of membership. This draft says a member
 exhibits it when it has a non-degenerate limiting solution and an individual target m̂, as BST's introduction does. The
@@ -119,6 +149,7 @@ buffer-stock-model
 │   │   └── bst-model             BST's model, as the paper states it
 │   └── natural-without-point-mass no point mass there
 ├── zero-infima                   an infimum zero, so a ≥ 0 from both constraints
+├── tractable-model               the Tractable model: ψ zero with positive probability, alone in the class
 ├── liquidity-constrained         a ≥ 0 binding: artificial at 0, or zero infima
 ├── with-survival                 perpetual youth, no annuity: BST's Modigliani scheme
 ├── with-blanchard-annuities      survivors earn R/ℒ
@@ -133,13 +164,14 @@ perfect-foresight-benchmark       the limit, outside the class
 └── perfect-foresight-constrained the benchmark with a ≥ 0, the limit of liquidity-constrained
 ```
 
-The four scenarios partition the class: every member is in exactly one of `natural-with-point-mass`,
-`natural-without-point-mass`, `with-artificial-constraint` and `zero-infima`. The other extensions reduce to `bst-model`
-under a stated restriction, such as ℒ = 1 or ξ_u = 0. The schemas write two scenarios as families of their own, each
-with its own stage file: `bst-natural/1` and `bst-artificial/1`, each also writing members of `with-survival`,
-`with-positive-benefit` and `with-types`. The other two scenarios had families, `bst-natural-no-point-mass/1` and
-`bst-zero-infima/1`, until both were withdrawn as uninteresting cases, and no family writes `with-markov-states`. The
-ontology's classes do not depend on which scenarios have a family.
+The five scenarios partition the class: every member is in exactly one of `natural-with-point-mass`,
+`natural-without-point-mass`, `with-artificial-constraint`, `zero-infima` and `tractable-model`. The other extensions
+reduce to `bst-model` under a stated restriction, such as ℒ = 1 or ξ_u = 0. The schemas write two scenarios as families
+of their own, each with its own stage file: `bst-natural/1` and `bst-artificial/1`, each also writing members of
+`with-survival`, `with-positive-benefit` and `with-types`. Two more scenarios had families,
+`bst-natural-no-point-mass/1` and `bst-zero-infima/1`, until both were withdrawn as uninteresting cases; no family
+writes `tractable-model` yet, and none writes `with-markov-states`. The ontology's classes do not depend on which
+scenarios have a family.
 
 In the life-cycle class, a primitive binds the stage occurrence of the period whose block reads it. In the families'
 one-stage period, β and ℒ are read in period t's decision block, and R, 𝒢 and the shocks' laws in period t+1's arrival
@@ -155,7 +187,7 @@ factor is β̊(𝒢ψ′)^(1−ϱ) and whose return is R/(𝒢ψ′).
 | condition | holds when | governs, by the results |
 |---|---|---|
 | AIC | Þ̊ < 1 | consumption growth below one as m grows |
-| RIC | Þ̊_R < 1 | a positive MPC as m grows |
+| RIC | Þ̊_R < 1 | a positive MPC as m grows; in the Tractable model, a non-degenerate solution |
 | WRIC | `p_worst`^(1/ϱ) Þ̊_R < 1 | with the FVAC, a non-degenerate solution |
 | FHWC | 𝒢/R < 1 | finite human wealth |
 | FVAC-PF | β̊𝒢^(1−ϱ) < 1 | perfect foresight's finite value of autarky |
@@ -163,7 +195,7 @@ factor is β̊(𝒢ψ′)^(1−ϱ) and whose return is R/(𝒢ψ′).
 | GIC | Þ̊_𝒢 < 1 | the pseudo-target m̌; income-weighted invariance |
 | GIC-Mod | Þ̊_𝒢 E[ψ⁻¹] < 1 | the target m̂ |
 | GIC-Szeidl | log Þ̊_𝒢 < E[log ψ] | invariance under the population measure; the log target m̃ |
-| GIC-Harmenberg | Þ̊_𝒢 < exp(E[ψ log ψ]) | Harmenberg's condition |
+| GIC-Harmenberg | Þ̊_𝒢 < exp(E[ψ log ψ]) | Harmenberg's condition; in the Tractable model, with the RIC, its target |
 | GIC-Liv | ℒ Þ̊_𝒢 < 1 | aggregate balanced growth with estates destroyed |
 | MST-βR | β̊R𝒢^(−ϱ)E[ψ^(−ϱ)] < 1, that is E[(Þ̊_𝒢/ψ)^ϱ] < 1 | with the FVAC, a non-degenerate solution in the liquidity-constrained model; with the RIC as well, a stationary distribution |
 
@@ -182,15 +214,18 @@ collapse.
 
 The two make different models, and the ontology keeps them apart in four ways.
 
-- **Membership.** They are four scenarios, each a class, above. An artificial constraint at or below the natural one is
-  no constraint. With zero infima the two constraints coincide at a ≥ 0, and the model is the zero-infima scenario's.
+- **Membership.** They are four of the five scenarios, each a class, above. An artificial constraint at or below the
+  natural one is no constraint. With zero infima the two constraints coincide at a ≥ 0, and the model is the zero-infima
+  scenario's. The fifth scenario, the Tractable model's, has the natural constraint alone, at zero.
 - **Behavior.** No agent ever ends a period below the constraint in force; what differs is whether one ends a period
   exactly at it. With the natural constraint and a point mass at the joint worst income, never: near the lowest
   resources the MPC approaches κ_max, below one; the paper states this for its own model. Without the point mass, only
   when ϱ < k, k the number of shocks with densities at their floors, so with ϱ > 1 only when k = 2 and ϱ < 2 (deduced).
   An artificial constraint strictly above the natural one binds on an interval of m just above it, where c = m −
   `a_Art` and the MPC is one (deduced). With zero infima, a ≥ 0 binds at every ϱ, which is Ma, Stachurski and Toda's
-  Lemma C.2 (deduced). None of these is tested: the tests check implications among the conditions, not solutions.
+  Lemma C.2 (deduced). In the Tractable model, never: an agent with no assets would have nothing to consume after
+  ψ = 0, and the MPC approaches a limit of its own, below one (its text's result). None of these is tested: the tests
+  check implications among the conditions, not solutions.
 - **Conditions.** Without an artificial constraint, the WRIC and the FVAC give a non-degenerate solution. BST says the
   WRIC "cannot be relaxed further without an artificial liquidity constraint". The ontology reads that as necessity
   and treats it as true until the paper proves it. With the constraint a ≥ 0
@@ -219,6 +254,45 @@ The two make different models, and the ontology keeps them apart in four ways.
   Under uncertainty, the natural constraint plays the artificial one's part: when the RIC fails and the FVAC holds,
   human wealth is infinite, and the MPC tends to zero.
 
+## The Tractable model
+
+The Tractable model has one risk, the loss of all noncapital income for good. By the owner's ruling of 2026-12-15 it is
+a buffer-stock model, and the only one whose permanent shock is zero with positive probability. It is the class
+`tractable-model`, the fifth borrowing-constraint scenario.
+
+- **Two statements of one model.** Its own text names no permanent shock. It states an employment state: a consumer
+  becomes unemployed with probability ℧ each period and stays unemployed, and everyone's labor productivity grows by
+  1/(1 − ℧), so that an employed consumer's income grows by G̊ = G/(1 − ℧) and expected income by G, the wage's growth
+  factor. In this ontology's terms the same income, path by path, is permanent income with a permanent shock ψ that is
+  zero with probability ℧ and 1/(1 − ℧) otherwise, 𝒢 = G, and no transitory shock. The ontology records the two as one
+  model, among its identities.
+- **Membership.** The two-point permanent shock with its mass at zero; no transitory shock; and the natural constraint
+  in force, which is a > 0, since minimum human wealth is zero. The text's own model also has a riskless and constant
+  return, infinite lives and one type, with ϱ > 1; these are the class's hypotheses.
+- **What it takes from the class.** While permanent income is positive the class's objects apply as they stand, with
+  m′ = R a/G̊ + 1. After ψ = 0 there is no ratio to permanent income: the problem is the perfect-foresight one without
+  income, whose rule is c = κ m in levels, κ = 1 − Þ_R. The text divides instead by the permanent labor income the
+  consumer would have had, which stays positive. Two of the class's membership axioms are widened for this scenario
+  alone: the permanent shock is positive with probability one in every other, and next period's resources are a ratio
+  to permanent income wherever ψ′ is positive.
+- **Existence.** With the RIC alone, for ϱ > 1 (the text's result). The FVAC fails in every Tractable model, since
+  E[ψ^(1−ϱ)] is infinite; so do the GIC-Mod and the GIC-Szeidl.
+- **The target** is the m at which the resources of an agent whose permanent shock is not zero are unchanged: in the
+  text's words, of a consumer who stays employed. It is neither BST's target m̂ nor its pseudo-target m̌. Given the RIC,
+  it exists if and only if Þ/G̊ < 1, the text's growth impatience condition at G̊. For the Tractable model's permanent
+  shock exp(E[ψ log ψ]) = 1/(1 − ℧), so that condition is the GIC-Harmenberg (deduced here): under the income measure,
+  which gives an agent with no permanent income no weight, ψ is 1/(1 − ℧) with certainty. The target is
+  1 + R/(G̊ + R κ Π − R), with Π = ((Þ_G̊^(−ϱ) − 1 + ℧)/℧)^(1/ϱ) and Þ_G̊ = Þ/G̊. At the text's benchmark it is 5.48; the
+  tests check that value, and those of the text's three experiments.
+- **The limiting MPC** as m falls to zero is κ/(κ + Þ_R ℧^(1/ϱ)). It is not BST's κ_max, whose loss of income lasts one
+  period.
+- **No family yet.** No stage file states the Tractable model. The natural family's cannot, since it divides by ψ. Nor
+  can a parameter file state its permanent shock today: the parameter files' finite discrete distribution with mean
+  one is on positive points, so that no member of the present families can have ψ = 0.
+
+The rows that state these read the text's results in the ontology's terms. The tests evaluate the ontology's formulas;
+they solve no model.
+
 ## Identity
 
 - The problem in levels and the problem in ratios to permanent income are one model.
@@ -230,6 +304,8 @@ The two make different models, and the ontology keeps them apart in four ways.
 - With ℘ = 0, ξ_u never pays.
 - Two written laws are one law when the ontology of probability distributions says so.
 - Blanchard's annuity leaves the absolute patience factor unchanged.
+- The Tractable model as its text states it, with an employment state, and as this ontology states it, with a permanent
+  shock that is zero with positive probability, are one model.
 
 The schemas' hash is a finer identity, of written forms; these are identities of models.
 
@@ -343,6 +419,14 @@ The divergences:
   - ξ names the employed draw, BST's θ;
   - "target" names a data moment;
   - "MPC" names the share of a windfall spent within a year.
+- **The Tractable model's text:**
+  - ξ names the employment state, which never returns from zero; in this ontology's terms the loss of employment is
+    the permanent shock at zero, and there is no transitory shock;
+  - "target" names the resources at which a consumer who stays employed stays put, with no expectation over the loss
+    of employment;
+  - G names the wage's growth factor, this ontology's 𝒢, and G̊ that of an employed consumer's income; ℛ is R/G̊. Its
+    growth impatience condition at G is this ontology's GIC, and the one at G̊ the GIC-Harmenberg for its permanent
+    shock. Its GIC-TBS is no condition here.
 
 These divergences are what the proposal's closing comparison is meant to collect: places where the profession's
 conventions silently differ.
@@ -369,10 +453,18 @@ conventions silently differ.
 - **The schemas.** Two schema changes, each to be proposed with its consequences before it is made:
   - **Identifiers on the schemas' keys.** Should each key carry its term's identifier, as SBML components carry SBO
     terms?
-  - **Stage files for the other laws.** A positive benefit in the natural scenario with a point mass needs a discrete ψ,
-    and so a stage file written with that law's family; so does any member whose laws the four files do not write.
+  - **Stage files for the other laws.** A member whose laws the families' stage files do not write needs a stage file
+    written with that law's family.
 - **Existence in the artificial scenario with `a_Art` < 0**: no theorem is stated. The same question in the natural
   scenario without a point mass lost its family on 2026-11-03.
+- **The Tractable model.** Three things are open:
+  - **Its family.** No family of the schemas writes it. Its stage file has to state the problem after ψ = 0 apart,
+    since no ratio to permanent income exists there.
+  - **Its written forms.** Its notation is in later versions of econ-ark's notation registry than the one pinned
+    here, so its rows name no registry key.
+  - **Its population.** With infinite lives, every agent's permanent income is zero in time, so a stationary
+    population needs death and replacement, or the device of its text's note on the small open economy, in which the
+    newly unemployed leave. The ontology states neither.
 
 ## The files
 
@@ -383,7 +475,8 @@ conventions silently differ.
 | `generate.py` | writes the two files below from the source, or checks that they are current |
 | `buffer-stock-models.ttl` | the ontology in OWL 2, Turtle syntax (generated) |
 | `buffer-stock-models.json` | a flat table, one row per term, references resolved (generated) |
-| `bst-anchors.txt` | the anchors of BST's published page, read on 2026-10-31 and again on 2026-11-16, which every bst citation must be among |
+| `bst-anchors.txt` | the anchors of BST's published page as rebuilt on 2026-11-29, read on 2026-12-15, which every bst citation must be among |
+| `tbs-anchors.txt` | the anchors of the published pages of the Tractable model's text, read on 2026-12-15, which every tbs citation must be among |
 | `registry-keys.txt` | the keys of econ-ark's notation registry, version 8.0.0 |
 | `bellman-concepts.txt` | the slugs of Bellman-SYM's concepts, read on 2026-10-31, each linked to its page on bellman.io |
 | `test_ontology.py` | the tests |

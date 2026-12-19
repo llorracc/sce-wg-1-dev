@@ -76,13 +76,15 @@ A solution has two properties, which the apparatus keeps apart.
 
 **Its role is what it is for in an experiment.**
 - **the reference:** the standard a member's other solutions are measured against, pinned by the experiment with
-  its stated errors.
+  its stated errors. It is the true solution where the model has a closed form, and a reference solution where it
+  has none.
 - **an entry:** a registered toolkit's solution, measured against the reference.
 
-Each combination occurs. An exact reference is a closed form that the model repository's checker evaluates. A
-numerical reference is a solve carried far along its ladder and certified. A numerical entry is a toolkit's solver.
-An exact entry is the closed form written in a toolkit's language: it shows that the language encodes the solution,
-and it is no second method.
+Each combination occurs. A reference of the exact kind is the true solution: a closed form that the model
+repository's checker evaluates. A reference of the numerical kind is a reference solution: a solve carried far along
+its ladder and certified, which is not the true solution. A numerical entry is a toolkit's solver. An exact entry is
+the closed form written in a toolkit's language: it shows that the language encodes the solution, and it is no second
+method.
 
 Where each is stated:
 - **An entry's kind** is the registry file's: `kind: exact` or `kind: numerical` under the toolkit, numerical when
@@ -198,9 +200,9 @@ with its kind, what produced it and its errors, and each entry's kind. It writes
 `comparison.md` in the run folder, a report in each job's folder, and the comparison block of each job's record. A comparison that cannot be computed for a member
 that pins a reference, the reference not loading, not agreeing with the job's file on the identity keys the model
 names, or a quantity not comparable, is an error. Its exit status is the checks' and the errors', never a reported
-distance's. A numerical reference's solver is named for its code and run far along its ladder, with records of its
-own, and an exact reference is named for what evaluates the closed form; the experiment pins the file either
-produced.
+distance's. A reference solution's solver is named for its code and run far along its ladder, with records of its
+own, and a reference that is the true solution is named for what evaluates the closed form; the experiment pins the
+file either produced.
 
 **How two toolkits are compared.** A comparison of two toolkits takes its tolerance from measured convergence. Since
 each toolkit represents the laws its own way, the two solve

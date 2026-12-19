@@ -5,9 +5,13 @@ registered in [the conventions](conventions.md).
 
 ## The definition
 
-- **Family:** a versioned template of models with named parameters and one [stage file](https://bellman.io/wiki/stage/), such as `bst-artificial/1`,
-  buffer-stock theory with an artificial borrowing constraint, version 1.
-- **Member:** one complete parameterization of a family.
+- **Model,** or **true model:** the math of a problem, as its [stage files](https://bellman.io/wiki/stage/) state it,
+  with no parameter's value. **Family:** the working group's word for a model as its schemas hold it, versioned and
+  with its parameters named, such as `bst-artificial/1`, buffer-stock theory with an artificial borrowing constraint,
+  version 1.
+- **Parameterization:** a value for every parameter of a model. **Member:** the working group's word for one: one
+  complete parameterization of a family.
+- **Parameterized model:** a model with a parameterization: a family with one of its members.
 - **Stated member:** the member a parameter file names, with its laws as stated. What can be computed about it is in
   general a limit, approached numerically; for laws whose moments have closed forms, the checker computes it exactly.
 - **Effective member:** the member a toolkit actually solves, with its own approximation of the laws in its own
@@ -28,7 +32,7 @@ registered in [the conventions](conventions.md).
   maps its toolkit.
 - **Model schema:** the document that states a family's mathematics.
 - **Parameter file:** a member written down, in YAML, to the parameter schema. Its hash, taken over a canonical
-  serialization, identifies the model.
+  serialization, identifies the parameterized model, since the file names its family.
 - **Results file:** what a toolkit returns, in JSON, to the results schema.
 - **Shock law:** the probability distribution of one shock in a parameter file, a point of a chart of the ontology of
   probability distributions.
@@ -62,10 +66,10 @@ registered in [the conventions](conventions.md).
   over them, the largest, the mean, the root mean square or a quantile, or a function of the model's repository. A
   check names its metric, and none is the default.
 - **Request file:** the comparison points at which a results file reports, kept apart from the parameter file so that
-  the model's hash does not change. **Comparison points:** the values of the state at which the rule, its derivative,
-  the Euler residuals and the distribution function are reported; the **request rule** generates them from a **quick
-  solution** of the member and moves a point off a **genuine atom**, an atom of the stated member's distribution whose
-  location the parameters fix.
+  the parameterized model's hash does not change. **Comparison points:** the values of the state at which the rule, its
+  derivative, the Euler residuals and the distribution function are reported; the **request rule** generates them from a
+  **quick solution** of the member and moves a point off a **genuine atom**, an atom of the stated member's distribution
+  whose location the parameters fix.
 - **Validity condition:** a condition on the parameters that a member must meet to be accepted at all. **Domain
   rule:** a condition that decides whether a member defines one reported quantity; a quantity it does not define is
   reported as undefined. **Implication:** an exact consequence of a member's parameters that tests a solution,
@@ -76,7 +80,8 @@ registered in [the conventions](conventions.md).
   support, which decides the lower tail of the stationary distribution.
 - **Semantic ontology:** a model's meaning stated apart from any code: what exists, what stands for what, and what is
   written down, with when the reading holds. A family's schemas are the syntax of its model class's ontology. **Model
-  class:** a class of models defined by membership axioms; a family writes members of one or more classes.
+  class:** a class of parameterized models defined by membership axioms, which test the parameters' values; each
+  member of a family, with the family, belongs to one or more classes.
 
 ## The apparatus
 
@@ -122,17 +127,29 @@ registered in [the conventions](conventions.md).
   own fields under its namespace. **Run registry:** a model repository's folder of registered records, one per job,
   two for a job on the contract's second form (its solve and its measure), and one per build of each registered run, with the file that names, for each experiment, toolkit and mode, its run of
   record.
-- **Reference solution,** or **the reference:** the organizer's solve of a member to very high precision by continuous
-  methods, the standard every solution at default settings is compared to; its own error is reported beside every
-  distance. Where the model has a closed form, the reference is the closed form, evaluated exactly. **The continuous
-  methods:** the expectation integrated against the shocks' continuous laws and split at the kink's preimage, the
-  cubic Hermite interpolation that makes legal, the natural limit from the laws' infima, and the continuous landing
-  of the transition's mass on the distribution grid.
+- **True solution:** of a parameterized model, the solution that every valid solution method converges to, given
+  unbounded computation: a limit. It is available only where the model has a closed form. **Computed solution:** what
+  a toolkit, or the organizer's own code, computes, which approximates the true solution. A computed solution, like a
+  computed simulation, is **on record** where the record of its run is kept.
+- **The reference:** in an experiment, the standard every solution at default settings is compared to; its own error
+  is reported beside every distance. Where the model has a closed form, the reference is the true solution, evaluated
+  from the closed form, with no error but round-off. Where it has none, the reference is a reference solution.
+  **Reference solution:** the organizer's computed solution of a member to very high precision by continuous methods,
+  with its own error stated. It is not the true solution. **The continuous methods:** the expectation integrated
+  against the shocks' continuous laws and split at the kink's preimage, the cubic Hermite interpolation that makes
+  legal, the natural limit from the laws' infima, and the continuous landing of the transition's mass on the
+  distribution grid.
 - **Kind of a solution:** how it is obtained: **exact,** evaluated from a closed form, with no settings and no error
   but round-off, or **numerical,** approximated by a method with settings at a level. **Role of a solution:** what it
   is for in an experiment: the **reference,** which a member pins with its stated errors, or an **entry,** a
-  registered toolkit's solution measured against it. A reference may be of either kind, and so may an entry: an exact
-  entry is the closed form written in a toolkit's language, and is no second method.
+  registered toolkit's solution measured against it. A reference of the exact kind is the true solution, and one of
+  the numerical kind is a reference solution. An entry may be of either kind: an exact entry is the closed form
+  written in a toolkit's language, and is no second method.
+- **True simulation:** of a solution, true or computed, what its rule gives when a population follows it forward
+  exactly: the stationary population where one exists, and otherwise the sequence of populations from a stated initial
+  one. **Computed simulation:** what a toolkit, or the bench, computes, which approximates the true simulation of the
+  solution it takes. **Reference simulation:** a computed simulation of a stated solution, of very high precision,
+  with its own error stated: the standard that a computed simulation of the same solution is compared to.
 - **The bench:** the organizer's own numerical code, which is no toolkit: the model's bench, which measures every
   solution of an adapter on the contract's second form by one code, outside the toolkit's container (the effective
   member, the stationary population, the statistics, the residuals and the results file), with its settings named

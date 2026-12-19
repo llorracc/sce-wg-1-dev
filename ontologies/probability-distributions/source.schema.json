@@ -147,6 +147,29 @@
           "description": "For a case of conditioning that thins: the probability of keeping a draw at z, a formula in z and the arguments; the law is conditioned on keeping it.",
           "$ref": "#/$defs/Formula"
         },
+        "limit": {
+          "description": "For an operation that approximates the distribution it applies to: what its result converges to as the arguments named in grows grow. to: operand, the distribution the operation applies to.",
+          "type": "object",
+          "required": ["grows", "to"],
+          "additionalProperties": false,
+          "properties": {
+            "grows": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/CoordinateName" } },
+            "to": { "enum": ["operand"] }
+          }
+        },
+        "stands_in": {
+          "description": "For an operation whose result a run may use in place of the distribution it applies to, with a departure that no argument shrinks: the families it applies to (for), the families its result is in (gives), what it keeps of the distribution, its departure, and what both converge to as the departure vanishes (limit).",
+          "type": "object",
+          "required": ["for", "gives", "keeps", "departure", "limit"],
+          "additionalProperties": false,
+          "properties": {
+            "for": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Name" } },
+            "gives": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Name" } },
+            "keeps": { "$ref": "#/$defs/Text" },
+            "departure": { "$ref": "#/$defs/Text" },
+            "limit": { "$ref": "#/$defs/Text" }
+          }
+        },
         "written_as": {
           "description": "Per format, how the operator applied to its arguments is written.",
           "type": "object",

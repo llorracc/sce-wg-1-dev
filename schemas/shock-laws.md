@@ -32,10 +32,10 @@ what a reader cannot see in a text, compares the ontology's formulas with its ow
   parameterization of the ontology, in that parameterization's order, and nothing else varies: a number the form
   fixes, such as the 0 and the 1 of `Normal(0, 1)`, is refused when written otherwise. Where a number would make no
   difference, the form fixes it: under `MeanOne` the location of the logarithm cancels, so it is written 0.
-- **The hash is over what the text states.** A parameter file's hash identifies its model. It is taken over the file
-  with each law replaced by its identity: the ontology's identifier of the parameterization, then the numbers, such
-  as `["PD_0000032", 0.0548, -3.0, 3.0]`. So a space, or `3.0` for `3`, moves no hash, and two files that state the
-  same model hash alike. The core takes the hash (`wg1core.distributions.member_hash`).
+- **The hash is over what the text states.** A parameter file's hash identifies its parameterized model. It is taken
+  over the file with each law replaced by its identity: the ontology's identifier of the parameterization, then the
+  numbers, such as `["PD_0000032", 0.0548, -3.0, 3.0]`. So a space, or `3.0` for `3`, moves no hash, and two files that
+  state the same parameterized model hash alike. The core takes the hash (`wg1core.distributions.member_hash`).
 - **Nothing is left out, and nothing is given by name.** There is no default. Both bounds of a truncation are
   written, `inf` or `-inf` for none.
 - **No silent normalization.** `MeanOne(…)` is written where a law's mean is one by construction. Where a form does
