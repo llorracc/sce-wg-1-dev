@@ -6,7 +6,7 @@
 - `canonical`: the strict YAML subset of the parameter, request and experiment files, and their canonical
   serialization and hash.
 - `distributions`: a distribution as a parameter file writes it, text in the format of the ontology of probability
-  distributions: the reader, what a text states, the hash that identifies a model, and a request file's block.
+  distributions: the reader, what a text states, the hash that identifies a parameterized model, and a request file's block.
 - `laws`: the shock laws a parameter file states, with their moments in closed form.
 - `experiment`: experiment files, and what their validator cannot say about them.
 - `metrics`: the distance between two files' numbers: the core's three metrics by name, and those an experiment
@@ -17,7 +17,7 @@
 - `schemas/`: the validators of an experiment file, of an execution record, and of a model repository's registry entry.
 """
 
-VERSION = "0.4.1"
+VERSION = "0.4.2"
 
 
 def identity() -> dict:

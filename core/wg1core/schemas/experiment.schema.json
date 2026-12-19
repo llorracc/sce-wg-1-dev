@@ -250,7 +250,7 @@
           "minLength": 1
         },
         "reference": {
-          "description": "The member's reference solution, pinned: its results file, that file's hash, its kind, what produced it, the record that produced it, and the reference's own certified error per quantity. A changed reference is a new experiment version.",
+          "description": "The member's reference, pinned: the true solution where its kind is exact, evaluated from a closed form, and a reference solution where it is numerical, computed at very high precision and not the true solution. Its results file, that file's hash, its kind, what produced it, the record that produced it, and the reference's own certified error per quantity. A changed reference is a new experiment version.",
           "type": "object",
           "additionalProperties": false,
           "required": [
