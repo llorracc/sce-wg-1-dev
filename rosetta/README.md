@@ -35,7 +35,8 @@ A stone has two parts, which answer two questions: what is expected of the toolk
 
 What the reader may not decide for itself. Short, exact, and in one place each.
 
-1. **The model, by reference.** The family's stage file and the member's parameter file. The stone restates neither.
+1. **The parameterized model, by reference.** The family's stage file and the member's parameter file. The stone
+   restates neither.
 2. **The method expected at each of the stage's places:** the endogenous grid method on the policy's block, an
    interpolation on the evaluation that closes it, a quadrature on an expectation, a histogram on the population's
    transition, and so on, under the family's rules of attachment. Each place takes one method. The methods are
@@ -77,10 +78,10 @@ What a reader did, so that the next reader can check it.
 
 6. **The adapter.** Code in two legs around the toolkit's call. *Encode* takes a parameter file and the settings to the
    toolkit's arguments. *Decode* takes the toolkit's output to a results file that reports the toolkit's effective
-   member as the family's results schema asks. The adapter does not change the model: the laws, the transitions and
-   the constraint are the member's, the grids and the nodes are settings, and any randomness has an explicit seed. The
-   toolkit is imported at its pin and never copied and changed; what has to differ is done from outside it, and the
-   record says what.
+   member as the family's results schema asks. The adapter does not change the parameterized model: the laws, the
+   transitions and the constraint are the member's, the grids and the nodes are settings, and any randomness has an
+   explicit seed. The toolkit is imported at its pin and never copied and changed; what has to differ is done from
+   outside it, and the record says what.
 7. **The record.** What the reader read in the toolkit's documentation and source, and where; every choice the
    desiderata left to it, with its reason; every value it fixed, with its reason; every statement in the stone or the
    hub that it found wrong or stale. A value with no reason is a finding, not a default. What two readers decide
@@ -129,10 +130,10 @@ form, that the lexicon covers every parameter and key and that the cards keep th
 
 ## The vocabulary
 
-A **parameter** is the model's, stated in the parameter file; a **setting** is a method's, stated in the ladder file,
-whatever the toolkit calls it; an **argument** is an input of a call. A **desideratum** states what is expected of
-the toolkit; a **realization** is what a reader did to meet it; the **reader** is whoever builds or checks an adapter
-from the stone.
+A **parameter** is the model's, with its value stated in the parameter file; a **setting** is a method's, stated in the
+ladder file, whatever the toolkit calls it; an **argument** is an input of a call. A **desideratum** states what is
+expected of the toolkit; a **realization** is what a reader did to meet it; the **reader** is whoever builds or checks
+an adapter from the stone.
 
 ## The workflow
 
@@ -172,10 +173,10 @@ reviews of this draft.
   - Where the expectation is itself a Monte Carlo mean, its ladder varies the number of draws, the seed, the periods and
     the households as well as the grid. Otherwise the measured tolerance is too tight, and a difference of method looks
     like a difference of model.
-- **The residuals say whether the same model was solved.** The Euler residual is taken against the stated member's laws,
-  by a quadrature unlike either household's own: the harness's, one for every toolkit, which the results file names.
-  The stationarity residual detects a distribution that is still moving. Both are diagnostics beside the measured
-  tolerance, not the tolerance itself.
+- **The residuals say whether the same parameterized model was solved.** The Euler residual is taken against the stated
+  member's laws, by a quadrature unlike either household's own: the harness's, one for every toolkit, which the results
+  file names. The stationarity residual detects a distribution that is still moving. Both are diagnostics beside the
+  measured tolerance, not the tolerance itself.
 - **A difference of method is reported as one.** An example is the kink of a code that drops the pair at zero saving.
 - **Within one toolkit, identity is attainable:** the same code, libraries and machine, with the same threads, give the
   same bits.
