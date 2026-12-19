@@ -113,7 +113,8 @@ retired:
 
 # The kinds. Every row below is of one of them; the generator writes each kind as an OWL class.
 kinds:
-  model-class: A class of models, defined by axioms. A model is a member when it satisfies every membership axiom.
+  model-class: A class of parameterized models, defined by axioms. A parameterized model, a model with a value for
+    every parameter, is a member when it satisfies every membership axiom.
   axiom: A statement a model must satisfy to be a member of a class (membership), or one a class's results assume
     (hypothesis).
   object: An economic or mathematical entity of the model, independent of any written form.

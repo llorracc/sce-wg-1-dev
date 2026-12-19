@@ -96,6 +96,12 @@ checked, so a repository that holds its members to this ontology adds it to the 
 **Labels and text.** The README has a section on the Tractable model, counts five scenarios, and states the rule on
 the permanent shock; its open question on a stage file for a positive benefit with a discrete ψ is withdrawn.
 
+On the owner's wordings of 2026-12-15, in which a model is the math of a problem with no parameter's value and a
+parameterized model is a model with a value for every parameter, the kind `model-class` and the class `Model` of the
+Turtle file say that a class's members are parameterized models, since the axioms test the parameters' values. The
+README says so once, and keeps "buffer-stock model", the literature's word, for one. No class, term or written form
+changes.
+
 ## 0.1.0-draft.3 (unreleased)
 
 Bellman-SYM's documentation is public, at bellman.io, so the ontology links its concepts. With them, two corrections

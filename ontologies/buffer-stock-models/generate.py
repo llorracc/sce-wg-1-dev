@@ -394,8 +394,9 @@ def turtle(source: dict, digest: str) -> str:
         lines.append(f"{prop} a owl:AnnotationProperty .")
     lines.append("")
     # the kinds and categories
+    model = "A parameterized model, a model with a value for every parameter: a member of a model class."
     lines += [f"{p}:Model a owl:Class ;", f"    rdfs:label {_lit('model')} ;",
-              f"    skos:definition {_lit('A model: a member of a model class.')} .", ""]
+              f"    skos:definition {_lit(model)} .", ""]
     for kind, cls in KIND_CLASS.items():
         lines += [f"{p}:{cls} a owl:Class ;", f"    rdfs:label {_lit(kind)} ;",
                   f"    skos:definition {_lit(source['kinds'][kind])} .", ""]

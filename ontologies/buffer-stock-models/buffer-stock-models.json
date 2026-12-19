@@ -64,10 +64,10 @@
     "text": "a name in the buffer-stock families' Bellman-SYM stage files as the language now writes it: a declared field, parameter, set or function, a perch mark, a derivative term, or the id of a block or line, which is the address of where a relation is written, not an object"
    }
   },
-  "source_digest": "sha256:e1a34cd4ef9c97cfd7a19afa4096ac9e094d67edb6d4719256ed87e63314f002"
+  "source_digest": "sha256:6ecbdf3921748a3aa81dbaf1759ff0bb96f8d80dbb01a5869f5d21b813cff780"
  },
  "kinds": {
-  "model-class": "A class of models, defined by axioms. A model is a member when it satisfies every membership axiom.",
+  "model-class": "A class of parameterized models, defined by axioms. A parameterized model, a model with a value for every parameter, is a member when it satisfies every membership axiom.",
   "axiom": "A statement a model must satisfy to be a member of a class (membership), or one a class's results assume (hypothesis).",
   "object": "An economic or mathematical entity of the model, independent of any written form.",
   "quantity": "A number the model's primitives determine, stated by a formula in the ontology's formula syntax.",

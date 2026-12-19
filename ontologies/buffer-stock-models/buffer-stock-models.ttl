@@ -22,7 +22,7 @@
     dcterms:source <https://arxiv.org/abs/2012.00219v2> ;
     dcterms:source <https://github.com/llorracc/HAFiscal-QE/tree/1afdf80de4325e436a0c1c20895f754aefefd38c> ;
     dcterms:source <https://bellman.io/wiki/> ;
-    bsm:sourceDigest "sha256:e1a34cd4ef9c97cfd7a19afa4096ac9e094d67edb6d4719256ed87e63314f002" .
+    bsm:sourceDigest "sha256:6ecbdf3921748a3aa81dbaf1759ff0bb96f8d80dbb01a5869f5d21b813cff780" .
 
 skos:definition a owl:AnnotationProperty .
 skos:notation a owl:AnnotationProperty .
@@ -32,11 +32,11 @@ dcterms:source a owl:AnnotationProperty .
 
 bsm:Model a owl:Class ;
     rdfs:label "model"@en ;
-    skos:definition "A model: a member of a model class."@en .
+    skos:definition "A parameterized model, a model with a value for every parameter: a member of a model class."@en .
 
 bsm:ModelClass a owl:Class ;
     rdfs:label "model-class"@en ;
-    skos:definition "A class of models, defined by axioms. A model is a member when it satisfies every membership axiom."@en .
+    skos:definition "A class of parameterized models, defined by axioms. A parameterized model, a model with a value for every parameter, is a member when it satisfies every membership axiom."@en .
 
 bsm:Axiom a owl:Class ;
     rdfs:label "axiom"@en ;

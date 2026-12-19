@@ -27,6 +27,12 @@ family of the schemas is meant as a canonical, exact definition of the members i
 valid solution method converges to one solution; the conditions this ontology states are what make such a definition
 well-posed.
 
+In the working group's [vocabulary](https://github.com/llorracc/sce-wg-1-dev/blob/main/vocabulary.md) a model is the
+math of a problem with no parameter's value, a parameterization gives every parameter a value, and the two together
+are a parameterized model. The classes here are defined by axioms that test the parameters' values, such as ϱ > 1, so
+their members are parameterized models. This ontology says "buffer-stock model" of one, as the literature does, and
+"model" for short.
+
 | part | here | in the schemas |
 |---|---|---|
 | ontology: what exists, and when two things are the same | the classes, axioms, objects, quantities, conditions, properties, results and identities in [`source.yaml`](source.yaml) | — |
@@ -46,8 +52,8 @@ a *model-class* paper, and this is its ontology.
 
 Every row of the source is one of these, and the generator writes each as an OWL class.
 
-- A **model class** is a class of models, defined by axioms. A model is a member when it satisfies every membership
-  axiom.
+- A **model class** is a class of parameterized models, defined by axioms. A parameterized model, a model with a
+  value for every parameter, is a member when it satisfies every membership axiom.
 - An **axiom** is a statement a member must satisfy (*membership*), or one the class's results assume (*hypothesis*).
 - An **object** is an entity of the model, in one of nineteen categories:
   - agents and time: an agent, a population, the time index, a structure (a stage or a trellis);
