@@ -97,3 +97,19 @@ reports no duration, and nothing that scores or ranks.
 REMARK's catalog shows the same report. Its status table has a row for every cataloged repository, read at its tag
 by a reader chosen by the kind of unit the repository declares in its `REMARK.md`; a canonical model's repository
 declares `kind: canonical-model`, and the core's reader is the one REMARK finds for that kind.
+
+## The record of a run of a trellis folder
+
+A run of a trellis folder, the core's third contract (`wg1core trellis-solve`, since the core's 0.9.0), writes one file,
+`record.yml`, in the run's folder, under its own schema,
+[`trellis-record.schema.json`](../core/wg1core/schemas/trellis-record.schema.json). It holds the problem's hash and the
+parameterization once at the top, which is what Bellman's reader holds a record against the trellis by; the run's key;
+the build record of each step's image; and the execution record of each of the run's two steps, the package's step,
+which writes the stated problem, and the adapter's, which solves it. Each step's record is an execution record of the
+core's form above, valid under the core's schema taken alone, with the trellis's own entries under
+`extensions.trellis`: for the package's step, Bellman's repository and the tree of its package that was built, and the
+hashes of the trellis file and the stage files; for the adapter's step, the run's key, the adapter's folder, its hash
+and each of its files' hashes, the hashes of the prompt, the arguments and the stated problem, the arguments whole and
+the adapter's report whole. The run's key is the canonical hash of the problem's hash, the adapter folder's hash, the
+adapter's image ID and the arguments' canonical hash; the prompt's hash is in the record and not in the key. The form
+is provisional, with the working proposal it serves.

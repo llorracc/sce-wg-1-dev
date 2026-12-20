@@ -12,6 +12,7 @@ registry's records. The `wg1core` command.
     wg1core solve <study.yaml> [--toolkits hark,dolo] [--members <id>,...] [--jobs 8] [--out <run folder>] \\
         [--runtime uv|docker] [--cpus 2] [--memory 8g] [--wall-seconds 3600]
     wg1core find <case or run digest, its first 8 or more hexadecimal digits | toolkit/member/level> [--in <folder>] ...
+    wg1core trellis-solve <trellis folder> <solution> --adapter <name> --package-step <checkout of Bellman> ...
 
 Every command reads a model repository's registry file, `--registry`, `harness/toolkits.yaml` under the current
 directory by default. The file names the toolkits, each with its adapter, the command that starts it where that is
@@ -61,6 +62,9 @@ refused unless `--replace` is given. The run's manifest names the study and each
 canonical hash of its fingerprint, and keeps the earlier manifest's jobs that the solve did not run; `verify` and
 `compare` take a study run's jobs from it. `find` reads the manifests of study runs and prints the jobs a digest's first digits or a
 toolkit/member/level name, running nothing.
+
+`trellis-solve` is the third contract: one run of a trellis folder, the package's step and then the adapter's, each
+in a container of its own, with its record, record.yml, beside the results (trellis.py). It needs no registry file.
 """
 
 from __future__ import annotations
@@ -85,6 +89,7 @@ import jsonschema
 import yaml
 
 from . import VERSION, canonical, cases, distributions, identity, records, techniques
+from . import trellis
 from . import experiment as experiments
 
 THREAD_VARIABLES = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")
@@ -1536,9 +1541,11 @@ def main(argv=None) -> int:
     f.add_argument("--in", dest="within", action="append",
                    help="a folder whose study runs to read, given once for each (default: runs beside the "
                         "registry file)")
+    trellis.add_parser(sub)
     args = ap.parse_args(argv)
     return {"list": cmd_list, "run": cmd_run, "verify": cmd_verify, "compare": cmd_compare, "register": cmd_register,
-            "status": cmd_status, "plan": cmd_plan, "solve": cmd_solve, "find": cmd_find}[args.command](args)
+            "status": cmd_status, "plan": cmd_plan, "solve": cmd_solve, "find": cmd_find,
+            "trellis-solve": trellis.cmd_trellis_solve}[args.command](args)
 
 
 if __name__ == "__main__":

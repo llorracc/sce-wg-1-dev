@@ -30,6 +30,22 @@ was synchronized.
 
 ## Versions
 
+- **0.9.0**, on the owner's word of 2026-12-19: the third contract, a run of a trellis folder, by the command
+  `wg1core trellis-solve` (`trellis.py`). A trellis folder holds a model's trellis file, its stage files, its prompts and
+  a copy of each adapter, in the form of Bellman's working proposal of the same day. One run has two steps, each in a
+  container of its own that the command builds: the package's step, Bellman's package built from a checkout of
+  Bellman given to the command, which writes the stated problem, `problem.json`, with the problem's hash; and the
+  adapter's step, the adapter's copy built from its own Dockerfile and started by the command its `adapter.yml`
+  states, which reads the stated problem and the run's arguments and writes the results and its report. Neither the
+  core nor Bellman need be installed in the adapter's container. Both containers run under the container contract
+  the runner already uses: no network, the calling user, the thread variables, the CPU, memory and wall-time caps, the
+  trellis folder read-only and only the run's folder writable. The command writes `record.yml` in the run's folder,
+  under a new schema, `schemas/trellis-record.schema.json`: the problem's hash and the parameterization once at the
+  top, the run's key, the build record of each image and the execution record of each step, each in the form of the
+  core's execution record, with the trellis's own entries under `extensions.trellis`. The run's key is the canonical
+  hash of the problem's hash, the adapter folder's hash, the adapter's image ID and the arguments' canonical hash. The
+  run's folder is `solutions/<solution>/` in the trellis folder unless `--out` names another. Nothing of the first
+  two contracts changes.
 - **0.8.0**, on the owner's word of 2026-12-19: 0.6.0, published on its own branch on 2026-12-13, merged with
   0.4.2, so that one core holds both. From 0.5.0 and 0.6.0 come the suggestions in the names of the database of
   numerical techniques, assigned to entries and answered in one set of outcomes, and the package's copy of the

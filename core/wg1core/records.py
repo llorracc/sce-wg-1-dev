@@ -29,6 +29,7 @@ from pathlib import Path
 SCHEMAS = Path(__file__).resolve().parent / "schemas"
 CORE_SCHEMA = SCHEMAS / "execution-record.schema.json"
 MODEL_SCHEMA = SCHEMAS / "runs.registry.schema.json"
+TRELLIS_SCHEMA = SCHEMAS / "trellis-record.schema.json"  # the record of a run of a trellis folder (trellis.py)
 RECORD_VERSION = "0.1.0-draft.4"
 MODEL_SCHEMA_ID = json.loads(MODEL_SCHEMA.read_text(encoding="utf-8"))["$id"]
 EARLIER = SCHEMAS / "earlier"
@@ -202,7 +203,7 @@ def results_record(job_dir: Path) -> Path:
 def held() -> dict[str, dict]:
     """Every schema this core holds, by its identifier: its own drafts, and the earlier ones in `schemas/earlier/`."""
     out = {}
-    for path in [CORE_SCHEMA, MODEL_SCHEMA, *sorted(EARLIER.glob("*.json"))]:
+    for path in [CORE_SCHEMA, MODEL_SCHEMA, TRELLIS_SCHEMA, *sorted(EARLIER.glob("*.json"))]:
         schema = json.loads(path.read_text(encoding="utf-8"))
         if schema["$id"] in out:
             raise ValueError(f"two schemas held under one identifier: {schema['$id']}")

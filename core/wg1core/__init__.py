@@ -14,10 +14,13 @@
 - `comparator`: the experiment's checks evaluated on a run, and every job's distance from its member's reference.
 - `status`: what a model repository holds, its runs of record with what their records say, read without running
   anything; the reader REMARK's status table finds for the kind `canonical-model`, and the `wg1core status` command.
-- `schemas/`: the validators of an experiment file, of an execution record, and of a model repository's registry entry.
+- `trellis`: one run of a trellis folder, the third contract: the package's step and the adapter's, each in a
+  container of its own, and the run's record; the `wg1core trellis-solve` command.
+- `schemas/`: the validators of an experiment file, of an execution record, of a model repository's registry entry,
+  and of the record of a run of a trellis folder.
 """
 
-VERSION = "0.8.0"
+VERSION = "0.9.0"
 
 
 def identity() -> dict:
