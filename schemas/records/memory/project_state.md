@@ -1,9 +1,35 @@
 ---
 name: project_state
-description: "What the schema project holds, what is settled and what is open, as of the thirteenth memorial, 2026-12-15: the session winding down until Bellman's maintainer answers; the next shared work's decisions of 12 to 15 December and the fork's two local branches kept outside; 32 dead citations of the paper on main repaired locally, two changed statements of the paper waiting for his word; Bellman's public package reading six more of the ontology's spellings; as of the twelfth memorial, 2026-12-11: the sync point's form the owner's, S0 reached by his plan; four steps of Bellman's unreleased work checked overnight, each unchanged; the buffer-stock models' Bellman files' one source the buffer-stock repository; as of the eleventh memorial, 2026-12-10: the first merge complete in the three repositories; the first sync point S0 of the next shared work, the fork's row b9f577d, the buffer-stock repository's in sync; #49 and #50 the first step after it; as of the tenth memorial, 2026-12-10: the fork's part of the first merge merged (#48 [pd-operations], b9f577d); the rest of the second merge on the next shared branch; drafts 10 and 11 (#49, #50) waiting for it; approximations with the method; two old branches deleted; as of the ninth memorial, 2026-12-05: draft 10 as #49 [pd-more-spellings], a draft merged after #48; #47 closed; the single-row chain not recorded; as of the eighth memorial, 2026-12-04: the first merge ready, every pull request green, waiting on Bellman's maintainer's approval; #47 not to be merged; the branch rule; Bellman's spellings migrating with a nudge at every memorial; as of the seventh memorial, 2026-12-04: two merges, the parameter files first; the fork's part of the first built and pushed on its shared branch at 6cb39e5 (the names survey, draft 9 revised, the core's 0.4.0), none of it on main and no pull request open; the names taken; next the buffer-stock repository's move; earlier blocks below"
+description: "What the schema project holds, what is settled and what is open, as of the fourteenth memorial, 2026-12-20: the fork's main at 00afd03, the core's 0.8.0, by #51 [model-side] and #52 [core-on-main]; #49 and #50 closed; the owner's new direction for the next shared work held until the three repositories work together at the heads of their main branches; the working group's repository reorganized by project; as of the thirteenth memorial, 2026-12-15: the session winding down until Bellman's maintainer answers; the next shared work's decisions of 12 to 15 December and the fork's two local branches kept outside; 32 dead citations of the paper on main repaired locally, two changed statements of the paper waiting for his word; Bellman's public package reading six more of the ontology's spellings; as of the twelfth memorial, 2026-12-11: the sync point's form the owner's, S0 reached by his plan; four steps of Bellman's unreleased work checked overnight, each unchanged; the buffer-stock models' Bellman files' one source the buffer-stock repository; as of the eleventh memorial, 2026-12-10: the first merge complete in the three repositories; the first sync point S0 of the next shared work, the fork's row b9f577d, the buffer-stock repository's in sync; #49 and #50 the first step after it; as of the tenth memorial, 2026-12-10: the fork's part of the first merge merged (#48 [pd-operations], b9f577d); the rest of the second merge on the next shared branch; drafts 10 and 11 (#49, #50) waiting for it; approximations with the method; two old branches deleted; as of the ninth memorial, 2026-12-05: draft 10 as #49 [pd-more-spellings], a draft merged after #48; #47 closed; the single-row chain not recorded; as of the eighth memorial, 2026-12-04: the first merge ready, every pull request green, waiting on Bellman's maintainer's approval; #47 not to be merged; the branch rule; Bellman's spellings migrating with a nudge at every memorial; as of the seventh memorial, 2026-12-04: two merges, the parameter files first; the fork's part of the first built and pushed on its shared branch at 6cb39e5 (the names survey, draft 9 revised, the core's 0.4.0), none of it on main and no pull request open; the names taken; next the buffer-stock repository's move; earlier blocks below"
 metadata:
   type: project
 ---
+
+**As of the fourteenth memorial, 2026-12-20, 01:27**, what has changed since the blocks below
+([the journal of 2026-12-16 to 2026-12-19](../journal/2026-12-19_session-record.md),
+[of 2026-12-20](../journal/2026-12-20_session-record.md),
+[the rulings](../rulings/2026-12-19_the-model-side-merged-and-the-core-on-main.md)):
+- **The fork's main is at 00afd03, the core's 0.8.0.** #51 [model-side] (766fb9b, 2026-12-19) brought the model side of
+  the local work: drafts 10 to 13 of the ontology of probability distributions, the Tractable model and the rule on the
+  lowest permanent shock, the ontology of buffer-stock models' citations of the paper's rebuilt page, the core's 0.4.2,
+  and the owner's wordings of 2026-12-15. #52 [core-on-main] (2026-12-20) brought `core-0.6.0`, so the buffer-stock
+  repository's existing jobs, whose suggestions use the names of the database of numerical techniques, run on main;
+  the database's own folder is not on main. #49 [pd-more-spellings] and #50 [pd-equiprobable] closed, their commits in
+  main.
+- **The owner's new direction for the next shared work, of 2026-12-19,** on coordinated branches of the three
+  repositories, is held until a consolidated solution works with all three at the heads of their main branches. The
+  consolidation runs overnight, led by Bellman's session; the fork's part so far is main at 00afd03, and its check of
+  Bellman reading the forms passes on Bellman's newest unpublished main apart from the pin. The fork's three local
+  branches stay local; their content is kept outside these records.
+- **The record of a run,** on his decisions of 2026-12-17 and 2026-12-19: a value the toolkit chose names the adapter
+  and its version as its source; a simulation has steps of its own; a run's results go in a folder of the run inside
+  the model's folder.
+- **The working group's repository was reorganized by project on 2026-12-16** (main at 662c661): the fork's directories
+  there now sit under `project-b/`. Links to the old paths fail; one in the fork, two in Bellman's pages
+  ([defects](../defects.md)). The fork's eventual pull request follows the new layout.
+- **Open:** the runner's image identity under Docker 29, the paper's two changed statements, the deletion of branches
+  already in main, the method side of the earlier local branches, and the rulings of 9 to 15 December, kept outside.
+- **The nudge's seventh reading:** unchanged; Bellman's public package still at a513b3b.
 
 **As of the thirteenth memorial, 2026-12-15, 23:50**, what has changed since the blocks below:
 - **The session winds down for the night and starts nothing new until Bellman's maintainer has answered** (the owner's

@@ -14,7 +14,8 @@ earlier publications compared are the commits of the paper's public repository's
   Every one of the 14 is present in all three earlier publications, so each was live when its row was written.
 - **Why the ontology's tests did not see it:** they check each citation against `bst-anchors.txt`, the list of the
   page's anchors kept beside the ontology, and that list was older than the rebuild.
-- **The repair**, made on the fork's local branch for the next shared work, reaches main with that branch:
+- **The repair**, made on the fork's local branch for the next shared work, reaches main with that branch (on main since
+  2026-12-19, by #51 [model-side]):
   - `bst-anchors.txt` rewritten from the rebuilt page: 413 anchors, capitals kept;
   - the anchor pattern in the source schema widened to admit capitals, since the page now writes two citation anchors
     with them;

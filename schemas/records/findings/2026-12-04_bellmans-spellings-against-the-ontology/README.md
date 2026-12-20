@@ -105,6 +105,16 @@ ones readable: on main 10 of the ontology's 17, with draft 11 12 of 21; with dra
 spelling of the ontology's to migrate to (`N`, `TruncatedNormal`, `TruncatedLogNormal`, `DiscreteMarkov`,
 `TypeIExtremeValue`).
 
+## The seventh reading, at the fourteenth memorial, 2026-12-20
+
+Bellman's public commit still a513b3b. Read at 01:22 on the fork's main, now 00afd03 with draft 13, from a copy made by
+`git archive` ([`nudge_2026-12-20_main.txt`](nudge_2026-12-20_main.txt)). The output is byte for byte the sixth
+reading's with draft 11, since main's ontology now holds drafts 10 to 13 and drafts 12 and 13 added no spelling: on main
+Bellman reads 12 of the ontology's 21 spellings, and 5 of its 17 heads still have a spelling of the ontology's to
+migrate to (`N`, `TruncatedNormal`, `TruncatedLogNormal`, `DiscreteMarkov`, `TypeIExtremeValue`).
+
+**The line put to the owner:** unchanged from the sixth reading; Bellman's public package has not moved since.
+
 ## What it does not show
 
 - Which spellings Bellman's own files write, or how often; that is Bellman's session's to read.

@@ -485,13 +485,15 @@ Faults found in this project's own work, with their status.
   ontology of buffer-stock models' citations use, in 30 rows. The ontology's tests checked the citations against its own
   list of the page's anchors, which was older than the rebuild, so they passed.
   **Status:** repaired on the fork's local branch for the next shared work on 2026-12-15, with the list rebuilt and a test
-  of each citation's case; main keeps the dead citations until that branch is merged
-  ([the finding](findings/2026-12-15_the-papers-rebuilt-page.md)).
+  of each citation's case ([the finding](findings/2026-12-15_the-papers-rebuilt-page.md)); on main since 2026-12-19,
+  by #51 [model-side] (6e39978).
 - **Five rows behind the paper.** The same rebuild changed Proposition 2 and the footnote on the log target; five rows
   of the ontology on main, three of them by their notes, and two lines of its README follow the old statements. **Status:** corrections
   proposed to the owner on 2026-12-15; waiting for his word.
 - **The core's README on main asks for a tag no model repository pins.** It tells model repositories to pin the core at
-  `v0.2.0`; they pin the fork by commit. **Status:** corrected on the second local branch, to reach main with it.
+  `v0.2.0`; they pin the fork by commit. **Status:** corrected on the second local branch, to reach main with it. Still
+  on main at 00afd03 (2026-12-20): the new direction of 2026-12-19 sets that branch's method side aside, and the
+  correction waits with it.
 - **Two records disagreed on the comparator survey's recommendations.** The deferred list's row waited on the owner's
   decisions on eight of them; the plan of 2026-11-29 says he took them that day. He did, at 13:24:25 on 2026-11-29,
   taking the recommendations given at 12:41: the comparator's fixes, a command for the run of record and the cheap parts
@@ -500,3 +502,20 @@ Faults found in this project's own work, with their status.
   session. **Status:** the row mended at the
   thirteenth memorial. The project state's block of 2026-11-20, which listed them as open, was right then and is left as
   it was.
+- **A merge commit's message promised what GitHub did not do.** The message of 1dc77e3, the merge of drafts 10 and 11
+  into the branch that became #51 [model-side], says that once that branch is merged into main GitHub marks #49
+  [pd-more-spellings] and #50 [pd-equiprobable] as merged. After #51 was merged on 2026-12-19 both heads (d13a2d2 and
+  6f39a7e) were in main, and GitHub marked neither. **Status:** both closed on the owner's word at 17:41 that day, each
+  with a note naming #51; the message stays in main's history as it is.
+- **An unchanged image gets a new identifier at each build.** Under Docker 29 a build adds by default a provenance
+  attestation that records the build's time, so each build of an unchanged image has a new identifier, and a record that
+  names the image can't show that two runs used the same one. Measured on 2026-12-19 on the session's machine: two
+  builds of one unchanged image gave two identifiers with the attestation, and one without it (`--provenance=false`).
+  The core's runner on main builds each toolkit's image with `docker build` and records the identifier.
+  **Status:** the new direction's command builds without the attestation, on a local branch; the runner on main is
+  unchanged until the owner decides.
+- **A link into the working group's old layout.** The fork's `tools/build-project-a.mjs` links to Project A's
+  special-issue proposal at `project-a/special-issue-proposal.md` on the working group's main, which answers 404 since
+  that repository was reorganized by project on 2026-12-16; the file is now `project-a/special-issue/special-issue-proposal.md`.
+  **Status:** open, a one-line fix. Two of Bellman's pages link to the old paths of the ontologies' READMEs; Bellman's
+  session told on 2026-12-20.
