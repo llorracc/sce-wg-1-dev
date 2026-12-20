@@ -58,7 +58,7 @@
       }
     },
     "suggestions": {
-      "description": "What the experiment suggests to every toolkit at each of its levels, in the model's own terms, which the model's suggestions schema states (its registry file's `suggestions_schema`). An adapter on contract 2 is given its level's object as a file and says, in its settings file, which suggestions it took, adapted or declined, or, for an exact entry, which has no settings, that none applies. A level the experiment gives no object, or an empty one, suggests nothing: the toolkit's own defaults. An adapter on contract 1 is given its level's argument from the registry file, as before.",
+      "description": "What the experiment suggests to the toolkits at each of its levels: in the model's own terms, which the model's suggestions schema states (its registry file's `suggestions_schema`), and, from the core's 0.5.0, under `techniques`, a list of suggestions in the names of the working group's database of numerical techniques, each {at, technique, arguments}, which the core checks against the database and does not give the model's schema. An adapter on contract 2 is given its level's object as a file and answers each suggestion in its settings file: taken, adapted, declined with a reason, or, for an exact entry, which has no settings, not_applicable. A level the experiment gives no object, or an empty one, suggests nothing: the toolkit's own defaults. An adapter on contract 1 is given its level's argument from the registry file, as before. `suggestions_to` says which entries are given the suggestions.",
       "type": "object",
       "propertyNames": {
         "$ref": "#/$defs/Level"
@@ -66,6 +66,47 @@
       "additionalProperties": {
         "type": "object"
       }
+    },
+    "suggestions_to": {
+      "description": "From the core's 0.5.0: the entries, by their names in the registry file, that are given the experiment's suggestions. `entries` lists those given them; `except` lists those from which they are withheld, as from a reference entry, which exists to use another technique. An entry not given them is given an empty object and uses its own defaults. Left out, every entry on contract 2 is given them, as before.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "entries"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "entries": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "except"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "except": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          }
+        }
+      ]
     },
     "bench": {
       "description": "The settings of the model's bench, which measures every contract-2 adapter's solution by one code and writes its results file: `settings` at every level, with each level's overrides under `levels`, merged key by key. Named here as the experiment names its metrics, since the bench's choices are conventions that reach every entry at once.",

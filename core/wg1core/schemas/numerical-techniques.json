@@ -1,0 +1,92 @@
+{
+ "database": {
+  "title": "Numerical techniques",
+  "version": "0.1.0-draft.3",
+  "source_sha256": "27d66f4a10e5be8d5b5bdaa9d6e81195e2e127038d17b381c548bcfda8a298f7"
+ },
+ "tasks": [
+  "expectation",
+  "function-at-points",
+  "function-between-points",
+  "maximization",
+  "simulation-sample",
+  "stationary-population",
+  "stationary-rule"
+ ],
+ "techniques": {
+  "cubic-hermite-interpolation": {
+   "id": "NT_0000016",
+   "task": "function-between-points",
+   "status": "proposed",
+   "arguments": {
+    "below": [
+     "none",
+     "linear",
+     "constant"
+    ],
+    "above": [
+     "none",
+     "linear",
+     "constant"
+    ]
+   }
+  },
+  "gauss-legendre-in-pieces": {
+   "id": "NT_0000013",
+   "task": "expectation",
+   "status": "proposed",
+   "arguments": {
+    "representation": "pd-continuous",
+    "n": "positive-integer"
+   }
+  },
+  "iteration-to-a-tolerance": {
+   "id": "NT_0000017",
+   "task": "stationary-rule",
+   "status": "proposed",
+   "arguments": {
+    "tolerance": "positive-real",
+    "most": "positive-integer"
+   }
+  },
+  "linear-interpolation": {
+   "id": "NT_0000015",
+   "task": "function-between-points",
+   "status": "proposed",
+   "arguments": {
+    "below": [
+     "none",
+     "linear",
+     "constant"
+    ],
+    "above": [
+     "none",
+     "linear",
+     "constant"
+    ]
+   }
+  },
+  "multi-exponential-grid": {
+   "id": "NT_0000014",
+   "task": "function-at-points",
+   "status": "proposed",
+   "arguments": {
+    "count": "positive-integer",
+    "least": "positive-real",
+    "top": "positive-real",
+    "nesting": "integer-from-minus-one"
+   }
+  },
+  "weighted-sum": {
+   "id": "NT_0000012",
+   "task": "expectation",
+   "status": "proposed",
+   "arguments": {
+    "representation": "pd-discretization"
+   },
+   "approximations": [
+    "Equiprobable"
+   ]
+  }
+ }
+}

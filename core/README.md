@@ -30,15 +30,53 @@ was synchronized.
 
 ## Versions
 
+- **0.8.0**, on the owner's word of 2026-12-19: 0.6.0, published on its own branch on 2026-12-13, merged with
+  0.4.2, so that one core holds both. From 0.5.0 and 0.6.0 come the suggestions in the names of the database of
+  numerical techniques, assigned to entries and answered in one set of outcomes, and the package's copy of the
+  database's table at its draft 3; from 0.4.2, the header of the core's copy of the forms of the ontology of
+  probability distributions, which names the ontology's draft 13. Nothing else changes: every experiment, adapter and
+  parameter file valid under 0.6.0 or under 0.4.2 stays valid, and no parameter file's hash moves. The database's
+  folder is not in this tree, so the test that compares the package's copy with it skips and says so, as on 0.6.0's
+  branch. The two lines that meet here each had a 0.4.1 of its own, below.
+- **0.6.0**, on the owner's decisions of 2026-12-13: the database of numerical techniques at its draft 3. Its
+  technique of integration against a discretization is renamed `weighted-sum`, the weighted sum, from
+  `integration-against-an-approximation`, and its argument `approximation` is renamed `representation`; its
+  identifier, NT_0000012, and the argument's values, such as `Equiprobable(D, 7)`, are unchanged. Gauss–Legendre
+  quadrature in pieces gains the argument `representation`, a continuous distribution written with D, which is the
+  stated distribution, `D`, where a suggestion writes none. A suggestion that writes an old name is refused, with the
+  name that replaced it (`techniques.RENAMED`, `techniques.RENAMED_ARGUMENTS`). Every other experiment and adapter
+  valid under 0.5.0 stays valid. The package's copy of the database names draft 3.
+- **0.5.0**, on the owner's approval of 2026-12-12 of these additions to the experiment's schema, each optional, so that
+  every experiment and every adapter valid under 0.4 stays valid:
+  - **Suggestions in the database's names.** A level's suggestions may hold a list under `techniques`, each
+    `{at, technique, arguments}` in the names of the working group's database of numerical techniques
+    (its folder `ontologies/numerical-techniques`). The experiment's checker checks each against the database: the
+    technique is the database's, each argument one of its own and its value in the argument's domain, and a kind of
+    task named at `at` the kind the technique approximates. The model's suggestions schema is given the rest of
+    the object, as before. A new module, `techniques`, holds the check and the
+    package's copy of the database, `schemas/numerical-techniques.json`, pinned with it.
+  - **Suggestions assigned to entries.** `suggestions_to` names the entries given the suggestions, `{entries: [...]}`,
+    or those from which they are withheld, `{except: [...]}`; an entry not given them is given an empty object. Left
+    out, every entry on contract 2 is given them, as before.
+  - **One set of outcomes.** An adapter answers each suggestion `taken`, `adapted`, `declined` with its reason, or
+    `not_applicable`: in its settings file's `suggestions` for those in the model's terms, each an outcome or a mapping
+    with its `outcome` and `reason`, and as a list under `answers` for those in the database's names, each
+    `{at, technique, outcome}`, with `used` for one adapted and `reason` for one declined. The runner keeps its verdict
+    on the answers in the job's file, `job.json`, under the solve step, and an unsound answer fails no job.
+
+  A job's suggestions, and so its fingerprint, change only where an experiment uses `suggestions_to`. Studies stay on
+  contract 1.
 - **0.4.2**, on the owner's decisions of 2026-12-15: the header of the core's copy of the forms of the ontology of
   probability distributions names the ontology's draft 13 and the hash of its source. The forms are unchanged by
   drafts 12 and 13, so nothing the core reads or computes changes and no parameter file's hash moves. In the core's
   texts, the hash a parameter file's distributions give is the hash that identifies a parameterized model, and a
   member's `reference` is its true solution where its kind is exact and a reference solution where it is numerical.
-- **0.4.1**, on the owner's word of 2026-12-12: the header of the core's copy of the forms of the ontology of
-  probability distributions names the ontology's draft 11 and the hash of its source, where it named draft 9. The
-  forms themselves are unchanged by drafts 10 and 11, so nothing the core reads or computes changes and no parameter
-  file's hash moves; the version moves so that 0.4.0 keeps naming one file.
+- **0.4.1** names two states, one on each line that 0.8.0 joins. On this repository's main, on the owner's word of
+  2026-12-12, the header of the core's copy of the forms of the ontology of probability distributions names the
+  ontology's draft 11 and the hash of its source, where it named draft 9. On the line published as the branches
+  `core-0.5.0` and `core-0.6.0`, the same header names draft 12. The forms themselves are unchanged by drafts 10, 11
+  and 12, so in neither does anything the core reads or computes change, and no parameter file's hash moves; the
+  version moves so that 0.4.0 keeps naming one file.
 - **0.4.0**, on the owner's decisions of 2026-12-03: a parameter file writes a law as text, in the own format of the
   ontology of probability distributions, which is text a Bellman-SYM stage file can write: operations applied to a
   base distribution, each a call with its arguments by position, as in
@@ -135,7 +173,8 @@ An adapter's **contract** has two forms. On the first, the default, the adapter 
 `levels` and writes the results file itself. On the second it is given the level's suggestions, which the experiment
 states in the model's own terms, as a file, `suggestions.yaml`, and writes the toolkit's solution, `solution.json`,
 with its method and settings files, the settings saying which suggestions the toolkit took, adapted or declined, or,
-for an exact entry, which has no settings, that none applies (`not_applicable`). The
+for an exact entry, which has no settings, that none applies (`not_applicable`), in the one set of outcomes of the
+core's 0.5.0 (`techniques`). The
 model's bench then measures the solution on the host, in the harness's environment and outside the container, given
 its settings at the level from the experiment as `bench.yaml`, and writes the results file. Each step has its own
 fingerprint and record, so a change to the bench measures every job again without solving one again, and a change to
