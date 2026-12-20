@@ -32,6 +32,13 @@ def build_record(path):
             "outcome": {"exit_code": 0, "termination": "exited", "log": "build.log"}}
 
 
+def by_content(build):
+    """A build record without its repository, as the package's step's image is recorded."""
+    del build["repository"]
+    build["$schema"] = trellis.SCHEMA_ID + "#/$defs/BuildByContent"
+    return build
+
+
 def step(fields):
     caps = {"cpus": 2.0, "threads": 2, "memory_bytes": 4 * 1024 ** 3, "wall_seconds": 900.0}
     return trellis.execution("adapter.py", ["--trellis", "/trellis"], {"path": "a", "kind": "dockerfile", "sha256": SHA},
@@ -44,14 +51,16 @@ def step(fields):
 def a_record():
     common = {"core_version": "0", "parameterization": "p", "problem_sha256": SHA, "solution": "s", "log_sha256": SHA}
     problem = {**common, "step": "problem",
-               "package_step": {"repository": repo(), "path": "adapters/package-step", "package_tree": None},
+               "package_step": {"path": "adapters/package-step", "step_tree": "b" * 40, "step_sha256": SHA,
+                                "package_tree": "c" * 40, "package_version": "0.1.7", "image": IMAGE,
+                                "commit": "d" * 40, "dirty": False},
                "digests": {"trellis.yml": SHA, "stages": {"stages/x/x.bl": SHA}}}
     solve = {**common, "step": "solve", "run_key": SHA,
              "adapter": {"name": "a", "path": "adapters/a", "sha256": SHA, "files": {"adapters/a/adapter.py": SHA}},
              "digests": {"prompt": None, "arguments.yml": SHA, "arguments": SHA, "problem.json": SHA},
              "arguments": {"parameterization": "p"}, "report": None}
     return {"$schema": trellis.SCHEMA_ID, "trellis": {"problem_sha256": SHA, "parameterization": "p"}, "run_key": SHA,
-            "builds": {"problem": build_record("adapters/package-step"), "solve": build_record("adapters/a")},
+            "builds": {"problem": by_content(build_record("adapters/package-step")), "solve": build_record("adapters/a")},
             "steps": {"problem": step(problem), "solve": step(solve)}}
 
 
@@ -66,6 +75,25 @@ def test_a_record_of_a_failed_package_step_is_valid():
     r["run_key"] = None
     r["trellis"]["problem_sha256"] = None
     records.validate(r, trellis.SCHEMA_ID)
+
+
+def test_bellman_s_code_is_named_by_content_and_a_public_repository_only_when_told():
+    r = a_record()
+    r["steps"]["problem"]["extensions"]["trellis"]["package_step"]["public"] = {
+        "repository": "https://github.com/econ-ark/bellman", "tree_in_its_history": "not checked"}
+    records.validate(r, trellis.SCHEMA_ID)
+
+
+@pytest.mark.parametrize("where", ["package step", "build"])
+def test_a_record_that_names_the_checkout_s_remote_is_refused(where):
+    """Neither the package's step nor its image's build may name the remote of the checkout of Bellman it was given."""
+    r = a_record()
+    if where == "package step":
+        r["steps"]["problem"]["extensions"]["trellis"]["package_step"]["remote"] = "https://example.org/bellman"
+    else:
+        r["builds"]["problem"]["repository"] = repo()
+    with pytest.raises(ValueError):
+        records.validate(r, trellis.SCHEMA_ID)
 
 
 @pytest.mark.parametrize("change", ["no run key", "network", "no image", "foreign key"])

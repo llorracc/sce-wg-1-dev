@@ -107,8 +107,10 @@ parameterization once at the top, which is what Bellman's reader holds a record 
 the build record of each step's image; and the execution record of each of the run's two steps, the package's step,
 which writes the stated problem, and the adapter's, which solves it. Each step's record is an execution record of the
 core's form above, valid under the core's schema taken alone, with the trellis's own entries under
-`extensions.trellis`: for the package's step, Bellman's repository and the tree of its package that was built, and the
-hashes of the trellis file and the stage files; for the adapter's step, the run's key, the adapter's folder, its hash
+`extensions.trellis`: for the package's step, Bellman's code named by its content, never by the remote of the checkout the command was
+given: the tree of its package that was built, the tree and the hash of the step's folder, the package's version,
+the image and the checkout's commit, and a public repository only where the command was told one, unchecked; and
+the hashes of the trellis file and the stage files. That step's image's build is recorded without a repository; for the adapter's step, the run's key, the adapter's folder, its hash
 and each of its files' hashes, the hashes of the prompt, the arguments and the stated problem, the arguments whole and
 the adapter's report whole. The run's key is the canonical hash of the problem's hash, the adapter folder's hash, the
 adapter's image ID and the arguments' canonical hash; the prompt's hash is in the record and not in the key. The form

@@ -30,6 +30,14 @@ was synchronized.
 
 ## Versions
 
+- **0.9.1**, the same day: the record of a run of a trellis folder names Bellman's code by its content, never by the
+  remote of the checkout of Bellman the command was given, so that a record can be kept where Bellman's development
+  repository must not be named. The package's step's `package_step` holds the tree of `packages/bellman` that was
+  built, the tree and the hash of the step's folder, the package's version in the image, the image's ID and the
+  checkout's commit and state; and a public repository only where `--package-remote` names one, marked unchecked,
+  since whether those trees are in its history is not looked up. The build of that step's image is recorded without
+  a repository, as the record schema's `BuildByContent`. The record's schema is at its draft 2; draft 1, which named
+  the checkout's remote, was never published. Nothing else changes, and the run's key is the same.
 - **0.9.0**, on the owner's word of 2026-12-19: the third contract, a run of a trellis folder, by the command
   `wg1core trellis-solve` (`trellis.py`). A trellis folder holds a model's trellis file, its stage files, its prompts and
   a copy of each adapter, in the form of Bellman's working proposal of the same day. One run has two steps, each in a
