@@ -1,16 +1,18 @@
-"""The third contract's command, `wg1core trellis-solve` (trellis.py): what can be checked without docker. A run end to
-end needs docker, Bellman's checkout and a trellis folder with an adapter, and is checked by hand."""
+"""The third contract's commands, `wg1core trellis-solve` and `wg1core trellis-simulate` (trellis.py): what can be checked
+without docker. A run end to end needs docker, Bellman's checkout and a trellis folder with an adapter, and is checked by
+hand."""
 
 from __future__ import annotations
 
 import argparse
 import copy
+import json
 import subprocess
 
 import pytest
 import yaml
 
-from wg1core import identity, records, trellis
+from wg1core import identity, records, trellis, trellis_status
 
 SHA = "0" * 64
 IMAGE = "sha256:" + "1" * 64
@@ -184,6 +186,14 @@ def test_the_run_key_ignores_how_a_number_is_written():
     assert one == two != three
 
 
+def test_a_simulation_s_key_moves_with_the_stored_solution_and_a_solution_s_is_as_it_was():
+    """The arguments give the stored solution's name alone. The solution's key here is the one the core's 0.10.0 gave."""
+    of = [SHA, SHA, IMAGE, {"parameterization": "p", "settings": {"tolerance": 1.0e-08, "count": 300}}]
+    key = trellis.run_key(*of)
+    assert key == "8809c7445b5b3f3a565b9212ee69d1696f9cf14d1322963f5d36840248ea013b"
+    assert len({key, trellis.run_key(*of, SHA), trellis.run_key(*of, "1" * 64)}) == 3
+
+
 def test_the_run_s_folder_holds_its_arguments_and_nothing_else(tmp_path):
     out, arguments = tmp_path / "run", tmp_path / "arguments.yml"
     arguments.write_text("parameterization: p\n")
@@ -199,7 +209,7 @@ def test_the_run_s_folder_holds_its_arguments_and_nothing_else(tmp_path):
 
 
 def test_the_command_refuses_a_folder_without_a_trellis_file(tmp_path):
-    args = argparse.Namespace(trellis=str(tmp_path), solution="s", adapter="a", package_step=str(tmp_path), out=None,
+    args = argparse.Namespace(trellis=str(tmp_path), run="s", adapter="a", package_step=str(tmp_path), out=None,
                               arguments=None, replace=False, cpus=2.0, memory="4g", threads=2, wall_seconds=None)
     with pytest.raises(SystemExit, match="no trellis.yml"):
         trellis.cmd_trellis_solve(args)
@@ -212,43 +222,215 @@ def test_what_the_steps_wrote_leaves_out_the_command_s_own_files(tmp_path):
     assert [o["path"] for o in trellis.results_of(tmp_path)] == ["report.yml", "solution.json"]
 
 
-def test_a_package_s_step_stopped_while_it_wrote_leaves_the_run_s_record(tmp_path, monkeypatch, capsys):
+PROBLEM_SHA = "5" * 64
+WHEN = {"started": "2026-12-19T21:00:00-05:00", "ended": "2026-12-19T21:00:01-05:00", "duration_seconds": 1.0}
+OF = {"solve": trellis.SOLUTION, "simulate": trellis.SIMULATION}
+
+
+class Stand:
+    """A trellis folder in a repository of its own, with an adapter of each kind and a stored solution, `first`, of the
+    problem it states; and in place of docker, one image for all and steps that do what `does` says of each."""
+
+    def __init__(self, tmp_path, monkeypatch):
+        from wg1core import runner
+
+        self.main, self.tmp, self.started = runner.main, tmp_path, []
+        self.folder, self.bellman = tmp_path / "repository/trellis", tmp_path / "bellman"
+        self.write({"trellis.yml": "x", "stages/x/x.bl": "x", "prompts/solution.md": "Solve.", "prompts/simulation.md": "Simulate.",
+                    "adapters/solves/Dockerfile": "x", "adapters/solves/adapter.py": "x",
+                    "adapters/solves/adapter.yml": "{kind: solution, toolkit: t, command: [python, adapter.py]}",
+                    "adapters/simulates/Dockerfile": "x", "adapters/simulates/adapter.py": "x",
+                    "adapters/simulates/adapter.yml": "{kind: simulation, toolkit: t, command: [python, adapter.py]}",
+                    "solutions/first/solution.json": "{}"})
+        self.record_of_the_first({"trellis": {"problem_sha256": PROBLEM_SHA, "parameterization": "p"}, "run_key": SHA})
+        for path in ("adapters/package-step/Dockerfile", "packages/bellman/x"):
+            (self.bellman / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.bellman / path).write_text("x")
+        for words in (["init", "-q"], ["remote", "add", "origin", "https://github.com/llorracc/wg1-buffer-stock"],
+                      ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-qm", "t"]):
+            subprocess.run(["git", *words], cwd=self.folder.parent, check=True)
+        self.does = {"problem": self.states, "solve": self.stores("solution.json"), "simulate": self.stores("simulation.json")}
+
+        root, environment = trellis.git_root, {"path": "adapters/package-step", "kind": "dockerfile", "sha256": SHA,
+                                               "git_tree": "b" * 40}
+        for name, stands_in in {
+                "git_root": lambda path: self.bellman if path == self.bellman else root(path),
+                "checkout_state": lambda path: {"commit": "d" * 40, "dirty": False},
+                "build_package_step": lambda *a: (IMAGE, by_content(build_record("adapters/package-step")), environment, "c" * 40),
+                "build": lambda *a, **k: (IMAGE, build_record("adapters/a"), {}),
+                "package_version": lambda image: "0.1.7", "interpreter": lambda image: "3.12.0"}.items():
+            monkeypatch.setattr(trellis, name, stands_in)
+        monkeypatch.setattr(records, "docker_runtime", lambda: "docker 29")
+        monkeypatch.setattr(runner, "execute", self.execute)
+
+    def write(self, files):
+        for path, text in files.items():
+            (self.folder / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.folder / path).write_text(text)
+
+    def record_of_the_first(self, record):
+        self.write({"solutions/first/record.yml": yaml.safe_dump(record)})
+
+    def states(self, out):
+        (out / "problem.json").write_text(json.dumps({"digests": {"problem_sha256": PROBLEM_SHA}}))
+
+    def stores(self, name):
+        def step(out):
+            (out / name).write_text("{}")
+            (out / "report.yml").write_text("status: ran\n")
+        return step
+
+    def execute(self, command, threads, ctx, log, name):
+        step = name.rsplit("-", 1)[1]
+        self.started.append((step, command[command.index(IMAGE) + 1:]))
+        log.write_text("")
+        ended = self.does[step](log.parent) or (0, "exited")
+        return (*ended, None, WHEN)
+
+    def runs(self, kind, name="x", arguments="{parameterization: p, solution: first}", adapter=None, *more):
+        """One run of a kind, with what it printed left to the test; returns the command's exit status."""
+        (self.tmp / "arguments.yml").write_text(arguments)
+        return self.main([f"trellis-{kind}", str(self.folder), name, "--adapter", adapter or f"{kind}s",
+                          "--package-step", str(self.bellman), "--arguments", str(self.tmp / "arguments.yml"), *more])
+
+    def record(self, kind, name="x"):
+        """The record of a run, valid, and what the status table reads of it: its notes and its problems."""
+        record = yaml.safe_load((self.folder / OF[kind].runs / name / "record.yml").read_text(encoding="utf-8"))
+        records.validate(record, trellis.SCHEMA_ID)
+        row, problems = trellis_status.read_run(self.folder, OF[kind].runs, name)
+        return record, row["notes"], problems
+
+
+@pytest.fixture
+def stand(tmp_path, monkeypatch):
+    return Stand(tmp_path, monkeypatch)
+
+
+@KINDS
+def test_a_run_s_record_names_what_it_was_given_and_what_it_wrote(stand, kind, capsys):
+    assert stand.runs(kind) == 0
+    record, notes, problems = stand.record(kind)
+    assert notes == [] and problems == [] and "ran: " in capsys.readouterr().out
+    folder, out, sha = stand.folder, stand.folder / OF[kind].runs / "x", trellis.sha256_file
+    result = f"{OF[kind].name}.json"
+    held = record["extensions"]["trellis"]
+    assert (held["problem_sha256"], held["parameterization"]) == (PROBLEM_SHA, "p")
+    assert held["digests"] == {
+        "trellis.yml": sha(folder / "trellis.yml"), "stages": {"stages/x/x.bl": sha(folder / "stages/x/x.bl")},
+        "prompt": sha(folder / f"prompts/{OF[kind].name}.md"),
+        "adapter": {f"adapters/{kind}s/{n}": sha(folder / f"adapters/{kind}s/{n}") for n in ("Dockerfile", "adapter.py", "adapter.yml")},
+        "arguments.yml": sha(stand.tmp / "arguments.yml"), "problem.json": sha(out / "problem.json"),
+        "results": {name: sha(out / name) for name in ("report.yml", result)},
+        **({"solution.json": sha(folder / "solutions/first/solution.json")} if kind == "simulate" else {})}
+    step = record["steps"][kind]
+    assert {o["path"]: o["sha256"] for o in step["outcome"]["outputs"]} == held["digests"]["results"]
+    assert step["script"] == f"trellis/adapters/{kind}s/adapter.py" and step["outcome"]["log"] == f"{kind}.log"
+    own = step["extensions"]["trellis"]
+    assert own["report"] == {"status": "ran"} and own["adapter"]["name"] == f"{kind}s" and list(record["builds"]) == ["problem", kind]
+    if kind == "solve":
+        assert own["solution"] == "x" and "simulation" not in own
+    else:
+        assert (own["simulation"], own["solution"], own["solution_run_key"]) == ("x", "first", SHA)
+    assert record["run_key"] == trellis.run_key(PROBLEM_SHA, own["adapter"]["sha256"], IMAGE, own["arguments"],
+                                                held["digests"].get("solution.json"))
+
+
+def test_a_simulation_s_adapter_is_given_the_stored_solution_s_folder(stand):
+    """The contract gives a simulation's adapter one argument more than a solution's."""
+    assert stand.runs("solve") == 0 and stand.runs("simulate") == 0
+    (_, solve), (_, simulate) = [s for s in stand.started if s[0] != "problem"]
+    given = ["--trellis", "/trellis", "--problem", "/out/problem.json", "--arguments", "/out/arguments.yml", "--out", "/out"]
+    assert solve == ["python", "/trellis/adapters/solves/adapter.py", *given]
+    assert simulate == ["python", "/trellis/adapters/simulates/adapter.py", *given, "--solution", "/trellis/solutions/first"]
+
+
+@pytest.mark.parametrize("record, said", [
+    ({"trellis": {"problem_sha256": "6" * 64}}, "names another problem, 666666666666,"),
+    ({"extensions": {"trellis": {"problem_sha256": "6" * 64}}}, "names another problem, 666666666666,"),
+    ({"form": "another"}, "names no problem,"), ("no mapping", "names no problem,")])
+def test_a_simulation_starts_only_from_a_solution_of_the_problem_it_simulates(stand, capsys, record, said):
+    stand.record_of_the_first(record)
+    assert stand.runs("simulate") == 1
+    assert f"the adapter's step was not run: the record of solutions/first {said}" in capsys.readouterr().out
+    assert [step for step, _ in stand.started] == ["problem"]
+    record, notes, problems = stand.record("simulate")
+    assert list(record["steps"]) == ["problem"] and record["run_key"] is None
+    assert notes == ["the adapter's step was not run"] + ["run from a tree with uncommitted changes"] and problems == []
+
+
+@pytest.mark.parametrize("kind, change, said", [
+    ("solve", {"adapter": "simulates"}, "its `kind` is 'simulation', and trellis-solve runs an adapter whose kind is 'solution'"),
+    ("simulate", {"adapter": "solves"}, "its `kind` is 'solution', and trellis-simulate runs an adapter whose kind is 'simulation'"),
+    ("simulate", {"arguments": "{parameterization: p}"}, "it names no stored solution under `solution`.* holds first"),
+    ("simulate", {"arguments": "{parameterization: p, solution: second}"}, "it names 'second' under `solution`, and the trellis has no such stored solution"),
+    ("simulate", {"arguments": "{parameterization: p, solution: ../solutions/first}"}, "the trellis has no such stored solution"),
+    ("simulate", {"arguments": "{solution: first}"}, "it names the parameterization under `parameterization`"),
+    ("solve", {"arguments": "{solution: first}"}, "it names the parameterization under `parameterization`")])
+def test_a_refused_command_leaves_an_earlier_run_as_it_was(stand, kind, change, said):
+    """Even with --replace, which empties the run's folder, a command is refused before it touches it."""
+    assert stand.runs(kind) == 0
+    out = stand.folder / OF[kind].runs / "x"
+    before = {p.name: p.read_bytes() for p in out.iterdir()}
+    with pytest.raises(SystemExit, match=said):
+        stand.runs(kind, "x", change.get("arguments", "{parameterization: p, solution: first}"), change.get("adapter"), "--replace")
+    assert {p.name: p.read_bytes() for p in out.iterdir()} == before
+
+
+@KINDS
+def test_an_earlier_run_is_replaced_only_when_told(stand, kind):
+    """Without --replace the earlier run stays whole, its arguments too, whatever arguments the command is given."""
+    assert stand.runs(kind) == 0
+    out = stand.folder / OF[kind].runs / "x"
+    before = {p.name: p.read_bytes() for p in out.iterdir()}
+    another = "{parameterization: p, solution: first, settings: {count: 3}}"
+    with pytest.raises(SystemExit, match="holds an earlier run .* give --replace"):
+        stand.runs(kind, "x", another)
+    assert {p.name: p.read_bytes() for p in out.iterdir()} == before
+    assert stand.runs(kind, "x", another, None, "--replace") == 0
+    assert stand.record(kind)[0]["steps"][kind]["extensions"]["trellis"]["arguments"]["settings"] == {"count": 3}
+
+
+@pytest.mark.parametrize("out, said", [
+    (".", "is no run's folder"), ("..", "is no run's folder"), ("adapters/simulates", "is no run's folder"),
+    ("solutions/first", "it starts from")])
+def test_replace_empties_no_folder_but_a_run_s_own(stand, out, said):
+    """--out may name any folder: one that holds no run, or the stored solution a simulation starts from, is not emptied."""
+    files = {p: p.read_bytes() for p in stand.folder.parent.rglob("*") if p.is_file()}
+    with pytest.raises(SystemExit, match=said):
+        stand.runs("simulate", "x", "{parameterization: p, solution: first}", None, "--replace", "--out", str(stand.folder / out))
+    assert {p: p.read_bytes() for p in stand.folder.parent.rglob("*") if p.is_file()} == files
+
+
+@KINDS
+def test_the_record_names_the_files_the_run_was_given_and_not_what_a_step_made_of_them(stand, kind):
+    """The run's folder is writable to the adapter: arguments or a stated problem it changed are not those it was given."""
+    def careless(out):
+        stand.stores("solution.json" if kind == "solve" else "simulation.json")(out)
+        (out / "arguments.yml").write_text("parameterization: another\n")
+        (out / "problem.json").write_text("{}")
+        (out / "report.yml").write_text("- no mapping\n")
+        return 1, "exited"
+
+    stand.does[kind] = careless
+    assert stand.runs(kind) == 1
+    record, notes, problems = stand.record(kind)
+    assert notes == ["the adapter's step did not end cleanly (exit code 1)"]
+    assert problems == ["its arguments.yml is not the file its record names", "its problem.json is not the file its record names"]
+    assert record["steps"][kind]["extensions"]["trellis"]["report"] is None
+
+
+@KINDS
+def test_a_package_s_step_stopped_while_it_wrote_leaves_the_run_s_record(stand, kind, capsys):
     """The wall-time cap can stop the package's step in the middle of `problem.json`: the run ends as failed, with its
     record, and not with an error of the command's own."""
-    from wg1core import runner
+    def stopped(out):
+        (out / "problem.json").write_text('{"form": ')
+        return 124, "timeout"
 
-    folder, bellman = tmp_path / "repository/trellis", tmp_path / "bellman"
-    for path in (folder / "trellis.yml", folder / "adapters/a/Dockerfile", folder / "stages/x/x.bl",
-                 bellman / "adapters/package-step/Dockerfile", bellman / "packages/bellman/x"):
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("x\n")
-    (folder / "adapters/a/adapter.yml").write_text("command: [python, adapter.py]\n")
-    (tmp_path / "arguments.yml").write_text("parameterization: p\n")
-    for words in (["init", "-q"], ["remote", "add", "origin", "https://github.com/llorracc/wg1-buffer-stock"], ["add", "-A"],
-                  ["-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-qm", "t"]):
-        subprocess.run(["git", *words], cwd=folder.parent, check=True)
-    monkeypatch.setattr(records, "docker_runtime", lambda: "docker 29")
-    root = trellis.git_root
-    monkeypatch.setattr(trellis, "git_root", lambda path: bellman if path == bellman else root(path))
-    monkeypatch.setattr(trellis, "checkout_state", lambda path: {"commit": "d" * 40, "dirty": False})
-    environment = {"path": "adapters/package-step", "kind": "dockerfile", "sha256": SHA, "git_tree": "b" * 40}
-    monkeypatch.setattr(trellis, "build_package_step", lambda *a: (
-        IMAGE, by_content(build_record("adapters/package-step")), environment, "c" * 40))
-    monkeypatch.setattr(trellis, "build", lambda *a, **k: (IMAGE, build_record("adapters/a"), {}))
-    monkeypatch.setattr(trellis, "package_version", lambda image: "0.1.7")
-    monkeypatch.setattr(trellis, "interpreter", lambda image: "3.12.0")
-
-    def stopped(command, threads, ctx, log, name):
-        log.write_text("")
-        (log.parent / "problem.json").write_text('{"form": ')
-        return 124, "timeout", None, {"started": "2026-12-19T21:00:00-05:00", "ended": "2026-12-19T21:00:01-05:00",
-                                      "duration_seconds": 1.0}
-
-    monkeypatch.setattr(runner, "execute", stopped)
-    assert runner.main(["trellis-solve", str(folder), "s", "--adapter", "a", "--package-step", str(bellman),
-                        "--arguments", str(tmp_path / "arguments.yml"), "--wall-seconds", "1"]) == 1
+    stand.does["problem"] = stopped
+    assert stand.runs(kind) == 1
     assert "the package's step failed (timeout, exit 124)" in capsys.readouterr().out
-    record = yaml.safe_load((folder / "solutions/s/record.yml").read_text(encoding="utf-8"))
-    records.validate(record, trellis.SCHEMA_ID)
+    record, notes, problems = stand.record(kind)
     assert list(record["steps"]) == ["problem"] and record["run_key"] is None
     assert record["steps"]["problem"]["outcome"]["termination"] == "timeout"
+    assert notes == ["the package's step did not end cleanly (timeout)"] and problems == []

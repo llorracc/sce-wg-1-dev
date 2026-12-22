@@ -1,29 +1,40 @@
-"""A run of a trellis folder: the third contract, the `wg1core trellis-solve` command.
+"""A run of a trellis folder: the third contract, the commands `wg1core trellis-solve` and `wg1core trellis-simulate`.
 
     wg1core trellis-solve <trellis folder> <solution> --adapter <name> --package-step <checkout of Bellman>
         [--out <run folder>] [--arguments <file>] [--replace] [--cpus 2] [--memory 4g] [--threads 2]
         [--wall-seconds <seconds>]
+    wg1core trellis-simulate <trellis folder> <simulation> --adapter <name> --package-step <checkout of Bellman> [...]
 
 A trellis folder holds a model's trellis file, its stage files, its prompts and a copy of each adapter, in the form of
 Bellman's working proposal of 19 December 2026 (its adapters/README.md). One run solves the trellis under the
-parameterization its arguments name, with one adapter, in two steps, each in a container of its own built here:
+parameterization its arguments name, or simulates it from a stored solution they also name, with one adapter, in two
+steps, each in a container of its own built here:
 
 - **the package's step,** Bellman's package in the image built from `adapters/package-step/Dockerfile` of the checkout
   of Bellman given, its context that checkout's `packages/bellman`, with the script beside the Dockerfile mounted. It
   reads the trellis folder and writes `problem.json`, which holds the problem's hash, `problem_sha256`;
 - **the adapter's step,** the adapter's copy in `<trellis folder>/adapters/<name>/`, in the image built from its
   Dockerfile with that folder as the context, started by the command its `adapter.yml` states, given
-  `--trellis /trellis --problem /out/problem.json --arguments /out/arguments.yml --out /out`. It writes the results
-  and `report.yml`. Neither the core nor Bellman need be installed in it.
+  `--trellis /trellis --problem /out/problem.json --arguments /out/arguments.yml --out /out`, and in a simulation
+  `--solution /trellis/solutions/<name>` too, the stored solution's folder. It writes the results and `report.yml`.
+  Neither the core nor Bellman need be installed in it.
+
+Each command runs an adapter of its own kind, as `adapter.yml` states it. A simulation starts only from a stored solution
+of the problem it simulates. Where the folder holds no solution of the name its arguments give under `solution`, nothing
+is run; where that solution's record gives another problem's hash than the package's step wrote, or none, the adapter's
+step is not run, and the record holds the package's step alone.
 
 Both containers have no network, run as the calling user with `--init`, the thread variables set to `--threads`, the
 CPU, memory and wall-time caps given, a scratch /tmp, the trellis folder read-only at /trellis and only the run's folder
 writable, at /out.
 
-The run's folder is `<trellis folder>/solutions/<solution>/` unless `--out` names another, and holds the run's
-`arguments.yml`, which `--arguments` copies there. A folder that holds anything else is refused unless `--replace` is
-given, which empties it but for `arguments.yml` first. The command writes there, beside what the steps write, each
-step's log, `problem.log` and `solve.log`, and `record.yml` (`schemas/trellis-record.schema.json`):
+The run's folder is `<trellis folder>/solutions/<solution>/` or `<trellis folder>/simulations/<simulation>/` unless
+`--out` names another, and holds the run's `arguments.yml`, which `--arguments` copies there. A folder that holds
+anything else is refused unless `--replace` is given, which empties it but for `arguments.yml` first. A command that is
+refused leaves the folder as it was, and `--replace` empties a run's own folder only: never one that holds none of the
+files below, nor the folder of the stored solution a simulation starts from. The command writes there, beside what the
+steps write, each step's log, `problem.log` and `solve.log` or `simulate.log`, and `record.yml`
+(`schemas/trellis-record.schema.json`):
 
 - at the top, under `extensions.trellis`, what Bellman's reader holds a run by: the problem's hash and the
   parameterization, against the trellis, and under `digests` the hash of each file, of those the run was given, as they
@@ -37,7 +48,8 @@ remote of the checkout given (`package_step`).
 
 The run's key is the canonical hash of the problem's hash, the hash of the adapter's folder (the core's hash of an
 environment: each file's SHA-256, then the sorted listing of type, mode, hash and path), the adapter's image ID and the
-canonical hash of the arguments. The prompt's hash is in the record and not in the key: a change of a number needs no
+canonical hash of the arguments, and for a simulation the hash of the stored solution's `solution.json`, since the
+arguments give its name alone. The prompt's hash is in the record and not in the key: a change of a number needs no
 prompt.
 """
 
@@ -51,6 +63,7 @@ import re
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
+from typing import NamedTuple
 
 import yaml
 
@@ -68,9 +81,20 @@ STEP_SCRIPT = "/opt/step/stated_problem.py"
 TRELLIS = "trellis.yml"
 ARGUMENTS, PROBLEM, RECORD, REPORT = "arguments.yml", "problem.json", "record.yml", "report.yml"
 SOLVED = "solution.json"                   # what a stored solution holds, and a simulation starts from
-LOGS = {"problem": "problem.log", "solve": "solve.log"}
-BUILD_LOGS = ("build-problem.log", "build-solve.log")
-OWN = {ARGUMENTS, PROBLEM, RECORD, *LOGS.values(), *BUILD_LOGS}  # the command's and the package's step's, never a result
+
+
+class Kind(NamedTuple):
+    """One of the two kinds of run of a trellis folder."""
+    name: str  # its adapters' `kind`, its prompt `prompts/<name>.md`, and what a run of it is called
+    runs: str  # the folder of its stored runs
+    step: str  # its adapter's step, in the record and in the logs' names
+
+
+SOLUTION, SIMULATION = Kind("solution", "solutions", "solve"), Kind("simulation", "simulations", "simulate")
+LOGS = {step: f"{step}.log" for step in ("problem", SOLUTION.step, SIMULATION.step)}
+BUILD_LOGS = {step: f"build-{step}.log" for step in LOGS}
+# the commands' own files and the package's step's, never a result
+OWN = {ARGUMENTS, PROBLEM, RECORD, *LOGS.values(), *BUILD_LOGS.values()}
 
 
 def sha256_file(path: Path) -> str:
@@ -108,9 +132,49 @@ def adapter_command(spec: dict, folder: Path, name: str) -> tuple[list[str], str
     return words, script
 
 
-def run_key(problem_sha256: str, adapter_sha256: str, adapter_image: str, arguments: dict) -> str:
-    return canonical.model_hash({"problem_sha256": problem_sha256, "adapter_sha256": adapter_sha256,
-                                 "adapter_image": adapter_image, "arguments_sha256": canonical.model_hash(arguments)})
+def arguments_in(path: Path) -> dict:
+    """A run's arguments, which name the parameterization."""
+    if not path.is_file():
+        raise SystemExit(f"{path}: no such file; --arguments names the run's arguments, kept in its folder as {ARGUMENTS}")
+    arguments = canonical.load_strict(path.read_text(encoding="utf-8"), booleans=True)
+    if not isinstance(arguments, dict) or not isinstance(arguments.get("parameterization"), str):
+        raise SystemExit(f"{path}: it names the parameterization under `parameterization`")
+    return arguments
+
+
+def stored_solution(folder: Path, arguments: dict, where: Path) -> str:
+    """The name of the stored solution a simulation starts from, which its arguments give under `solution`."""
+    stored = sorted(p.parent.name for p in (folder / SOLUTION.runs).glob(f"*/{SOLVED}"))
+    name = arguments.get(SOLUTION.name)
+    if name not in stored:
+        wrong = ("it names no stored solution under `solution`, the one a simulation starts from" if name is None else
+                 f"it names {name!r} under `solution`, and the trellis has no such stored solution")
+        raise SystemExit(f"{where}: {wrong}; {folder / SOLUTION.runs} holds {', '.join(stored) or 'none'}")
+    return name
+
+
+def problem_in(record: dict) -> dict:
+    """The entries of a record that Bellman's reader holds against the trellis, `problem_sha256` and `parameterization`:
+    under `trellis` at the record's top, as in a form before the core's draft 3, or under its `extensions`."""
+    return record.get("trellis") or (record.get("extensions") or {}).get("trellis") or {}
+
+
+def said_of(solution: Path) -> tuple[str | None, str | None]:
+    """The problem's hash and the run's key in a stored solution's record, each None where it gives none."""
+    try:
+        record = yaml.safe_load((solution / RECORD).read_text(encoding="utf-8"))
+        said = problem_in(record).get("problem_sha256"), record.get("run_key")
+    except (OSError, UnicodeDecodeError, yaml.YAMLError, AttributeError):
+        return None, None
+    return tuple(x if isinstance(x, str) and re.fullmatch("[0-9a-f]{64}", x) else None for x in said)
+
+
+def run_key(problem_sha256: str, adapter_sha256: str, adapter_image: str, arguments: dict,
+            solution_sha256: str | None = None) -> str:
+    """The key of a run, and of a simulation where the hash of the stored solution it starts from is given."""
+    made_of = {"problem_sha256": problem_sha256, "adapter_sha256": adapter_sha256, "adapter_image": adapter_image,
+               "arguments_sha256": canonical.model_hash(arguments)}
+    return canonical.model_hash(made_of if solution_sha256 is None else {**made_of, "solution_sha256": solution_sha256})
 
 
 def files_under(folder: Path, base: Path) -> dict[str, str]:
@@ -149,7 +213,7 @@ def build(step: str, tag: str, dockerfile: Path, context: Path, root: Path, repo
     then the trellis schema's `BuildByContent` rather than the core's build record: the package's step's image is
     named by the trees it was built from (`package_step`), never by the remote of the checkout of Bellman it was given."""
     environment = records.environment(root, repo, env_path, "dockerfile", where["runtime"])
-    log_name = f"build-{step}.log"
+    log_name = BUILD_LOGS[step]
     started, clock = records.now(), _clock()
     with open(out / log_name, "w", encoding="utf-8") as log:
         # Without a provenance attestation, which carries the build's times, so that a build from the cache gives the
@@ -265,7 +329,15 @@ def write(record: dict, path: Path) -> None:
 
 
 def prepare(out: Path, arguments_file: str | None, replace: bool) -> None:
-    """The run's folder, holding the run's arguments and nothing else."""
+    """The run's folder, holding the run's arguments and nothing else. A folder that is refused is left as it was, and
+    only a run's own folder is emptied, one that holds a file the commands or the package's step write there."""
+    held = sorted(out.iterdir()) if out.is_dir() else []
+    others = [p for p in held if p.name != ARGUMENTS]
+    some = ", ".join(p.name for p in others[:4])
+    if others and not any(p.name in OWN for p in held):
+        raise SystemExit(f"{out} is no run's folder: it holds {some}, and none of the files a run's folder has")
+    if others and not replace:
+        raise SystemExit(f"{out} holds an earlier run ({some}); give --replace to empty it but for {ARGUMENTS}")
     out.mkdir(parents=True, exist_ok=True)
     if arguments_file:
         source = Path(arguments_file).resolve()
@@ -273,10 +345,6 @@ def prepare(out: Path, arguments_file: str | None, replace: bool) -> None:
             (out / ARGUMENTS).write_bytes(source.read_bytes())
     if not (out / ARGUMENTS).is_file():
         raise SystemExit(f"{out}: no {ARGUMENTS}; give --arguments <file>")
-    others = [p for p in sorted(out.iterdir()) if p.name != ARGUMENTS]
-    if others and not replace:
-        raise SystemExit(f"{out} holds an earlier run ({', '.join(p.name for p in others[:4])}); give --replace to "
-                         f"empty it but for {ARGUMENTS}")
     for p in others:
         if p.is_dir() and not p.is_symlink():
             import shutil
@@ -286,6 +354,15 @@ def prepare(out: Path, arguments_file: str | None, replace: bool) -> None:
 
 
 def cmd_trellis_solve(args) -> int:
+    return run(SOLUTION, args)
+
+
+def cmd_trellis_simulate(args) -> int:
+    return run(SIMULATION, args)
+
+
+def run(kind: Kind, args) -> int:
+    """One run of a trellis folder, of either kind (the module's text above)."""
     from .runner import execute, memory_bytes  # the runner's own: the wall cap, how a container ended, its removal
 
     folder = Path(args.trellis).resolve()
@@ -294,13 +371,24 @@ def cmd_trellis_solve(args) -> int:
     adapter = folder / "adapters" / args.adapter
     if not (adapter / "adapter.yml").is_file() or not (adapter / "Dockerfile").is_file():
         raise SystemExit(f"{adapter}: an adapter's copy holds adapter.yml and a Dockerfile")
+    spec = yaml.safe_load((adapter / "adapter.yml").read_text(encoding="utf-8")) or {}
+    if spec.get("kind") != kind.name:
+        raise SystemExit(f"adapters/{args.adapter}/adapter.yml: its `kind` is {spec.get('kind')!r}, and trellis-{kind.step} "
+                         f"runs an adapter whose kind is {kind.name!r}")
+    words, script = adapter_command(spec, adapter, args.adapter)
     bellman = checkout_of_bellman(args.package_step)
     if args.package_remote and not records.remote_is_named(records.https_remote(args.package_remote)):
         raise SystemExit(f"--package-remote {args.package_remote}: not an https address a record can name")
     runtime = records.docker_runtime()
     if runtime is None:
         raise SystemExit("docker does not answer: a run of a trellis folder runs only in containers")
-    out = Path(args.out).resolve() if args.out else folder / "solutions" / args.solution
+    out = Path(args.out).resolve() if args.out else folder / kind.runs / args.run
+    given = Path(args.arguments) if args.arguments else out / ARGUMENTS
+    arguments = arguments_in(given)
+    parameterization = arguments["parameterization"]
+    start = folder / SOLUTION.runs / stored_solution(folder, arguments, given) if kind is SIMULATION else None
+    if out == start:
+        raise SystemExit(f"{out} is the folder of the stored solution it starts from; --out names the simulation's own")
 
     # The states of the two repositories, read before anything is built or written.
     root, bellman_root = git_root(folder), git_root(bellman)
@@ -308,23 +396,19 @@ def cmd_trellis_solve(args) -> int:
     # development repository must not be named. `--package-remote` names a public repository, unchecked.
     repo, bellman_repo = repository(root), checkout_state(bellman_root)
     prepare(out, args.arguments, args.replace)
-    arguments_text = (out / ARGUMENTS).read_text(encoding="utf-8")
-    arguments = canonical.load_strict(arguments_text, booleans=True)
-    if not isinstance(arguments, dict) or not isinstance(arguments.get("parameterization"), str):
-        raise SystemExit(f"{out / ARGUMENTS}: it names the parameterization under `parameterization`")
-    parameterization = arguments["parameterization"]
-    spec = yaml.safe_load((adapter / "adapter.yml").read_text(encoding="utf-8")) or {}
-    words, script = adapter_command(spec, adapter, args.adapter)
     caps = {"cpus": args.cpus, "memory": args.memory, "memory_bytes": memory_bytes(args.memory),
             "wall_seconds": args.wall_seconds, "threads": args.threads}
     # What the run is given, each file hashed as it stands now; what its steps write is added after each.
-    prompt = folder / "prompts" / "solution.md"
+    prompt = folder / "prompts" / f"{kind.name}.md"
     digests = {TRELLIS: sha256_file(folder / TRELLIS), "stages": files_under(folder / "stages", folder),
                "prompt": sha256_file(prompt) if prompt.is_file() else None, "adapter": files_under(adapter, folder),
                ARGUMENTS: sha256_file(out / ARGUMENTS)}
+    if start:
+        digests[SOLVED] = sha256_file(start / SOLVED)
+    its_problem, its_key = said_of(start) if start else (None, None)
     where = records.machine(runtime)
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H-%M-%S")
-    run_id = f"{stamp}_{args.solution}"
+    run_id = f"{stamp}_{args.run}"
     rel = lambda p: str(Path(p).resolve().relative_to(root))  # noqa: E731
 
     # The two images.
@@ -332,7 +416,7 @@ def cmd_trellis_solve(args) -> int:
                                                                                  out, where)
     adapter_env = records.environment(root, repo, rel(adapter), "dockerfile", runtime)
     adapter_tag = f"{IMAGE_PREFIX}/adapter-{re.sub(r'[^a-z0-9_.-]', '-', args.adapter.lower())}:{adapter_env['sha256'][:12]}"
-    adapter_image, adapter_build, _ = build("solve", adapter_tag, adapter / "Dockerfile", adapter, root, repo,
+    adapter_image, adapter_build, _ = build(kind.step, adapter_tag, adapter / "Dockerfile", adapter, root, repo,
                                             rel(adapter), out, where)
     ctx = {"model": SimpleNamespace(root=root), "caps": caps}
     mounts = [(folder, "/trellis", True), (out, "/out", False)]
@@ -359,32 +443,42 @@ def cmd_trellis_solve(args) -> int:
     record = {"$schema": SCHEMA_ID, "run_key": None,
               "extensions": {"trellis": {"problem_sha256": problem_sha256, "parameterization": parameterization,
                                          "digests": digests}},
-              "builds": {"problem": package_build, "solve": adapter_build}, "steps": steps}
+              "builds": {"problem": package_build, kind.step: adapter_build}, "steps": steps}
     if code != 0 or problem_sha256 is None:
         write(record, out / RECORD)
         print(f"the package's step failed ({termination}, exit {code}); see {out / LOGS['problem']}")
         return 1
+    if start and its_problem != problem_sha256:
+        write(record, out / RECORD)
+        said = f"another problem, {its_problem[:12]}" if its_problem else "no problem"
+        print(f"the adapter's step was not run: the record of {start.relative_to(folder)} names {said}, and the trellis "
+              f"states {problem_sha256[:12]} under {parameterization}")
+        return 1
 
     # The adapter's step.
-    s_words = words + ["--trellis", "/trellis", "--problem", f"/out/{PROBLEM}", "--arguments", f"/out/{ARGUMENTS}",
+    log, own = LOGS[kind.step], {kind.name: args.run}
+    a_words = words + ["--trellis", "/trellis", "--problem", f"/out/{PROBLEM}", "--arguments", f"/out/{ARGUMENTS}",
                        "--out", "/out"]
-    s_cmd = container(name("solve"), adapter_image, mounts, s_words, caps)
-    code, termination, signal, when = execute(s_cmd, caps["threads"], ctx, out / LOGS["solve"], name("solve"))
+    if start:
+        a_words += ["--solution", f"/trellis/{start.relative_to(folder)}"]
+        own.update({SOLUTION.name: start.name, "solution_run_key": its_key})
+    a_cmd = container(name(kind.step), adapter_image, mounts, a_words, caps)
+    code, termination, signal, when = execute(a_cmd, caps["threads"], ctx, out / log, name(kind.step))
     results = results_of(out)
     digests["results"] = {o["path"]: o["sha256"] for o in results}
-    s_fields = {"step": "solve", "core_version": VERSION, "solution": args.solution,
+    a_fields = {"step": kind.step, "core_version": VERSION, **own,
                 "adapter": {"name": args.adapter, "path": rel(adapter), "sha256": adapter_env["sha256"],
                             **{k: spec.get(k) for k in ("command", "toolkit", "method")}},
                 "arguments_sha256": canonical.model_hash(arguments), "arguments": arguments, "report": report_of(out),
-                "log_sha256": sha256_file(out / LOGS["solve"]), "interpreter": interpreter(adapter_image)}
+                "log_sha256": sha256_file(out / log), "interpreter": interpreter(adapter_image)}
     script_path = rel(adapter / script) if script else rel(adapter)
-    steps["solve"] = execution(script_path, s_words[len(words):], adapter_env, adapter_image, repo, where, caps, when,
-                               outcome_of(code, termination, signal, results, LOGS["solve"]), run_id, s_fields)
-    key = record["run_key"] = run_key(problem_sha256, adapter_env["sha256"], adapter_image, arguments)
+    steps[kind.step] = execution(script_path, a_words[len(words):], adapter_env, adapter_image, repo, where, caps, when,
+                                 outcome_of(code, termination, signal, results, log), run_id, a_fields)
+    key = record["run_key"] = run_key(problem_sha256, adapter_env["sha256"], adapter_image, arguments, digests.get(SOLVED))
     write(record, out / RECORD)
     shown = out.relative_to(root) if out.is_relative_to(root) else out
     if code != 0:
-        print(f"the adapter's step failed ({termination}, exit {code}); see {shown / LOGS['solve']}")
+        print(f"the adapter's step failed ({termination}, exit {code}); see {shown / log}")
         return 1
     # not "solved", which is a status of the trellis, read from what its folder holds (trellis_status.py)
     print(f"ran: {shown}; problem {problem_sha256[:12]}; run key {key[:12]}; {RECORD} written")
@@ -405,24 +499,28 @@ def package_step(state: dict, environment: dict, package_tree: str | None, image
 
 
 def add_parser(sub) -> None:
-    """The parsers of the two commands on trellis folders, this module's and trellis_status.py's."""
+    """The parsers of the commands on trellis folders, this module's two and trellis_status.py's."""
     q = sub.add_parser("trellis-status", help="the statuses of trellis folders, as Bellman's package reads them, and "
                                               "what their stored runs' records say")
     q.add_argument("folders", nargs="+", help="a trellis folder, or a folder whose own folders are trellis folders")
     q.add_argument("--package-step", required=True, help="a checkout of Bellman, whose package reads the statuses")
     q.add_argument("--json", action="store_true", help="print the same as data")
-    t = sub.add_parser("trellis-solve", help="one run of a trellis folder: the package's step, then the adapter's")
-    t.add_argument("trellis", help="the trellis folder")
-    t.add_argument("solution", help="the solution's name, the folder solutions/<solution>/ by default")
-    t.add_argument("--adapter", required=True, help="the adapter's copy in <trellis folder>/adapters/<name>/")
-    t.add_argument("--package-step", required=True, help="a checkout of Bellman, whose adapters/package-step/ builds "
-                                                         "the package's step")
-    t.add_argument("--package-remote", help="a public repository of Bellman to name in the record, beside the trees "
-                                            "that were built; whether they are in its history is not checked")
-    t.add_argument("--out", help="the run's folder (default: <trellis folder>/solutions/<solution>/)")
-    t.add_argument("--arguments", help="the run's arguments, copied into the run's folder as arguments.yml")
-    t.add_argument("--replace", action="store_true", help="empty the run's folder, but for arguments.yml, first")
-    t.add_argument("--cpus", type=float, default=2.0, help="the CPU cap of each container")
-    t.add_argument("--memory", default="4g", help="the memory cap of each container, such as 4g")
-    t.add_argument("--threads", type=int, default=2, help="the thread variables' value in each container")
-    t.add_argument("--wall-seconds", type=float, help="the wall-time cap of each step; a step past it is a timeout")
+    for kind, what in ((SOLUTION, "one run that solves a trellis: the package's step, then a solution adapter's"),
+                       (SIMULATION, "one run that simulates a trellis from a stored solution: the package's step, then a "
+                                    "simulation adapter's")):
+        t = sub.add_parser(f"trellis-{kind.step}", help=what)
+        t.add_argument("trellis", help="the trellis folder")
+        t.add_argument("run", metavar=kind.name, help=f"the {kind.name}'s name, the folder {kind.runs}/<{kind.name}>/ by default")
+        t.add_argument("--adapter", required=True, help="the adapter's copy in <trellis folder>/adapters/<name>/")
+        t.add_argument("--package-step", required=True, help="a checkout of Bellman, whose adapters/package-step/ builds "
+                                                             "the package's step")
+        t.add_argument("--package-remote", help="a public repository of Bellman to name in the record, beside the trees "
+                                                "that were built; whether they are in its history is not checked")
+        t.add_argument("--out", help=f"the run's folder (default: <trellis folder>/{kind.runs}/<{kind.name}>/)")
+        t.add_argument("--arguments", help="the run's arguments, copied into the run's folder as arguments.yml"
+                                           + (", which name the stored solution under `solution`" if kind is SIMULATION else ""))
+        t.add_argument("--replace", action="store_true", help="empty the run's folder, but for arguments.yml, first")
+        t.add_argument("--cpus", type=float, default=2.0, help="the CPU cap of each container")
+        t.add_argument("--memory", default="4g", help="the memory cap of each container, such as 4g")
+        t.add_argument("--threads", type=int, default=2, help="the thread variables' value in each container")
+        t.add_argument("--wall-seconds", type=float, help="the wall-time cap of each step; a step past it is a timeout")

@@ -100,11 +100,11 @@ declares `kind: canonical-model`, and the core's reader is the one REMARK finds 
 
 ## The record of a run of a trellis folder
 
-A run of a trellis folder, the core's third contract (`wg1core trellis-solve`, since the core's 0.9.0), writes one file,
-`record.yml`, in the run's folder, under its own schema,
-[`trellis-record.schema.json`](../core/wg1core/schemas/trellis-record.schema.json). One form serves both kinds of run, a
-solution's and a simulation's; the core has no command yet for the second. The form is provisional, with the working
-proposal it serves.
+A run of a trellis folder is the core's third contract. `wg1core trellis-solve` (since the core's 0.9.0) solves the
+trellis, and `wg1core trellis-simulate` (since 0.12.0) simulates it from a stored solution. Each writes one file,
+`record.yml`, in the run's folder, under one schema for both,
+[`trellis-record.schema.json`](../core/wg1core/schemas/trellis-record.schema.json). The form is provisional, with the
+working proposal it serves.
 
 At the record's top, under `extensions.trellis`, stands what Bellman's reader holds a run by:
 
@@ -130,8 +130,10 @@ core's form above, valid under the core's schema taken alone, with what is the s
   solution it started from and the run's key in that solution's own record.
 
 The run's key is the canonical hash of the problem's hash, the adapter folder's hash, the adapter's image ID and the
-arguments' canonical hash, and for a simulation the hash of the stored solution's file as well. The prompt's hash is in
-the record and not in the key. A run whose adapter's step did not run has no key.
+arguments' canonical hash, and for a simulation the hash of the stored solution's file as well, since the arguments give
+its name alone. The prompt's hash is in the record and not in the key. A run whose adapter's step did not run has no
+key: the package's step failed, or the stored solution's record gave another problem's hash than that step wrote, or
+none, and the simulation was not started.
 
 ## The statuses of a trellis folder
 

@@ -44,7 +44,7 @@ from . import records, trellis
 from .status import _cell, counted, schema_draft
 
 TRELLIS = trellis.TRELLIS
-KINDS = {"solutions": "solution", "simulations": "simulation"}  # a folder of runs, and the answer's entry that names one
+KINDS = {k.runs: k.name for k in (trellis.SOLUTION, trellis.SIMULATION)}  # a folder of runs, and the answer's entry for one
 SCRIPT = Path(__file__).with_name("trellis_questions.py")
 SCRIPT_THERE = "/opt/step/trellis_questions.py"
 CAPS = {"cpus": 2.0, "memory": "4g", "threads": 2}
@@ -168,7 +168,7 @@ def read_run(folder: Path, kind: str, name: str) -> tuple[dict, list[str]]:
     try:
         record = yaml.safe_load((run / trellis.RECORD).read_text(encoding="utf-8"))
         extension = (record.get("extensions") or {}).get("trellis") or {}
-        row["parameterization"] = (record.get("trellis") or extension).get("parameterization")
+        row["parameterization"] = trellis.problem_in(record).get("parameterization")
     except (yaml.YAMLError, AttributeError) as e:
         return row, [f"its {trellis.RECORD} is not read ({type(e).__name__})"]
     row["record"], wrong = checked(record)
@@ -180,7 +180,7 @@ def read_run(folder: Path, kind: str, name: str) -> tuple[dict, list[str]]:
 
     if row["record"].startswith("valid"):
         steps = record["steps"]
-        last = steps.get("solve") or steps.get("simulate") or steps["problem"]
+        last = steps.get(trellis.SOLUTION.step) or steps.get(trellis.SIMULATION.step) or steps["problem"]
         repository, solution = last["repository"], last["extensions"]["trellis"].get("solution")
         row.update(run_key=record["run_key"], commit=repository["commit"], started=steps["problem"]["when"]["started"])
         for step in steps:
@@ -189,6 +189,8 @@ def read_run(folder: Path, kind: str, name: str) -> tuple[dict, list[str]]:
                 how = f"exit code {ended['exit_code']}" if ended["termination"] == "exited" else ended["termination"]
                 whose = "the package's step" if step == "problem" else "the adapter's step"
                 row["notes"].append(f"{whose} did not end cleanly ({how})")
+        if last is steps["problem"] and not row["notes"]:
+            row["notes"].append("the adapter's step was not run")
         if repository["dirty"]:
             row["notes"].append("run from a tree with uncommitted changes")
     problems, notes = held_to(folder, run, kind, digests, row["adapter"], solution)

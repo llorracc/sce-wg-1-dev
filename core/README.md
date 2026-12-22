@@ -30,6 +30,20 @@ was synchronized.
 
 ## Versions
 
+- **0.12.0**, on the owner's word of 2026-12-22: a run that simulates a trellis from a stored solution, by the command
+  `wg1core trellis-simulate`, the third contract's second. It is `trellis-solve` with a simulation adapter in place of
+  a solution adapter: the same package's step, the same containers and options, and the same form of record, in
+  `simulations/<simulation>/` unless `--out` names another folder. The run's arguments name the stored solution under
+  `solution`, and the adapter is started with one argument more, `--solution`, that solution's folder, in the form of
+  Bellman's working proposal. The run's key has one more entry, the hash of the stored solution's `solution.json`. A
+  simulation starts only from a stored solution of the problem it simulates: where the folder holds no solution of
+  that name nothing is run, and where the solution's record gives another problem's hash than the package's step
+  wrote, or none, the adapter's step is not run and the command exits nonzero. Both commands now refuse an adapter
+  whose `adapter.yml` does not state their `kind`. A command that is refused now leaves the run's folder as it was:
+  new arguments given for a folder that held a run replaced that run's own even where the command was then refused for
+  want of `--replace`, and `--replace` emptied the folder before the arguments were read. And `--replace` empties a
+  run's own folder only, where it emptied any folder `--out` named. No schema changes, and a solution's run has the
+  same key.
 - **0.11.0**, on the owner's word of 2026-12-22: the form of the record of a run of a trellis folder, its schema's
   draft 3. The hashes of a run's files stand in one block at the record's top, beside the problem's hash and the
   parameterization, as `digests` under `extensions.trellis`, in the layout Bellman's working proposal reads: the
@@ -259,6 +273,7 @@ wg1core solve <study.yaml> [--toolkits hark,quantecon-egm] [--members <id>,...] 
 wg1core find <digest's first 8 or more hex digits | toolkit/member/level> [--in <folder>] ...
 wg1core trellis-solve <trellis folder> <solution> --adapter <name> --package-step <checkout of Bellman> \
     [--arguments <file>] [--out <run folder>] [--replace] [--cpus 2] [--memory 4g] [--threads 2] [--wall-seconds 3600]
+wg1core trellis-simulate <trellis folder> <simulation> --adapter <name> --package-step <checkout of Bellman> [...]
 wg1core trellis-status <trellis folder> ... --package-step <checkout of Bellman> [--json]
 ```
 
@@ -329,6 +344,8 @@ wg1core trellis-status <trellis folder> ... --package-step <checkout of Bellman>
   is 1 when nothing matches.
 - **`trellis-solve`** makes one run of a trellis folder, the third contract: the package's step and then the adapter's,
   each in a container of its own, with the run's record beside its results. It reads no registry file.
+- **`trellis-simulate`** makes one run that simulates the trellis from the stored solution its arguments name, in the
+  same two steps and with the same options and form of record.
 - **`trellis-status`** prints the statuses of trellis folders, each path a trellis folder or a folder of them, as
   Bellman's package reads them from what the folders hold, and what the records of their stored runs say
   ([the records' document](../schemas/execution-record.md), "The statuses of a trellis folder"). It runs no adapter and
@@ -388,7 +405,7 @@ and this package offers the reader for that kind, `wg1core.status:read`, as an e
 | `metrics` | the distance between two files' numbers: the core's three metrics, and those an experiment defines |
 | `comparator` | the experiment's checks evaluated on a run, and every job's distance from its member's reference |
 | `status` | what a repository holds, its runs of record with what their records say; REMARK's reader for the kind `canonical-model` |
-| `trellis` | one run of a trellis folder: the package's step and the adapter's, each in a container, and the run's record |
+| `trellis` | one run of a trellis folder, which solves it or simulates it from a stored solution: the package's step and the adapter's, each in a container, and the run's record |
 | `trellis_status` | the statuses of trellis folders, as Bellman's package answers them, beside what the stored runs' records say; `trellis_questions` is the script that asks, run in Bellman's image |
 | `schemas/` | `experiment.schema.json`, `execution-record.schema.json`, `runs.registry.schema.json`, `study.schema.json`, `trellis-record.schema.json` |
 
