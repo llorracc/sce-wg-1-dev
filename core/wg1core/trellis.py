@@ -23,11 +23,17 @@ writable, at /out.
 The run's folder is `<trellis folder>/solutions/<solution>/` unless `--out` names another, and holds the run's
 `arguments.yml`, which `--arguments` copies there. A folder that holds anything else is refused unless `--replace` is
 given, which empties it but for `arguments.yml` first. The command writes there, beside what the steps write, each
-step's log, `problem.log` and `solve.log`, and `record.yml`: the problem's hash and the parameterization once at the
-top; the run's key; the build record of each image; and the execution record of each step, each in the form of the
-core's execution record, with the trellis's own entries under `extensions.trellis`
-(`schemas/trellis-record.schema.json`). The repository's state is read before anything is built or written.
-Bellman's code is named by its content, never by the remote of the checkout given (`package_step`).
+step's log, `problem.log` and `solve.log`, and `record.yml` (`schemas/trellis-record.schema.json`):
+
+- at the top, under `extensions.trellis`, what Bellman's reader holds a run by: the problem's hash and the
+  parameterization, against the trellis, and under `digests` the hash of each file, of those the run was given, as they
+  stood before anything was built, and of those its steps wrote, after each step. No step repeats them, except that its
+  outcome lists its outputs, as the core's execution record does;
+- the run's key, the build record of each image, and the execution record of each step, each in the form of the core's
+  execution record, with what is the step's own under its `extensions.trellis`.
+
+The repository's state is read before anything is built or written. Bellman's code is named by its content, never by the
+remote of the checkout given (`package_step`).
 
 The run's key is the canonical hash of the problem's hash, the hash of the adapter's folder (the core's hash of an
 environment: each file's SHA-256, then the sorted listing of type, mode, hash and path), the adapter's image ID and the
@@ -59,7 +65,9 @@ PACKAGE_STEP = "adapters/package-step"     # in a checkout of Bellman: the Docke
 PACKAGE_CONTEXT = "packages/bellman"       # in a checkout of Bellman: the package, the image's build context
 PACKAGE_SCRIPT = "stated_problem.py"
 STEP_SCRIPT = "/opt/step/stated_problem.py"
+TRELLIS = "trellis.yml"
 ARGUMENTS, PROBLEM, RECORD, REPORT = "arguments.yml", "problem.json", "record.yml", "report.yml"
+SOLVED = "solution.json"                   # what a stored solution holds, and a simulation starts from
 LOGS = {"problem": "problem.log", "solve": "solve.log"}
 BUILD_LOGS = ("build-problem.log", "build-solve.log")
 OWN = {ARGUMENTS, PROBLEM, RECORD, *LOGS.values(), *BUILD_LOGS}  # the command's and the package's step's, never a result
@@ -116,6 +124,15 @@ def results_of(out: Path) -> list[dict]:
     names = tuple(str(p.relative_to(out)) for p in sorted(out.rglob("*"))
                   if p.is_file() and str(p.relative_to(out)) not in OWN)
     return records.outputs(out, names)
+
+
+def report_of(out: Path) -> dict | None:
+    """The adapter's report, or None where it wrote none or one that is no mapping, as a step stopped while it wrote."""
+    try:
+        report = yaml.safe_load((out / REPORT).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, yaml.YAMLError):
+        return None
+    return report if isinstance(report, dict) else None
 
 
 def docker(*args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -272,8 +289,8 @@ def cmd_trellis_solve(args) -> int:
     from .runner import execute, memory_bytes  # the runner's own: the wall cap, how a container ended, its removal
 
     folder = Path(args.trellis).resolve()
-    if not (folder / "trellis.yml").is_file():
-        raise SystemExit(f"{folder}: no trellis.yml")
+    if not (folder / TRELLIS).is_file():
+        raise SystemExit(f"{folder}: no {TRELLIS}")
     adapter = folder / "adapters" / args.adapter
     if not (adapter / "adapter.yml").is_file() or not (adapter / "Dockerfile").is_file():
         raise SystemExit(f"{adapter}: an adapter's copy holds adapter.yml and a Dockerfile")
@@ -300,6 +317,11 @@ def cmd_trellis_solve(args) -> int:
     words, script = adapter_command(spec, adapter, args.adapter)
     caps = {"cpus": args.cpus, "memory": args.memory, "memory_bytes": memory_bytes(args.memory),
             "wall_seconds": args.wall_seconds, "threads": args.threads}
+    # What the run is given, each file hashed as it stands now; what its steps write is added after each.
+    prompt = folder / "prompts" / "solution.md"
+    digests = {TRELLIS: sha256_file(folder / TRELLIS), "stages": files_under(folder / "stages", folder),
+               "prompt": sha256_file(prompt) if prompt.is_file() else None, "adapter": files_under(adapter, folder),
+               ARGUMENTS: sha256_file(out / ARGUMENTS)}
     where = records.machine(runtime)
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H-%M-%S")
     run_id = f"{stamp}_{args.solution}"
@@ -317,7 +339,6 @@ def cmd_trellis_solve(args) -> int:
     name = lambda step: re.sub(r"[^A-Za-z0-9_.-]", "-", f"wg1-{run_id}-{step}")[:120]  # noqa: E731
 
     # The package's step.
-    stage_files = sorted(p for p in (folder / "stages").rglob("*") if p.is_file()) if (folder / "stages").is_dir() else []
     p_words = ["python", STEP_SCRIPT, "/trellis", parameterization, f"/out/{PROBLEM}"]
     p_cmd = container(name("problem"), package_image,
                       mounts + [(bellman / PACKAGE_STEP / PACKAGE_SCRIPT, STEP_SCRIPT, True)], p_words, caps)
@@ -325,19 +346,20 @@ def cmd_trellis_solve(args) -> int:
     # a step stopped while it wrote, as by the wall-time cap, leaves a file that is no stated problem
     problem = json.loads((out / PROBLEM).read_text(encoding="utf-8")) if code == 0 and (out / PROBLEM).is_file() else None
     problem_sha256 = ((problem or {}).get("digests") or {}).get("problem_sha256")
-    p_fields = {"step": "problem", "core_version": VERSION, "parameterization": parameterization,
-                "problem_sha256": problem_sha256, "solution": args.solution,
+    if (out / PROBLEM).is_file():
+        digests[PROBLEM] = sha256_file(out / PROBLEM)
+    p_fields = {"step": "problem", "core_version": VERSION,
                 "package_step": package_step(bellman_repo, package_env, package_tree, package_image,
                                              package_version(package_image), args.package_remote),
-                "digests": {"trellis.yml": sha256_file(folder / "trellis.yml"),
-                            "stages": {str(p.relative_to(folder)): sha256_file(p) for p in stage_files}},
                 "log_sha256": sha256_file(out / LOGS["problem"]), "interpreter": interpreter(package_image)}
     steps = {"problem": execution(f"{p_fields['package_step']['path']}/{PACKAGE_SCRIPT}", p_words[2:], package_env,
                                   package_image, repo, where, caps, when,
                                   outcome_of(code, termination, signal, records.outputs(out, (PROBLEM,)), LOGS["problem"]),
                                   run_id, p_fields)}
-    record = {"$schema": SCHEMA_ID, "trellis": {"problem_sha256": problem_sha256, "parameterization": parameterization},
-              "run_key": None, "builds": {"problem": package_build, "solve": adapter_build}, "steps": steps}
+    record = {"$schema": SCHEMA_ID, "run_key": None,
+              "extensions": {"trellis": {"problem_sha256": problem_sha256, "parameterization": parameterization,
+                                         "digests": digests}},
+              "builds": {"problem": package_build, "solve": adapter_build}, "steps": steps}
     if code != 0 or problem_sha256 is None:
         write(record, out / RECORD)
         print(f"the package's step failed ({termination}, exit {code}); see {out / LOGS['problem']}")
@@ -348,23 +370,17 @@ def cmd_trellis_solve(args) -> int:
                        "--out", "/out"]
     s_cmd = container(name("solve"), adapter_image, mounts, s_words, caps)
     code, termination, signal, when = execute(s_cmd, caps["threads"], ctx, out / LOGS["solve"], name("solve"))
-    report = yaml.safe_load((out / REPORT).read_text(encoding="utf-8")) if (out / REPORT).is_file() else None
-    key = run_key(problem_sha256, adapter_env["sha256"], adapter_image, arguments)
-    prompt = folder / "prompts" / "solution.md"
-    s_fields = {"step": "solve", "core_version": VERSION, "parameterization": parameterization,
-                "problem_sha256": problem_sha256, "solution": args.solution, "run_key": key,
+    results = results_of(out)
+    digests["results"] = {o["path"]: o["sha256"] for o in results}
+    s_fields = {"step": "solve", "core_version": VERSION, "solution": args.solution,
                 "adapter": {"name": args.adapter, "path": rel(adapter), "sha256": adapter_env["sha256"],
-                            "files": files_under(adapter, folder), "command": spec.get("command"),
-                            "toolkit": spec.get("toolkit"), "method": spec.get("method")},
-                "digests": {"prompt": sha256_file(prompt) if prompt.is_file() else None,
-                            "arguments.yml": sha256_file(out / ARGUMENTS), "arguments": canonical.model_hash(arguments),
-                            "problem.json": sha256_file(out / PROBLEM)},
-                "arguments": arguments, "report": report,
+                            **{k: spec.get(k) for k in ("command", "toolkit", "method")}},
+                "arguments_sha256": canonical.model_hash(arguments), "arguments": arguments, "report": report_of(out),
                 "log_sha256": sha256_file(out / LOGS["solve"]), "interpreter": interpreter(adapter_image)}
     script_path = rel(adapter / script) if script else rel(adapter)
     steps["solve"] = execution(script_path, s_words[len(words):], adapter_env, adapter_image, repo, where, caps, when,
-                               outcome_of(code, termination, signal, results_of(out), LOGS["solve"]), run_id, s_fields)
-    record["run_key"] = key
+                               outcome_of(code, termination, signal, results, LOGS["solve"]), run_id, s_fields)
+    key = record["run_key"] = run_key(problem_sha256, adapter_env["sha256"], adapter_image, arguments)
     write(record, out / RECORD)
     shown = out.relative_to(root) if out.is_relative_to(root) else out
     if code != 0:

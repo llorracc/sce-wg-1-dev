@@ -102,19 +102,36 @@ declares `kind: canonical-model`, and the core's reader is the one REMARK finds 
 
 A run of a trellis folder, the core's third contract (`wg1core trellis-solve`, since the core's 0.9.0), writes one file,
 `record.yml`, in the run's folder, under its own schema,
-[`trellis-record.schema.json`](../core/wg1core/schemas/trellis-record.schema.json). It holds the problem's hash and the
-parameterization once at the top, which is what Bellman's reader holds a record against the trellis by; the run's key;
-the build record of each step's image; and the execution record of each of the run's two steps, the package's step,
-which writes the stated problem, and the adapter's, which solves it. Each step's record is an execution record of the
-core's form above, valid under the core's schema taken alone, with the trellis's own entries under
-`extensions.trellis`: for the package's step, Bellman's code named by its content, never by the remote of the checkout the command was
-given: the tree of its package that was built, the tree and the hash of the step's folder, the package's version,
-the image and the checkout's commit, and a public repository only where the command was told one, unchecked; and
-the hashes of the trellis file and the stage files. That step's image's build is recorded without a repository; for the adapter's step, the run's key, the adapter's folder, its hash
-and each of its files' hashes, the hashes of the prompt, the arguments and the stated problem, the arguments whole and
-the adapter's report whole. The run's key is the canonical hash of the problem's hash, the adapter folder's hash, the
-adapter's image ID and the arguments' canonical hash; the prompt's hash is in the record and not in the key. The form
-is provisional, with the working proposal it serves.
+[`trellis-record.schema.json`](../core/wg1core/schemas/trellis-record.schema.json). One form serves both kinds of run, a
+solution's and a simulation's; the core has no command yet for the second. The form is provisional, with the working
+proposal it serves.
+
+At the record's top, under `extensions.trellis`, stands what Bellman's reader holds a run by:
+
+- `problem_sha256`, the stated problem's own hash, and `parameterization`, the name of the parameter set it was stated
+  under, which the reader holds against the trellis;
+- `digests`, the SHA-256 of each file of the run, in one block. The files the run was given are hashed as they stood
+  before anything was built: the trellis file, each stage file, the prompt for a run of its kind, each file of the
+  adapter's copy, and the arguments. What its steps wrote is hashed after each step: the stated problem, and, under
+  `results`, each file the adapter's step wrote. A simulation's record also has the hash of the `solution.json` of the
+  stored solution it started from.
+
+No step repeats these hashes, except that its outcome lists its outputs, as every execution record does. Beside the block
+stand the run's key, the build record of each step's image, and the execution record of each step: the package's step,
+`problem`, which writes the stated problem, and the adapter's, `solve` or `simulate`. Each is an execution record of the
+core's form above, valid under the core's schema taken alone, with what is the step's own under its `extensions.trellis`:
+
+- for the package's step, Bellman's code named by its content, never by the remote of the checkout the command was given:
+  the tree of its package that was built, the tree and the hash of the step's folder, the package's version, the image
+  and the checkout's commit, and a public repository only where the command was told one, unchecked. That step's image's
+  build is recorded without a repository;
+- for the adapter's step, the name of the solution or the simulation it makes; the adapter's folder and its hash; the
+  arguments whole, with their canonical hash; and the adapter's report whole. A simulation's step also names the stored
+  solution it started from and the run's key in that solution's own record.
+
+The run's key is the canonical hash of the problem's hash, the adapter folder's hash, the adapter's image ID and the
+arguments' canonical hash, and for a simulation the hash of the stored solution's file as well. The prompt's hash is in
+the record and not in the key. A run whose adapter's step did not run has no key.
 
 ## The statuses of a trellis folder
 
@@ -134,9 +151,10 @@ package that answered by its version, its tree and the checkout's commit.
 Beside these answers stands what each run's record says: the adapter, the toolkit, the repository's commit, when the
 run started and whether the record is valid under the draft of the schema it names. A record in another form is
 reported as unchecked, never as invalid. Bellman holds a record against the trellis by the problem's hash and the
-parameterization's name, so a results file or a run's arguments changed after the run would pass it; the command
-therefore holds the files of the run's folder against the hashes its record gives. As in the status table above, a
-problem is kept apart from a note. A trellis file the package does not read, results without a record, a record that does
-not validate and a file that is not the one its record names are problems, and the command exits nonzero on them. Why the
+parameterization's name, so a results file or a run's arguments changed after the run would pass it, and so would a
+simulation whose stored solution was replaced. The command therefore holds a run's files against its record's `digests`,
+whoever wrote the record. As in the status table above, a problem is kept apart from a note. A trellis file the package
+does not read, results without a record, a record that does not validate and a file that is not the one its record names,
+the stored solution a simulation started from among them, are problems, and the command exits nonzero on them. Why the
 trellis is not solved by a run, a step that did not end cleanly, a run from a tree with uncommitted changes, and an
 adapter or a prompt changed since the run are notes. Nothing in the table is a score, a rank or a duration.

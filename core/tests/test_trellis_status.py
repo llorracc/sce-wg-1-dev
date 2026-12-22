@@ -11,11 +11,11 @@ import sys
 
 import pytest
 import yaml
-from test_trellis import SHA, a_record
+from test_trellis import SHA, a_record, without_the_adapter_s_step
 
 from wg1core import trellis, trellis_status
 
-RUN = "solutions/first"
+RUN, SIMULATION = "solutions/first", "simulations/next"
 CONVERGED = {"converged": True, "ground": "the test of a stationary period", "largest_difference": 2.8e-13,
              "tolerance": 1e-06}
 
@@ -35,28 +35,41 @@ def folder(tmp_path):
     write(f / "stages/x/x.bl", "x\n")
     write(f / "adapters/a/adapter.py", "print()\n")
     write(f / "prompts/solution.md", "Find or build an adapter.\n")
-    run = f / RUN
-    write(run / "arguments.yml", "parameterization: p\n")
-    write(run / "problem.json", "{}")
-    write(run / "solution.json", "{}")
-    write(run / "report.yml", yaml.safe_dump({"toolkit": {"name": "dolo", "version": "0.4.9.20", "commit": "e" * 40}}))
-    r = a_record()
-    r["steps"]["problem"]["outcome"]["outputs"] = trellis.records.outputs(run, ("problem.json",))
-    r["steps"]["solve"]["outcome"]["outputs"] = trellis.records.outputs(run, ("report.yml", "solution.json"))
-    fields = r["steps"]["solve"]["extensions"]["trellis"]
-    fields["adapter"]["files"] = trellis.files_under(f / "adapters/a", f)
-    fields["digests"].update({"prompt": trellis.sha256_file(f / "prompts/solution.md"),
-                              "arguments.yml": trellis.sha256_file(run / "arguments.yml")})
-    save(f, r)
+    a_run(f, RUN, "solution.json", a_record())
     return f
+
+
+def a_run(folder, run, result, record):
+    """A run's folder with its files, and a record that names them, and the folder's adapter and prompt, as they stand."""
+    here = folder / run
+    write(here / "arguments.yml", "parameterization: p\n")
+    write(here / "problem.json", "{}")
+    write(here / result, "{}")
+    write(here / "report.yml", yaml.safe_dump({"toolkit": {"name": "dolo", "version": "0.4.9.20", "commit": "e" * 40}}))
+    prompt = folder / "prompts" / ("solution.md" if result == "solution.json" else "simulation.md")
+    record["extensions"]["trellis"]["digests"].update(
+        {"prompt": trellis.sha256_file(prompt), "adapter": trellis.files_under(folder / "adapters/a", folder),
+         **{name: trellis.sha256_file(here / name) for name in ("arguments.yml", "problem.json")},
+         "results": {name: trellis.sha256_file(here / name) for name in (result, "report.yml")}})
+    save(folder, record, run)
+
+
+def a_simulation(folder):
+    """The folder with a second run, a simulation that started from the first."""
+    write(folder / "prompts/simulation.md", "Find or build an adapter that simulates.\n")
+    r = a_record("simulate")
+    r["steps"]["simulate"]["extensions"]["trellis"].update(simulation="next", solution="first")
+    r["extensions"]["trellis"]["digests"]["solution.json"] = trellis.sha256_file(folder / RUN / "solution.json")
+    a_run(folder, SIMULATION, "simulation.json", r)
+    return folder
 
 
 def save(folder, record, run=RUN):
     write(folder / run / "record.yml", yaml.safe_dump(record, allow_unicode=True, sort_keys=False))
 
 
-def recorded(folder):
-    return yaml.safe_load((folder / RUN / "record.yml").read_text(encoding="utf-8"))
+def recorded(folder, run=RUN):
+    return yaml.safe_load((folder / run / "record.yml").read_text(encoding="utf-8"))
 
 
 def solved_by_all(folder, questions):
@@ -82,7 +95,31 @@ def test_a_run_whose_folder_holds_what_its_record_names(folder):
     (run,) = data["runs"]
     assert run["reached"] and run["convergence"] == CONVERGED and run["notes"] == []
     assert (run["adapter"], run["toolkit"]) == ("a", "dolo 0.4.9.20 (" + "e" * 10 + ")")
-    assert run["record"] == "valid (0.1.0-draft.2)" and run["run_key"] == SHA and run["commit"] == "a" * 40
+    assert run["record"] == "valid (0.1.0-draft.3)" and run["run_key"] == SHA and run["commit"] == "a" * 40
+
+
+def test_a_simulation_is_held_to_its_files_and_to_the_solution_it_started_from(folder):
+    """The package knows a simulation's stored solution by its name alone, so it would answer the same for another."""
+    a_simulation(folder)
+    data = trellis_status.report([folder], solved_by_all)
+    solution, simulation = data["runs"]
+    assert data["problems"] == [] and simulation["notes"] == [] and simulation["reached"]
+    assert (simulation["adapter"], simulation["record"]) == ("a", "valid (0.1.0-draft.3)")
+    write(folder / "prompts/solution.md", "Another.\n")  # each kind of run has a prompt of its own
+    assert [r["notes"] for r in trellis_status.report([folder], solved_by_all)["runs"]] == [
+        ["the prompt has changed since the run"], []]
+
+    write(folder / RUN / "solution.json", "[]")
+    problems = trellis_status.report([folder], solved_by_all)["problems"]
+    assert problems == [f"consumer/{RUN}: its solution.json is not the file its record names",
+                        f"consumer/{SIMULATION}: it started from {RUN}/solution.json, which is not the file its record names"]
+    (folder / RUN / "solution.json").unlink()
+    assert trellis_status.report([folder], solved_by_all)["problems"][1] == (
+        f"consumer/{SIMULATION}: it started from {RUN}/solution.json, which the folder does not hold")
+    write(folder / RUN / "solution.json", "{}")
+    write(folder / SIMULATION / "simulation.json", "[]")
+    assert trellis_status.report([folder], solved_by_all)["problems"] == [
+        f"consumer/{SIMULATION}: its simulation.json is not the file its record names"]
 
 
 def test_a_status_is_the_package_s_answer_whatever_the_folder_says_of_itself(folder):
@@ -132,20 +169,43 @@ def test_what_a_reader_should_weigh_is_a_note_and_no_problem(folder, change, not
 
 
 def test_a_run_whose_package_s_step_failed(folder):
-    r = recorded(folder)
-    del r["steps"]["solve"]
-    r["run_key"] = None
+    r = without_the_adapter_s_step(recorded(folder), "solve")
     r["steps"]["problem"]["outcome"].update(exit_code=124, termination="timeout")
     save(folder, r)
     data = trellis_status.report([folder], solved_by_none)
-    assert data["problems"] == [] and data["runs"][0]["adapter"] is None
+    assert data["problems"] == [] and data["runs"][0]["adapter"] == "a"
     assert data["runs"][0]["notes"] == ["the package's step did not end cleanly (timeout)", "not converged"]
+
+
+def test_a_run_is_held_to_its_hashes_whoever_wrote_its_record(folder):
+    """The block of hashes has one layout, so a record in another form that holds it is unchecked, and its files are not."""
+    a_simulation(folder)
+    for run in (RUN, SIMULATION):
+        held = recorded(folder, run)["extensions"]["trellis"]
+        save(folder, {"form": "another", "trellis": {k: held[k] for k in ("problem_sha256", "parameterization")},
+                      "extensions": {"trellis": {**held, "adapter": "a", "solution": "first"}}}, run)
+    data = trellis_status.report([folder], solved_by_all)
+    assert data["problems"] == [] and [r["notes"] for r in data["runs"]] == [[], []]
+    assert {r["record"] for r in data["runs"]} == {"in another form, unchecked"}
+    write(folder / RUN / "solution.json", "[]")
+    write(folder / "adapters/a/adapter.py", "print(1)\n")
+    data = trellis_status.report([folder], solved_by_all)
+    assert [p.split(": ")[0] for p in data["problems"]] == [f"consumer/{RUN}", f"consumer/{SIMULATION}"]
+    assert [r["notes"] for r in data["runs"]] == [["its adapter has changed since the run"]] * 2
+
+
+@pytest.mark.parametrize("digests", [None, "a hash", ["a hash"], {"results": "a hash", "adapter": [1], "prompt": 1},
+                                     {"results": {1: "a hash"}, "adapter": {"adapter.py": "a hash"}, "solution.json": SHA}])
+def test_a_block_of_another_shape_holds_a_run_to_nothing(folder, digests):
+    save(folder, {"form": "another", "extensions": {"trellis": {"parameterization": "p", "digests": digests}}})
+    data = trellis_status.report([folder], solved_by_all)
+    assert data["problems"] == [] and data["runs"][0]["notes"] == [] and data["runs"][0]["reached"]
 
 
 def test_a_record_in_another_form_is_unchecked_and_asked_about_all_the_same(folder):
     save(folder, {"form": "another", "trellis": {"problem_sha256": SHA, "parameterization": "another"},
                   "extensions": {"trellis": {"adapter": "a"}}})
-    (folder / RUN / "solution.json").unlink()  # nothing the record names in a form the core reads
+    (folder / RUN / "solution.json").unlink()  # the record gives no file's hash
     data = trellis_status.report([folder], solved_by_all)
     (run,) = data["runs"]
     assert run["record"] == "in another form, unchecked" and run["adapter"] == "a" and run["reached"]
@@ -159,7 +219,7 @@ def test_a_record_that_does_not_validate_is_a_problem(folder):
     del r["run_key"]
     save(folder, r)
     data = trellis_status.report([folder], solved_by_all)
-    assert data["runs"][0]["record"] == "invalid (0.1.0-draft.2)"
+    assert data["runs"][0]["record"] == "invalid (0.1.0-draft.3)"
     assert len(data["problems"]) == 1 and "'run_key' is a required property" in data["problems"][0]
 
 

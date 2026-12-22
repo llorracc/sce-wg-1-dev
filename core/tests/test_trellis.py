@@ -50,33 +50,49 @@ def step(fields):
                              trellis.outcome_of(0, "exited", None, [], "solve.log"), "run", fields)
 
 
-def a_record():
-    common = {"core_version": "0", "parameterization": "p", "problem_sha256": SHA, "solution": "s", "log_sha256": SHA}
+def a_record(kind="solve"):
+    """The record of a run of a solution adapter, or of a simulation adapter where `kind` is `simulate`."""
+    common = {"core_version": "0", "log_sha256": SHA}
     problem = {**common, "step": "problem",
                "package_step": {"path": "adapters/package-step", "step_tree": "b" * 40, "step_sha256": SHA,
                                 "package_tree": "c" * 40, "package_version": "0.1.7", "image": IMAGE,
-                                "commit": "d" * 40, "dirty": False},
-               "digests": {"trellis.yml": SHA, "stages": {"stages/x/x.bl": SHA}}}
-    solve = {**common, "step": "solve", "run_key": SHA,
-             "adapter": {"name": "a", "path": "adapters/a", "sha256": SHA, "files": {"adapters/a/adapter.py": SHA}},
-             "digests": {"prompt": None, "arguments.yml": SHA, "arguments": SHA, "problem.json": SHA},
-             "arguments": {"parameterization": "p"}, "report": None}
-    return {"$schema": trellis.SCHEMA_ID, "trellis": {"problem_sha256": SHA, "parameterization": "p"}, "run_key": SHA,
-            "builds": {"problem": by_content(build_record("adapters/package-step")), "solve": build_record("adapters/a")},
-            "steps": {"problem": step(problem), "solve": step(solve)}}
+                                "commit": "d" * 40, "dirty": False}}
+    own = {"solve": {"solution": "s"}, "simulate": {"simulation": "x", "solution": "s", "solution_run_key": None}}[kind]
+    adapter = {**common, "step": kind, **own, "arguments_sha256": SHA, "arguments": {"parameterization": "p"}, "report": None,
+               "adapter": {"name": "a", "path": "adapters/a", "sha256": SHA, "command": ["python", "adapter.py"],
+                           "toolkit": "t", "method": None}}
+    digests = {"trellis.yml": SHA, "stages": {"stages/x/x.bl": SHA}, "prompt": None,
+               "adapter": {"adapters/a/adapter.py": SHA}, "arguments.yml": SHA, "problem.json": SHA, "results": {}}
+    if kind == "simulate":
+        digests["solution.json"] = SHA
+    return {"$schema": trellis.SCHEMA_ID, "run_key": SHA,
+            "extensions": {"trellis": {"problem_sha256": SHA, "parameterization": "p", "digests": digests}},
+            "builds": {"problem": by_content(build_record("adapters/package-step")), kind: build_record("adapters/a")},
+            "steps": {"problem": step(problem), kind: step(adapter)}}
 
 
-def test_a_record_of_both_steps_is_valid():
-    records.validate(a_record(), trellis.SCHEMA_ID)
+KINDS = pytest.mark.parametrize("kind", ["solve", "simulate"])
 
 
-def test_a_record_of_a_failed_package_step_is_valid():
+@KINDS
+def test_a_record_of_both_steps_is_valid(kind):
+    records.validate(a_record(kind), trellis.SCHEMA_ID)
+
+
+def without_the_adapter_s_step(record, kind):
+    """The record of a run whose package's step failed, in which it stands alone."""
+    del record["steps"][kind]
+    record["run_key"] = None
+    held = record["extensions"]["trellis"]
+    held["problem_sha256"] = None
+    del held["digests"]["problem.json"], held["digests"]["results"]
+    return record
+
+
+@KINDS
+def test_a_record_of_a_failed_package_step_is_valid(kind):
     """When the package's step fails, the record holds it alone, and the run has no key."""
-    r = a_record()
-    del r["steps"]["solve"]
-    r["run_key"] = None
-    r["trellis"]["problem_sha256"] = None
-    records.validate(r, trellis.SCHEMA_ID)
+    records.validate(without_the_adapter_s_step(a_record(kind), kind), trellis.SCHEMA_ID)
 
 
 def test_bellman_s_code_is_named_by_content_and_a_public_repository_only_when_told():
@@ -98,24 +114,57 @@ def test_a_record_that_names_the_checkout_s_remote_is_refused(where):
         records.validate(r, trellis.SCHEMA_ID)
 
 
-@pytest.mark.parametrize("change", ["no run key", "network", "no image", "foreign key"])
+@pytest.mark.parametrize("change", ["no run key", "network", "no image", "foreign key", "no results", "no problem",
+                                    "a hash in a step", "a step's own parameterization", "a file's hash of another shape"])
 def test_a_record_that_breaks_the_form_is_refused(change):
     r = a_record()
+    held, solve = r["extensions"]["trellis"], r["steps"]["solve"]["extensions"]["trellis"]
     if change == "no run key":
-        del r["steps"]["solve"]["extensions"]["trellis"]["run_key"]
+        r["run_key"] = None
     elif change == "network":
         r["steps"]["problem"]["conditions"]["network"] = True
     elif change == "no image":
         del r["steps"]["solve"]["image"]
-    else:
+    elif change == "foreign key":
         r["state"] = "solved"
+    elif change == "no results":
+        del held["digests"]["results"]
+    elif change == "no problem":
+        held["problem_sha256"] = None
+    elif change == "a hash in a step":  # the files' hashes stand once, at the record's top
+        solve["digests"] = {"arguments.yml": SHA}
+    elif change == "a step's own parameterization":
+        solve["parameterization"] = "p"
+    else:
+        held["digests"]["arguments.yml"] = {"sha256": SHA}
     with pytest.raises(ValueError):
         records.validate(r, trellis.SCHEMA_ID)
 
 
-def test_each_step_is_an_execution_record_of_the_core():
+@pytest.mark.parametrize("change", ["both", "no start", "a start in a solution's", "a run's key without a run", "results without a run"])
+def test_a_simulation_s_record_and_a_solution_s_are_kept_apart(change):
+    """A simulation's record names the solution.json it started from, a solution's has none, and none is of both kinds."""
+    r = a_record("simulate")
+    if change == "both":
+        r["steps"]["solve"] = a_record()["steps"]["solve"]
+    elif change == "no start":
+        del r["extensions"]["trellis"]["digests"]["solution.json"]
+    elif change == "a start in a solution's":
+        r = a_record()
+        r["extensions"]["trellis"]["digests"]["solution.json"] = SHA
+    elif change == "a run's key without a run":
+        r = {**without_the_adapter_s_step(r, "simulate"), "run_key": SHA}
+    else:
+        r = without_the_adapter_s_step(r, "simulate")
+        r["extensions"]["trellis"]["digests"]["results"] = {}
+    with pytest.raises(ValueError):
+        records.validate(r, trellis.SCHEMA_ID)
+
+
+@KINDS
+def test_each_step_is_an_execution_record_of_the_core(kind):
     """Each step, taken alone, is valid under the core's own schema of an execution record."""
-    for s in a_record()["steps"].values():
+    for s in a_record(kind)["steps"].values():
         records.validate(copy.deepcopy(s), trellis.CORE_ID)
 
 

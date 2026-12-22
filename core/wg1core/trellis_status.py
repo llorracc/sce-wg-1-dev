@@ -13,15 +13,18 @@ parameterizations, the furthest it has reached; `converged` is said of a period.
 
 **What the core adds** is what each stored run's record says, never as a status: the adapter and the toolkit, the
 repository's commit, when the run started, whether the record is valid under the draft of the schema it names, and
-whether the folder still holds what the record names. Bellman holds a record against the trellis by the problem's
-hash and the parameterization's name, so a results file or a run's arguments changed by hand would pass it. A record
-in another form than the core's is reported as unchecked, never as invalid, and its files are not held against it.
+whether the folder still holds the files the record names. Bellman holds a record against the trellis by the problem's
+hash and the parameterization's name, so a results file or a run's arguments changed by hand would pass it, and so would
+a simulation whose stored solution was replaced. The hashes are read from the record's one block of them,
+`extensions.trellis.digests`, in the layout of Bellman's working proposal, so a run is held to them whoever wrote its
+record. A record in another form than the core's is itself reported as unchecked, never as invalid.
 
 Two things are kept apart, as `wg1core status` keeps them. A problem is something wrong with what a folder states: a
 trellis file the package does not read, results without a record, a record that does not validate, or a file that is not
-the one its record names. A note is a fact a reader should weigh: why the trellis is not solved by a run, a step that
-did not end cleanly, a run from a tree with uncommitted changes, or an adapter or a prompt changed since the run. The
-command exits nonzero on a problem and never on a note. Nothing here is a score, a rank or a duration.
+the one its record names, the stored solution a simulation started from among them. A note is a fact a reader should
+weigh: why the trellis is not solved by a run, a step that did not end cleanly, a run from a tree with uncommitted
+changes, or an adapter or a prompt changed since the run. The command exits nonzero on a problem and never on a note.
+Nothing here is a score, a rank or a duration.
 """
 
 from __future__ import annotations
@@ -40,7 +43,7 @@ import yaml
 from . import records, trellis
 from .status import _cell, counted, schema_draft
 
-TRELLIS = "trellis.yml"
+TRELLIS = trellis.TRELLIS
 KINDS = {"solutions": "solution", "simulations": "simulation"}  # a folder of runs, and the answer's entry that names one
 SCRIPT = Path(__file__).with_name("trellis_questions.py")
 SCRIPT_THERE = "/opt/step/trellis_questions.py"
@@ -109,6 +112,49 @@ def checked(record: dict) -> tuple[str, str | None]:
     return f"valid ({schema_draft(record)})", None
 
 
+def digests_in(extension: dict) -> dict:
+    """A record's block of hashes, `digests`: its entries in the layout's shape, a file's hash or a mapping from paths to
+    hashes. A record in another form may hold anything there, and an entry of another shape is left out."""
+    def shaped(name, entry) -> bool:
+        if name in ("results", "adapter", "stages"):
+            return isinstance(entry, dict) and all(isinstance(text, str) for pair in entry.items() for text in pair)
+        return isinstance(entry, str) or (name == "prompt" and entry is None)
+
+    held = extension.get("digests")
+    return {name: entry for name, entry in held.items() if shaped(name, entry)} if isinstance(held, dict) else {}
+
+
+def held_to(folder: Path, run: Path, kind: str, digests: dict, adapter: str | None,
+            solution: str | None) -> tuple[list[str], list[str]]:
+    """The files whose hashes a record gives, held against those the trellis folder holds now: the problems, which are
+    the run's own files and the stored solution a simulation started from, and the notes, its adapter and its prompt."""
+    def now(path: Path) -> str | None:
+        return trellis.sha256_file(path) if path.is_file() else None
+
+    problems, notes = [], []
+    own = {name: digests[name] for name in (trellis.ARGUMENTS, trellis.PROBLEM) if name in digests}
+    for name, digest in sorted({**own, **digests.get("results", {})}.items()):
+        held = now(run / name)
+        if held is None:
+            problems.append(f"its record names {name}, which its folder does not hold")
+        elif held != digest:
+            problems.append(f"its {name} is not the file its record names")
+    if trellis.SOLVED in digests and solution:
+        start = f"solutions/{solution}/{trellis.SOLVED}"
+        held = now(folder / start)
+        if held is None:
+            problems.append(f"it started from {start}, which the folder does not hold")
+        elif held != digests[trellis.SOLVED]:
+            problems.append(f"it started from {start}, which is not the file its record names")
+    if adapter and digests.get("adapter"):
+        copy = trellis.files_under(folder / "adapters" / adapter, folder)
+        if copy != digests["adapter"]:
+            notes.append("its adapter has changed since the run" if copy else "the folder no longer holds its adapter")
+    if "prompt" in digests and now(folder / "prompts" / f"{KINDS[kind]}.md") != digests["prompt"]:
+        notes.append("the prompt has changed since the run")
+    return problems, notes
+
+
 def read_run(folder: Path, kind: str, name: str) -> tuple[dict, list[str]]:
     """What a stored run's folder and its record say, with the notes, and the problems with them."""
     run = folder / kind / name
@@ -128,41 +174,25 @@ def read_run(folder: Path, kind: str, name: str) -> tuple[dict, list[str]]:
     row["record"], wrong = checked(record)
     if wrong:
         return row, [f"its record does not validate: {wrong}"]
-    if not row["record"].startswith("valid"):
-        row["adapter"] = extension["adapter"] if isinstance(extension.get("adapter"), str) else None
-        return row, []
+    digests, solution = digests_in(extension), extension.get("solution")
+    named = {path.split("/")[1] for path in digests.get("adapter", {}) if path.startswith("adapters/")}
+    row["adapter"] = extension["adapter"] if isinstance(extension.get("adapter"), str) else min(named, default=None)
 
-    steps = record["steps"]
-    last = steps.get("solve") or steps["problem"]
-    fields, repository = last["extensions"]["trellis"], last["repository"]
-    adapter = fields.get("adapter")
-    row.update(adapter=adapter and adapter["name"], run_key=record["run_key"], commit=repository["commit"],
-               started=steps["problem"]["when"]["started"])
-    for step, whose in (("problem", "the package's step"), ("solve", "the adapter's step")):
-        ended = steps[step]["outcome"] if step in steps else None
-        if ended and (ended["termination"], ended.get("exit_code")) != ("exited", 0):
-            how = f"exit code {ended.get('exit_code')}" if ended["termination"] == "exited" else ended["termination"]
-            row["notes"].append(f"{whose} did not end cleanly ({how})")
-    if repository["dirty"]:
-        row["notes"].append("run from a tree with uncommitted changes")
-
-    # What the record names, held against what the folder holds now.
-    problems = []
-    files = {o["path"]: o["sha256"] for s in steps.values() for o in s["outcome"].get("outputs") or []}
-    if adapter:
-        files[trellis.ARGUMENTS] = fields["digests"][trellis.ARGUMENTS]
-        now = trellis.files_under(folder / "adapters" / adapter["name"], folder)
-        if now != adapter["files"]:
-            row["notes"].append("its adapter has changed since the run" if now
-                                else "the folder no longer holds its adapter")
-        prompt = folder / "prompts" / "solution.md"
-        if (trellis.sha256_file(prompt) if prompt.is_file() else None) != fields["digests"]["prompt"]:
-            row["notes"].append("the prompt has changed since the run")
-    for path, digest in sorted(files.items()):
-        if not (run / path).is_file():
-            problems.append(f"its record names {path}, which its folder does not hold")
-        elif trellis.sha256_file(run / path) != digest:
-            problems.append(f"its {path} is not the file its record names")
+    if row["record"].startswith("valid"):
+        steps = record["steps"]
+        last = steps.get("solve") or steps.get("simulate") or steps["problem"]
+        repository, solution = last["repository"], last["extensions"]["trellis"].get("solution")
+        row.update(run_key=record["run_key"], commit=repository["commit"], started=steps["problem"]["when"]["started"])
+        for step in steps:
+            ended = steps[step]["outcome"]
+            if (ended["termination"], ended["exit_code"]) != ("exited", 0):
+                how = f"exit code {ended['exit_code']}" if ended["termination"] == "exited" else ended["termination"]
+                whose = "the package's step" if step == "problem" else "the adapter's step"
+                row["notes"].append(f"{whose} did not end cleanly ({how})")
+        if repository["dirty"]:
+            row["notes"].append("run from a tree with uncommitted changes")
+    problems, notes = held_to(folder, run, kind, digests, row["adapter"], solution)
+    row["notes"] += notes
     return row, problems
 
 

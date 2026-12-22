@@ -30,6 +30,18 @@ was synchronized.
 
 ## Versions
 
+- **0.11.0**, on the owner's word of 2026-12-22: the form of the record of a run of a trellis folder, its schema's
+  draft 3. The hashes of a run's files stand in one block at the record's top, beside the problem's hash and the
+  parameterization, as `digests` under `extensions.trellis`, in the layout Bellman's working proposal reads: the
+  trellis file, the stage files, the prompt, the adapter's files, the arguments, the stated problem and each file the
+  adapter's step wrote. The steps repeat none of them; draft 2 held them step by step. The files the run is given are
+  now hashed before anything is built, and no longer after a step has run. The form has room for a simulation: its
+  adapter's step is `simulate` in place of `solve`, and its record names the file of the stored solution it started
+  from. No command of the core makes one yet. `trellis-status` holds a run's files to that block, whoever wrote the
+  record, where it held only a record in the core's own form to its files; and a simulation whose stored solution is
+  no longer the file its record names is a problem. A report that is no mapping, as of an adapter stopped while it
+  wrote, is recorded as null, where the command stopped on an error. Draft 2 was never published and no copy of it is
+  kept, so a record in it is reported as unchecked. A run's key is the same.
 - **0.10.0**, 2026-12-21: the statuses of trellis folders, by the command `wg1core trellis-status`
   (`trellis_status.py`). It prints a row for each trellis under each of its parameterizations: its status (`solvable`,
   `solved`, `simulable` or `simulated`), the stored run the status rests on, whether the earliest period is converged,
