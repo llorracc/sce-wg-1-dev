@@ -115,3 +115,28 @@ and each of its files' hashes, the hashes of the prompt, the arguments and the s
 the adapter's report whole. The run's key is the canonical hash of the problem's hash, the adapter folder's hash, the
 adapter's image ID and the arguments' canonical hash; the prompt's hash is in the record and not in the key. The form
 is provisional, with the working proposal it serves.
+
+## The statuses of a trellis folder
+
+A status is read from what a trellis folder holds, and nobody sets one: not a run's record, an adapter's report or a
+person. The rule is Bellman's, in the working proposal's section on statuses. `solvable`, `solved`, `simulable` and
+`simulated` are said of a trellis under one of its parameterizations, the furthest it has reached, and `converged` is
+said of a period.
+
+`wg1core trellis-status` (since the core's 0.10.0) prints them for the trellis folders it is given. It applies no part of
+the rule. It asks Bellman's own function, `bellman.trellis.trellis_status`, in the image of the package's step: once for
+each parameterization the trellis file holds, and once for each stored run, on a view of the folder that holds that run
+alone, under the parameterization its record names. So the table gives a status for each trellis under each
+parameterization, with the stored run it rests on, and says of each stored run whether the trellis is solved, or
+simulated, by it. A simulation is asked about beside every stored solution, since it starts from one. The table names the
+package that answered by its version, its tree and the checkout's commit.
+
+Beside these answers stands what each run's record says: the adapter, the toolkit, the repository's commit, when the
+run started and whether the record is valid under the draft of the schema it names. A record in another form is
+reported as unchecked, never as invalid. Bellman holds a record against the trellis by the problem's hash and the
+parameterization's name, so a results file or a run's arguments changed after the run would pass it; the command
+therefore holds the files of the run's folder against the hashes its record gives. As in the status table above, a
+problem is kept apart from a note. A trellis file the package does not read, results without a record, a record that does
+not validate and a file that is not the one its record names are problems, and the command exits nonzero on them. Why the
+trellis is not solved by a run, a step that did not end cleanly, a run from a tree with uncommitted changes, and an
+adapter or a prompt changed since the run are notes. Nothing in the table is a score, a rank or a duration.

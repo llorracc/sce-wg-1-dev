@@ -155,6 +155,27 @@ def build(step: str, tag: str, dockerfile: Path, context: Path, root: Path, repo
     return image_id, record, environment
 
 
+def checkout_of_bellman(path: str) -> Path:
+    """A checkout of Bellman that holds the package and the package's step."""
+    bellman = Path(path).resolve()
+    if not (bellman / PACKAGE_STEP / "Dockerfile").is_file() or not (bellman / PACKAGE_CONTEXT).is_dir():
+        raise SystemExit(f"{bellman}: not a checkout of Bellman with {PACKAGE_STEP}/Dockerfile and {PACKAGE_CONTEXT}/")
+    return bellman
+
+
+def build_package_step(bellman: Path, root: Path, state: dict, out: Path, where: dict) -> tuple[str, dict, dict, str | None]:
+    """The image of the package's step, built from a checkout of Bellman in the state given (`checkout_state`): its ID,
+    its build record, its environment block, and the tree of the package it was built from."""
+    path = str((bellman / PACKAGE_STEP).relative_to(root))
+    step_env = records.environment(root, state, path, "dockerfile", where["runtime"])
+    package_tree = subprocess.run(["git", "rev-parse", f"{records.tree_that_ran(state)}:"
+                                   f"{(bellman / PACKAGE_CONTEXT).relative_to(root)}"],
+                                  cwd=root, capture_output=True, text=True).stdout.strip() or None
+    tag = f"{IMAGE_PREFIX}/package-step:{canonical.model_hash([step_env['sha256'], package_tree])[:12]}"
+    return (*build("problem", tag, bellman / PACKAGE_STEP / "Dockerfile", bellman / PACKAGE_CONTEXT, root, state, path,
+                   out, where, name_repository=False), package_tree)
+
+
 def _clock() -> float:
     import time
     return time.perf_counter()
@@ -256,9 +277,7 @@ def cmd_trellis_solve(args) -> int:
     adapter = folder / "adapters" / args.adapter
     if not (adapter / "adapter.yml").is_file() or not (adapter / "Dockerfile").is_file():
         raise SystemExit(f"{adapter}: an adapter's copy holds adapter.yml and a Dockerfile")
-    bellman = Path(args.package_step).resolve()
-    if not (bellman / PACKAGE_STEP / "Dockerfile").is_file() or not (bellman / PACKAGE_CONTEXT).is_dir():
-        raise SystemExit(f"{bellman}: not a checkout of Bellman with {PACKAGE_STEP}/Dockerfile and {PACKAGE_CONTEXT}/")
+    bellman = checkout_of_bellman(args.package_step)
     if args.package_remote and not records.remote_is_named(records.https_remote(args.package_remote)):
         raise SystemExit(f"--package-remote {args.package_remote}: not an https address a record can name")
     runtime = records.docker_runtime()
@@ -287,15 +306,8 @@ def cmd_trellis_solve(args) -> int:
     rel = lambda p: str(Path(p).resolve().relative_to(root))  # noqa: E731
 
     # The two images.
-    step_env = records.environment(bellman_root, bellman_repo, str((bellman / PACKAGE_STEP).relative_to(bellman_root)),
-                                   "dockerfile", runtime)
-    package_tree = subprocess.run(["git", "rev-parse", f"{records.tree_that_ran(bellman_repo)}:"
-                                   f"{(bellman / PACKAGE_CONTEXT).relative_to(bellman_root)}"],
-                                  cwd=bellman_root, capture_output=True, text=True).stdout.strip() or None
-    package_tag = f"{IMAGE_PREFIX}/package-step:{canonical.model_hash([step_env['sha256'], package_tree])[:12]}"
-    package_image, package_build, package_env = build(
-        "problem", package_tag, bellman / PACKAGE_STEP / "Dockerfile", bellman / PACKAGE_CONTEXT, bellman_root,
-        bellman_repo, str((bellman / PACKAGE_STEP).relative_to(bellman_root)), out, where, name_repository=False)
+    package_image, package_build, package_env, package_tree = build_package_step(bellman, bellman_root, bellman_repo,
+                                                                                 out, where)
     adapter_env = records.environment(root, repo, rel(adapter), "dockerfile", runtime)
     adapter_tag = f"{IMAGE_PREFIX}/adapter-{re.sub(r'[^a-z0-9_.-]', '-', args.adapter.lower())}:{adapter_env['sha256'][:12]}"
     adapter_image, adapter_build, _ = build("solve", adapter_tag, adapter / "Dockerfile", adapter, root, repo,
@@ -310,7 +322,8 @@ def cmd_trellis_solve(args) -> int:
     p_cmd = container(name("problem"), package_image,
                       mounts + [(bellman / PACKAGE_STEP / PACKAGE_SCRIPT, STEP_SCRIPT, True)], p_words, caps)
     code, termination, signal, when = execute(p_cmd, caps["threads"], ctx, out / LOGS["problem"], name("problem"))
-    problem = json.loads((out / PROBLEM).read_text(encoding="utf-8")) if (out / PROBLEM).is_file() else None
+    # a step stopped while it wrote, as by the wall-time cap, leaves a file that is no stated problem
+    problem = json.loads((out / PROBLEM).read_text(encoding="utf-8")) if code == 0 and (out / PROBLEM).is_file() else None
     problem_sha256 = ((problem or {}).get("digests") or {}).get("problem_sha256")
     p_fields = {"step": "problem", "core_version": VERSION, "parameterization": parameterization,
                 "problem_sha256": problem_sha256, "solution": args.solution,
@@ -357,7 +370,8 @@ def cmd_trellis_solve(args) -> int:
     if code != 0:
         print(f"the adapter's step failed ({termination}, exit {code}); see {shown / LOGS['solve']}")
         return 1
-    print(f"solved: {shown}; problem {problem_sha256[:12]}; run key {key[:12]}; {RECORD} written")
+    # not "solved", which is a status of the trellis, read from what its folder holds (trellis_status.py)
+    print(f"ran: {shown}; problem {problem_sha256[:12]}; run key {key[:12]}; {RECORD} written")
     return 0
 
 
@@ -375,6 +389,12 @@ def package_step(state: dict, environment: dict, package_tree: str | None, image
 
 
 def add_parser(sub) -> None:
+    """The parsers of the two commands on trellis folders, this module's and trellis_status.py's."""
+    q = sub.add_parser("trellis-status", help="the statuses of trellis folders, as Bellman's package reads them, and "
+                                              "what their stored runs' records say")
+    q.add_argument("folders", nargs="+", help="a trellis folder, or a folder whose own folders are trellis folders")
+    q.add_argument("--package-step", required=True, help="a checkout of Bellman, whose package reads the statuses")
+    q.add_argument("--json", action="store_true", help="print the same as data")
     t = sub.add_parser("trellis-solve", help="one run of a trellis folder: the package's step, then the adapter's")
     t.add_argument("trellis", help="the trellis folder")
     t.add_argument("solution", help="the solution's name, the folder solutions/<solution>/ by default")

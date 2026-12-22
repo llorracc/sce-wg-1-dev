@@ -16,11 +16,14 @@
   anything; the reader REMARK's status table finds for the kind `canonical-model`, and the `wg1core status` command.
 - `trellis`: one run of a trellis folder, the third contract: the package's step and the adapter's, each in a
   container of its own, and the run's record; the `wg1core trellis-solve` command.
+- `trellis_status`: the statuses of trellis folders, as Bellman's package reads them from what the folders hold, and
+  what the records of their stored runs say; the `wg1core trellis-status` command. `trellis_questions` is the script
+  that asks the package, run in its image.
 - `schemas/`: the validators of an experiment file, of an execution record, of a model repository's registry entry,
   and of the record of a run of a trellis folder.
 """
 
-VERSION = "0.9.1"
+VERSION = "0.10.0"
 
 
 def identity() -> dict:

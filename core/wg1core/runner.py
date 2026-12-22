@@ -13,6 +13,7 @@ registry's records. The `wg1core` command.
         [--runtime uv|docker] [--cpus 2] [--memory 8g] [--wall-seconds 3600]
     wg1core find <case or run digest, its first 8 or more hexadecimal digits | toolkit/member/level> [--in <folder>] ...
     wg1core trellis-solve <trellis folder> <solution> --adapter <name> --package-step <checkout of Bellman> ...
+    wg1core trellis-status <trellis folder> ... --package-step <checkout of Bellman> [--json]
 
 Every command reads a model repository's registry file, `--registry`, `harness/toolkits.yaml` under the current
 directory by default. The file names the toolkits, each with its adapter, the command that starts it where that is
@@ -64,7 +65,9 @@ canonical hash of its fingerprint, and keeps the earlier manifest's jobs that th
 toolkit/member/level name, running nothing.
 
 `trellis-solve` is the third contract: one run of a trellis folder, the package's step and then the adapter's, each
-in a container of its own, with its record, record.yml, beside the results (trellis.py). It needs no registry file.
+in a container of its own, with its record, record.yml, beside the results (trellis.py). `trellis-status` prints the
+statuses of trellis folders, as Bellman's package reads them from what the folders hold, and what the records of their
+stored runs say (trellis_status.py). Neither needs a registry file.
 """
 
 from __future__ import annotations
@@ -1485,6 +1488,13 @@ def cmd_status(args) -> int:
     return 1 if found["data"]["problems"] else 0
 
 
+def cmd_trellis_status(args) -> int:
+    """The statuses of trellis folders, read by Bellman's package, and what the records of their stored runs say."""
+    from . import trellis_status
+
+    return trellis_status.command(args)
+
+
 def default_registry() -> str:
     for candidate in REGISTRY_FILES:
         if Path(candidate).is_file():
@@ -1545,7 +1555,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     return {"list": cmd_list, "run": cmd_run, "verify": cmd_verify, "compare": cmd_compare, "register": cmd_register,
             "status": cmd_status, "plan": cmd_plan, "solve": cmd_solve, "find": cmd_find,
-            "trellis-solve": trellis.cmd_trellis_solve}[args.command](args)
+            "trellis-solve": trellis.cmd_trellis_solve, "trellis-status": cmd_trellis_status}[args.command](args)
 
 
 if __name__ == "__main__":

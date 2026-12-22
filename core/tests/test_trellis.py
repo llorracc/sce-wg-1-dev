@@ -5,8 +5,10 @@ from __future__ import annotations
 
 import argparse
 import copy
+import subprocess
 
 import pytest
+import yaml
 
 from wg1core import identity, records, trellis
 
@@ -159,3 +161,45 @@ def test_what_the_steps_wrote_leaves_out_the_command_s_own_files(tmp_path):
                  "solution.json", "report.yml"):
         (tmp_path / name).write_text("x")
     assert [o["path"] for o in trellis.results_of(tmp_path)] == ["report.yml", "solution.json"]
+
+
+def test_a_package_s_step_stopped_while_it_wrote_leaves_the_run_s_record(tmp_path, monkeypatch, capsys):
+    """The wall-time cap can stop the package's step in the middle of `problem.json`: the run ends as failed, with its
+    record, and not with an error of the command's own."""
+    from wg1core import runner
+
+    folder, bellman = tmp_path / "repository/trellis", tmp_path / "bellman"
+    for path in (folder / "trellis.yml", folder / "adapters/a/Dockerfile", folder / "stages/x/x.bl",
+                 bellman / "adapters/package-step/Dockerfile", bellman / "packages/bellman/x"):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("x\n")
+    (folder / "adapters/a/adapter.yml").write_text("command: [python, adapter.py]\n")
+    (tmp_path / "arguments.yml").write_text("parameterization: p\n")
+    for words in (["init", "-q"], ["remote", "add", "origin", "https://github.com/llorracc/wg1-buffer-stock"], ["add", "-A"],
+                  ["-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-qm", "t"]):
+        subprocess.run(["git", *words], cwd=folder.parent, check=True)
+    monkeypatch.setattr(records, "docker_runtime", lambda: "docker 29")
+    root = trellis.git_root
+    monkeypatch.setattr(trellis, "git_root", lambda path: bellman if path == bellman else root(path))
+    monkeypatch.setattr(trellis, "checkout_state", lambda path: {"commit": "d" * 40, "dirty": False})
+    environment = {"path": "adapters/package-step", "kind": "dockerfile", "sha256": SHA, "git_tree": "b" * 40}
+    monkeypatch.setattr(trellis, "build_package_step", lambda *a: (
+        IMAGE, by_content(build_record("adapters/package-step")), environment, "c" * 40))
+    monkeypatch.setattr(trellis, "build", lambda *a, **k: (IMAGE, build_record("adapters/a"), {}))
+    monkeypatch.setattr(trellis, "package_version", lambda image: "0.1.7")
+    monkeypatch.setattr(trellis, "interpreter", lambda image: "3.12.0")
+
+    def stopped(command, threads, ctx, log, name):
+        log.write_text("")
+        (log.parent / "problem.json").write_text('{"form": ')
+        return 124, "timeout", None, {"started": "2026-12-19T21:00:00-05:00", "ended": "2026-12-19T21:00:01-05:00",
+                                      "duration_seconds": 1.0}
+
+    monkeypatch.setattr(runner, "execute", stopped)
+    assert runner.main(["trellis-solve", str(folder), "s", "--adapter", "a", "--package-step", str(bellman),
+                        "--arguments", str(tmp_path / "arguments.yml"), "--wall-seconds", "1"]) == 1
+    assert "the package's step failed (timeout, exit 124)" in capsys.readouterr().out
+    record = yaml.safe_load((folder / "solutions/s/record.yml").read_text(encoding="utf-8"))
+    records.validate(record, trellis.SCHEMA_ID)
+    assert list(record["steps"]) == ["problem"] and record["run_key"] is None
+    assert record["steps"]["problem"]["outcome"]["termination"] == "timeout"

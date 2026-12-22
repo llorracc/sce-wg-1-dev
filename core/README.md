@@ -30,7 +30,19 @@ was synchronized.
 
 ## Versions
 
-- **0.9.1**, the same day: the record of a run of a trellis folder names Bellman's code by its content, never by the
+- **0.10.0**, 2026-12-21: the statuses of trellis folders, by the command `wg1core trellis-status`
+  (`trellis_status.py`). It prints a row for each trellis under each of its parameterizations: its status (`solvable`,
+  `solved`, `simulable` or `simulated`), the stored run the status rests on, whether the earliest period is converged,
+  and why the trellis is no further. A second table has a row for each stored run, with whether the trellis is solved,
+  or simulated, by that run taken alone. All of these are the answers of Bellman's own function,
+  `bellman.trellis.trellis_status`, asked in the image of the package's step with no network and the folders read-only;
+  nobody sets a status, and the core applies no part of the rule. What the core adds is what each run's record says, and
+  whether the folder still holds the files the record names, which that function does not check: a results file or a run's
+  arguments changed after the run is a problem, on which the command exits nonzero. Two corrections to `trellis-solve`:
+  a run whose package's step was stopped while it wrote the stated problem, as by the wall-time cap, now ends as failed,
+  with its record, where the command itself stopped on an error; and its last line says that the run `ran`, no longer
+  that it `solved`, which is a status and is read from the folder. No schema changes, and a run's key is the same.
+- **0.9.1**, 2026-12-19: the record of a run of a trellis folder names Bellman's code by its content, never by the
   remote of the checkout of Bellman the command was given, so that a record can be kept where Bellman's development
   repository must not be named. The package's step's `package_step` holds the tree of `packages/bellman` that was
   built, the tree and the hash of the step's folder, the package's version in the image, the image's ID and the
@@ -233,6 +245,9 @@ wg1core plan <study.yaml> [--toolkits hark,quantecon-egm] [--members <id>,...]
 wg1core solve <study.yaml> [--toolkits hark,quantecon-egm] [--members <id>,...] [--jobs 8] [--out <run folder>] \
     [--replace] [--runtime uv|docker] [--cpus 2] [--memory 8g] [--wall-seconds 3600]
 wg1core find <digest's first 8 or more hex digits | toolkit/member/level> [--in <folder>] ...
+wg1core trellis-solve <trellis folder> <solution> --adapter <name> --package-step <checkout of Bellman> \
+    [--arguments <file>] [--out <run folder>] [--replace] [--cpus 2] [--memory 4g] [--threads 2] [--wall-seconds 3600]
+wg1core trellis-status <trellis folder> ... --package-step <checkout of Bellman> [--json]
 ```
 
 - **`run`** checks the experiment with the model's results schema and anchors and refuses one with problems, then runs
@@ -300,6 +315,13 @@ wg1core find <digest's first 8 or more hex digits | toolkit/member/level> [--in 
   `toolkit/member/level` name, picks out, read from the manifests under each `--in` folder (by default `runs` beside
   the registry file): both digests, the names, the job's status and its folder. It runs nothing, and its exit status
   is 1 when nothing matches.
+- **`trellis-solve`** makes one run of a trellis folder, the third contract: the package's step and then the adapter's,
+  each in a container of its own, with the run's record beside its results. It reads no registry file.
+- **`trellis-status`** prints the statuses of trellis folders, each path a trellis folder or a folder of them, as
+  Bellman's package reads them from what the folders hold, and what the records of their stored runs say
+  ([the records' document](../schemas/execution-record.md), "The statuses of a trellis folder"). It runs no adapter and
+  reads no registry file. Its exit status is nonzero on a problem: a trellis file the package does not read, results
+  without a record, a record that does not validate, or a file that is not the one its record names.
 
 ## The runs of record and the status table
 
@@ -354,7 +376,9 @@ and this package offers the reader for that kind, `wg1core.status:read`, as an e
 | `metrics` | the distance between two files' numbers: the core's three metrics, and those an experiment defines |
 | `comparator` | the experiment's checks evaluated on a run, and every job's distance from its member's reference |
 | `status` | what a repository holds, its runs of record with what their records say; REMARK's reader for the kind `canonical-model` |
-| `schemas/` | `experiment.schema.json`, `execution-record.schema.json`, `runs.registry.schema.json` |
+| `trellis` | one run of a trellis folder: the package's step and the adapter's, each in a container, and the run's record |
+| `trellis_status` | the statuses of trellis folders, as Bellman's package answers them, beside what the stored runs' records say; `trellis_questions` is the script that asks, run in Bellman's image |
+| `schemas/` | `experiment.schema.json`, `execution-record.schema.json`, `runs.registry.schema.json`, `study.schema.json`, `trellis-record.schema.json` |
 
 The tests, `tests/test_core.py` and `tests/test_status.py`, build a tiny model repository of their own and run
 everything on it:
