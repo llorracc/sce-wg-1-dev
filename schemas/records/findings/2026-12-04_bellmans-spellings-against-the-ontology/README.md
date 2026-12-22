@@ -115,9 +115,27 @@ migrate to (`N`, `TruncatedNormal`, `TruncatedLogNormal`, `DiscreteMarkov`, `Typ
 
 **The line put to the owner:** unchanged from the sixth reading; Bellman's public package has not moved since.
 
+## The eighth reading, at the fifteenth memorial, 2026-12-21
+
+Bellman's public commit is now b8aef36, its export of 04:46 that day. Read at 21:50 on the fork's main, 1844486, from a
+copy made by `git archive` ([`nudge_2026-12-21_main.txt`](nudge_2026-12-21_main.txt)). The output is byte for byte the
+seventh reading's: Bellman reads 12 of the ontology's 21 spellings, and 5 of its 17 heads have a spelling of the
+ontology's to migrate to.
+
+**Bellman's own files have begun to move, which the table does not show.** The public export's stage files, apart from
+the package's tests, were searched for the older spellings. The two buffer-stock files write
+`Truncated(LogNormal(μ, σ), l, u)` and `PointMass(x)`, where the export before it (9b88a21) wrote
+`TruncatedLogNormal(μ, σ, l, u)` and a bare value in the mixture. Six others still write an older spelling: `N` in two,
+`DiscreteMarkov` in two, and a bare value in a mixture in two.
+
+**The line put to the owner:** Bellman's table is unchanged, 12 of the ontology's 21 spellings read and 5 of its 17
+heads to migrate; its two public buffer-stock files now write the ontology's spellings, and six other stage files do not
+yet.
+
 ## What it does not show
 
-- Which spellings Bellman's own files write, or how often; that is Bellman's session's to read.
+- Which spellings Bellman's own files write, or how often: the script reads its table only. The eighth reading searched
+  its public stage files by hand; those not public are Bellman's session's to read.
 - Spellings in a stage file's mixture, such as a bare number for a point mass, which are not heads of the table.
 - A head written in a way its table's entry does not describe, such as a Markov chain given a single row, which is a
   finite discrete distribution. The ontology does not record that one, by the owner's decision of 2026-12-05.

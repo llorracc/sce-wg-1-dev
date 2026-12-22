@@ -17,5 +17,9 @@ checker's verification do. A bare count invites that reading, and it overstates 
 - Report a test count with one clause on what the tests check. Say plainly when no model was solved.
 - Keep the distinction the ontology keeps: a result about solutions carries its source (proved, cited, stated, deduced)
   and is untested unless a results file checks it.
+- Report what the code under test does only from a step that ran it. On 2026-12-20 a commit message said that one of
+  Bellman's commits calibrated a family it does not know, as though a later one did not. That was inferred from a test's
+  helper, which returned before it calibrated; run through every step, all the commits did the same
+  ([the defect](../defects.md)). When two versions are contrasted, run the same steps on both.
 
 See [[project_state]].

@@ -492,7 +492,7 @@ Faults found in this project's own work, with their status.
   proposed to the owner on 2026-12-15; waiting for his word.
 - **The core's README on main asks for a tag no model repository pins.** It tells model repositories to pin the core at
   `v0.2.0`; they pin the fork by commit. **Status:** corrected on the second local branch, to reach main with it. Still
-  on main at 00afd03 (2026-12-20): the new direction of 2026-12-19 sets that branch's method side aside, and the
+  on main at 1844486 (2026-12-21): the new direction of 2026-12-19 sets that branch's method side aside, and the
   correction waits with it.
 - **Two records disagreed on the comparator survey's recommendations.** The deferred list's row waited on the owner's
   decisions on eight of them; the plan of 2026-11-29 says he took them that day. He did, at 13:24:25 on 2026-11-29,
@@ -516,6 +516,15 @@ Faults found in this project's own work, with their status.
   unchanged until the owner decides.
 - **A link into the working group's old layout.** The fork's `tools/build-project-a.mjs` links to Project A's
   special-issue proposal at `project-a/special-issue-proposal.md` on the working group's main, which answers 404 since
-  that repository was reorganized by project on 2026-12-16; the file is now `project-a/special-issue/special-issue-proposal.md`.
-  **Status:** open, a one-line fix. Two of Bellman's pages link to the old paths of the ontologies' READMEs; Bellman's
-  session told on 2026-12-20.
+  that repository was reorganized by project on 2026-12-16; the file is now
+  `project-a/special-issue/special-issue-proposal.md`. **Status:** open, a one-line fix, still on main at 1844486
+  (2026-12-21). Two of Bellman's pages link to the old paths of the ontologies' READMEs; econ-ark/sce-wg-1#38
+  [ontology-pointers], open since 2026-12-20, puts a pointer file at each.
+- **A false contrast in a tagged commit.** 7fe8e0c, in its message and in the passage it gave the fork's test of
+  Bellman's reads, says of a family that Bellman does not know that Bellman's commit of 2026-11-18 calibrated it, as
+  though the later export did not. All three commits the fork has pinned (d0aef6b, 47d8201 and b8aef36) elaborate and
+  calibrate such a family, with no refusal and no warning. The two exports also print its definition as unresolved, and
+  refuse it where a forward measure needs it. The test's helper returned at the unresolved mark before it calibrated,
+  and the sentence was inferred from that. **Status:** corrected on main on 2026-12-21 by #54 [bellman-pin], whose
+  helper calibrates first. The commit, now under the tag `coordinated-2026-12-20`, and the description of #53
+  [coordinated-reference] keep the sentence. Bellman's session told.

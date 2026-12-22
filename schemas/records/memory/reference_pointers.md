@@ -5,7 +5,23 @@ metadata:
   type: reference
 ---
 
-- The fork's pull requests as of the tenth memorial, 2026-12-10, two open:
+- The fork's pull requests as of the fifteenth memorial, 2026-12-21, none open:
+  - #54 [bellman-pin], merged at 21:40:15 on 2026-12-21 (main at 1844486): the test of Bellman's reads pinned to
+    Bellman's export of that day, b8aef36, and its passage on unknown families corrected;
+  - #53 [coordinated-reference], merged at 21:32:50 on 2026-12-21 (25f96bf) at 7fe8e0c, where the annotated tag
+    `coordinated-2026-12-20` stands: the fork at the commits one run of the comparison used, with the run's figures in
+    its description;
+  - #52 [core-on-main], merged at 01:12:23 on 2026-12-20 (00afd03): the core's 0.8.0;
+  - #51 [model-side], merged at 17:33:37 on 2026-12-19 (766fb9b): drafts 10 to 13 of the ontology of probability
+    distributions, the Tractable model, the paper's rebuilt page.
+- In the working group's repository since 2026-12-20: https://github.com/econ-ark/sce-wg-1/pull/38, #38
+  [ontology-pointers], from the fork's `ontology-pointers` (c82e200), open.
+- The source of the buffer-stock repository's copies of the ontologies: the fork's branch
+  `cdc/source-of-the-ontology-copies`, at 93a5399 since 2026-12-20, not in main; it must stay.
+- Bellman's public exports: b8aef36 (2026-12-21, 04:46), the fork's pin; 9b88a21 (04:23); 47d8201 (2026-12-20), the
+  coordinated reference's; a513b3b (2026-12-10); d0aef6b (2026-11-18).
+- The fork's pull requests as of the tenth memorial, 2026-12-10, two open then, both closed on 2026-12-19 with their
+  commits in main by #51 [model-side]:
   - #50 [pd-equiprobable], a draft into `pd-draft-10` at 6f39a7e, opened 2026-12-08: draft 11, the equiprobable
     discretization and what each approximation converges to;
   - #49 [pd-more-spellings], a draft into `cdc/harmonize-probability-distributions` at d13a2d2: draft 10, with the

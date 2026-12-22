@@ -36,3 +36,31 @@ time.
     branches already in main;
   - the link in the fork to the working group's old path;
   - the rulings of 9 to 15 December, kept outside these records.
+
+## After the fourteenth memorial
+
+- **04:26, the overnight consolidation's result,** by the buffer-stock repository's session: with the core from the
+  fork's main, its run gives every number of the reference of 2026-12-19. It copies its ontologies from a commit that
+  was then on this machine only; the fork recommended a public home for it.
+- **09:53:56, that commit made public,** 93a5399 on `cdc/source-of-the-ontology-copies`, on his word in Bellman's
+  session, checked ([the rulings](../rulings/2026-12-21_the-coordinated-reference-merged-and-tagged.md)).
+- **From 10:11 to 11:33, the fork's part of the coordinated reference:** one commit on main, the check that Bellman
+  reads the forms moved from Bellman's commit of 2026-11-18 (d0aef6b) to its export of 2026-12-20 (47d8201), with the CI
+  line that installs it, on his word here of 11:27:23. Pushed at 11:33:30 at 7fe8e0c.
+- **From 11:31:28 to 12:27, the comparison's run at the coordinated commits,** stopped on his word with two parts left
+  out. #53 [coordinated-reference]'s description gives what ran and what it showed.
+- **12:50, #53 [coordinated-reference] opened as a draft,** on his word here; every check green by 12:52.
+- **From 15:11 to 15:40, a rehearsal of a coordinated change,** on his word in Bellman's session: a name in Bellman's
+  package changed on throwaway local branches of the three repositories. The fork's test failed at import, as it should,
+  and passed once it followed the name. The branches were deleted and nothing was pushed.
+- **From 15:33 to 15:51, Bellman's buffer-stock files brought to the ontology's spellings,** on his words in Bellman's
+  session, checked. The fork answered that neither ontology nor the core has to change, and that two definitions of the
+  ontology of buffer-stock models no longer describe those files ([deferred](../deferred.md)).
+- **From 17:23 to 19:44, the comparator's pairs.** The comparator pairs every numerical entry, so an entry that
+  integrates over the stated distributions themselves is held against entries that discretize them, and the check ends
+  in an error. Proposed with the buffer-stock repository's session, and put to the owner: two entries are paired only
+  where they report the same discretization at each expectation. Not built ([deferred](../deferred.md)).
+- **17:28:50, econ-ark/sce-wg-1#38 [ontology-pointers] opened** from the fork's branch `ontology-pointers`, on his word
+  in Bellman's session, checked; its checks green at 17:30:57. A trial merge showed that the fork's own ontologies have
+  to move to `project-b/` before the working group's main is merged here; otherwise their files stay beside the
+  pointers.
