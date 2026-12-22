@@ -53,5 +53,5 @@ jobs:
         working-directory: ontologies/probability-distributions
         run: >-
           uv run --no-project --python 3.12 --with pyyaml --with jsonschema --with numpy --with pytest --with ../../core
-          --with "bellman @ git+https://github.com/econ-ark/bellman@47d82010ed51441d7a2b72130c5fab12c2d2d2d4#subdirectory=packages/bellman"
+          --with "bellman @ git+https://github.com/econ-ark/bellman@b8aef36620a57dc9ca36b58ae0c495d210ed13ce#subdirectory=packages/bellman"
           pytest -q test_bellman_reads.py

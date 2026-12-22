@@ -1,7 +1,7 @@
 """A test that Bellman reads every stage-file form the ontology records.
 
     uv run --python 3.12 --with pyyaml --with jsonschema --with numpy --with pytest --with ../../core \
-        --with "bellman @ git+https://github.com/econ-ark/bellman@47d82010ed51441d7a2b72130c5fab12c2d2d2d4#subdirectory=packages/bellman" \
+        --with "bellman @ git+https://github.com/econ-ark/bellman@b8aef36620a57dc9ca36b58ae0c495d210ed13ce#subdirectory=packages/bellman" \
         pytest -q test_bellman_reads.py
 
 A written form says what a format reads, so each `bellman-sym` form of the table is checked against Bellman's public
@@ -11,10 +11,10 @@ package, econ-ark/bellman, at the commit PIN. For each form:
 - declarations built from the form, at sample points of its chart, elaborate and calibrate in the package's own
   two-node example stage.
 
-The table is checked because Bellman elaborates a declaration whose family it does not know without a word (at the
-commit PIN it marks its definition unresolved; d0aef6b, the commit pinned until 2026-12-20, calibrated it too), and
-refuses it only when the forward measures are built. So a spelling that Bellman does not have would pass the second
-check alone.
+The table is checked because Bellman refuses a family it does not know only when the forward measures are built: a
+declaration of one elaborates and calibrates without a refusal. At the commit PIN its definition is marked
+unresolved, which the second check looks for; d0aef6b, the commit pinned until 2026-12-20, marked nothing, so there a
+spelling that Bellman does not have would have passed the second check alone.
 
 The ontology's own format is checked too, as far as Bellman's grammar goes: Bellman's parser reads every text of the
 file of sample points, probability-distributions.samples.json, and gives the tree the file records. And the core's
@@ -50,7 +50,7 @@ from bellman.refusal_examples import TWO_NODES  # noqa: E402
 from bellman.stage import elaborate_stage  # noqa: E402
 from bellman.stage.binding_verbs import calibrate  # noqa: E402
 
-PIN = "47d82010ed51441d7a2b72130c5fab12c2d2d2d4"  # econ-ark/bellman's export of 2026-12-20
+PIN = "b8aef36620a57dc9ca36b58ae0c495d210ed13ce"  # econ-ark/bellman's export of 2026-12-21
 FORMAT = "bellman-sym"
 DECLARED = "y ~ N(0,1)\nz : ℝ\nz ~ N(0,1)\n"  # the example stage's two declarations; the first is replaced
 CALIBRATION = {"β": 0.96, "R": 1.03}  # the example stage's two parameters
@@ -138,13 +138,12 @@ def outcome(declaration: str) -> str:
     except Exception as refusal:  # the package's refusals are of several classes
         return f"refused at elaboration ({getattr(refusal, 'rule', None)}): {refusal}"
     definition = stage.definitions["two_nodes:distribution:y"]
-    if hasattr(definition, "math") and "UNRESOLVED" in str(definition.math):  # printed by later versions of the package
-        return "elaborates, its definition unresolved"
+    marked = hasattr(definition, "math") and "UNRESOLVED" in str(definition.math)  # a mark that d0aef6b did not print
     try:
         calibrate(stage, CALIBRATION)
     except Exception as refusal:
         return f"refused at calibration ({getattr(refusal, 'rule', None)}): {refusal}"
-    return "elaborates and calibrates"
+    return "elaborates and calibrates" + (", its definition unresolved" if marked else "")
 
 
 def forms(rows: dict):
@@ -182,11 +181,11 @@ def test_every_form_elaborates_and_calibrates(rows):
 
 
 def test_the_check_of_the_table_is_needed():
-    """A family Bellman does not know elaborates without a refusal all the same: at the commit PIN its definition is
-    marked unresolved, and d0aef6b, the commit pinned until 2026-12-20, also calibrated it. So the table is what tells
-    them apart. When this fails, Bellman has begun to refuse or to warn, and the note above can go."""
+    """A family Bellman does not know elaborates and calibrates without a refusal all the same. At the commit PIN its
+    definition is marked unresolved; at d0aef6b, the commit pinned until 2026-12-20, nothing marked it, and only the
+    table told them apart. When this fails, Bellman has begun to refuse it, and the note above can go."""
     assert "LogNormel" not in FAMILY_ARGUMENTS
-    assert outcome("LogNormel(0, 1)") in ("elaborates and calibrates", "elaborates, its definition unresolved")
+    assert outcome("LogNormel(0, 1)").startswith("elaborates and calibrates")
 
 
 def test_the_stationary_distribution_has_no_spelling_to_record(rows):
