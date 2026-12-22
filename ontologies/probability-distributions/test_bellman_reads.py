@@ -1,7 +1,7 @@
 """A test that Bellman reads every stage-file form the ontology records.
 
     uv run --python 3.12 --with pyyaml --with jsonschema --with numpy --with pytest --with ../../core \
-        --with "bellman @ git+https://github.com/econ-ark/bellman@d0aef6bb2abd8c2b049a55926fbf2b2b1e25d3cb#subdirectory=packages/bellman" \
+        --with "bellman @ git+https://github.com/econ-ark/bellman@47d82010ed51441d7a2b72130c5fab12c2d2d2d4#subdirectory=packages/bellman" \
         pytest -q test_bellman_reads.py
 
 A written form says what a format reads, so each `bellman-sym` form of the table is checked against Bellman's public
@@ -12,15 +12,14 @@ package, econ-ark/bellman, at the commit PIN. For each form:
   two-node example stage.
 
 The table is checked because Bellman elaborates a declaration whose family it does not know without a word (at the
-commit PIN it calibrates it too; later versions mark its definition unresolved), and refuses it only when the forward
-measures are built. So a spelling that Bellman does not have would pass the
-second check alone.
+commit PIN it marks its definition unresolved; d0aef6b, the commit pinned until 2026-12-20, calibrated it too), and
+refuses it only when the forward measures are built. So a spelling that Bellman does not have would pass the second
+check alone.
 
 The ontology's own format is checked too, as far as Bellman's grammar goes: Bellman's parser reads every text of the
 file of sample points, probability-distributions.samples.json, and gives the tree the file records. And the core's
 own reader, which imports nothing of Bellman's, gives every text a parameter file can write the tree Bellman's parser
-gives it. That is parsing alone. Bellman gives these operations no meaning at the commit PIN, and nothing here says
-it does.
+gives it. That is parsing alone, and says nothing of what Bellman makes of an operation.
 
 The tests are skipped where the package is not installed, unless REQUIRE_BELLMAN is set, as it is in the fork's CI:
 then a missing package, or one not installed from the commit PIN, fails. They import only from the package.
@@ -51,7 +50,7 @@ from bellman.refusal_examples import TWO_NODES  # noqa: E402
 from bellman.stage import elaborate_stage  # noqa: E402
 from bellman.stage.binding_verbs import calibrate  # noqa: E402
 
-PIN = "d0aef6bb2abd8c2b049a55926fbf2b2b1e25d3cb"  # econ-ark/bellman's main of 2026-11-18
+PIN = "47d82010ed51441d7a2b72130c5fab12c2d2d2d4"  # econ-ark/bellman's export of 2026-12-20
 FORMAT = "bellman-sym"
 DECLARED = "y ~ N(0,1)\nz : ℝ\nz ~ N(0,1)\n"  # the example stage's two declarations; the first is replaced
 CALIBRATION = {"β": 0.96, "R": 1.03}  # the example stage's two parameters
@@ -183,9 +182,9 @@ def test_every_form_elaborates_and_calibrates(rows):
 
 
 def test_the_check_of_the_table_is_needed():
-    """A family Bellman does not know elaborates without a refusal all the same: at the commit PIN it also calibrates,
-    and later versions of the package mark its definition unresolved. So the table is what tells them apart. When
-    this fails, Bellman has begun to refuse or to warn, and the note above can go."""
+    """A family Bellman does not know elaborates without a refusal all the same: at the commit PIN its definition is
+    marked unresolved, and d0aef6b, the commit pinned until 2026-12-20, also calibrated it. So the table is what tells
+    them apart. When this fails, Bellman has begun to refuse or to warn, and the note above can go."""
     assert "LogNormel" not in FAMILY_ARGUMENTS
     assert outcome("LogNormel(0, 1)") in ("elaborates and calibrates", "elaborates, its definition unresolved")
 
