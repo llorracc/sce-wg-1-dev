@@ -69,8 +69,8 @@ apparatus exists to make that test cheap to run, hard to get wrong, and honest a
 
 ## How a toolkit takes part
 
-1. **The card:** half a page, the first section of the toolkit's stone: the toolkit and its version, the families it
-   solves, how it represents the laws, its method at each of the stage file's
+1. **The card:** half a page, with which the toolkit's stone begins: the toolkit and its version, the families it
+   solves, how it represents the shocks' distributions, what it offers at each of the stage file's
    [places](https://bellman.io/wiki/methodization/), its names, timing and
    normalization for the parameter file's keys and the results objects, and what it does not compute.
 2. **The adapter:** a command in any language, its words stated in the registry file, reading the parameter and
@@ -82,7 +82,9 @@ apparatus exists to make that test cheap to run, hard to get wrong, and honest a
 3. **The run:** the harness runs the adapter on every experiment at the experiment's levels, measures each solution
    with the model's bench where the adapter is on the second form, verifies every results file with the checker,
    compares it with the reference, and registers the records.
-4. **The stone:** the lexicon, the handlers, the departures and the evidence, revised on the verified runs.
+4. **The stone:** the card, filled out with what the adapter's builder needed to know about the toolkit and did not
+   find in it: the model's objects in the toolkit's terms, what the toolkit offers at each task, and the evidence for
+   each statement, a place in the toolkit's documentation or source, or a recorded run.
 
 A toolkit whose authors cannot provide an environment submits results files, which are verified and shown as
 submitted rather than reproduced; only a reproduced run becomes a finding.

@@ -86,11 +86,13 @@ registered in [the conventions](conventions.md).
 ## The apparatus
 
 - **Toolkit:** a solution library that a stone and an adapter serve.
-- **Rosetta Stone,** or **stone:** the document, one per toolkit, that says how the toolkit solves a family's members
-  as the stage file states them: its lexicon, its handlers, its adapter's two legs, its departures. Its **cards** are
-  the lexicon's rows in a file beside it. The family's statement is the **hub** and each toolkit a **spoke** mapped to
-  the hub alone; no stone translates one toolkit into another. Its first section is the **card** an author writes
-  before any code.
+- **Rosetta Stone,** or **stone:** the document, one per toolkit, that says what the toolkit offers for solving and
+  simulating a family's members as the stage file states them: the toolkit's name for each of the model's objects, and
+  what it can do at each **task,** a part of a solution or a simulation where the model's mathematics leaves something
+  to choose. It describes, and never prescribes which method, technique or setting a run uses. It begins as the
+  **card** an author writes before any code, and is filled out over time. Its **cards,** which are optional, are its
+  rows in a file beside it, for programs to read. The family's statement is the **hub** and each toolkit a **spoke**
+  mapped to the hub alone; no stone translates one toolkit into another.
 - **Adapter:** the program, one per toolkit, started by its **command**, that takes a parameter file, a request file,
   a folder and a level or the level's suggestions, and writes a results file, on the **contract**'s first form, or the
   toolkit's solution, on its second, with its method and settings files: the stone's mapping as code and the harness's
