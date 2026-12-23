@@ -9,8 +9,8 @@ part of it is applied here: every status below, and whether the trellis is solve
 the package's own function, `bellman.trellis.trellis_status`. It is asked in the image of Bellman's package, built from
 the checkout given as `trellis-solve` builds it, with no network and the folder read-only (trellis_questions.py).
 `solvable`, `settingized`, `solved`, `simulable` and `simulated` are said of a trellis under one of its
-parameterizations, the furthest it has reached; `converged` is said of a period, by the test `--convergence` gives, and
-without it by the test each run's own record holds.
+parameterizations, the furthest it has reached; `converged` is said of a period, by the test `--convergence` gives,
+without it by the trellis folder's own, stationary-period.yml, and where it keeps none by the test each run's record holds.
 
 **What the core adds** is what each stored run's record says, never as a status: the adapter, the executor and the
 toolkit, the identifier of what the adapter made, the repository's commit, when the run started, whether the record is
@@ -289,7 +289,7 @@ def as_markdown(data: dict) -> str:
 
 def command(args) -> int:
     folders, bellman = trellis_folders(args.folders), trellis.checkout_of_bellman(args.bellman)
-    test = trellis.test_in(args.convergence) if args.convergence else None
+    tests = {folder: trellis.test_for(folder, args.convergence) for folder in folders}
     runtime = records.docker_runtime()
     if runtime is None:
         raise SystemExit("docker does not answer: Bellman's package is asked in its image")
@@ -298,8 +298,9 @@ def command(args) -> int:
     package = trellis.build_package(bellman, root, trellis.checkout_state(root), logs, {"runtime": runtime})
     shutil.rmtree(logs)
     data = report(folders, lambda folder, questions: trellis.ask(folder, package["image"]["id"],
-                                                                 {**questions, "convergence": test}, CAPS))
+                                                                 {**questions, "convergence": tests[folder]}, CAPS))
     data = {"read_by": {**package["source"], "package_version": data.pop("package_version"),
-                        "image": package["image"]["id"]}, "convergence": test, **data}
+                        "image": package["image"]["id"]},
+            "tests": {named(folder): test for folder, test in tests.items()}, **data}
     print(json.dumps(data, ensure_ascii=False, indent=1) + "\n" if args.json else as_markdown(data), end="")
     return 1 if data["problems"] else 0

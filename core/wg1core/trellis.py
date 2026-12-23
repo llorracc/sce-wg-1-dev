@@ -25,9 +25,10 @@ container of its own:
   runs in the image built from its own Dockerfile, in which neither the core nor Bellman need be installed.
 
 A step that fails is the last. After the executor the command asks Bellman's package to read the run back, as a status
-does, and prints what keeps the run from counting, if anything does; and, where `--convergence` names a test of a
-stationary period, whether the stored solution passes it. Such a test is a question asked of a solution, no setting: the
-record holds it with its answer, and neither the run's key nor its identifier covers it.
+does, and prints what keeps the run from counting, if anything does; and, where the trellis folder keeps a test of its
+stationary period, stationary-period.yml, or `--convergence` names another, whether the stored solution passes it. Such a
+test is a question asked of a solution, no setting: the record holds it with its answer, and neither the run's key nor
+its identifier covers it.
 
 **What is refused** before anything is run: an adapter or an executor whose description states another `kind` than the
 command's, another `name` than its folder's or another toolkit than the other's, a parameterization the trellis file does
@@ -94,6 +95,7 @@ TRELLIS = "trellis.yml"
 PROBLEM, RECORD, REPORT = "problem.json", "record.yml", "report.yml"
 ARGUMENTS = "arguments.yml"                # of a run in the form of 19 December 2026, and of no run made here
 SOLVED = "solution.json"                   # what a stored solution holds, and a simulation starts from
+TEST = "stationary-period.yml"             # the test of its stationary period that a trellis folder keeps
 THEORY = "theory.yml"                      # what trellis-theory writes beside a stored solution (trellis_theory.py)
 STEPS = ("adapter", "check", "executor")
 LOGS = {step: f"{step}.log" for step in STEPS}
@@ -199,13 +201,17 @@ def stored_solution(folder: Path, name: str) -> Path:
     return folder / SOLUTION.runs / name
 
 
-def test_in(path: str) -> dict:
-    """A test of a stationary period, as its file gives it. What it must hold is Bellman's package's to say."""
-    if not Path(path).is_file():
-        raise SystemExit(f"--convergence {path}: no such file")
-    test = canonical.load_strict(Path(path).read_text(encoding="utf-8"), booleans=True)
+def test_for(folder: Path, named: str | None) -> dict | None:
+    """The test of a stationary period that is asked of a trellis folder's stored solutions: the one `--convergence`
+    names, or else the folder's own where it keeps one. What a test must hold is Bellman's package's to say."""
+    path = Path(named) if named else folder / TEST
+    if not path.is_file():
+        if named:
+            raise SystemExit(f"--convergence {named}: no such file")
+        return None
+    test = canonical.load_strict(path.read_text(encoding="utf-8"), booleans=True)
     if not isinstance(test, dict):
-        raise SystemExit(f"--convergence {path}: it holds no test, a mapping")
+        raise SystemExit(f"{path}: it holds no test of convergence, a mapping")
     return test
 
 
@@ -480,7 +486,7 @@ def run(kind: Kind, args) -> int:
                          f"{executor.name} for {executor.said.get('toolkit')!r}")
     parameterization = parameterization_of(folder, args.parameterization)
     start = stored_solution(folder, args.solution) if kind is SIMULATION else None
-    test = test_in(args.convergence) if kind is SOLUTION and args.convergence else None
+    test = test_for(folder, args.convergence) if kind is SOLUTION else None
     bellman = checkout_of_bellman(args.bellman)
     if args.bellman_remote and not records.remote_is_named(records.https_remote(args.bellman_remote)):
         raise SystemExit(f"--bellman-remote {args.bellman_remote}: not an https address a record can name")
@@ -633,12 +639,12 @@ def run(kind: Kind, args) -> int:
 def add_parser(sub) -> None:
     """The parsers of the commands on trellis folders: this module's two, trellis_status.py's and trellis_theory.py's."""
     test = ("a file that holds a test of a stationary period, in the form of Bellman's working proposal: a question asked "
-            "of a stored solution, and no setting")
+            f"of a stored solution, and no setting. Without it, the trellis folder's own, {TEST}, where it keeps one")
     q = sub.add_parser("trellis-status", help="the statuses of trellis folders, as Bellman's package reads them, and "
                                               "what their stored runs' records say")
     q.add_argument("folders", nargs="+", help="a trellis folder, or a folder whose own folders are trellis folders")
     q.add_argument("--bellman", required=True, help="a checkout of Bellman, whose package reads the statuses")
-    q.add_argument("--convergence", help=f"{test}; without it each run answers by the test it holds")
+    q.add_argument("--convergence", help=f"{test}; and where it keeps none, each run answers by the test it holds")
     q.add_argument("--json", action="store_true", help="print the same as data")
     y = sub.add_parser("trellis-theory", help="a stored solution held to what the theory says of every correct one")
     y.add_argument("runs", nargs="+", help="a run of trellis-solve, <trellis folder>/solutions/<solution>")

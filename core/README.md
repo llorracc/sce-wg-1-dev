@@ -30,6 +30,10 @@ was synchronized.
 
 ## Versions
 
+- **0.15.0**, 2026-12-23: a trellis folder's own test of its stationary period, `stationary-period.yml`, where Bellman's
+  working proposal now says a folder may keep it, is the one `trellis-solve` and `trellis-status` ask where `--convergence`
+  names no other. So a run made without the option now has the test and its answer in its record. No schema changes, and a
+  run's key is the same.
 - **0.14.1**, 2026-12-23: a run reads the working tree's state again, up to four times in all, where a file goes while git
   reads it. Runs started together in one working tree met this: one stopped where another emptied its folder at that
   moment. No schema changes, and a run's key is the same.
@@ -380,8 +384,9 @@ wg1core trellis-theory <trellis folder>/solutions/<solution> ...
 - **`trellis-solve`** makes one run of a trellis folder, the third contract: an adapter, the check of what it attached,
   and an executor, each in a container of its own, with the run's record beside its results
   ([the records' document](../schemas/execution-record.md), "The record of a run of a trellis folder"). It reads no
-  registry file. Its exit status is nonzero where a step failed, where Bellman's package refuses the test that
-  `--convergence` gives, and where it does not count the run.
+  registry file. It asks Bellman's package the test of a stationary period that the folder keeps in
+  `stationary-period.yml`, or the one `--convergence` names. Its exit status is nonzero where a step failed, where the
+  package refuses that test, and where it does not count the run.
 - **`trellis-simulate`** makes one run that simulates the trellis from the stored solution `--solution` names, in the
   same three steps and with the same options and form of record.
 - **`trellis-status`** prints the statuses of trellis folders, each path a trellis folder or a folder of them, as

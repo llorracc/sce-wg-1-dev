@@ -126,8 +126,9 @@ At the record's top, under `extensions.trellis`, stands what Bellman's reader ho
   adapter attached, the adapter's files and its prompt;
 - `check`, the parts of `problem.json` that differ from the package's own statement: none, or the executor is not
   started;
-- `convergence`, in a solution's record and only where the command was given a test of a stationary period: the test and
-  the package's answer. A test is a question asked of a stored solution and no setting, so neither the identifier nor
+- `convergence`, in a solution's record and only where a test of a stationary period was asked: the test and the package's
+  answer. The command asks the test that the trellis folder keeps, `stationary-period.yml`, or the one `--convergence`
+  names. A test is a question asked of a stored solution and no setting, so neither the identifier nor
   the run's key covers it. Where the package refuses the test its words stand in the answer's place, and the command
   exits nonzero; a stored solution that is not converged by the test is an answer, and no failure of the run;
 - `digests`, the SHA-256 of each file of the run, in one block: each file of the two programs, as it stood before
@@ -171,8 +172,9 @@ each parameterization the trellis file holds, and once for each stored run, on a
 alone, under the parameterization its record names. So the table gives a status for each trellis under each
 parameterization, with the stored run it rests on, and says of each stored run whether the trellis is solved, or
 simulated, by it. A simulation is asked about beside every stored solution, since it starts from one. Whether a period is
-converged is answered by the test each run's record holds, or by the one `--convergence` gives for all of them. The table
-names the package that answered by its version, its tree and the checkout's commit.
+converged is answered by the test the trellis folder keeps, `stationary-period.yml`, or by the one `--convergence` gives for
+all of them, and where there is neither, by the test each run's record holds. The table names the package that answered by
+its version, its tree and the checkout's commit.
 
 Beside these answers stands what each run's record says: the adapter, the executor, the toolkit, the identifier, the
 repository's commit, when the run started and whether the record is valid under the draft of the schema it names. A record

@@ -443,7 +443,8 @@ def test_the_command_asks_in_the_package_s_container_and_exits_nonzero_on_a_prob
     words = ["trellis-status", str(folder), "--bellman", str(bellman)]
     assert runner.main([*words, "--convergence", str(tmp_path / "test.yml"), "--json"]) == 0
     data = json.loads(capsys.readouterr().out)
-    assert data["read_by"]["package_tree"] == "c" * 40 and data["runs"][0]["reached"] and data["convergence"] == TEST
+    assert data["read_by"]["package_tree"] == "c" * 40 and data["runs"][0]["reached"]
+    assert list(data["tests"].values()) == [TEST]
     (command,) = ran
     assert command[command.index("--network") + 1] == "none" and "--rm" in command
     mounts = [command[i + 1] for i, w in enumerate(command) if w == "--mount"]
@@ -451,3 +452,7 @@ def test_the_command_asks_in_the_package_s_container_and_exits_nonzero_on_a_prob
     write(folder / RUN / "solution.json", "[]")
     assert runner.main(words) == 1 and [q["convergence"] for q in given] == [TEST, None]
     assert "its solution.json is not the file its record names" in capsys.readouterr().out
+    own = {**TEST, "tolerance": 1.0e-03}
+    write(folder / trellis.TEST, yaml.safe_dump(own))              # the folder's own, asked where no other is named
+    assert runner.main(words) == 1 and given[-1]["convergence"] == own
+    assert runner.main([*words, "--convergence", str(tmp_path / "test.yml")]) == 1 and given[-1]["convergence"] == TEST

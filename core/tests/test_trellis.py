@@ -546,6 +546,19 @@ def test_the_test_of_convergence_is_asked_of_the_stored_solution_and_stands_in_t
     assert "not converged, the largest difference 0.2" in capsys.readouterr().out
 
 
+def test_the_folder_s_own_test_is_asked_where_no_other_is_named(stand):
+    other = {**TEST, "tolerance": 1.0e-03}
+    (stand.tmp / "other.yml").write_text(yaml.safe_dump(other))
+    stand.write({trellis.TEST: yaml.safe_dump(TEST)})
+    assert stand.runs("solve", "x") == 0 and stand.runs("solve", "y", "--convergence", str(stand.tmp / "other.yml")) == 0
+    assert [q["test"] for q in stand.asked] == [TEST, other]
+    assert [stand.record("solve", name)[0]["extensions"]["trellis"]["convergence"]["test"] for name in "xy"] == [TEST, other]
+    assert stand.runs("simulate", "z", "--solution", "first") == 0 and stand.asked[-1]["test"] is None
+    stand.write({trellis.TEST: "[1]"})
+    with pytest.raises(SystemExit, match="stationary-period.yml: it holds no test"):
+        stand.runs("solve", "w")
+
+
 def test_a_test_the_package_refuses_fails_the_command_and_its_words_are_kept(stand, capsys):
     (stand.tmp / "test.yml").write_text(yaml.safe_dump(TEST))
     stand.answer["convergence"] = {"refusal": "not defined at 3 of the points"}
