@@ -1,0 +1,943 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/econ-ark/sce-wg-1/schemas/trellis-record/0.1.0-draft.4.json",
+ "title": "The record of a run of a trellis folder",
+ "description": "DRAFT 0.1.0-draft.4, 2026-12-23, provisional, with the working proposal it serves: what the core writes as record.yml in the folder of a run of a trellis folder, a solution's or a simulation's. A run has three steps, each in a container: an adapter attaches to the trellis everything a toolkit's routine is given, the model in the toolkit's own language included, and writes problem.json; Bellman's package holds that file to its own statement of the trellis; and an executor has the toolkit compute from that file alone. At the top, under `extensions.trellis`, stands what Bellman's reader holds a run by: the problem's hash and the parameterization, against the trellis; the identifier of what the adapter made, `settingized_sha256`; the adapter and the executor; the check's answer; the test of convergence the command was given, with its answer; and `digests`, the hashes of the run's files, in one block. No step repeats them, except that a step's outcome lists its outputs, as the core's execution record does. Beside it stand the run's key; the build record of each image; and the execution record of each step, `adapter`, `check` and `executor`, each in the form of the core's execution record, with what is the step's own under its `extensions.trellis`. The run's key is the canonical hash of the identifier, the executor folder's hash, the executor's image ID and, for a simulation, the hash of the stored solution's solution.json; it is null where the executor did not run. Bellman's code is named by its content, never by the remote of the checkout the command was given. Drafts 1 to 3 were never published, and no stored run has a record in them. They were of a run with two steps and one program, then called the adapter, that both translated the model and drove the toolkit, with its settings in a file of arguments; draft 1 named that checkout's remote, and draft 2 had no room for a simulation and held the files' hashes step by step.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "run_key",
+  "extensions",
+  "builds",
+  "steps"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "https://github.com/econ-ark/sce-wg-1/schemas/trellis-record/0.1.0-draft.4.json"
+  },
+  "run_key": {
+   "oneOf": [
+    {
+     "$ref": "#/$defs/Sha256"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "extensions": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "trellis"
+   ],
+   "properties": {
+    "trellis": {
+     "$ref": "#/$defs/Trellis"
+    }
+   }
+  },
+  "builds": {
+   "description": "Each image's build record. An adapter that needs no library of its own runs in the package's image and has no build.",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "package",
+    "executor"
+   ],
+   "properties": {
+    "package": {
+     "$ref": "#/$defs/BuildByContent"
+    },
+    "adapter": {
+     "$ref": "https://github.com/econ-ark/sce-wg-1/schemas/execution-record/0.1.0-draft.4.json#/$defs/Build"
+    },
+    "executor": {
+     "$ref": "https://github.com/econ-ark/sce-wg-1/schemas/execution-record/0.1.0-draft.4.json#/$defs/Build"
+    }
+   }
+  },
+  "steps": {
+   "description": "Each step's execution record. A step that fails is the last.",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "adapter"
+   ],
+   "properties": {
+    "adapter": {
+     "allOf": [
+      {
+       "$ref": "https://github.com/econ-ark/sce-wg-1/schemas/execution-record/0.1.0-draft.4.json#/$defs/Execution"
+      },
+      {
+       "$ref": "#/$defs/InContainer"
+      },
+      {
+       "properties": {
+        "extensions": {
+         "required": [
+          "trellis"
+         ],
+         "properties": {
+          "trellis": {
+           "$ref": "#/$defs/AdapterStep"
+          }
+         }
+        }
+       }
+      }
+     ]
+    },
+    "check": {
+     "allOf": [
+      {
+       "$ref": "https://github.com/econ-ark/sce-wg-1/schemas/execution-record/0.1.0-draft.4.json#/$defs/Execution"
+      },
+      {
+       "$ref": "#/$defs/InContainer"
+      },
+      {
+       "properties": {
+        "extensions": {
+         "required": [
+          "trellis"
+         ],
+         "properties": {
+          "trellis": {
+           "$ref": "#/$defs/CheckStep"
+          }
+         }
+        }
+       }
+      }
+     ]
+    },
+    "executor": {
+     "allOf": [
+      {
+       "$ref": "https://github.com/econ-ark/sce-wg-1/schemas/execution-record/0.1.0-draft.4.json#/$defs/Execution"
+      },
+      {
+       "$ref": "#/$defs/InContainer"
+      },
+      {
+       "properties": {
+        "extensions": {
+         "required": [
+          "trellis"
+         ],
+         "properties": {
+          "trellis": {
+           "$ref": "#/$defs/ExecutorStep"
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ "allOf": [
+  {
+   "$comment": "A simulation's record names the stored solution it started from, by its name, its file's hash and its run's key, and asks no test of convergence; a solution's names none.",
+   "if": {
+    "properties": {
+     "extensions": {
+      "properties": {
+       "trellis": {
+        "properties": {
+         "kind": {
+          "const": "simulation"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "then": {
+    "allOf": [
+     {
+      "properties": {
+       "extensions": {
+        "properties": {
+         "trellis": {
+          "required": [
+           "solution"
+          ],
+          "properties": {
+           "convergence": false
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "extensions": {
+        "properties": {
+         "trellis": {
+          "properties": {
+           "digests": {
+            "required": [
+             "solution"
+            ]
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "steps": {
+        "properties": {
+         "executor": {
+          "properties": {
+           "extensions": {
+            "properties": {
+             "trellis": {
+              "required": [
+               "solution_run_key"
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
+   },
+   "else": {
+    "allOf": [
+     {
+      "properties": {
+       "extensions": {
+        "properties": {
+         "trellis": {
+          "properties": {
+           "solution": false
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "extensions": {
+        "properties": {
+         "trellis": {
+          "properties": {
+           "digests": {
+            "properties": {
+             "solution": false
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "steps": {
+        "properties": {
+         "executor": {
+          "properties": {
+           "extensions": {
+            "properties": {
+             "trellis": {
+              "properties": {
+               "solution_run_key": false
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "$comment": "The package answered the check where it was asked of a problem.json, and only there.",
+   "if": {
+    "properties": {
+     "steps": {
+      "required": [
+       "check"
+      ]
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "extensions": {
+      "properties": {
+       "trellis": {
+        "properties": {
+         "digests": {
+          "required": [
+           "problem.json"
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "else": {
+    "allOf": [
+     {
+      "properties": {
+       "extensions": {
+        "properties": {
+         "trellis": {
+          "properties": {
+           "check": {
+            "type": "null"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "steps": {
+        "properties": {
+         "executor": false
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "$comment": "The executor ran only on a problem.json in which the package found no difference; then the run has a key, and what the executor wrote is named. Where it did not run, the run has no key and nothing is.",
+   "if": {
+    "properties": {
+     "steps": {
+      "required": [
+       "executor"
+      ]
+     }
+    }
+   },
+   "then": {
+    "allOf": [
+     {
+      "properties": {
+       "run_key": {
+        "$ref": "#/$defs/Sha256"
+       }
+      }
+     },
+     {
+      "properties": {
+       "extensions": {
+        "properties": {
+         "trellis": {
+          "properties": {
+           "problem_sha256": {
+            "$ref": "#/$defs/Sha256"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "extensions": {
+        "properties": {
+         "trellis": {
+          "properties": {
+           "toolkit": {
+            "type": "string",
+            "minLength": 1
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "extensions": {
+        "properties": {
+         "trellis": {
+          "properties": {
+           "settingized_sha256": {
+            "$ref": "#/$defs/Sha256"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "extensions": {
+        "properties": {
+         "trellis": {
+          "properties": {
+           "check": {
+            "type": "object",
+            "properties": {
+             "differences": {
+              "maxItems": 0
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "extensions": {
+        "properties": {
+         "trellis": {
+          "properties": {
+           "digests": {
+            "required": [
+             "results"
+            ]
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
+   },
+   "else": {
+    "allOf": [
+     {
+      "properties": {
+       "run_key": {
+        "type": "null"
+       }
+      }
+     },
+     {
+      "properties": {
+       "extensions": {
+        "properties": {
+         "trellis": {
+          "properties": {
+           "convergence": false
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "extensions": {
+        "properties": {
+         "trellis": {
+          "properties": {
+           "digests": {
+            "properties": {
+             "results": false
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "$defs": {
+  "Sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "Trellis": {
+   "description": "What Bellman's reader holds a run by, in the layout of its working proposal.",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "kind",
+    "name",
+    "parameterization",
+    "problem_sha256",
+    "toolkit",
+    "settingized_sha256",
+    "adapter",
+    "executor",
+    "check",
+    "digests"
+   ],
+   "properties": {
+    "kind": {
+     "description": "Whether the run solves the trellis or simulates it from a stored solution.",
+     "enum": [
+      "solution",
+      "simulation"
+     ]
+    },
+    "name": {
+     "description": "The run's own name.",
+     "type": "string",
+     "minLength": 1
+    },
+    "parameterization": {
+     "type": "string",
+     "minLength": 1
+    },
+    "problem_sha256": {
+     "description": "The hash of the model under the parameterization, as problem.json gives it; null where the adapter wrote no such file, and so are the next two.",
+     "oneOf": [
+      {
+       "$ref": "#/$defs/Sha256"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "toolkit": {
+     "description": "As problem.json gives it.",
+     "oneOf": [
+      {
+       "type": "string",
+       "minLength": 1
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "settingized_sha256": {
+     "description": "The identifier of the settingized trellis, as problem.json gives it: it covers the model, everything the adapter attached, the adapter's files and its prompt.",
+     "oneOf": [
+      {
+       "$ref": "#/$defs/Sha256"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "adapter": {
+     "description": "The name of the adapter's copy in the trellis folder, under adapters/.",
+     "type": "string",
+     "minLength": 1
+    },
+    "executor": {
+     "description": "The name of the executor's copy in the trellis folder, under executors/.",
+     "type": "string",
+     "minLength": 1
+    },
+    "solution": {
+     "description": "In a simulation's record alone: the name of the stored solution it started from.",
+     "type": "string",
+     "minLength": 1
+    },
+    "check": {
+     "description": "What Bellman's package answered when it held problem.json to its own statement of the trellis with what the file attaches: each key in which they differ, and none where they are one. Null where it was not asked, or gave no answer.",
+     "oneOf": [
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "differences"
+       ],
+       "properties": {
+        "differences": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       }
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "convergence": {
+     "description": "In a solution's record alone, where the command was given a test of a stationary period: the test, as given, and the answer Bellman's package gave of the stored solution. It is a question asked of the solution and no setting, so neither the identifier nor the run's key covers it. Where the package refused the test, `refused` holds its words, and the answer is null.",
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "test",
+      "converged",
+      "largest_difference"
+     ],
+     "properties": {
+      "test": {
+       "type": "object"
+      },
+      "converged": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "largest_difference": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "refused": {
+       "type": "string"
+      }
+     }
+    },
+    "digests": {
+     "description": "The SHA-256 of the bytes of each file: of those the run was given, as they stood before anything was built, and of those its steps wrote, after each step. A file that was not there has no entry. The model's own files have none, since the problem's hash covers them, and the prompt has none, since it stands in the adapter's adapter.yml.",
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "adapter",
+      "executor"
+     ],
+     "properties": {
+      "problem.json": {
+       "description": "The settingized trellis, which the adapter wrote and the executor read.",
+       "$ref": "#/$defs/Sha256"
+      },
+      "adapter": {
+       "description": "Each file of the adapter's copy, by its path from the trellis folder. A folder __pycache__ and a name that begins with a dot are left out, here and of the executor.",
+       "type": "object",
+       "additionalProperties": {
+        "$ref": "#/$defs/Sha256"
+       }
+      },
+      "executor": {
+       "description": "Each file of the executor's copy, by its path from the trellis folder.",
+       "type": "object",
+       "additionalProperties": {
+        "$ref": "#/$defs/Sha256"
+       }
+      },
+      "results": {
+       "description": "Each other file the run's programs wrote, by its path from the run's folder.",
+       "type": "object",
+       "additionalProperties": {
+        "$ref": "#/$defs/Sha256"
+       }
+      },
+      "solution": {
+       "description": "In a simulation's record alone: the solution.json of the stored solution it started from.",
+       "$ref": "#/$defs/Sha256"
+      }
+     }
+    }
+   }
+  },
+  "InContainer": {
+   "required": [
+    "image",
+    "extensions"
+   ],
+   "properties": {
+    "conditions": {
+     "required": [
+      "network"
+     ],
+     "properties": {
+      "network": {
+       "const": false
+      }
+     }
+    }
+   }
+  },
+  "Common": {
+   "type": "object",
+   "required": [
+    "step",
+    "core_version",
+    "log_sha256"
+   ],
+   "properties": {
+    "core_version": {
+     "type": "string"
+    },
+    "log_sha256": {
+     "$ref": "#/$defs/Sha256"
+    },
+    "interpreter": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "The Python version in the step's image, where it has one."
+    }
+   }
+  },
+  "AdapterStep": {
+   "description": "The adapter's step: its copy in the trellis folder, in the package's image or in its own, given the trellis folder and the parameterization, writes problem.json.",
+   "allOf": [
+    {
+     "$ref": "#/$defs/Common"
+    }
+   ],
+   "required": [
+    "adapter"
+   ],
+   "properties": {
+    "step": {
+     "const": "adapter"
+    },
+    "adapter": {
+     "description": "The adapter, with what its adapter.yml states of it.",
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "path",
+      "sha256",
+      "command",
+      "toolkit",
+      "method",
+      "executor"
+     ],
+     "properties": {
+      "path": {
+       "description": "The adapter's folder, from the repository's root.",
+       "type": "string"
+      },
+      "sha256": {
+       "description": "The core's hash of an environment, over what git records in that folder; each file's own hash is in the record's `digests`.",
+       "$ref": "#/$defs/Sha256"
+      },
+      "command": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "toolkit": true,
+      "method": true,
+      "executor": true
+     }
+    }
+   },
+   "unevaluatedProperties": false
+  },
+  "CheckStep": {
+   "description": "The check: Bellman's package, in its own image, reads the trellis folder again, attaches what problem.json attaches and holds the file to the result, byte for byte. Its script is in Bellman's repository, in the folder that is the image's `environment`; the record's own repository is the one the trellis folder is in.",
+   "allOf": [
+    {
+     "$ref": "#/$defs/Common"
+    }
+   ],
+   "required": [],
+   "properties": {
+    "step": {
+     "const": "check"
+    }
+   },
+   "unevaluatedProperties": false
+  },
+  "ExecutorStep": {
+   "description": "The executor's step: its copy in the trellis folder, in its own image, given problem.json and, in a simulation, the stored solution's folder; neither the adapter nor the prompt nor the trellis folder.",
+   "allOf": [
+    {
+     "$ref": "#/$defs/Common"
+    }
+   ],
+   "required": [
+    "executor",
+    "report"
+   ],
+   "properties": {
+    "step": {
+     "const": "executor"
+    },
+    "executor": {
+     "description": "The executor, with what its executor.yml states of it.",
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "path",
+      "sha256",
+      "command",
+      "toolkit",
+      "routine",
+      "method"
+     ],
+     "properties": {
+      "path": {
+       "description": "The executor's folder, from the repository's root.",
+       "type": "string"
+      },
+      "sha256": {
+       "description": "The core's hash of an environment, over what git records in that folder; each file's own hash is in the record's `digests`.",
+       "$ref": "#/$defs/Sha256"
+      },
+      "command": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "toolkit": true,
+      "routine": true,
+      "method": true
+     }
+    },
+    "report": {
+     "description": "The executor's report.yml, whole; null where it wrote none, or one that is no mapping.",
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "solution_run_key": {
+     "description": "In a simulation's record alone: the run's key in the stored solution's own record; null where that record gives none.",
+     "oneOf": [
+      {
+       "$ref": "#/$defs/Sha256"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "unevaluatedProperties": false
+  },
+  "BuildByContent": {
+   "description": "The core's build record without its repository, for the image of Bellman's package, in which the check runs and an adapter that needs no library of its own: `source` says what was built.",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "record_version",
+    "kind",
+    "recorder",
+    "source",
+    "environment",
+    "image",
+    "where",
+    "when",
+    "outcome"
+   ],
+   "properties": {
+    "$schema": {
+     "type": "string"
+    },
+    "record_version": {
+     "$ref": "https://github.com/econ-ark/sce-wg-1/schemas/execution-record/0.1.0-draft.4.json#/$defs/Version"
+    },
+    "kind": {
+     "const": "build"
+    },
+    "recorder": {
+     "$ref": "https://github.com/econ-ark/sce-wg-1/schemas/execution-record/0.1.0-draft.4.json#/$defs/Recorder"
+    },
+    "source": {
+     "description": "What was built, named by its content: the tree of packages/bellman and the package's version in the image, and the checkout's commit and state, with no remote, name or path of the checkout; a public repository only where the command was told one, with whether the trees are in its history not checked. The folder of the package's own scripts is the build's `environment`.",
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "package_tree",
+      "package_version",
+      "commit",
+      "dirty"
+     ],
+     "properties": {
+      "package_tree": {
+       "oneOf": [
+        {
+         "$ref": "https://github.com/econ-ark/sce-wg-1/schemas/execution-record/0.1.0-draft.4.json#/$defs/Hash"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "package_version": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "commit": {
+       "$ref": "https://github.com/econ-ark/sce-wg-1/schemas/execution-record/0.1.0-draft.4.json#/$defs/Hash"
+      },
+      "dirty": {
+       "type": "boolean"
+      },
+      "worktree_tree": {
+       "$ref": "https://github.com/econ-ark/sce-wg-1/schemas/execution-record/0.1.0-draft.4.json#/$defs/Hash"
+      },
+      "public": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "repository",
+        "tree_in_its_history"
+       ],
+       "properties": {
+        "repository": {
+         "$ref": "https://github.com/econ-ark/sce-wg-1/schemas/execution-record/0.1.0-draft.4.json#/$defs/Https"
+        },
+        "tree_in_its_history": {
+         "enum": [
+          "not checked",
+          "yes",
+          "no"
+         ]
+        }
+       }
+      }
+     }
+    },
+    "environment": {
+     "$ref": "https://github.com/econ-ark/sce-wg-1/schemas/execution-record/0.1.0-draft.4.json#/$defs/Environment"
+    },
+    "image": {
+     "$ref": "https://github.com/econ-ark/sce-wg-1/schemas/execution-record/0.1.0-draft.4.json#/$defs/Image"
+    },
+    "where": {
+     "$ref": "https://github.com/econ-ark/sce-wg-1/schemas/execution-record/0.1.0-draft.4.json#/$defs/Where"
+    },
+    "conditions": {
+     "$ref": "https://github.com/econ-ark/sce-wg-1/schemas/execution-record/0.1.0-draft.4.json#/$defs/Conditions"
+    },
+    "when": {
+     "$ref": "https://github.com/econ-ark/sce-wg-1/schemas/execution-record/0.1.0-draft.4.json#/$defs/When"
+    },
+    "outcome": {
+     "$ref": "https://github.com/econ-ark/sce-wg-1/schemas/execution-record/0.1.0-draft.4.json#/$defs/Build/properties/outcome"
+    }
+   }
+  }
+ }
+}

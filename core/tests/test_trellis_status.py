@@ -12,7 +12,7 @@ import sys
 
 import pytest
 import yaml
-from test_trellis import IDENTIFIER, SHA, TEST, a_record, the_package
+from test_trellis import FAR, HOLDING, IDENTIFIER, REFUSING, SHA, TEST, a_record, the_package
 
 from wg1core import trellis, trellis_status
 
@@ -97,7 +97,7 @@ def test_a_run_whose_folder_holds_what_its_record_names(folder):
     (run,) = data["runs"]
     assert run["reached"] and run["convergence"] == CONVERGED and run["notes"] == []
     assert (run["adapter"], run["executor"], run["toolkit"]) == ("a", "e", "dolo 0.4.9.20 (" + "e" * 10 + ")")
-    assert run["record"] == "valid (0.1.0-draft.4)" and run["run_key"] == SHA and run["commit"] == "a" * 40
+    assert run["record"] == "valid (0.1.0-draft.5)" and run["run_key"] == SHA and run["commit"] == "a" * 40
     assert run["identifier"] == IDENTIFIER
 
 
@@ -106,7 +106,7 @@ def test_a_simulation_is_held_to_its_files_and_to_the_solution_it_started_from(f
     data = trellis_status.report([folder], solved_by_all)
     solution, simulation = data["runs"]
     assert data["problems"] == [] and simulation["notes"] == [] and simulation["reached"]
-    assert (simulation["adapter"], simulation["record"], simulation["from_solution"]) == ("a", "valid (0.1.0-draft.4)", "first")
+    assert (simulation["adapter"], simulation["record"], simulation["from_solution"]) == ("a", "valid (0.1.0-draft.5)", "first")
 
     write(folder / RUN / "solution.json", "[]")
     problems = trellis_status.report([folder], solved_by_all)["problems"]
@@ -269,15 +269,50 @@ def test_a_record_that_does_not_validate_is_a_problem(folder):
     del record["run_key"]
     save(folder, record)
     data = trellis_status.report([folder], solved_by_all)
-    assert data["runs"][0]["record"] == "invalid (0.1.0-draft.4)"
+    assert data["runs"][0]["record"] == "invalid (0.1.0-draft.5)"
     assert len(data["problems"]) == 1 and "'run_key' is a required property" in data["problems"][0]
+
+
+def test_a_record_of_the_draft_before_is_checked_against_that_draft(folder):
+    """Draft 4 had no entry for the check against the theory: a run recorded in it was not asked, and one that holds the entry
+    is in no draft."""
+    fourth = json.loads(json.dumps(recorded(folder)).replace("/trellis-record/0.1.0-draft.5.json", "/trellis-record/0.1.0-draft.4.json"))
+    save(folder, fourth)
+    data = trellis_status.report([folder], solved_by_all)
+    assert data["problems"] == [] and data["runs"][0]["record"] == "valid (0.1.0-draft.4)" and data["runs"][0]["theory"] is None
+    assert trellis_status.theory_text(data["runs"][0]) == "not asked"
+    fourth["extensions"]["trellis"]["theory"] = {**HOLDING, "distance": FAR}
+    save(folder, fourth)
+    (problem,) = trellis_status.report([folder], solved_by_all)["problems"]
+    assert "'theory' was unexpected" in problem
+
+
+@pytest.mark.parametrize("entry, says", [
+    ({**HOLDING, "distance": FAR}, "holds (an equation may be missed by 1e-06); consumption is at most 0.004 above the true solution's "
+                                   "and 0 below it, by the core's 0"),
+    ({**HOLDING, "verdict": "fails", "equations": [{"equation": "a = m - c", "missed_by": 0.02}, {"equation": "b", "missed_by": None}],
+      "fails": ["the MPC is at most one"], "not_judged": ["b: why"], "distance": None},
+     "fails (an equation may be missed by 1e-06): a = m - c, missed by 0.02; the MPC is at most one, by the core's 0"),
+    ({**HOLDING, "verdict": "not judged", "not_judged": ["b: why"], "distance": None},
+     "not judged (an equation may be missed by 1e-06): b: why, by the core's 0"),
+    (REFUSING, "refused: another model, by the core's 0"), (None, "not asked")])
+def test_what_came_of_the_check_against_the_theory_is_said_of_a_run_and_changes_no_status(folder, entry, says):
+    record = recorded(folder)
+    if entry:
+        record["extensions"]["trellis"]["theory"] = entry
+    save(folder, record)
+    data = trellis_status.report([folder], solved_by_all)
+    (run,) = data["runs"]
+    assert run["theory"] == entry and trellis_status.theory_text(run) == says
+    assert run["reached"] and run["notes"] == [] and data["problems"] == []
+    assert f"| {says} | a | e |" in trellis_status.as_markdown({"read_by": the_package()["source"], **data})
 
 
 def test_results_without_a_record_are_a_problem(folder):
     (folder / RUN / "record.yml").unlink()
     asked = []
     data = trellis_status.report([folder], lambda f, q: asked.append(q) or solved_by_all(f, q))
-    assert data["problems"] == [f"consumer/{RUN}: it holds no record.yml"]
+    assert data["problems"] == [f"consumer/{RUN}: it holds no record.yml"] and trellis_status.theory_text(data["runs"][0]) == ""
     assert [(r["run"], r["reached"], r["notes"]) for r in data["runs"]] == [("first", False, [])] and asked[0]["runs"] == []
 
 
@@ -323,7 +358,7 @@ def test_the_table(folder):
     assert text.startswith("1 trellis folder, 2 parameterizations: 2 simulable; 2 stored runs\n")
     assert "| consumer | p | simulable | solutions/first | converged: 2.8e-13 against 1e-06 | no stored simulation |" in text
     assert "| consumer/simulations/next | p | yes, from solutions/first |" in text
-    assert "| a | e | dolo 0.4.9.20 (eeeeeeeeee) | 777777777777 | valid (0.1.0-draft.4) | aaaaaaaaaa |" in text
+    assert "| a | e | dolo 0.4.9.20 (eeeeeeeeee) | 777777777777 | valid (0.1.0-draft.5) | aaaaaaaaaa |" in text
     assert "version 0.1.7, tree cccccccccc, from a checkout at commit dddddddddd with uncommitted changes" in text
     assert str(folder.parent) not in text and "Problems" not in text
     assert "Problems:\n\n- one\n" in trellis_status.as_markdown({"read_by": block, **data, "problems": ["one"]})

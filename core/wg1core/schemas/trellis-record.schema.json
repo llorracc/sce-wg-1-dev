@@ -1,8 +1,8 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "https://github.com/econ-ark/sce-wg-1/schemas/trellis-record/0.1.0-draft.4.json",
+ "$id": "https://github.com/econ-ark/sce-wg-1/schemas/trellis-record/0.1.0-draft.5.json",
  "title": "The record of a run of a trellis folder",
- "description": "DRAFT 0.1.0-draft.4, 2026-12-23, provisional, with the working proposal it serves: what the core writes as record.yml in the folder of a run of a trellis folder, a solution's or a simulation's. A run has three steps, each in a container: an adapter attaches to the trellis everything a toolkit's routine is given, the model in the toolkit's own language included, and writes problem.json; Bellman's package holds that file to its own statement of the trellis; and an executor has the toolkit compute from that file alone. At the top, under `extensions.trellis`, stands what Bellman's reader holds a run by: the problem's hash and the parameterization, against the trellis; the identifier of what the adapter made, `settingized_sha256`; the adapter and the executor; the check's answer; the test of convergence the command was given, with its answer; and `digests`, the hashes of the run's files, in one block. No step repeats them, except that a step's outcome lists its outputs, as the core's execution record does. Beside it stand the run's key; the build record of each image; and the execution record of each step, `adapter`, `check` and `executor`, each in the form of the core's execution record, with what is the step's own under its `extensions.trellis`. The run's key is the canonical hash of the identifier, the executor folder's hash, the executor's image ID and, for a simulation, the hash of the stored solution's solution.json; it is null where the executor did not run. Bellman's code is named by its content, never by the remote of the checkout the command was given. Drafts 1 to 3 were never published, and no stored run has a record in them. They were of a run with two steps and one program, then called the adapter, that both translated the model and drove the toolkit, with its settings in a file of arguments; draft 1 named that checkout's remote, and draft 2 had no room for a simulation and held the files' hashes step by step.",
+ "description": "DRAFT 0.1.0-draft.5, 2026-12-23, provisional, with the working proposal it serves: what the core writes as record.yml in the folder of a run of a trellis folder, a solution's or a simulation's. A run has three steps, each in a container: an adapter attaches to the trellis everything a toolkit's routine is given, the model in the toolkit's own language included, and writes problem.json; Bellman's package holds that file to its own statement of the trellis; and an executor has the toolkit compute from that file alone. At the top, under `extensions.trellis`, stands what Bellman's reader holds a run by: the problem's hash and the parameterization, against the trellis; the identifier of what the adapter made, `settingized_sha256`; the adapter and the executor; the check's answer; the test of convergence the command was given, with its answer; what the core's check against the theory said, where the trellis folder asks for it; and `digests`, the hashes of the run's files, in one block. No step repeats them, except that a step's outcome lists its outputs, as the core's execution record does. Beside it stand the run's key; the build record of each image; and the execution record of each step, `adapter`, `check` and `executor`, each in the form of the core's execution record, with what is the step's own under its `extensions.trellis`. The run's key is the canonical hash of the identifier, the executor folder's hash, the executor's image ID and, for a simulation, the hash of the stored solution's solution.json; it is null where the executor did not run. Bellman's code is named by its content, never by the remote of the checkout the command was given. Draft 4 is this one without that check, `theory`, and a record in it is as good as one in this. Drafts 1 to 3 were never published, and no stored run has a record in them. They were of a run with two steps and one program, then called the adapter, that both translated the model and drove the toolkit, with its settings in a file of arguments; draft 1 named that checkout's remote, and draft 2 had no room for a simulation and held the files' hashes step by step.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -14,7 +14,7 @@
  ],
  "properties": {
   "$schema": {
-   "const": "https://github.com/econ-ark/sce-wg-1/schemas/trellis-record/0.1.0-draft.4.json"
+   "const": "https://github.com/econ-ark/sce-wg-1/schemas/trellis-record/0.1.0-draft.5.json"
   },
   "run_key": {
    "oneOf": [
@@ -143,7 +143,7 @@
  },
  "allOf": [
   {
-   "$comment": "A simulation's record names the stored solution it started from, by its name, its file's hash and its run's key, and asks no test of convergence; a solution's names none.",
+   "$comment": "A simulation's record names the stored solution it started from, by its name, its file's hash and its run's key, and asks no test of convergence; a solution's names none. A distance from the true solution is a solution's.",
    "if": {
     "properties": {
      "extensions": {
@@ -214,6 +214,23 @@
         }
        }
       }
+     },
+     {
+      "properties": {
+       "extensions": {
+        "properties": {
+         "trellis": {
+          "properties": {
+           "theory": {
+            "properties": {
+             "distance": false
+            }
+           }
+          }
+         }
+        }
+       }
+      }
      }
     ]
    },
@@ -262,6 +279,32 @@
                "solution_run_key": false
               }
              }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "extensions": {
+        "properties": {
+         "trellis": {
+          "properties": {
+           "theory": {
+            "if": {
+             "properties": {
+              "verdict": {
+               "type": "string"
+              }
+             }
+            },
+            "then": {
+             "required": [
+              "distance"
+             ]
             }
            }
           }
@@ -473,6 +516,19 @@
         }
        }
       }
+     },
+     {
+      "properties": {
+       "extensions": {
+        "properties": {
+         "trellis": {
+          "properties": {
+           "theory": false
+          }
+         }
+        }
+       }
+      }
      }
     ]
    }
@@ -618,6 +674,10 @@
       }
      }
     },
+    "theory": {
+     "description": "Only where the trellis folder asks, by its file theory-check.yml, that its runs be held to the theory: what the core's check (`wg1core trellis-theory`) said of the run's numbers once Bellman's package had read the run back. It is a question asked of the stored numbers and no setting, so neither the identifier nor the run's key covers it, and no verdict changes a status. The whole answer is beside the record in theory.yml, which no digest covers, since the check can be asked again at any time.",
+     "$ref": "#/$defs/Theory"
+    },
     "digests": {
      "description": "The SHA-256 of the bytes of each file: of those the run was given, as they stood before anything was built, and of those its steps wrote, after each step. A file that was not there has no entry. The model's own files have none, since the problem's hash covers them, and the prompt has none, since it stands in the adapter's adapter.yml.",
      "type": "object",
@@ -657,6 +717,163 @@
        "$ref": "#/$defs/Sha256"
       }
      }
+    }
+   }
+  },
+  "Theory": {
+   "description": "A run's numbers held to what the theory says of every right one, in short.",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "test",
+    "core_version",
+    "verdict"
+   ],
+   "properties": {
+    "test": {
+     "description": "What the trellis folder's file asks.",
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "equations_within"
+     ],
+     "properties": {
+      "equations_within": {
+       "description": "The most that the numbers may miss an equation of the stage by, as a share of consumption.",
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     }
+    },
+    "core_version": {
+     "description": "The version of the core whose check it was: another may judge by other lines.",
+     "type": "string",
+     "minLength": 1
+    },
+    "verdict": {
+     "description": "`holds` where every line that applies was judged and holds, `fails` where one fails, and `not judged` where none fails and one could not be judged. Null where the check refused the run.",
+     "enum": [
+      "holds",
+      "fails",
+      "not judged",
+      null
+     ]
+    },
+    "equations": {
+     "description": "Each equation of the stage, with the most it is missed by, as a share of consumption: null where it could not be asked. One missed by more than `equations_within` fails.",
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "equation",
+       "missed_by"
+      ],
+      "properties": {
+       "equation": {
+        "type": "string",
+        "minLength": 1
+       },
+       "missed_by": {
+        "oneOf": [
+         {
+          "type": "number",
+          "minimum": 0
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "fails": {
+     "description": "Each other line that fails, in the check's words.",
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "not_judged": {
+     "description": "Each line that applies and could not be judged, an equation among them, with the reason.",
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "distance": {
+     "description": "In a solution's record alone: by how much, at most, its consumption is above and below that of the true solution, as shares of it, from its first point to its last. The true one is known to `known_within`, null where no bound was found. No verdict rests on it. Null where return impatience fails, without which the check has no solution of its own.",
+     "oneOf": [
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "above",
+        "below",
+        "known_within"
+       ],
+       "properties": {
+        "above": {
+         "type": "number",
+         "minimum": 0
+        },
+        "below": {
+         "type": "number",
+         "minimum": 0
+        },
+        "known_within": {
+         "oneOf": [
+          {
+           "type": "number",
+           "minimum": 0
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       }
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "refused": {
+     "description": "Only where the check refused the run: why.",
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "if": {
+    "properties": {
+     "verdict": {
+      "type": "null"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "refused"
+    ],
+    "properties": {
+     "equations": false,
+     "fails": false,
+     "not_judged": false,
+     "distance": false
+    }
+   },
+   "else": {
+    "required": [
+     "equations",
+     "fails",
+     "not_judged"
+    ],
+    "properties": {
+     "refused": false
     }
    }
   },

@@ -580,15 +580,22 @@ def command(job: dict, tk: dict, model: Model) -> list[str]:
     return ["uv", "run", "--quiet", "--project", str(tk["environment"]), "--frozen"] + words
 
 
-def container_name(job: dict, run_id: str) -> str:
-    return re.sub(r"[^A-Za-z0-9_.-]", "-", f"wg1-{run_id}-{job['toolkit']}-{job['member']}-{job['level']}")[:120]
+def container_name(*of: str) -> str:
+    """The name of a container of this process, which begins with the process's own number. A container is stopped, asked how
+    it ended and removed by its name (`execute`), so no two runs may share one, whatever they are called and whenever they
+    start."""
+    return re.sub(r"[^A-Za-z0-9_.-]", "-", "-".join(["wg1", str(os.getpid()), *of]))[:120]
+
+
+def job_container(job: dict, run_id: str) -> str:
+    return container_name(run_id, job["toolkit"], job["member"], job["level"])
 
 
 def container_command(job: dict, tk: dict, ctx: dict) -> list[str]:
     """One job under the container contract: the repository read-only at /src, the job's folder at /out, no network,
     the thread cap, a scratch /tmp for what the toolkit caches, and the caps given."""
     caps, model = ctx["caps"], ctx["model"]
-    cmd = ["docker", "run", "--init", "--name", container_name(job, ctx["run_id"]),
+    cmd = ["docker", "run", "--init", "--name", job_container(job, ctx["run_id"]),
            "--user", f"{os.getuid()}:{os.getgid()}", "--network", "none", "--cpus", str(caps["cpus"])]
     if caps.get("memory"):
         cmd += ["--memory", caps["memory"]]
@@ -820,7 +827,7 @@ def run_job(job: dict, tk: dict, ctx: dict) -> dict:
     in_container = ctx["runtime"] == "docker"
     cmd = container_command(job, tk, ctx) if in_container else command(job, tk, model)
     code, termination, signal, when = execute(cmd, tk["threads"], ctx, d / "adapter.log",
-                                              container_name(job, ctx["run_id"]) if in_container else None)
+                                              job_container(job, ctx["run_id"]) if in_container else None)
     ok = code == 0 and (d / "results.json").is_file()
     shown = shown_command(cmd, in_container, model)
     out = {"status": "ok" if ok else "failed", "exit_code": code, "command": shown, "fingerprint": fp}
@@ -882,7 +889,7 @@ def run_steps(job: dict, tk: dict, ctx: dict) -> dict:
         in_container = ctx["runtime"] == "docker"
         cmd = container_command(job, tk, ctx) if in_container else command(job, tk, model)
         code, termination, signal, when = execute(cmd, tk["threads"], ctx, d / "adapter.log",
-                                                  container_name(job, ctx["run_id"]) if in_container else None)
+                                                  job_container(job, ctx["run_id"]) if in_container else None)
         problems = solution_problems(d, model) if code == 0 else []
         ok = code == 0 and (d / "solution.json").is_file() and not problems
         shown = shown_command(cmd, in_container, model)

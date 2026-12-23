@@ -38,6 +38,7 @@ from scipy.special import bdtr, bdtrc
 
 from . import VERSION, trellis, trellis_theory
 from .buffer_stock import Problem, Settled, Unread, solve, stationary
+from .trellis_theory import FAILS, HOLDS, OPEN, verdict
 
 FORM = "stored simulation held to the theory, third provisional form of 23 December 2026"
 SAMPLED, SAMPLE_FORM = "simulation.json", "stored simulation, provisional form of 19 December 2026"
@@ -48,7 +49,6 @@ LEAST = "share left with the least assets"
 CHANCE = 1e-6           # a line fails where a right sample is as far off less often than this
 WITHIN = 1e-6           # the most an agent's numbers may miss an equation by, as a share of its consumption
 CELLS = 10              # of about equal shares, for the agents left with more than the least assets
-HOLDS, FAILS, OPEN = "holds", "fails", "not judged"
 SAYS = {HOLDS: "Every line that applies was judged and holds: as far as chance lets it be told, the sample is one of the "
                "population that follows the stored rule. How near its means are to the true ones rests on that solution too, which "
                "the check of the solution is for.",
@@ -65,8 +65,9 @@ class Sample(NamedTuple):
     time: int
 
 
-def read(run: Path) -> tuple[Problem, trellis_theory.Stored, dict | None, Sample, dict]:
-    """The household, the stored rule its agents follow, the nodes of that solution's run, the sample, and what was read."""
+def read(run: Path, folder: Path) -> tuple[Problem, trellis_theory.Stored, dict | None, Sample, dict]:
+    """The household, the stored rule its agents follow, which is a solution's of the trellis folder, the nodes of that
+    solution's run, the sample, and what was read."""
     try:
         problem, held = (json.loads((run / name).read_text(encoding="utf-8")) for name in (trellis.PROBLEM, SAMPLED))
     except (OSError, ValueError) as e:
@@ -74,8 +75,8 @@ def read(run: Path) -> tuple[Problem, trellis_theory.Stored, dict | None, Sample
     if problem.get("form") not in trellis_theory.PROBLEM_FORMS or held.get("form") != SAMPLE_FORM:
         raise Unread(f"{trellis.PROBLEM} is in the form {problem.get('form')!r} and {SAMPLED} in the form {held.get('form')!r}, "
                      "which this check does not read")
-    solution = run.parents[1] / trellis.SOLUTION.runs / str(held.get("solution"))
-    p, functions, nodes, what = trellis_theory.read(solution)
+    solution = folder / trellis.SOLUTION.runs / str(held.get("solution"))
+    p, functions, nodes, what = trellis_theory.read(solution, folder)
     nodes = nodes and each_once(nodes)
     solved = json.loads((solution / trellis.PROBLEM).read_text(encoding="utf-8"))["digests"]
     if problem["digests"].get("problem_sha256") != solved.get("problem_sha256"):
@@ -384,23 +385,18 @@ def computed(p: Problem, rule, corner: float, neutral: bool) -> Computed | None:
 
 # The answer --------------------------------------------------------------------------------------------------------------
 
-def verdict(equations: list[dict], statements: list[dict]) -> str:
-    """Whether a sample holds to the theory: every line that applies was judged and holds. It fails where one does."""
-    held = [line["holds"] for line in (*equations, *statements) if line.get("applies", True)]
-    return FAILS if False in held else HOLDS if all(held) else OPEN
-
-
 def passes(answer: dict) -> bool:
     return answer["verdict"] == HOLDS
 
 
-def hold(run: Path, most: float | None = None) -> dict:
-    """A stored cross-section held to the theory: what theory.yml says of it."""
-    p, rule, nodes, sample, what = read(run)
+def hold(run: Path, most: float | None = None, folder: Path | None = None) -> dict:
+    """A stored cross-section held to the theory: what theory.yml says of it. `folder` is the trellis folder, where the run is
+    not among its stored ones."""
+    p, rule, nodes, sample, what = read(run, folder or run.parents[1])
     most = WITHIN if most is None else most
     asked, drew = equations(p, rule, nodes, sample, most)
     statements, means = chances(p, rule, nodes, sample, drew)
-    found = verdict(asked, statements)
+    found = verdict([*asked, *statements])
     return {"form": FORM, "core_version": VERSION, "simulation": run.name, **what, "verdict": found,
             "sample": {"agents": len(sample.weights), "period": sample.time, "measure": sample.measure,
                        **({"weights": "equal"} if sample.equal else
@@ -411,7 +407,7 @@ def hold(run: Path, most: float | None = None) -> dict:
 
 def table(answer: dict) -> list[str]:
     """The answer as the command prints it."""
-    verdict, sample = {True: "holds", False: "FAILS", None: "  ?  "}, answer["sample"]
+    judged, sample = {True: "holds", False: "FAILS", None: "  ?  "}, answer["sample"]
     name, entry, _ = MEASURES[sample["measure"]]
     worth = f", worth {sample['worth_agents_of_equal_weight']:.0f} of equal weight" if "worth_agents_of_equal_weight" in sample else ""
     out = [f"  The sample {answer['verdict'].upper() if answer['verdict'] == FAILS else answer['verdict']}: {sample['agents']} agents in period "
@@ -421,7 +417,7 @@ def table(answer: dict) -> list[str]:
            f"  What chance allows, with how often at most a right sample is as far off: below {answer['fails_below_the_chance']:g} it fails"]
     for s in answer["statements"]:
         if "not_asked" in s:
-            out.append(f"    {verdict[None]}  not asked  {s['statement']}: {s['not_asked']}  [{s['entry']}]")
+            out.append(f"    {judged[None]}  not asked  {s['statement']}: {s['not_asked']}  [{s['entry']}]")
             continue
         away = f", {s['standard_errors']:+.2f} standard errors" if s.get("standard_errors") is not None else ""
         which = f"farthest off {s['farthest']}, " if "farthest" in s else ""
@@ -430,7 +426,7 @@ def table(answer: dict) -> list[str]:
                          f"{s['found']:.6g}, where {s['due']:.6g} is due{away}")
         unjudged = f"; not judged, since {s['not_judged']}" if "not_judged" in s else ""
         chance = f"{s['chance_at_most']:.2g}" if "chance_at_most" in s else "-"
-        out.append(f"    {verdict[s['holds']]}  {chance}  {s['statement']}: {found}{unjudged}  [{s['entry']}]")
+        out.append(f"    {judged[s['holds']]}  {chance}  {s['statement']}: {found}{unjudged}  [{s['entry']}]")
     if answer["means"]:
         out.append("  The means: in the sample; in the stationary distribution of the stored rule, on its nodes where they are known; "
                    "and in that of the true rule, under the shocks' own distributions")

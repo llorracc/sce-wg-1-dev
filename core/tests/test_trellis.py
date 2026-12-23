@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import subprocess
 import threading
 import time
@@ -15,7 +16,10 @@ from pathlib import Path
 import pytest
 import yaml
 
-from wg1core import canonical, identity, records, trellis, trellis_status
+from test_trellis_sample import a_simulation, edited, simulated
+from test_trellis_theory import a_problem, a_run, changed, egm, pairs_of
+
+from wg1core import VERSION, canonical, identity, records, trellis, trellis_status, trellis_theory
 
 SHA, OTHER = "0" * 64, "6" * 64
 PROBLEM_SHA, IDENTIFIER, ITS_IDENTIFIER = "5" * 64, "7" * 64, "8" * 64
@@ -101,6 +105,35 @@ def test_the_test_of_convergence_stands_in_the_record_with_its_answer_or_the_pac
                    {"converged": None, "largest_difference": None, "refused": "not defined at 3 of the points"}):
         record["extensions"]["trellis"]["convergence"] = {"test": TEST, **answer}
         records.validate(record, trellis.SCHEMA_ID)
+
+
+HOLDING = {"test": {"equations_within": 1.0e-06}, "core_version": "0", "verdict": "holds",
+           "equations": [{"equation": "a = m - c", "missed_by": 0.0}], "fails": [], "not_judged": []}
+FAR = {"above": 0.004, "below": 0.0, "known_within": 1.0e-06}
+REFUSING = {"test": {"equations_within": 1.0e-06}, "core_version": "0", "verdict": None, "refused": "another model"}
+
+
+@VERBS
+def test_what_came_of_the_check_against_the_theory_stands_in_the_record(verb):
+    """A distance is a solution's, or none where its bound's condition fails; and a refused check has a reason and no answer."""
+    record, of_its_own = a_record(verb), {"distance": FAR} if verb == "solve" else {}
+    held = record["extensions"]["trellis"]
+    unasked = {**HOLDING, "verdict": "not judged", "equations": [{"equation": "a = m - c", "missed_by": None}], "not_judged": ["a = m - c: why"]}
+    good = [{**HOLDING, **of_its_own}, {**HOLDING, "verdict": "fails", "fails": ["a line"], **of_its_own}, {**unasked, **of_its_own}, REFUSING]
+    bad = [{**HOLDING, **of_its_own, "refused": "why"}, {**HOLDING, **of_its_own, "verdict": "solved"}, {**REFUSING, "fails": []},
+           {k: v for k, v in REFUSING.items() if k != "refused"}, {**HOLDING, **of_its_own, "test": {"equations_within": 0.0}},
+           {**HOLDING, **({} if verb == "solve" else {"distance": FAR})}, {**HOLDING, **of_its_own, "status": "solved"}]
+    for entry in [*good, *([{**HOLDING, "distance": None}] if verb == "solve" else [])]:
+        held["theory"] = entry
+        records.validate(record, trellis.SCHEMA_ID)
+    for entry in bad:
+        held["theory"] = entry
+        with pytest.raises(ValueError):
+            records.validate(record, trellis.SCHEMA_ID)
+    stopped = a_record(verb, 2)
+    stopped["extensions"]["trellis"]["theory"] = REFUSING                       # a run whose executor did not start has no numbers
+    with pytest.raises(ValueError):
+        records.validate(stopped, trellis.SCHEMA_ID)
 
 
 def test_bellman_s_code_is_named_by_content_and_a_public_repository_only_when_told():
@@ -312,11 +345,12 @@ class Stand:
         return IMAGES[image], built(image, path), environment(path)
 
     def execute(self, command, threads, ctx, log, name):
-        step = name.rsplit("-", 1)[1]
+        step = name.split("-")[2]
         image = next(i for i, word in enumerate(command) if word in IMAGES.values())
         mounts = {m.split("target=")[1]: m.split("source=")[1].split(",")[0]
                   for i, m in enumerate(command) if command[i - 1] == "--mount"}
-        self.started.append({"step": step, "image": command[image], "words": command[image + 1:], "mounts": mounts})
+        self.started.append({"step": step, "image": command[image], "words": command[image + 1:], "mounts": mounts, "name": name})
+        assert command[command.index("--name") + 1] == name
         ended = self.does[step](log.parent) or (0, "exited", "")
         log.write_text(ended[2])
         return ended[0], ended[1], None, WHEN
@@ -325,6 +359,28 @@ class Stand:
         assert image == IMAGES["package"] and (run / "record.yml").is_file()  # the package reads a run with its record
         self.asked.append(questions["read_back"])
         return {"read_back": dict(self.answer)}
+
+    def solves(self, functions):
+        """From here on its trellis is the restrained consumer's of test_trellis_theory.py, its solutions hold these functions,
+        and its simulations start from `first`, which does too."""
+        run = a_run(self.folder, "restrained", functions)
+        edited(run, "problem.json", lambda p: p.update(
+            toolkit="t", digests={**p["digests"], "problem_sha256": PROBLEM_SHA, "settingized_sha256": IDENTIFIER}))
+        problem, solution = ((run / name).read_text(encoding="utf-8") for name in ("problem.json", "solution.json"))
+
+        def attaches(out):
+            (out / "problem.json").write_text(problem, encoding="utf-8")
+            if out.parent.name == "simulations":
+                edited(out, "problem.json", lambda p: p.update(solution={"name": "first", "settingized_sha256": IDENTIFIER}))
+
+        def stores(out):
+            if out.parent.name == "simulations":
+                sample = simulated(a_problem(), functions["c[~]"], pairs_of("restrained"), agents=5000)
+                text = (a_simulation(self.folder, sample, name="made") / "simulation.json").read_text(encoding="utf-8")
+                (out / "simulation.json").write_text(text, encoding="utf-8")
+            else:
+                (out / "solution.json").write_text(solution, encoding="utf-8")
+        self.does.update(adapter=attaches, executor=stores)
 
     def runs(self, verb, name="x", *more, adapter=None):
         """One run of a kind, with what it printed left to the test; returns the command's exit status."""
@@ -398,6 +454,20 @@ def test_each_step_is_given_what_the_contract_gives_it(stand, verb):
     assert executor["mounts"] == {readonly("/executor"): f"{folder}/executors/{verb}r", "/out": out,
                                   **({readonly("/solution"): f"{folder}/solutions/first"} if simulates else {})}
     assert [s["image"] for s in stand.started] == [IMAGES["package"], IMAGES["package"], IMAGES["executor"]]
+
+
+def test_the_containers_of_two_runs_at_once_have_different_names(stand):
+    """A container is asked how it ended, and removed, by its name. Two runs of one name that started in the same second, from
+    two trellis folders, once had one name between them: the one could not start, and removed the other's. So the name begins
+    with the process, however long the rest is."""
+    from wg1core import runner
+
+    mine = f"wg1-{os.getpid()}-"
+    assert stand.runs("solve") == 0 and stand.runs("solve", "x" * 200) == 0
+    names = [s["name"] for s in stand.started]
+    assert all(name.startswith(mine) for name in names) and [s["step"] for s in stand.started[:3]] == ["adapter", "check", "executor"]
+    assert len(set(names)) == 6 and names[0].endswith("_x") and {len(name) for name in names[3:]} == {120}
+    assert runner.container_name("adapter", "2026-12-23T15-12-26_a b") == f"{mine}adapter-2026-12-23T15-12-26_a-b"
 
 
 def test_an_adapter_with_a_dockerfile_runs_in_an_image_of_its_own_built_from_the_package_s(stand):
@@ -633,6 +703,115 @@ def test_a_test_the_package_refuses_fails_the_command_and_its_words_are_kept(sta
     record, _, problems = stand.record("solve")
     assert problems == [] and record["extensions"]["trellis"]["convergence"] == {
         "test": TEST, "converged": None, "largest_difference": None, "refused": "not defined at 3 of the points"}
+
+
+# What the theory says of the run's numbers ------------------------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def right():
+    """What the endogenous grid method of test_trellis_theory.py gives, and nobody changes it."""
+    return egm(a_problem(), pairs_of("restrained"))
+
+
+ASKS = "# far above rounding\nequations_within: 1.0e-06\n"
+
+
+@VERBS
+def test_a_run_s_numbers_are_held_to_the_theory_where_its_folder_asks(stand, right, verb, capsys):
+    stand.solves(right)
+    assert stand.runs(verb, "unasked") == 0 and "against the theory" not in capsys.readouterr().out
+    unasked = stand.record(verb, "unasked")[0]
+    assert "theory" not in unasked["extensions"]["trellis"] and not (stand.out(verb, "unasked") / "theory.yml").exists()
+
+    stand.write({"theory-check.yml": ASKS})
+    assert stand.runs(verb) == 0
+    assert "the check against the theory: holds (an equation may be missed by 1e-06)" in capsys.readouterr().out
+    record, notes, problems = stand.record(verb)
+    held = record["extensions"]["trellis"]
+    said, whole = held["theory"], canonical.load_strict((stand.out(verb) / "theory.yml").read_text(encoding="utf-8"), booleans=True)
+    assert (said["test"], said["core_version"], said["verdict"]) == ({"equations_within": 1.0e-06}, VERSION, "holds")
+    assert said["equations"] == [{k: e[k] for k in ("equation", "missed_by")} for e in whole["equations"]] and len(said["equations"]) == 3
+    assert max(e["missed_by"] for e in said["equations"]) < 1.0e-06 and said["fails"] == said["not_judged"] == []
+    assert whole["verdict"] == "holds" and whole["equations_asked_within"] == 1.0e-06
+    if verb == "solve":
+        assert 0.002 < said["distance"]["above"] < 0.03 and said["distance"]["known_within"] <= 1e-6
+        assert str(said["distance"]["below"]) == "0.0"                     # its nodes stand for less risk, and no zero has a sign
+    else:
+        assert "distance" not in said
+    # a question and no setting: neither the run's key nor a digest covers it, and a status reads no problem in it
+    assert record["run_key"] == unasked["run_key"] and "theory.yml" not in held["digests"]["results"] and problems == []
+    assert not any("theory" in note for note in notes)
+
+
+def test_a_run_that_fails_the_theory_ran_all_the_same_and_its_record_says_what_fails(stand, right, capsys):
+    stand.write({"theory-check.yml": ASKS})
+    stand.solves(changed(right, "D_{a}V[>]", lambda x, y: (x, 0.96 * y)))                 # the discount factor in it
+    assert stand.runs("solve") == 0
+    said = stand.record("solve")[0]["extensions"]["trellis"]["theory"]
+    assert said["verdict"] == "fails" and said["fails"] == [] and [e["missed_by"] > 0.01 for e in said["equations"]] == [True, False, True]
+    assert "the check against the theory: fails (an equation may be missed by 1e-06): u′(c) = β̊ D_{a}V[>]" in capsys.readouterr().out
+    stand.solves({"c[~]": (right["c[~]"][0], 1.01 * right["c[~]"][1])})
+    assert stand.runs("solve", "y") == 0
+    said = stand.record("solve", "y")[0]["extensions"]["trellis"]["theory"]
+    assert "consumption leaves the least assets allowed, or more" in said["fails"] and [e["missed_by"] for e in said["equations"]] == [None] * 3
+    assert "the run stores no D_{a}V[>]" in said["not_judged"][0]
+
+
+def test_a_run_kept_outside_its_trellis_folder_is_held_to_the_theory_too(stand, right):
+    stand.write({"theory-check.yml": ASKS})
+    stand.solves(right)
+    for verb in ("solve", "simulate"):
+        out = stand.tmp / "elsewhere" / OF[verb].runs / verb
+        assert stand.runs(verb, "x", "--out", str(out)) == 0
+        assert yaml.safe_load((out / "record.yml").read_text(encoding="utf-8"))["extensions"]["trellis"]["theory"]["verdict"] == "holds"
+
+
+@VERBS
+def test_a_check_that_refuses_the_run_fails_the_command_and_its_words_are_kept(stand, verb, capsys):
+    stand.write({"theory-check.yml": ASKS})
+    assert stand.runs(verb) == 1                                                # the stand's files are of no model it knows
+    assert "the check against the theory: refused: problem.json is in the form None" in capsys.readouterr().out
+    record, _, problems = stand.record(verb)
+    said = record["extensions"]["trellis"]["theory"]
+    assert problems == [] and record["run_key"] and set(said) == {"test", "core_version", "verdict", "refused"} and said["verdict"] is None
+
+
+def test_a_check_that_ends_in_an_error_is_recorded_as_no_answer(stand, monkeypatch, capsys):
+    """And nothing of the machine's paths comes into the record with it."""
+    def fails(run, most, folder):
+        raise ValueError(f"{run}/solution.json and {folder}/trellis.yml")
+    monkeypatch.setattr(trellis_theory, "hold", fails)
+    stand.write({"theory-check.yml": ASKS})
+    assert stand.runs("solve") == 1
+    said = stand.record("solve")[0]["extensions"]["trellis"]["theory"]
+    assert said["verdict"] is None and said["refused"] == "the check ended in an error, ValueError: solution.json and trellis.yml"
+    assert "Traceback" in capsys.readouterr().err
+
+
+def test_a_run_the_package_does_not_count_is_not_held_to_the_theory(stand):
+    stand.write({"theory-check.yml": ASKS})
+    stand.answer = {"differences": ["digests.problem.json"]}
+    assert stand.runs("solve") == 1
+    assert "theory" not in stand.record("solve")[0]["extensions"]["trellis"] and not (stand.out("solve") / "theory.yml").exists()
+
+
+@pytest.mark.parametrize("text", ["[1]", "equations_within: 1e-06", "equations_within: 0", "equations_within: true",
+                                  "equations_within:", "tolerance: 1.0e-06", "{equations_within: 1.0e-06, points: 3}"])
+def test_a_folder_that_asks_in_another_form_is_refused_before_anything_runs(stand, text):
+    stand.write({"theory-check.yml": text})
+    with pytest.raises(SystemExit, match="theory-check.yml: it holds one entry, `equations_within`"):
+        stand.runs("solve")
+    assert stand.started == [] and not stand.out("solve").exists()
+
+
+@pytest.mark.parametrize("name", ["theory-check.yml", "stationary-period.yml"])
+@pytest.mark.parametrize("text, said", [("equations_within: .inf", "an infinite or undefined number at /equations_within"),
+                                        ("{a: &x 1, b: *x}", "anchor at line 1"), ("a: [", "while parsing a flow")])
+def test_a_question_in_a_file_that_cannot_be_read_is_refused_with_the_file_s_name(stand, name, text, said):
+    stand.write({name: text})
+    with pytest.raises(SystemExit, match=f"{name}: {said}"):
+        stand.runs("solve")
+    assert stand.started == [] and not stand.out("solve").exists()
 
 
 @VERBS

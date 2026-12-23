@@ -152,10 +152,11 @@ def test_a_population_in_which_nobody_saves_is_answered_too(least, cannot_apply)
     p, pairs = a_problem(**{"β": 0.4, "a_Art": least}), pairs_of("restrained")
     points = egm(p, pairs)["c[~]"]
     lines, statements = asked(p, points, pairs, simulated(p, points, pairs, agents=500, periods=5))
-    assert trellis_sample.verdict(lines, statements) == "holds"
+    assert trellis_sample.verdict([*lines, *statements]) == "holds"
     assert [s["statement"] for s in statements if not s.get("applies", True)] == cannot_apply
     some = simulated(p, points, pairs, agents=500, periods=1, start=lambda rng, n: np.full(n, 5.0))
-    assert some["a"].max() > 0.1 and trellis_sample.verdict(*asked(p, points, pairs, some)) == "fails"
+    lines, statements = asked(p, points, pairs, some)
+    assert some["a"].max() > 0.1 and trellis_sample.verdict([*lines, *statements]) == "fails"
 
 
 def test_a_large_right_sample_is_not_failed_by_the_computation_s_own_error(solved):
@@ -317,8 +318,8 @@ def test_what_is_not_stored_is_not_asked(solved):
 
 def test_a_line_that_does_not_apply_keeps_no_sample_from_holding():
     lines = [{"holds": True}, {"holds": None, "applies": False}]
-    assert trellis_sample.verdict(lines, []) == "holds" and trellis_sample.verdict(lines, [{"holds": None}]) == "not judged"
-    assert trellis_sample.verdict(lines, [{"holds": None}, {"holds": False}]) == "fails"
+    assert trellis_sample.verdict(lines) == "holds" and trellis_sample.verdict([*lines, {"holds": None}]) == "not judged"
+    assert trellis_sample.verdict([*lines, {"holds": None}, {"holds": False}]) == "fails"
 
 
 # The parts ---------------------------------------------------------------------------------------------------------------
@@ -459,6 +460,27 @@ def test_the_command_takes_a_simulation_and_exits_by_it(solved, capsys):
     short = a_simulation(folder, simulated(p, functions["c[~]"], pairs, periods=2), name="too short")
     assert runner.main(["trellis-theory", str(run), str(short)]) == 1 and "FAILS" in capsys.readouterr().out
     assert runner.main(["trellis-theory", str(folder / "solutions/first"), str(run)]) == 0
+
+
+def test_a_record_s_words_for_a_simulation(solved):
+    """What a run's record says of it: its verdict, and with the reason each line that applies and could not be judged. It has
+    no distance from the true solution, which is a solution's."""
+    folder, functions = solved["restrained"]
+    p, pairs, ask = a_problem(), pairs_of("restrained"), {"equations_within": 1e-6}
+    said = trellis_theory.recorded(a_simulation(folder, simulated(p, functions["c[~]"], pairs), name="recorded"), trellis.SIMULATION, ask, folder)
+    assert set(said) == {"test", "core_version", "verdict", "equations", "fails", "not_judged"}
+    assert (said["test"], said["verdict"], said["fails"], said["not_judged"]) == (ask, "holds", [], [])
+    assert [e["equation"] for e in said["equations"]] == [RULE, "a = m − c", TRANSITION] and max(e["missed_by"] for e in said["equations"]) < 1e-6
+
+    sample = simulated(p, functions["c[~]"], pairs, agents=2000)
+    weighted = a_simulation(folder, sample, name="weighted", weights=np.linspace(1, 2, 2000).tolist())
+    said = trellis_theory.recorded(weighted, trellis.SIMULATION, ask, folder)
+    assert said["verdict"] == "not judged" and said["fails"] == [] and len(said["not_judged"]) == 10
+    assert all(line.endswith(": the agents have weights of their own") for line in said["not_judged"])
+
+    few = a_simulation(folder, simulated(p, functions["c[~]"], pairs, periods=2), name="few periods")
+    said = trellis_theory.recorded(few, trellis.SIMULATION, ask, folder)
+    assert said["verdict"] == "fails" and STILL in said["fails"]
 
 
 def test_the_asker_s_share_is_taken(solved, capsys):

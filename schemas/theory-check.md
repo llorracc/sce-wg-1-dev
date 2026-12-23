@@ -6,7 +6,8 @@ The command holds a stored solution of a buffer-stock model to what the theory s
 model, and says how far it is from the true one. It needs no other solution beside it, and nothing of the toolkit's. This
 page gives the reason for each line it prints. The arithmetic is in `core/wg1core/buffer_stock.py`, and the command in
 `core/wg1core/trellis_theory.py`. It also takes a stored simulation, `<trellis folder>/simulations/<simulation>`, which the
-section "A stored cross-section" is about (`core/wg1core/trellis_sample.py`).
+section "A stored cross-section" is about (`core/wg1core/trellis_sample.py`). A trellis folder can ask that each of its runs
+be held to the theory when it is made ("A trellis folder that asks for it").
 
 **What it holds, and what it cannot.** It asks three questions, each sharper than the one before.
 
@@ -153,9 +154,9 @@ hold: with the discount factor in the marginal value, where the stage has it bef
 method finds the same consumption.
 
 Another method misses the equations by its own approximation, so the check sets no tolerance of its own. The asker can set
-one with `--equations-within`. Then an equation missed by more, or one that cannot be asked, makes the exit status one. For
-an endogenous grid method 1e-6 is far above rounding, and every mistake in the check's tests is missed by a thousand times
-that or more.
+one, with `--equations-within` or for every run of a trellis folder. Then an equation missed by more fails, and one that
+cannot be asked keeps the solution from holding. For an endogenous grid method 1e-6 is far above rounding, and every mistake
+in the check's tests is missed by a thousand times that or more.
 
 The nodes are read from the one setting of the run that holds `nodes`, pairs (ψ, ξ), with their `weights`. A run whose settings
 hold none is not asked the second equation. As the equations are asked on the run's own nodes, they say nothing of nodes that
@@ -242,15 +243,36 @@ from the line the rule is at its last point.
 
 *What the literature says.* The linear case is the paper's, whose lemma on the limiting MPCs has 1/κ turn into 1 + Þ̊_R/κ
 (`BSM_0000107`). Other statements are of other measures. The paper shows that the Bellman operator, with bounds on the MPC,
-contracts value functions in a weighted norm (`BSM_0000106`). In the liquidity-constrained model the steps are known to
-converge for rules whose marginal utilities are at a bounded distance, under the MST-βR and the FVAC (`BSM_0000202`). Neither
-the ontology, nor the paper, nor that of the endogenous grid method states the factor Þ̊_R for the distance used here, and it
-was not looked for elsewhere. The argument is written out because the check rests on it. Two AI agents that had no part in it
-read it critically, one after the other, and tried to break it by experiment. The second also wrote out a proof of each
-step. It found both claims right, and one sentence wrong, on what the argument covers of a reading along the last segment.
-And it found conditions that were not stated: which rule needs the slopes, that rules are continuous, and how far the
-method's first step goes. All of this is corrected above. On its thousands of pairs of rules the factor was reached and
-never exceeded.
+contracts value functions in a weighted norm (`BSM_0000106`). The step K is what the literature calls time iteration, or
+Coleman's operator. It is known to bring rules nearer in the distance of their marginal utilities, sup|u′(c) − u′(d)|:
+
+- by the factor βR in one step, for a constant return R > 1, βR < 1 and no debt (Li and Stachurski, 2014, Proposition 4.1);
+- in some number of steps, where the discount factor and the return are random (Ma, Stachurski and Toda, 2020, Theorem 2.2;
+  `BSM_0000202` is their result for the liquidity-constrained model, under the MST-βR and the FVAC).
+
+Both need expected marginal utility to be finite when a household has its income alone, so neither covers a zero-income
+event. And that distance and the one used here do not bound each other. Where resources are large, rules that are far apart
+have marginal utilities that are both near zero. Where they are small, rules that are close can have marginal utilities far
+apart. So those results neither give the claims above nor follow from them.
+
+The distance here is a form of a known one. Where δ is the most by which c/d or d/c exceeds one, log(1 + δ) is 1/ϱ times
+Thompson's distance between the marginal utilities, sup|log u′(c) − log u′(d)|. But in Thompson's the step's factor is not
+Þ̊_R: in the limit of large resources above, where the factor is reached, a step leaves log(1 + Þ̊_Rδ), and that is more than
+Þ̊_R log(1 + δ).
+
+The factor Þ̊_R for shares of consumption was found nowhere: not in the ontology, the paper or that of the endogenous grid
+method, nor in the papers on time iteration that were searched for it on 23 December 2026. Older papers on time iteration,
+and the general theory of such distances, were not opened. So the argument has no source, and it is written out because the
+check rests on it. Two AI agents that had no part in it read it critically, one after the other, and tried to break it by
+experiment. The second also wrote out a proof of each step. It found both claims right, and one sentence wrong, on what the
+argument covers of a reading along the last segment. And it found conditions that were not stated: which rule needs the
+slopes, that rules are continuous, and how far the method's first step goes. All of this is corrected above. On its
+thousands of pairs of rules the factor was reached and never exceeded.
+
+| paper | where it was read |
+|---|---|
+| Li and Stachurski, "Solving the income fluctuation problem with unbounded rewards", Journal of Economic Dynamics and Control, 2014 | [the authors' version](https://julia.quantecon.org/_static/pdfs/pi2.pdf) |
+| Ma, Stachurski and Toda, "The income fluctuation problem and the evolution of wealth", Journal of Economic Theory, 2020 | [arXiv:1905.13045](https://arxiv.org/abs/1905.13045) |
 
 **The check's own solution.** It solves the problem from the parameters and the distributions, with expectations by
 Gauss–Legendre quadrature under the distributions, split where next period's rule has its corner. Then it takes one step
@@ -434,13 +456,39 @@ constraint `BSM_0000059`, the two measures `BSM_0000060` and `BSM_0000061`, and 
 
 ## The answer
 
-The answer is printed, and written into `theory.yml` beside the run: the hashes of the files read, the conditions, each
-statement with the number found, where, the bound and the entry, the equations, the distances, and what the check cannot
-say. For a simulation it holds the verdict, the sample's size and measure, the equations, each statement with its bound on
-chance, and the means. The file is the command's own. No record names it, and it is written again whenever the command is run. Its form is
-provisional and has no schema yet.
+The answer is printed, and written into `theory.yml` beside the run: the hashes of the files read, the verdict, the
+conditions, each statement with the number found, where, the bound and the entry, the equations, the distances, and what the
+check cannot say. For a simulation it holds the verdict, the sample's size and measure, the equations, each statement with its
+bound on chance, and the means. The file is the command's own. No digest covers it, and it is written again whenever the
+command is run. Its form is provisional and has no schema yet.
 
-For a solution the exit status is one where a statement about every correct solution fails, and where the asker sets how much
-an equation may be missed by and one is not within that; it is zero otherwise. For a simulation it is zero only where the
-sample holds. A run the check does not read, or a stage it does not know the theory of, is refused with the reason, and
-nothing is written.
+**The verdict** is one of three, for a solution as for a simulation. A run `holds` where every line that applies was judged and
+holds, and `fails` where one fails. Where none fails and one could not be judged, it is `not judged`. A line whose condition
+fails does not apply. A solution's equations are judged only where the asker says within what, so without that no solution
+holds. No verdict rests on a distance.
+
+For a solution the exit status is one where a line fails, and, where the asker says within what an equation should hold, also
+where a line could not be judged; it is zero otherwise. For a simulation it is zero only where the sample holds. A run the
+check does not read, or a stage it does not know the theory of, is refused with the reason, and nothing is written.
+
+## A trellis folder that asks for it
+
+A trellis folder asks that each of its runs be held to the theory by a file `theory-check.yml` beside its trellis file:
+
+    # Far above what rounding leaves of an equation, and far below what a mistake does.
+    equations_within: 1.0e-06
+
+The file holds this one number, for solutions and simulations alike, and comments. It is the most that a run's numbers may miss
+an equation of the stage by, as a share of consumption. (YAML reads 1e-06 as text, and 1.0e-06 as a number.)
+
+`trellis-solve` and `trellis-simulate` then ask it of the run they have made, once Bellman's package has read it back and
+counts it. They write into the run's record what came of it ([the records' document](execution-record.md), `theory`): the
+number asked, the core's version, the verdict, by how much each equation is missed, the lines that fail or could not be
+judged, and for a solution how far its consumption is from the true one. `trellis-status` prints this for every stored run,
+and says so where none was asked.
+
+It is a question asked of stored numbers and no setting. So it changes neither a run's identifier nor its key, and it changes
+no status: a trellis can be solved by a run that fails it. That a run fails is an answer, and the command that made it exits
+with zero. Where the check refuses the run the command exits nonzero, so a folder whose model the check does not know should
+not ask. `trellis-theory` asks the same of any stored run at any time, and takes the folder's number where the asker names
+no other.

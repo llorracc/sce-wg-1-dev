@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -327,6 +328,7 @@ def test_the_container_command_follows_the_contract(model):
            "dir": model["out"] / "stub" / "m1" / "low"}
     cmd = runner.container_command(job, tk, {"model": m, "run_id": "run", "caps": {"cpus": 2.0, "memory": "8g"}})
     assert cmd[:2] == ["docker", "run"] and cmd[cmd.index("--network") + 1] == "none"
+    assert cmd[cmd.index("--name") + 1] == f"wg1-{os.getpid()}-run-stub-m1-low"  # no other process's, which it would remove
     assert cmd[cmd.index("--cpus") + 1] == "2.0" and cmd[cmd.index("--memory") + 1] == "8g"
     assert "--tmpfs" in cmd and "NUMBA_CACHE_DIR=/tmp/numba" in cmd and "HOME=/tmp" in cmd
     assert f"type=bind,source={m.root},target=/src,readonly" in cmd and cmd[cmd.index("--workdir") + 1] == "/src"

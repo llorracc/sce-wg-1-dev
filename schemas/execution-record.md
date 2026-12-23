@@ -131,6 +131,14 @@ At the record's top, under `extensions.trellis`, stands what Bellman's reader ho
   names. A test is a question asked of a stored solution and no setting, so neither the identifier nor
   the run's key covers it. Where the package refuses the test its words stand in the answer's place, and the command
   exits nonzero; a stored solution that is not converged by the test is an answer, and no failure of the run;
+- `theory`, since the schema's draft 5 and only where the trellis folder asks, by its file `theory-check.yml`, that its runs
+  be held to the theory ([the check's document](theory-check.md)). It is asked once the package has read the run back and
+  counts it. The entry holds what the file asks, the core's version, the verdict (`holds`, `fails` or `not judged`), by how
+  much each equation of the stage is missed, the lines that fail or could not be judged, and in a solution's record how far
+  its consumption is from the true one, on which no verdict rests. It too is a question and no setting, which neither the
+  identifier nor the run's key covers. A run that fails is an answer, and no failure of the run. Where the check refuses the
+  run its reason stands in the verdict's place, and the command exits nonzero. The whole answer is beside the record in
+  `theory.yml`, which no digest covers, since the check can be asked again at any time;
 - `digests`, the SHA-256 of each file of the run, in one block: each file of the two programs, as it stood before
   anything was built; `problem.json`; under `results`, each file the executor wrote; and in a simulation the
   `solution.json` of the stored solution it started from. The trellis file and the stage files have no entry, since the
@@ -181,7 +189,9 @@ its version, its tree and the checkout's commit.
 
 Beside these answers stands what each run's record says: the adapter, the executor, the toolkit, the identifier, the
 repository's commit, when the run started and whether the record is valid under the draft of the schema it names. A record
-in another form is reported as unchecked, never as invalid.
+in another form is reported as unchecked, never as invalid. It says too what came of the check against the theory, or that
+none was asked. "Solved" does not mean right, and that check is where a reader can look for more; its verdict changes no
+status.
 
 A run in the form above counts only where its files are the ones its record names and the package, reading the folder
 again, gets its `problem.json` byte for byte. That is Bellman's rule, and what differs is among the reasons it gives. A

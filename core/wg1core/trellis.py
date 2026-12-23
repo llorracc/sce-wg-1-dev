@@ -26,9 +26,17 @@ container of its own:
 
 A step that fails is the last. After the executor the command asks Bellman's package to read the run back, as a status
 does, and prints what keeps the run from counting, if anything does; and, where the trellis folder keeps a test of its
-stationary period, stationary-period.yml, or `--convergence` names another, whether the stored solution passes it. Such a
-test is a question asked of a solution, no setting: the record holds it with its answer, and neither the run's key nor
-its identifier covers it.
+stationary period, stationary-period.yml, or `--convergence` names another, whether the stored solution passes it.
+
+Where the trellis folder keeps theory-check.yml, the command then holds the run's numbers to the theory, as `trellis-theory`
+does (trellis_theory.py). That file has one entry, `equations_within`: the most that the numbers of a solution, or of a
+simulation, may miss an equation of the stage by, as a share of consumption, such as 1.0e-06. The record holds the verdict and
+what it rests on, and theory.yml beside it the whole answer. It is asked only of a run that Bellman's package counts, and it
+knows the theory of buffer-stock models alone.
+
+Each of the two is a question asked of stored numbers, no setting: the record holds it with its answer, and neither the
+run's key nor its identifier covers it. An answer of no is an answer, and the command exits with zero; where a question is
+refused it exits nonzero.
 
 **What is refused** before anything is run: an adapter or an executor whose description states another `kind` than the
 command's, another `name` than its folder's or another toolkit than the other's, a parameterization the trellis file does
@@ -97,6 +105,7 @@ PROBLEM, RECORD, REPORT = "problem.json", "record.yml", "report.yml"
 ARGUMENTS = "arguments.yml"                # of a run in the form of 19 December 2026, and of no run made here
 SOLVED = "solution.json"                   # what a stored solution holds, and a simulation starts from
 TEST = "stationary-period.yml"             # the test of its stationary period that a trellis folder keeps
+THEORY_TEST = "theory-check.yml"           # what a trellis folder asks of its runs' numbers, held to the theory
 THEORY = "theory.yml"                      # what trellis-theory writes beside a stored solution or simulation
 STEPS = ("adapter", "check", "executor")
 LOGS = {step: f"{step}.log" for step in STEPS}
@@ -205,6 +214,14 @@ def stored_solution(folder: Path, name: str) -> Path:
     return folder / SOLUTION.runs / name
 
 
+def asked_in(path: Path):
+    """What a file that asks something of a run holds, in the strict YAML subset."""
+    try:
+        return canonical.load_strict(path.read_text(encoding="utf-8"), booleans=True)
+    except (ValueError, yaml.YAMLError) as e:
+        raise SystemExit(f"{path}: {e}") from None
+
+
 def test_for(folder: Path, named: str | None) -> dict | None:
     """The test of a stationary period that is asked of a trellis folder's stored solutions: the one `--convergence`
     names, or else the folder's own where it keeps one. What a test must hold is Bellman's package's to say."""
@@ -213,10 +230,35 @@ def test_for(folder: Path, named: str | None) -> dict | None:
         if named:
             raise SystemExit(f"--convergence {named}: no such file")
         return None
-    test = canonical.load_strict(path.read_text(encoding="utf-8"), booleans=True)
+    test = asked_in(path)
     if not isinstance(test, dict):
         raise SystemExit(f"{path}: it holds no test of convergence, a mapping")
     return test
+
+
+def theory_test_for(folder: Path) -> dict | None:
+    """What a trellis folder asks of its runs' numbers, where it asks that they be held to the theory: the most they may miss
+    an equation of the stage by, as a share of consumption."""
+    path = folder / THEORY_TEST
+    if not path.is_file():
+        return None
+    asked = asked_in(path)
+    within = asked.get("equations_within") if isinstance(asked, dict) and len(asked) == 1 else None
+    if isinstance(within, bool) or not isinstance(within, (int, float)) or within <= 0:
+        raise SystemExit(f"{path}: it holds one entry, `equations_within`, a share of consumption above zero; YAML reads 1e-06 as "
+                         "text, and 1.0e-06 as a number")
+    return {"equations_within": float(within)}
+
+
+def theory_in_words(said: dict) -> str:
+    """What a run's record says of the check against the theory, in a line."""
+    if said["verdict"] is None:
+        return f"refused: {said['refused']}"
+    within, far = said["test"]["equations_within"], said.get("distance")
+    missed = [f"{e['equation']}, missed by {e['missed_by']:.2g}" for e in said["equations"] if (e["missed_by"] or 0) > within]
+    lines = missed + said["fails"] or said["not_judged"]
+    return (f"{said['verdict']} (an equation may be missed by {within:.2g})" + (f": {'; '.join(lines)}" if lines else "")
+            + (f"; consumption is at most {far['above']:.2g} above the true solution's and {far['below']:.2g} below it" if far else ""))
 
 
 def problem_in(record: dict) -> dict:
@@ -481,7 +523,7 @@ def cmd_trellis_simulate(args) -> int:
 
 def run(kind: Kind, args) -> int:
     """One run of a trellis folder, of either kind (the module's text above)."""
-    from .runner import execute, memory_bytes  # the runner's own: the wall cap, how a container ended, its removal
+    from .runner import container_name, execute, memory_bytes  # the runner's: the wall cap, how a container ended, its removal
 
     # What the run is of, refused before anything is built or written.
     folder = Path(args.trellis).resolve()
@@ -500,7 +542,7 @@ def run(kind: Kind, args) -> int:
                          f"{executor.name} for {executor.said.get('toolkit')!r}")
     parameterization = parameterization_of(folder, args.parameterization)
     start = stored_solution(folder, args.solution) if kind is SIMULATION else None
-    test = test_for(folder, args.convergence) if kind is SOLUTION else None
+    test, theory = test_for(folder, args.convergence) if kind is SOLUTION else None, theory_test_for(folder)
     bellman = checkout_of_bellman(args.bellman)
     if args.bellman_remote and not records.remote_is_named(records.https_remote(args.bellman_remote)):
         raise SystemExit(f"--bellman-remote {args.bellman_remote}: not an https address a record can name")
@@ -547,7 +589,7 @@ def run(kind: Kind, args) -> int:
 
     def step(name, image, environment, script, words, arguments, mounts, own=None) -> bool:
         """Runs one step and records it; whether it ended cleanly."""
-        log, called = LOGS[name], re.sub(r"[^A-Za-z0-9_.-]", "-", f"wg1-{run_id}-{name}")[:120]
+        log, called = LOGS[name], container_name(name, run_id)
         before = written(out)
         code, termination, signal, when = execute(container(called, image, mounts, words + arguments, caps), caps["threads"],
                                                   {"model": SimpleNamespace(root=root), "caps": caps}, out / log, called)
@@ -647,7 +689,15 @@ def run(kind: Kind, args) -> int:
               f"it differs from the trellis, or from its record, in {', '.join(said['differences'])}"))
         return 1
     print("Bellman's package reads it back with no difference")
-    return 1 if "refused" in answers.get("convergence", {}) else 0
+
+    # The run's numbers held to the theory, where the trellis folder asks for that.
+    if theory is not None:
+        from . import trellis_theory  # it needs the numerical libraries, which nothing else here does
+
+        answers["theory"] = trellis_theory.recorded(out, kind, theory, folder)
+        keep()
+        print(f"the check against the theory: {theory_in_words(answers['theory'])}")
+    return 1 if any("refused" in answers.get(asked, {}) for asked in ("convergence", "theory")) else 0
 
 
 def add_parser(sub) -> None:
@@ -665,8 +715,9 @@ def add_parser(sub) -> None:
                                            "<trellis folder>/simulations/<simulation>")
     y.add_argument("--equations-within", type=float, metavar="SHARE",
                    help="the most the stored numbers may miss an equation of the stage by, as a share of consumption, such "
-                        "as 1e-6: one missed by more, or that cannot be asked, makes the exit status 1 (default: not judged for "
-                        "a solution, and 1e-6 for a simulation, which has no iteration to leave anything over)")
+                        "as 1e-6: one missed by more, or that cannot be asked, makes the exit status 1 (default: what the trellis "
+                        f"folder's own {THEORY_TEST} asks, where it keeps one; otherwise not judged for a solution, and 1e-6 for a "
+                        "simulation, which has no iteration to leave anything over)")
     for kind, what in ((SOLUTION, "one run that solves a trellis: an adapter, the check of what it wrote, an executor"),
                        (SIMULATION, "one run that simulates a trellis from a stored solution, in the same three steps")):
         t = sub.add_parser(f"trellis-{kind.verb}", help=what)

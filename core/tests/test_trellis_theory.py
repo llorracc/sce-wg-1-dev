@@ -481,8 +481,61 @@ def test_the_asker_sets_how_much_an_equation_may_be_missed_by(tmp_path, right, c
     run = a_run(tmp_path, functions=right["restrained"], nodes=False, name="without")
     assert runner.main(["trellis-theory", str(run)]) == 0
     assert runner.main([*ask, str(run)]) == 1                      # what cannot be asked is not taken for a yes
+    assert "The solution is not judged as a whole" in capsys.readouterr().out
     with pytest.raises(SystemExit, match="above zero"):
         runner.main(["trellis-theory", "--equations-within", "0", str(run)])
+
+
+def test_the_trellis_folder_s_own_file_is_asked_where_the_asker_names_no_other(tmp_path, right, capsys):
+    run = a_run(tmp_path, functions=changed(right["restrained"], "D_{a}V[>]", lambda x, y: (x, (1 + 1e-4) * y)))
+    (tmp_path / trellis.THEORY_TEST).write_text("equations_within: 1.0e-06\n", encoding="utf-8")
+    assert runner.main(["trellis-theory", str(run)]) == 1 and "The solution FAILS" in capsys.readouterr().out
+    assert runner.main(["trellis-theory", "--equations-within", "1e-3", str(run)]) == 0
+    assert "The solution holds" in capsys.readouterr().out
+    (tmp_path / trellis.THEORY_TEST).write_text("[1]", encoding="utf-8")
+    with pytest.raises(SystemExit, match="holds one entry"):
+        runner.main(["trellis-theory", str(run)])
+
+
+def test_a_solution_holds_only_where_every_line_that_applies_was_judged_and_holds(tmp_path, right):
+    """A line whose condition fails does not apply, and one that could not be judged keeps the solution from holding."""
+    run = a_run(tmp_path, functions=right["restrained"])
+    assert [trellis_theory.hold(run, most)["verdict"] for most in (1e-6, None)] == ["holds", "not judged"]
+    assert trellis_theory.hold(a_run(tmp_path, functions=changed(right["restrained"], "c[~]", one_point_lower)))["verdict"] == "fails"
+
+    m, c = right["restrained"]["c[~]"]                             # its points end below the target, and nothing else is amiss
+    functions = {**right["restrained"], "c[~]": (m[m < 1], c[m < 1])}
+    answer = trellis_theory.hold(a_run(tmp_path, functions=functions), 1.0)
+    assert failing(answer) == [] and answer["verdict"] == "not judged" and not trellis_theory.passes(answer)
+    assert [s["not_judged"] for s in answer["statements"] if "not_judged" in s] == ["the stored points end below it"]
+    assert "not judged, since the stored points end below it" in "\n".join(trellis_theory.table(answer))
+
+    growing = {"β": 0.97, "ϱ": 2.0, "R": 1.04, "𝒢": 1.0}            # return impatience holds, and strong growth impatience fails
+    run = a_run(tmp_path, functions=egm(a_problem(**growing), pairs_of("restrained")), name="growing")
+    edited(run, "problem.json", lambda p: p["periods"][0]["stages"]["x"]["parameters"].update(growing))
+    answer = trellis_theory.hold(run, 1e-6)
+    beside = {s["statement"]: s for s in answer["statements"] if not s.get("applies", True)}
+    assert list(beside) == ["there is one target"] and beside["there is one target"]["holds"] is None and answer["verdict"] == "holds"
+    assert "there is one target: 0, exactly 1; not asked, since it assumes the GIC-Mod" in "\n".join(trellis_theory.table(answer))
+
+
+def test_a_record_s_words_for_a_solution(tmp_path, right):
+    """What a run's record says of it, `recorded`: every line that fails or could not be judged, and how far it is."""
+    ask = {"equations_within": 1e-6}
+    run = a_run(tmp_path, functions=changed(right["restrained"], "c[~]", one_point_lower), nodes=False)
+    said = trellis_theory.recorded(run, trellis.SOLUTION, ask, tmp_path)
+    assert (said["verdict"], said["fails"]) == ("fails", ["the MPC falls as resources grow: consumption is concave"])
+    assert said["not_judged"] == ["D_{k}V[<] = E[R(𝒢ψ)^(−ϱ) u′(c)], on the run's own nodes: the run's settings hold no nodes that this "
+                                  "check recognizes"]
+    assert [e["missed_by"] is None for e in said["equations"]] == [False, True, False]
+    assert said["distance"]["known_within"] <= 1e-6 and 0.002 < said["distance"]["above"] < 0.03
+
+    edited(run, "problem.json", lambda p: p["periods"][0]["stages"]["x"]["parameters"].update({"β": 1.05}))
+    assert trellis_theory.recorded(run, trellis.SOLUTION, ask, tmp_path)["distance"] is None         # no return impatience
+    (tmp_path / "stages/x.bl").unlink()
+    refused = trellis_theory.recorded(run, trellis.SOLUTION, ask, tmp_path)
+    assert refused == {"test": ask, "core_version": refused["core_version"], "verdict": None,
+                       "refused": "the trellis folder no longer holds the stage file the problem was stated from"}
 
 
 def test_a_rule_that_spends_everything_near_zero_breaks_the_natural_limit(tmp_path, right):

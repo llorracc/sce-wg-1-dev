@@ -14,7 +14,9 @@ without it by the trellis folder's own, stationary-period.yml, and where it keep
 
 **What the core adds** is what each stored run's record says, never as a status: the adapter, the executor and the
 toolkit, the identifier of what the adapter made, the repository's commit, when the run started, whether the record is
-valid under the draft of the schema it names, and whether the folder still holds the files the record names. Bellman's
+valid under the draft of the schema it names, and whether the folder still holds the files the record names. It says too
+what came of the check against the theory, or that none was asked: a run that is solved need not be right, and no verdict of
+that check changes a status. Bellman's
 package holds a run of the present form to those files too, and then does not count it; one of the form of 19 December
 2026 it holds by the problem's hash and the parameterization's name alone. The hashes are read from the record's one
 block of them, `digests`, in the layout of Bellman's working proposal, so a run is held to them whoever wrote its
@@ -143,7 +145,7 @@ def read_run(folder: Path, kind: str, name: str) -> tuple[dict, list[str]]:
     """What a stored run's folder and its record say, with the notes, and the problems with them."""
     run = folder / kind / name
     row = {"kind": kind, "run": name, "parameterization": None, "adapter": None, "executor": None, "toolkit": toolkit_of(run),
-           "identifier": None, "record": None, "run_key": None, "commit": None, "started": None, "notes": []}
+           "identifier": None, "record": None, "run_key": None, "commit": None, "started": None, "theory": None, "notes": []}
     if not (run / trellis.RECORD).is_file():
         return row, [f"it holds no {trellis.RECORD}"]
     try:
@@ -166,7 +168,8 @@ def read_run(folder: Path, kind: str, name: str) -> tuple[dict, list[str]]:
     if row["record"].startswith("valid"):
         steps = record["steps"]
         repository = steps["adapter"]["repository"]
-        row.update(run_key=record["run_key"], commit=repository["commit"], started=steps["adapter"]["when"]["started"])
+        row.update(run_key=record["run_key"], commit=repository["commit"], started=steps["adapter"]["when"]["started"],
+                   theory=extension.get("theory"))
         for step in steps:
             ended = steps[step]["outcome"]
             if (ended["termination"], ended["exit_code"]) != ("exited", 0):
@@ -250,6 +253,14 @@ def period_text(convergence: dict | None) -> str:
     return f"{word}: {convergence['largest_difference']:.2g} against {convergence['tolerance']:.2g}"
 
 
+def theory_text(run: dict) -> str:
+    """What a run's record says of the check against the theory: nothing where the record itself is not read."""
+    if not (run["record"] or "").startswith("valid"):
+        return ""
+    said = run["theory"]
+    return f"{trellis.theory_in_words(said)}, by the core's {said['core_version']}" if said else "not asked"
+
+
 def as_markdown(data: dict) -> str:
     """One line of summary, the trellises, the stored runs, what read the statuses, and the problems."""
     reached = collections.Counter(t["status"] or ("not solvable" if t["read"] else "not read") for t in data["trellises"])
@@ -266,14 +277,14 @@ def as_markdown(data: dict) -> str:
                            ", ".join(by), period_text(t["convergence"]), "; ".join(t["reasons"])]))
     if data["runs"]:
         lines += ["", _row(["stored run", "parameterization", "solved, or simulated, by it", "the earliest period",
-                            "adapter", "executor", "toolkit", "identifier", "record", "repository's commit", "started",
-                            "notes"]), "|" + "---|" * 12]
+                            "held to the theory", "adapter", "executor", "toolkit", "identifier", "record",
+                            "repository's commit", "started", "notes"]), "|" + "---|" * 13]
         for r in data["runs"]:
             by_it = "yes" if r["reached"] else "no"
             if r["from_solution"]:
                 by_it += f", from solutions/{r['from_solution']}"
             lines.append(_row([f"{r['folder']}/{r['kind']}/{r['run']}", r["parameterization"], by_it,
-                               period_text(r["convergence"]), r["adapter"], r["executor"], r["toolkit"],
+                               period_text(r["convergence"]), theory_text(r), r["adapter"], r["executor"], r["toolkit"],
                                r["identifier"] and str(r["identifier"])[:12], r["record"] or "none",
                                r["commit"] and r["commit"][:10], r["started"], "; ".join(r["notes"])]))
     by = data["read_by"]
@@ -281,7 +292,8 @@ def as_markdown(data: dict) -> str:
                   "answer of Bellman's own `bellman.trellis.trellis_status`, read from what the folder holds; nobody sets "
                   f"one, and no part of its rule is applied here. Bellman's package: version {by['package_version']}, tree "
                   f"{(by['package_tree'] or 'unknown')[:10]}, from a checkout at commit {by['commit'][:10]}"
-                  + (" with uncommitted changes" if by["dirty"] else "") + "."]
+                  + (" with uncommitted changes" if by["dirty"] else "") + ". What is said of the theory is the core's own "
+                  "check, as each run's record holds it, and changes no status."]
     if data["problems"]:
         lines += ["", "Problems:", ""] + [f"- {p}" for p in data["problems"]]
     return "\n".join(lines) + "\n"

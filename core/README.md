@@ -30,6 +30,20 @@ was synchronized.
 
 ## Versions
 
+- **0.20.0**, 2026-12-23: a trellis folder can ask that each of its runs be held to the theory, as `trellis-theory` does.
+  - The folder's file `theory-check.yml` holds one number, `equations_within`, the most that a run's numbers may miss an
+    equation of the stage by. Without the file nothing is asked. `trellis-solve` and `trellis-simulate` ask it once Bellman's
+    package has read the run back and counts it, and exit nonzero only where the check refuses the run.
+  - The record of a run has the entry `theory`, with the verdict and what it rests on, and its schema is at draft 5. Draft 4
+    is kept, and a record in it is read as before. Neither a run's key nor its identifier covers the question.
+  - `trellis-status` says of each stored run what came of the check, or that none was asked. No status changes by it.
+  - `trellis-theory` gives a solution, as it did a simulation, one of three verdicts: `holds`, `fails` or `not judged`. A
+    solution whose points end below its target, so that the line on the target cannot be judged, no longer passes where the
+    asker says within what an equation should hold. Where the asker does not, the folder's own file is taken.
+  - A container's name begins with the number of the process that starts it. Two runs of one name that started in the same
+    second, from two trellis folders, had one name between them, and the run that could not start removed the other's.
+  - [The check's document](../schemas/theory-check.md) says what the literature has and has not on how far a rule can be from
+    the true one.
 - **0.19.1**, 2026-12-23: three small corrections of `trellis-theory` on a simulation. For a consumer so impatient that
   nobody saves it ended in Python's own message, and now it answers. Where everyone keeps the same debt, assets that change
   by rounding alone no longer fail. And whether an agent's pair of shocks can be told now depends on the assets it entered
@@ -456,17 +470,19 @@ wg1core trellis-theory <trellis folder>/{solutions,simulations}/<run> ... [--equ
   and an executor, each in a container of its own, with the run's record beside its results
   ([the records' document](../schemas/execution-record.md), "The record of a run of a trellis folder"). It reads no
   registry file. It asks Bellman's package the test of a stationary period that the folder keeps in
-  `stationary-period.yml`, or the one `--convergence` names. Its exit status is nonzero where a step failed, where the
-  package refuses that test, and where it does not count the run.
+  `stationary-period.yml`, or the one `--convergence` names. Where the folder keeps `theory-check.yml`, it then holds the
+  run's numbers to the theory, as `trellis-theory` does, and the record says what came of it. Its exit status is nonzero
+  where a step failed, where the package refuses that test, where it does not count the run, and where the check against
+  the theory refuses the run.
 - **`trellis-simulate`** makes one run that simulates the trellis from the stored solution `--solution` names, in the
   same three steps and with the same options and form of record.
 
   Runs started together in one working tree each see the others' new files, and their records then say that the tree had
   uncommitted changes. So a run that is to be kept is made in a worktree of its own, or once the run before it is committed.
 - **`trellis-status`** prints the statuses of trellis folders, each path a trellis folder or a folder of them, as
-  Bellman's package reads them from what the folders hold, and what the records of their stored runs say
-  ([the records' document](../schemas/execution-record.md), "The statuses of a trellis folder"). It runs no adapter and
-  reads no registry file. Its exit status is nonzero on a problem: a trellis file the package does not read, results
+  Bellman's package reads them from what the folders hold, and what the records of their stored runs say, what came of the
+  check against the theory among it ([the records' document](../schemas/execution-record.md), "The statuses of a trellis
+  folder"). It runs no adapter and reads no registry file. Its exit status is nonzero on a problem: a trellis file the package does not read, results
   without a record, a record that does not validate, or a file that is not the one its record names.
 - **`trellis-theory`** holds stored solutions of a buffer-stock model to the theory, from the two files of a run,
   `problem.json` and `solution.json` ([the check's document](../schemas/theory-check.md)). For each condition it prints
@@ -474,8 +490,9 @@ wg1core trellis-theory <trellis folder>/{solutions,simulations}/<run> ... [--equ
   functions miss the stage's equations, and how far they are from the true solution. It writes the same into
   `theory.yml` beside the run. It needs no container and no checkout of Bellman, and refuses a model it does not know the
   theory of. Its exit status is 1 where a statement about every correct solution fails. A solution inside every bound
-  need not be the right one, which is what the equations and the distances are for. Where `--equations-within` gives the
-  most that an equation may be missed by, the exit status is 1 also where one is missed by more or cannot be asked.
+  need not be the right one, which is what the equations and the distances are for. Where `--equations-within`, or without
+  it the trellis folder's own `theory-check.yml`, gives the most that an equation may be missed by, the exit status is zero
+  only where every line that applies was judged and holds.
   Of a stored simulation it asks whether each agent's numbers satisfy the stage's equations, and whether the sample is one
   that chance allows a population that follows the stored rule. There the exit status is zero only where every line that
   applies was judged and holds.
