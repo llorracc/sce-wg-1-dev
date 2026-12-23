@@ -7,9 +7,9 @@ solution.json. It asks three things, with nothing of the toolkit's and no other 
 
 **Has the stored solution what every correct solution of its model has?** The parameters and the distributions alone give
 bounds on consumption and on the marginal propensity to consume, the concavity of consumption, where the constraint
-binds, and one target. An endogenous grid method keeps each of these whatever its settings, with one exception that the
-document names, so its result breaks one only by a mistake. Another method can break one by its own approximation, and the
-answer says by how much.
+binds, and one target. An endogenous grid method keeps each of these whatever its nodes and grid, so its result breaks one
+only by a mistake, or by how the rule is read outside its points. Another method can break one by its own approximation.
+The answer says where, and by how much.
 
 **Do the stage's equations hold among the stored functions?** Each is asked at the stored points, on the nodes the run
 gave the shocks where its settings hold them. There a right translation misses by rounding and by what is left of the

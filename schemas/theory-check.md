@@ -61,10 +61,16 @@ that have it has it. **Why an endogenous grid method has it too, at any settings
 has the property, with nodes in place of the distribution. Straight lines through points of a concave rule whose slopes lie
 between two bounds make a concave rule whose slopes lie between them, nowhere above the first. Reading that rule along its
 last segment, for the resources above its last point, keeps these properties too. So a stored rule of that method breaks a
-property only by a mistake. There is one exception, the bound of perfect foresight: a straight line with a slope above the
-limiting MPC passes it at some m, and where next period's resources reach that m, the bound can fail without a mistake. The
-answer says where that m is. A method that approximates otherwise can break any property by its own approximation, and the
-answer says by how much. The check allows for the rounding of the stored points and for nothing more.
+property only by a mistake, but for two readings outside its points:
+
+- *Above the last one,* the bound of perfect foresight. A straight line with a slope above the limiting MPC passes it at
+  some m, and where next period's resources reach that m, the bound can fail. The answer says where that m is.
+- *Below the first one,* where the rule has no point at a_min. At the natural limit the Euler equation has none to give,
+  and a routine that reads its rule there along the first segment, held to what may be spent, spends everything near a_min.
+  A straight line from (a_min, 0) to the first point would not.
+
+A method that approximates otherwise can break any property by its own approximation. The answer says where, and by how
+much. The check allows for the rounding of the stored points and for nothing more.
 
 ### What a household may spend
 
