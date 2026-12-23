@@ -73,7 +73,10 @@ def read(run: Path) -> tuple[Problem, trellis_theory.Stored, dict | None, Sample
     started = (problem.get("solution") or {}).get("settingized_sha256")
     if started not in (None, solved.get("settingized_sha256")):
         raise Unread(f"the solution {solution.name} is another than the one the simulation started from")
-    (stage,), = (period["stages"].values() for period in held["periods"])
+    stages = [stage for period in held["periods"] for stage in period["stages"].values()]
+    if len(stages) != 1:
+        raise Unread(f"a simulation of {len(stages)} stages over its periods: this check reads one stage of one period")
+    stage, = stages
     found = {name: stage["samples"][name] for name in (ENTERING, RESOURCES, SPENT, LEFT) if name in stage["samples"]}
     if RESOURCES not in found or SPENT not in found:
         raise Unread(f"the simulation holds no {RESOURCES} or no {SPENT}")
@@ -88,6 +91,10 @@ def read(run: Path) -> tuple[Problem, trellis_theory.Stored, dict | None, Sample
     weights = np.full(count, 1.0) if first["weights"] == "equal" else np.array(first["weights"], dtype=float)
     if any(len(values) != count or not np.all(np.isfinite(values)) for values in (*of.values(), weights)):
         raise Unread("the samples are not of the same agents, or hold what is no number")
+    if np.any(weights < 0) or not weights.sum() > 0:
+        raise Unread("the agents' weights are not those of a sample: one is below zero, or all are zero")
+    if np.any(of[SPENT] <= 0):
+        raise Unread(f"the agent {int(of[SPENT].argmin())} consumes {of[SPENT].min():g}, and every household of this model consumes something")
     equal = bool(np.all(weights == weights[0]))
     return p, functions[SPENT], nodes, Sample(of, weights / weights.sum(), equal, first["measure"], first["time"]), {
         "solution": solution.name, "digests": {**{name: trellis.sha256_file(run / name) for name in (trellis.PROBLEM, SAMPLED)},

@@ -11,9 +11,10 @@ import math
 
 import numpy as np
 import pytest
+from scipy.stats import kstest
 from test_trellis_theory import STAGES, a_problem, a_run, edited, egm, pairs_of
 
-from wg1core import canonical, runner, trellis, trellis_sample
+from wg1core import canonical, runner, trellis, trellis_sample, trellis_theory
 from wg1core.buffer_stock import Unread, stationary
 
 NEUTRAL, ORDINARY = "permanent-income-neutral", "probability"
@@ -202,6 +203,16 @@ def test_the_stationary_distribution_balances(which, neutral):
     assert fine["a"] == pytest.approx(stationary(p, rule, corner, neutral)["a"], rel=2e-3)
 
 
+def test_a_rule_that_ends_above_everyone_is_enough_for_the_stationary_distribution():
+    p, (x, y) = a_problem("restrained"), egm(a_problem("restrained"), pairs_of("restrained"))["c[~]"]
+    on, x, y = p.on(*pairs_of("restrained")), np.array(x), np.array(y)
+
+    def ending(at):
+        return lambda m: np.where(m > at, np.nan, np.interp(m, x, y))
+    whole, enough = (stationary(on, rule, 0.98, True) for rule in (lambda m: np.interp(m, x, y), ending(20.0)))
+    assert enough == pytest.approx(whole, abs=1e-12) and stationary(on, ending(1.2), 0.98, True) is None
+
+
 def test_a_distribution_s_share_below_a_value():
     xi = a_problem("natural").xi
     x, w = xi.nodes(40, 60)
@@ -224,6 +235,31 @@ def test_the_command_takes_a_simulation_and_exits_by_it(solved, capsys):
     assert runner.main(["trellis-theory", str(folder / "solutions/first"), str(run)]) == 0
 
 
+@pytest.mark.parametrize("which, neutral", [("restrained", True), ("natural", False)])
+def test_the_chances_are_true(solved, monkeypatch, which, neutral):
+    """A chance says how often a right sample is as far off. So over many right samples each is as often below 0.1 as one in
+    ten, and spread evenly. The stationary distributions are the same for each sample and are computed once."""
+    p, pairs, (x, y) = a_problem(which), pairs_of(which), solved[which][1]["c[~]"]
+    rule = trellis_theory.Stored("c[~]", {"form": "linear-interpolation", "x": x, "y": y, "below": "extend", "above": "extend"})
+    nodes, measure = dict(zip(("psi", "xi", "weights"), pairs)), NEUTRAL if neutral else ORDINARY
+    own, true, kept, found = trellis_sample.computed, trellis_sample.solve(p, 1e-6), {}, {}
+
+    def once(problem, *given):
+        of_nodes = problem.pairs is not None
+        return kept[of_nodes] if of_nodes in kept else kept.setdefault(of_nodes, own(problem, *given))
+    monkeypatch.setattr(trellis_sample, "computed", once)
+    monkeypatch.setattr(trellis_sample, "solve", lambda *_: true)
+    for seed in range(300):
+        of = simulated(p, (x, y), pairs, neutral, agents=2000, periods=50, seed=seed)
+        sample = trellis_sample.Sample(of, np.full(2000, 1 / 2000), True, measure, 50)
+        drew = trellis_sample.equations(p, rule, nodes, sample, None)[1]
+        for s in trellis_sample.chances(p, rule, nodes, sample, drew)[0]:
+            found.setdefault(s["statement"], []).append(s["chance"])
+    assert len(kept) == 2 and len(found) == (8 if which == "restrained" else 7)
+    for statement, chances in found.items():
+        assert kstest(chances, "uniform").pvalue > 1e-3 and 0.05 < np.mean(np.array(chances) < 0.1) < 0.16, statement
+
+
 def test_a_large_right_sample_is_not_failed_by_the_computation_s_own_error(solved):
     """The means due are computed, and a sample can be so large that it knows them better."""
     folder, functions = solved["restrained"]
@@ -239,6 +275,10 @@ def test_a_large_right_sample_is_not_failed_by_the_computation_s_own_error(solve
     ("simulation.json", lambda s: s["periods"][0]["stages"]["x"]["samples"]["m"].update(time=3), "differ in their time"),
     ("simulation.json", lambda s: [h.update(measure="mine") for h in s["periods"][0]["stages"]["x"]["samples"].values()], "under the measure 'mine'"),
     ("simulation.json", lambda s: s["periods"][0]["stages"]["x"]["samples"]["m"]["values"].pop(), "not of the same agents"),
+    ("simulation.json", lambda s: s["periods"].append(s["periods"][0]), "of 2 stages over its periods"),
+    ("simulation.json", lambda s: [h.update(weights=[-1.0] + [1.0] * 9) for h in s["periods"][0]["stages"]["x"]["samples"].values()],
+     "not those of a sample"),
+    ("simulation.json", lambda s: s["periods"][0]["stages"]["x"]["samples"]["c[~]"]["values"].__setitem__(4, 0.0), "the agent 4 consumes 0"),
     ("simulation.json", lambda s: s["periods"][0]["stages"]["x"]["samples"].pop("c[~]"), "holds no m or no c")])
 def test_a_simulation_the_check_does_not_read(solved, name, change, says):
     folder, functions = solved["restrained"]

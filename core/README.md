@@ -30,6 +30,10 @@ was synchronized.
 
 ## Versions
 
+- **0.17.2**, 2026-12-23: `trellis-theory` on a simulation, after a second reading of it. A stored rule that ends above
+  everyone's resources is now enough for the stationary distribution. A simulation of more than one stage, one with a weight
+  below zero, and one with an agent who consumes nothing are refused in words. The tests hold the chances to what they say,
+  and the check's document says where a small one is less than it seems. No schema and no run's key changes.
 - **0.17.1**, 2026-12-23: two corrections of `trellis-theory` on a simulation, found on one made before its solution's nodes
   stood among the run's settings. Its means were judged by a stationary distribution under the shocks' own distributions,
   while its agents had drawn from nodes; now nothing is judged by that where the nodes are not known. And a list of weights

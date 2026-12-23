@@ -303,11 +303,19 @@ population, and a large enough sample of them shows it.
 
 Where households die, the stage does not say who takes their place. Then the last two are not asked.
 
-**What chance allows.** The agents draw their shocks independently of each other. So a mean over them is as far off as z
-standard errors with the probability erfc(|z|/√2), and Pearson's statistic has a chi-square distribution. The line gives this
-chance: how often a right sample is as far off. Below one in a million it fails, which about one right simulation in a hundred
-thousand does. Agents whose draws were spread evenly, and are not independent, come nearer than chance would bring them, and
-do not fail by it.
+**What chance allows.** The agents draw their shocks independently of each other. So in a large sample a mean over them is as
+far off as z standard errors with the probability erfc(|z|/√2), and Pearson's statistic has a chi-square distribution. The
+line gives this chance: how often a right sample is as far off. Below one in a million it fails, which of right simulations
+about one in a hundred thousand does. Agents whose draws were spread evenly, and are not independent, come nearer than chance
+would bring them, and do not fail by it.
+
+The core's tests hold the chances to what they say, over many right samples of a simulation of their own: each is spread
+evenly between zero and one. In a larger experiment, 6,000 right samples of 2,000 agents, chances below one in a thousand came
+up about once in a thousand. Where the agents had weights of their own, as unequal as permanent incomes become, they came up to
+three times as often. So for such a sample a small chance says less than it seems to.
+
+The tests also hold the change of measure to numbers: agents who live under the ordinary measure and are weighted by their
+permanent income pass as a sample of the permanent-income-neutral one, and with equal weights they fail.
 
 **The three means.** Beside the sample's stand those of the stationary distribution of the stored rule, and of the true rule
 under the shocks' own distributions. The first two differ by chance. The last two differ by the cost of the solution, its

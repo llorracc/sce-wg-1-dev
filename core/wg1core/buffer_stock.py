@@ -344,8 +344,8 @@ def stationary(problem: Problem, rule, corner: float, neutral: bool, points: int
 
     Assets stand on points, and what falls between two goes to both, in the shares that keep its mean. Periods pass until
     one changes nothing. Without pairs of shocks they are drawn from the distributions, with those of ξ cut into `pieces`,
-    since what is left of resources has a corner in ξ. None where the periods never come to that, where the last point holds
-    anyone, or where the rule cannot be read at resources the population has."""
+    since what is left of resources has a corner in ξ. A household whose resources are where the rule cannot be read goes to
+    the last point. None where the periods never come to that, or where the last points hold anyone."""
     p = problem
     if p.pairs is not None:
         psi, xi, w = p.pairs
@@ -357,9 +357,8 @@ def stationary(problem: Problem, rule, corner: float, neutral: bool, points: int
     a = p.a_min + np.concatenate([[0.0], np.geomspace(1e-8, 1e4, points - 1)])
     m = a[:, None] * (p.R / p.G) / psi + xi
     c = np.asarray(rule(m))
-    left = np.clip(m - c, p.a_min, a[-1])
-    if not np.all(np.isfinite(c)):
-        return None
+    left = np.clip(np.where(np.isfinite(c), m - c, a[-1]), p.a_min, a[-1])
+    c = np.where(np.isfinite(c), c, 0.0)                          # nobody is there, or the last point has some
     i = np.clip(np.searchsorted(a, left, side="right") - 1, 0, points - 2).ravel()
     up = (left.ravel() - a[i]) / (a[i + 1] - a[i])
     start, share = np.repeat(np.arange(points), len(w)), np.tile(w, points)
