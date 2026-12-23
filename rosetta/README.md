@@ -6,7 +6,7 @@ are the buffer-stock model's, for HARK, dolo and QuantEcon's endogenous-grid ope
 A Rosetta Stone says what one toolkit offers for solving and simulating a family's members as the family's stage file
 states them. It describes, and it never prescribes: which method, technique and setting a run uses is not the stone's to
 say. A trellis folder's prompt asks for them, or an experiment suggests them; what neither states, the adapter chooses;
-and the record of each run says what was used and where each value came from.
+and what each run leaves says what was used and where each value came from.
 
 A stone is written for a competent reader: an AI session or a person who knows the mathematical structure of the problem
 and can read the toolkit's documentation and code. With the model's files, a prompt or an experiment, and the stone,
@@ -88,7 +88,7 @@ By its outcome, not by its form.
 - A reader given the stone, the model's files and a prompt or an experiment, and nothing of an earlier adapter, builds
   an adapter whose results pass the checks and stand from the reference within the level's own error, with nothing that
   was asked for missing.
-- The record of its run names a source for every value: the parameterized model, the prompt, an experiment's suggestion,
+- What its run leaves names a source for every value: the parameterized model, the prompt, an experiment's suggestion,
   the toolkit's default, or the adapter's own choice.
 
 This is run when the toolkit's pin changes and when the stone's account of a task changes, not on every commit.
@@ -107,8 +107,9 @@ the toolkit does when nothing is said. The **reader** is whoever builds or check
 For a trellis folder:
 
     trellis folder + prompt + stone
-      → an adapter and its first arguments file
-      → each run: the stated problem, the solution or the simulation, and the run's record
+      → an adapter, with the reasons for which its translation is right written beside it
+      → each run: the trellis with everything the adapter attached to it, checked; the solution or the simulation, by the
+        executor for the toolkit's routine; and the run's record
 
 For an experiment:
 

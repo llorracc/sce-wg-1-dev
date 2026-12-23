@@ -50,8 +50,11 @@ registered in [the conventions](conventions.md).
   **Settings file:** plain values for the [settings](https://bellman.io/wiki/settings/) those methods read. **Method registry:** the definitions of the
   methods, each with its contract and the settings it reads; for a method word, Bellman's table of
   [method types](https://bellman.io/Bellman-Sym/reference/methods/).
-- **Handler:** the routine a place's entry names ([Bellman's handler](https://bellman.io/wiki/handler/)), which carries out what the method word leaves open, or stands alone
-  where Bellman has no word for the method.
+- **Handler:** the routine named at a place of the model to compute what stands there ([Bellman's
+  handler](https://bellman.io/wiki/handler/)). On a trellis it is the toolkit's own routine, under the toolkit's name
+  for it, and its **settings** are the arguments it is given, under the toolkit's names, whole arrays and the model in
+  the toolkit's own language included; Bellman gives neither a meaning. In a method file it carries out what the
+  method word leaves open, or stands alone where Bellman has no word for the method.
 - **Ladder:** the same methods run under many settings, so that results show how each quantity converges. **Level:** a
   rung of the ladder, named by the experiment. To an adapter on the contract's first form it is the one input the
   harness passes that is not a parameter, and the toolkit's ladder says what it means. To one on the second the harness
@@ -93,13 +96,22 @@ registered in [the conventions](conventions.md).
   **card** an author writes before any code, and is filled out over time. Its **cards,** which are optional, are its
   rows in a file beside it, for programs to read. The family's statement is the **hub** and each toolkit a **spoke**
   mapped to the hub alone; no stone translates one toolkit into another.
-- **Adapter:** the program, one per toolkit, started by its **command**, that takes a parameter file, a request file,
-  a folder and a level or the level's suggestions, and writes a results file, on the **contract**'s first form, or the
-  toolkit's solution, on its second, with its method and settings files: the stone's mapping as code and the harness's
-  plug-in for the toolkit. Its **encode** leg turns the member into the toolkit's arguments and its **decode** leg
-  turns the toolkit's output into the results file or the solution file. It supplies none of the toolkit's numerical
-  choices. A **reading** is where it reads the toolkit's internals rather than the object the toolkit returns; the
-  solution file declares each and the stone says why.
+- **Adapter:** the program that translates a model for one toolkit. It attaches to the model's
+  [trellis](https://bellman.io/wiki/trellis/) everything the toolkit is given: the toolkit's routines, as handlers at
+  the operators, at the stages or at the trellis itself, and their settings, the model in the toolkit's own language
+  among them. It says which of a routine's results is which function of the model, and the reasons for which its
+  translation is right stand beside it in writing. A person writes it, or an AI from a prompt, and it does not run the
+  toolkit. In an experiment there is no trellis: one program per toolkit both sets the toolkit up and runs it, and the
+  contract, the toolkit registry and the stored records call that program the adapter. It is started by its
+  **command**, takes a parameter file, a request file, a folder and a level or the level's suggestions, and writes a
+  results file, on the **contract**'s first form, or the toolkit's solution, on its second, with its method and
+  settings files: the stone's mapping as code and the harness's plug-in for the toolkit. Its **encode** leg turns the
+  member into the toolkit's arguments and its **decode** leg turns the toolkit's output into the results file or the
+  solution file. It supplies none of the toolkit's numerical choices. A **reading** is where it reads the toolkit's
+  internals rather than the object the toolkit returns; the solution file declares each and the stone says why.
+- **Executor:** the program that gives a toolkit what an adapter attached to a trellis, has it solve or simulate the
+  model, and stores the result in Bellman's form. It is written for a routine of the toolkit and for no one model, and
+  it makes no choice of its own: everything it gives the toolkit stands on the trellis.
 - **Solution file:** what an adapter on the contract's second form writes: the toolkit's rules as the toolkit holds
   them, in a form the bench can read exactly, the representation of the laws it solved on, what the toolkit computes
   for itself, and the toolkit's own evaluations at stated points, by which the bench checks its reading. Its schema is

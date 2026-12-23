@@ -229,9 +229,8 @@ it is `MeanOne(exp(Standardized(Jumpless(Truncated(Normal(0, 1), bot, top)), 0, 
 truncated lognormal with mean one with the same fields. Its departure is fixed by the bounds: of the normal, the
 truncation at −3 and 3 standard deviations leaves out 0.27 percent and the thinning 0.54 percent. As the bounds widen,
 D and its stand-in both converge to the lognormal without bounds, and the stand-in to D only in that limit. A solution
-that integrates against the stand-in solves the model with the jumpless distribution, not the model with D: the
-database of numerical techniques records that a technique integrates against it, and a
-toolkit's Rosetta Stone lists such a run among its departures.
+that integrates against the stand-in solves the model with the jumpless distribution, not the model with D, and what
+its run leaves says so: the method file of an experiment's run, or what an adapter attached to a trellis.
 
 **A kernel** is not a distribution: it gives one for each current state. `MarkovChain(Π, points)` writes the kernel,
 and `MarkovChain(Π, points, x)`, with a third argument, writes it at a state: x is the current point, one of the

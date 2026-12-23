@@ -12,9 +12,10 @@ registry's records. The `wg1core` command.
     wg1core solve <study.yaml> [--toolkits hark,dolo] [--members <id>,...] [--jobs 8] [--out <run folder>] \\
         [--runtime uv|docker] [--cpus 2] [--memory 8g] [--wall-seconds 3600]
     wg1core find <case or run digest, its first 8 or more hexadecimal digits | toolkit/member/level> [--in <folder>] ...
-    wg1core trellis-solve <trellis folder> <solution> --adapter <name> --package-step <checkout of Bellman> ...
-    wg1core trellis-simulate <trellis folder> <simulation> --adapter <name> --package-step <checkout of Bellman> ...
-    wg1core trellis-status <trellis folder> ... --package-step <checkout of Bellman> [--json]
+    wg1core trellis-solve <trellis folder> <solution> --adapter <name> --bellman <checkout of Bellman> ...
+    wg1core trellis-simulate <trellis folder> <simulation> --solution <stored solution> --adapter <name> \\
+        --bellman <checkout of Bellman> ...
+    wg1core trellis-status <trellis folder> ... --bellman <checkout of Bellman> [--convergence <file>] [--json]
 
 Every command reads a model repository's registry file, `--registry`, `harness/toolkits.yaml` under the current
 directory by default. The file names the toolkits, each with its adapter, the command that starts it where that is
@@ -66,8 +67,8 @@ canonical hash of its fingerprint, and keeps the earlier manifest's jobs that th
 toolkit/member/level name, running nothing.
 
 `trellis-solve` and `trellis-simulate` are the third contract: one run of a trellis folder, which solves the trellis or
-simulates it from a stored solution, the package's step and then the adapter's, each in a container of its own, with its
-record, record.yml, beside the results (trellis.py). `trellis-status` prints the statuses of trellis folders, as Bellman's
+simulates it from a stored solution: an adapter, the check of what it attached, and an executor, each in a container of
+its own, with the run's record, record.yml, beside the results (trellis.py). `trellis-status` prints the statuses of trellis folders, as Bellman's
 package reads them from what the folders hold, and what the records of their stored runs say (trellis_status.py). None of
 them needs a registry file.
 """

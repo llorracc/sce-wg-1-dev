@@ -1,29 +1,30 @@
 """The statuses of trellis folders: the `wg1core trellis-status` command.
 
-    wg1core trellis-status <folder> ... --package-step <checkout of Bellman> [--json]
+    wg1core trellis-status <folder> ... --bellman <checkout of Bellman> [--convergence <file>] [--json]
 
 Each folder is a trellis folder, one that holds a `trellis.yml`, or a folder whose own folders are trellis folders.
 
 **A status is read from what a folder holds; nobody sets one.** The rule is Bellman's (its adapters/README.md), and no
 part of it is applied here: every status below, and whether the trellis is solved by one stored run, is the answer of
-the package's own function, `bellman.trellis.trellis_status`. It is asked in the image of the package's step, built
-from the checkout of Bellman given as `trellis-solve` builds it, with no network and the folder read-only
-(trellis_questions.py). `solvable`, `solved`, `simulable` and `simulated` are said of a trellis under one of its
-parameterizations, the furthest it has reached; `converged` is said of a period.
+the package's own function, `bellman.trellis.trellis_status`. It is asked in the image of Bellman's package, built from
+the checkout given as `trellis-solve` builds it, with no network and the folder read-only (trellis_questions.py).
+`solvable`, `settingized`, `solved`, `simulable` and `simulated` are said of a trellis under one of its
+parameterizations, the furthest it has reached; `converged` is said of a period, by the test `--convergence` gives, and
+without it by the test each run's own record holds.
 
-**What the core adds** is what each stored run's record says, never as a status: the adapter and the toolkit, the
-repository's commit, when the run started, whether the record is valid under the draft of the schema it names, and
-whether the folder still holds the files the record names. Bellman holds a record against the trellis by the problem's
-hash and the parameterization's name, so a results file or a run's arguments changed by hand would pass it, and so would
-a simulation whose stored solution was replaced. The hashes are read from the record's one block of them,
-`extensions.trellis.digests`, in the layout of Bellman's working proposal, so a run is held to them whoever wrote its
+**What the core adds** is what each stored run's record says, never as a status: the adapter, the executor and the
+toolkit, the identifier of what the adapter made, the repository's commit, when the run started, whether the record is
+valid under the draft of the schema it names, and whether the folder still holds the files the record names. Bellman's
+package holds a run of the present form to those files too, and then does not count it; one of the form of 19 December
+2026 it holds by the problem's hash and the parameterization's name alone. The hashes are read from the record's one
+block of them, `digests`, in the layout of Bellman's working proposal, so a run is held to them whoever wrote its
 record. A record in another form than the core's is itself reported as unchecked, never as invalid.
 
 Two things are kept apart, as `wg1core status` keeps them. A problem is something wrong with what a folder states: a
 trellis file the package does not read, results without a record, a record that does not validate, or a file that is not
 the one its record names, the stored solution a simulation started from among them. A note is a fact a reader should
 weigh: why the trellis is not solved by a run, a step that did not end cleanly, a run from a tree with uncommitted
-changes, or an adapter or a prompt changed since the run. The command exits nonzero on a problem and never on a note.
+changes, or an adapter or an executor changed since the run. The command exits nonzero on a problem and never on a note.
 Nothing here is a score, a rank or a duration.
 """
 
@@ -31,8 +32,6 @@ from __future__ import annotations
 
 import collections
 import json
-import os
-import re
 import shutil
 import subprocess
 import tempfile
@@ -42,23 +41,15 @@ import yaml
 
 from . import records, trellis
 from .status import _cell, counted, schema_draft
+from .trellis import parameterizations
 
 TRELLIS = trellis.TRELLIS
 KINDS = {k.runs: k.name for k in (trellis.SOLUTION, trellis.SIMULATION)}  # a folder of runs, and the answer's entry for one
-SCRIPT = Path(__file__).with_name("trellis_questions.py")
-SCRIPT_THERE = "/opt/step/trellis_questions.py"
+SOLVED = ("solved", "simulable", "simulated")  # the statuses that rest on a stored solution under which it is solved
 CAPS = {"cpus": 2.0, "memory": "4g", "threads": 2}
 
 
 # What a folder holds ---------------------------------------------------------------------------------------------------
-
-class _AnyTag(yaml.SafeLoader):
-    """Reads a trellis file whatever tags its mappings carry, for the names of its parameterizations alone."""
-
-
-_AnyTag.add_multi_constructor("!", lambda loader, tag, node: loader.construct_mapping(node, deep=True)
-                              if isinstance(node, yaml.MappingNode) else None)
-
 
 def trellis_folders(paths: list[str]) -> list[Path]:
     """The trellis folders some paths name: each path itself, or its own folders that hold a trellis file."""
@@ -78,17 +69,8 @@ def named(folder: Path) -> str:
     return done.stdout.strip().rstrip("/") or folder.name
 
 
-def parameterizations(folder: Path) -> list:
-    """The names of a trellis file's parameterizations, in its order. Where it holds none, or is not read here, the one
-    question without a name, which the package answers or refuses."""
-    try:
-        return list(yaml.load((folder / TRELLIS).read_text(encoding="utf-8"), _AnyTag)["parameterizations"]) or [None]
-    except (yaml.YAMLError, KeyError, TypeError):
-        return [None]
-
-
 def toolkit_of(run: Path) -> str | None:
-    """The toolkit as the run's adapter reports it: its name, its version, and its commit where it gives one."""
+    """The toolkit as the run's report gives it: its name, its version, and its commit where it gives one."""
     try:
         toolkit = yaml.safe_load((run / trellis.REPORT).read_text(encoding="utf-8"))["toolkit"]
         words = [str(toolkit[k]) for k in ("name", "version") if toolkit.get(k)]
@@ -116,18 +98,17 @@ def digests_in(extension: dict) -> dict:
     """A record's block of hashes, `digests`: its entries in the layout's shape, a file's hash or a mapping from paths to
     hashes. A record in another form may hold anything there, and an entry of another shape is left out."""
     def shaped(name, entry) -> bool:
-        if name in ("results", "adapter", "stages"):
+        if name in ("results", "adapter", "executor", "stages"):
             return isinstance(entry, dict) and all(isinstance(text, str) for pair in entry.items() for text in pair)
-        return isinstance(entry, str) or (name == "prompt" and entry is None)
+        return isinstance(entry, str)
 
     held = extension.get("digests")
     return {name: entry for name, entry in held.items() if shaped(name, entry)} if isinstance(held, dict) else {}
 
 
-def held_to(folder: Path, run: Path, kind: str, digests: dict, adapter: str | None,
-            solution: str | None) -> tuple[list[str], list[str]]:
+def held_to(folder: Path, run: Path, digests: dict, programs: dict, solution: str | None) -> tuple[list[str], list[str]]:
     """The files whose hashes a record gives, held against those the trellis folder holds now: the problems, which are
-    the run's own files and the stored solution a simulation started from, and the notes, its adapter and its prompt."""
+    the run's own files and the stored solution a simulation started from, and the notes, its adapter and its executor."""
     def now(path: Path) -> str | None:
         return trellis.sha256_file(path) if path.is_file() else None
 
@@ -139,83 +120,81 @@ def held_to(folder: Path, run: Path, kind: str, digests: dict, adapter: str | No
             problems.append(f"its record names {name}, which its folder does not hold")
         elif held != digest:
             problems.append(f"its {name} is not the file its record names")
-    if trellis.SOLVED in digests and solution:
-        start = f"solutions/{solution}/{trellis.SOLVED}"
+    started = digests.get("solution", digests.get(trellis.SOLVED))  # the second in a record of 19 to 22 December 2026
+    if started and solution:
+        start = f"{trellis.SOLUTION.runs}/{solution}/{trellis.SOLVED}"
         held = now(folder / start)
         if held is None:
             problems.append(f"it started from {start}, which the folder does not hold")
-        elif held != digests[trellis.SOLVED]:
+        elif held != started:
             problems.append(f"it started from {start}, which is not the file its record names")
-    if adapter and digests.get("adapter"):
-        copy = trellis.files_under(folder / "adapters" / adapter, folder)
-        if copy != digests["adapter"]:
-            notes.append("its adapter has changed since the run" if copy else "the folder no longer holds its adapter")
-    if "prompt" in digests and now(folder / "prompts" / f"{KINDS[kind]}.md") != digests["prompt"]:
-        notes.append("the prompt has changed since the run")
+    for which, name in programs.items():
+        listed = digests.get(which)
+        if name and listed:
+            copy = trellis.files_under(folder / f"{which}s" / name, folder)
+            if not copy:
+                notes.append(f"the folder no longer holds its {which}")
+            elif set(copy) - set(listed) or any(now(folder / path) != digest for path, digest in listed.items()):
+                notes.append(f"its {which} has changed since the run")
     return problems, notes
 
 
 def read_run(folder: Path, kind: str, name: str) -> tuple[dict, list[str]]:
     """What a stored run's folder and its record say, with the notes, and the problems with them."""
     run = folder / kind / name
-    row = {"kind": kind, "run": name, "parameterization": None, "adapter": None, "toolkit": toolkit_of(run),
-           "record": None, "run_key": None, "commit": None, "started": None, "notes": []}
+    row = {"kind": kind, "run": name, "parameterization": None, "adapter": None, "executor": None, "toolkit": toolkit_of(run),
+           "identifier": None, "record": None, "run_key": None, "commit": None, "started": None, "notes": []}
     if not (run / trellis.RECORD).is_file():
-        if all(p.name == trellis.ARGUMENTS for p in run.iterdir()):
-            row["notes"].append("not run yet")
-            return row, []
         return row, [f"it holds no {trellis.RECORD}"]
     try:
         record = yaml.safe_load((run / trellis.RECORD).read_text(encoding="utf-8"))
         extension = (record.get("extensions") or {}).get("trellis") or {}
-        row["parameterization"] = trellis.problem_in(record).get("parameterization")
+        said = trellis.problem_in(record)
+        row.update(parameterization=said.get("parameterization"), identifier=said.get("settingized_sha256"))
+        # the first runs of the form of 22 December hold these at their records' top, beside `trellis`
+        extension = extension if "digests" in extension else {**record, **extension}
     except (yaml.YAMLError, AttributeError) as e:
         return row, [f"its {trellis.RECORD} is not read ({type(e).__name__})"]
     row["record"], wrong = checked(record)
     if wrong:
         return row, [f"its record does not validate: {wrong}"]
     digests, solution = digests_in(extension), extension.get("solution")
-    named = {path.split("/")[1] for path in digests.get("adapter", {}) if path.startswith("adapters/")}
-    row["adapter"] = extension["adapter"] if isinstance(extension.get("adapter"), str) else min(named, default=None)
+    for which in ("adapter", "executor"):
+        named = {path.split("/")[1] for path in digests.get(which, {}) if path.startswith(f"{which}s/")}
+        row[which] = extension[which] if isinstance(extension.get(which), str) else min(named, default=None)
 
     if row["record"].startswith("valid"):
         steps = record["steps"]
-        last = steps.get(trellis.SOLUTION.step) or steps.get(trellis.SIMULATION.step) or steps["problem"]
-        repository, solution = last["repository"], last["extensions"]["trellis"].get("solution")
-        row.update(run_key=record["run_key"], commit=repository["commit"], started=steps["problem"]["when"]["started"])
+        repository = steps["adapter"]["repository"]
+        row.update(run_key=record["run_key"], commit=repository["commit"], started=steps["adapter"]["when"]["started"])
         for step in steps:
             ended = steps[step]["outcome"]
             if (ended["termination"], ended["exit_code"]) != ("exited", 0):
                 how = f"exit code {ended['exit_code']}" if ended["termination"] == "exited" else ended["termination"]
-                whose = "the package's step" if step == "problem" else "the adapter's step"
-                row["notes"].append(f"{whose} did not end cleanly ({how})")
-        if last is steps["problem"] and not row["notes"]:
-            row["notes"].append("the adapter's step was not run")
+                row["notes"].append(f"the {step} did not end cleanly ({how})")
+        changed = (extension["check"] or {}).get("differences")
+        if changed:
+            row["notes"].append(f"the adapter changed what it may not: {', '.join(changed)}")
+        if "executor" not in steps and not row["notes"]:
+            row["notes"].append("the executor was not started")
         if repository["dirty"]:
             row["notes"].append("run from a tree with uncommitted changes")
-    problems, notes = held_to(folder, run, kind, digests, row["adapter"], solution)
+    problems, notes = held_to(folder, run, digests, {w: row[w] for w in ("adapter", "executor")},
+                              solution if isinstance(solution, str) and kind == trellis.SIMULATION.runs else None)
     row["notes"] += notes
     return row, problems
 
 
 # What the package answers ----------------------------------------------------------------------------------------------
 
-def ask(folder: Path, image: str, questions: dict) -> dict:
-    """The answers of Bellman's package, in the image of the package's step, to questions on one trellis folder."""
-    name = re.sub(r"[^A-Za-z0-9_.-]", "-", f"wg1-status-{os.getpid()}-{folder.name}")[:120]
-    command = trellis.container(name, image, [(folder, "/trellis", True), (SCRIPT, SCRIPT_THERE, True)],
-                                ["python", SCRIPT_THERE, "/trellis"], CAPS)
-    command[2:2] = ["--rm", "--interactive"]
-    done = subprocess.run(command, input=json.dumps(questions, ensure_ascii=False), capture_output=True, text=True)
-    if done.returncode:
-        said = done.stderr.strip().splitlines() or [f"exit {done.returncode}"]
-        raise SystemExit(f"{folder}: Bellman's package gave no answer: {said[-1][:400]}")
-    return json.loads(done.stdout)
-
-
 def report(folders: list[Path], answers_of) -> dict:
     """What some trellis folders hold, as data: a row for each trellis under each of its parameterizations, a row for
     each stored run, and the problems. `answers_of` takes a folder and the questions and gives the package's answers."""
+    def rests_on(row, answer) -> bool:
+        """Whether an answer of solved, or of simulated, rests on a run. It was asked about alone, so it does or none does."""
+        reached = SOLVED if row["kind"] == trellis.SOLUTION.runs else SOLVED[-1:]
+        return answer.get("status") in reached and answer.get(KINDS[row["kind"]]) == row["run"]
+
     shown, trellises, runs, problems, version = [], [], [], [], None
     for folder in folders:
         name, names, held = named(folder), parameterizations(folder), []
@@ -240,10 +219,10 @@ def report(folders: list[Path], answers_of) -> dict:
                               **{k: answer.get(k) for k in ("status", "solution", "simulation", "convergence")},
                               "reasons": answer.get("reasons", [])})
         for r, answer in zip(asked, answers["runs"], strict=True):
-            r["reached"] = answer.get(KINDS[r["kind"]]) == r["run"]  # it stood alone: the answer rests on it or on none
+            r["reached"] = rests_on(r, answer)
             if r["reached"]:
                 r["convergence"] = answer["convergence"]
-                r["from_solution"] = answer["solution"] if r["kind"] == "simulations" else None
+                r["from_solution"] = answer["solution"] if r["kind"] == trellis.SIMULATION.runs else None
             else:
                 own = f"{r['kind']}/{r['run']}: "
                 reasons = answer.get("reasons", ["the package does not read the trellis"])
@@ -287,13 +266,15 @@ def as_markdown(data: dict) -> str:
                            ", ".join(by), period_text(t["convergence"]), "; ".join(t["reasons"])]))
     if data["runs"]:
         lines += ["", _row(["stored run", "parameterization", "solved, or simulated, by it", "the earliest period",
-                            "adapter", "toolkit", "record", "repository's commit", "started", "notes"]), "|" + "---|" * 10]
+                            "adapter", "executor", "toolkit", "identifier", "record", "repository's commit", "started",
+                            "notes"]), "|" + "---|" * 12]
         for r in data["runs"]:
             by_it = "yes" if r["reached"] else "no"
             if r["from_solution"]:
                 by_it += f", from solutions/{r['from_solution']}"
             lines.append(_row([f"{r['folder']}/{r['kind']}/{r['run']}", r["parameterization"], by_it,
-                               period_text(r["convergence"]), r["adapter"], r["toolkit"], r["record"] or "none",
+                               period_text(r["convergence"]), r["adapter"], r["executor"], r["toolkit"],
+                               r["identifier"] and str(r["identifier"])[:12], r["record"] or "none",
                                r["commit"] and r["commit"][:10], r["started"], "; ".join(r["notes"])]))
     by = data["read_by"]
     lines += ["", "Every status, and whether the trellis is solved or simulated by one stored run, taken alone, is the "
@@ -307,16 +288,18 @@ def as_markdown(data: dict) -> str:
 
 
 def command(args) -> int:
-    folders, bellman = trellis_folders(args.folders), trellis.checkout_of_bellman(args.package_step)
+    folders, bellman = trellis_folders(args.folders), trellis.checkout_of_bellman(args.bellman)
+    test = trellis.test_in(args.convergence) if args.convergence else None
     runtime = records.docker_runtime()
     if runtime is None:
-        raise SystemExit("docker does not answer: Bellman's package is asked in the image of the package's step")
+        raise SystemExit("docker does not answer: Bellman's package is asked in its image")
     root = trellis.git_root(bellman)
-    state = trellis.checkout_state(root)
     logs = Path(tempfile.mkdtemp(prefix="wg1-status-"))  # kept where the build fails, whose message names its log
-    image, _, environment, tree = trellis.build_package_step(bellman, root, state, logs, {"runtime": runtime})
+    package = trellis.build_package(bellman, root, trellis.checkout_state(root), logs, {"runtime": runtime})
     shutil.rmtree(logs)
-    data = report(folders, lambda folder, questions: ask(folder, image, questions))
-    data = {"read_by": trellis.package_step(state, environment, tree, image, data.pop("package_version"), None), **data}
+    data = report(folders, lambda folder, questions: trellis.ask(folder, package["image"]["id"],
+                                                                 {**questions, "convergence": test}, CAPS))
+    data = {"read_by": {**package["source"], "package_version": data.pop("package_version"),
+                        "image": package["image"]["id"]}, "convergence": test, **data}
     print(json.dumps(data, ensure_ascii=False, indent=1) + "\n" if args.json else as_markdown(data), end="")
     return 1 if data["problems"] else 0
