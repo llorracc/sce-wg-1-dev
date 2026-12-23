@@ -355,9 +355,11 @@ class Settled:
         """Assets that part the agents who are left with more than the least into this many cells, and the share of agents near
         each. On nodes some values of the assets hold a share of the agents each, and where these are is computed to about the
         distance between two points. So the agents within three of those may stand on either side of an edge. Each edge is
-        placed where they are few and the cells come near to equal shares."""
+        placed where they are few and the cells come near to equal shares. There is none where nobody is left with more."""
         gap = np.diff(self.points)
         at = (self.points[1:-1])[(self.reached(self.points[1:-1]) > self.least) & (self.reached(self.points[1:-1]) < 1)]
+        if not len(at):
+            return at, at
         around = 3 * np.interp(at, self.points[1:], gap)
         near = self.reached(at + around) - self.reached(at - around)
         levels = self.least + (1 - self.least) * np.arange(1, cells) / cells

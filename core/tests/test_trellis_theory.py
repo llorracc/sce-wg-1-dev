@@ -560,6 +560,19 @@ def test_a_stage_with_another_equation_is_refused(tmp_path, right, line, other):
         trellis_theory.hold(run)
 
 
+def test_a_grid_that_ends_too_low_passes_what_is_judged_and_is_far_off(tmp_path):
+    """For a household whose resources are expected to grow however large they are. The equations are asked at the points, with
+    the rule's own reading above the last, so only the distance shows it, and none is judged."""
+    growing = {"β": 0.9738, "ϱ": 10.0, "R": 1.0, "𝒢": 0.9976}
+    run = a_run(tmp_path, functions=egm(a_problem(**growing), pairs_of("restrained")))
+    edited(run, "problem.json", lambda p: p["periods"][0]["stages"]["x"]["parameters"].update(growing))
+    answer = trellis_theory.hold(run, 1e-6)
+    assert answer["conditions"]["RIC"]["holds"] and not answer["conditions"]["GIC-Mod"]["holds"]
+    assert trellis_theory.passes(answer) and max(missed(answer).values()) < 1e-6
+    for held in (answer["distances"]["from_the_true_solution"], answer["distances"]["from_the_solution_on_its_own_nodes"]):
+        assert held["known_within"] < 1e-4 and held["functions"]["c[~]"]["above"]["share"] > 1.5
+
+
 def test_without_return_impatience_there_is_no_distance(tmp_path, right):
     run = a_run(tmp_path, functions=right["restrained"])
     edited(run, "problem.json", lambda p: p["periods"][0]["stages"]["x"]["parameters"].update({"β": 1.05}))

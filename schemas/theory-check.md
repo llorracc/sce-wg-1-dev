@@ -277,6 +277,11 @@ bounded: at each of these points the true rule is within the bound of the soluti
 numbers together say how far the stored rule is from the true one there. Nothing of the run enters that solution. The theory
 gives no tolerance for a distance, so none is judged.
 
+It has to be read, above all where the GIC-Mod fails, so that the household's resources are expected to grow however large they
+are. A grid that ends too low then gives a rule that has every property and misses no equation, since the equations are asked
+at its points, with its own reading above the last. With β = 0.9738, ϱ = 10, R = 1 and 𝒢 = 0.9976, an endogenous grid that
+ends at assets of 30 makes the household of the check's tests spend 2.8 times what the true rule has it spend near m = 30.
+
 What a marginal value is between its points is given apart from that. Near the least assets of a household whose income can
 be zero it falls so steeply that a straight line between two right values is far too high.
 
@@ -341,7 +346,8 @@ draws were spread evenly are not independent. They come nearer than chance would
 
 The last line is there because each pair can be drawn as often as it should be while those who enter with more draw a high ψ
 more often. Then no agent's numbers are off, and average assets are. In every period, stationary or not, resources are on
-average ℛE[ψ⁻¹]k̄ + E[ξ]. That follows from the transition and these lines, and has no line of its own.
+average ℛE[ψ⁻¹]k̄ + E[ξ]. That follows from the transition and these lines, and has no line of its own. Where the consumer is so
+impatient that everyone enters with nothing, no resources show ψ, and the lines that need it do not apply.
 
 *Telling the two measures apart.* The mean of ψ is the strongest of these lines for that. With n agents whose pair can be
 told, the two means are σ√n standard errors from each other, where σ is the standard deviation of ψ. With σ = 0.1 that is 3.2

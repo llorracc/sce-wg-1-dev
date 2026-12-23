@@ -30,6 +30,12 @@ was synchronized.
 
 ## Versions
 
+- **0.19.1**, 2026-12-23: three small corrections of `trellis-theory` on a simulation. For a consumer so impatient that
+  nobody saves it ended in Python's own message, and now it answers. Where everyone keeps the same debt, assets that change
+  by rounding alone no longer fail. And whether an agent's pair of shocks can be told now depends on the assets it entered
+  with alone, as the document says; it had also depended on the largest consumption in the sample. The document now warns
+  that a solution can pass every line that is judged and be far from the true one, where only the distance shows it. No
+  other command, no schema and no run's key changes.
 - **0.19.0**, 2026-12-23: `trellis-theory` on a simulation, corrected after a second independent reading.
   - Each line now gives a bound on chance that holds for any number of agents who draw independently, where it gave the chance
     of a large sample. Far out that chance was less than the true one, so that some right samples failed more often than it

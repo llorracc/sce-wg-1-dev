@@ -119,10 +119,11 @@ def each_once(nodes: dict) -> dict:
 
 # What each agent's numbers satisfy ----------------------------------------------------------------------------------------
 
-def drawn(p: Problem, nodes: dict, k: np.ndarray, m: np.ndarray, within: float) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+def drawn(p: Problem, nodes: dict, k: np.ndarray, m: np.ndarray, most: float) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """For each agent the pair of nodes that comes nearest to its resources, by its place, and how near; and whether its
-    pair, and its ξ, can be told: whether no two pairs, or none with another ξ, make resources within twice `within` of each
-    other at its k. That depends on k alone, which is settled before the shocks are drawn, so it favors no pair."""
+    pair, and its ξ, can be told: whether no two pairs, or none with another ξ, make resources at its k that are within twice
+    the share `most` of all it could spend with any pair. An equation may be missed by no more than that share of what it
+    does spend. So whether a pair is told depends on k alone, which is settled before the shocks are drawn, and favors no pair."""
     count, xi = len(k), np.unique(nodes["xi"], return_inverse=True)[1]
     pair, near, pair_told, xi_told = np.empty(count, dtype=int), np.empty(count), np.empty(count, dtype=bool), np.empty(count, dtype=bool)
     for some in np.array_split(np.arange(count), max(1, count // 2000)):
@@ -130,7 +131,7 @@ def drawn(p: Problem, nodes: dict, k: np.ndarray, m: np.ndarray, within: float) 
         off = np.abs(m[some, None] - at)
         pair[some], near[some] = off.argmin(axis=1), off.min(axis=1)
         order = np.argsort(at, axis=1)
-        gaps = np.diff(np.take_along_axis(at, order, axis=1), axis=1)
+        gaps, within = np.diff(np.take_along_axis(at, order, axis=1), axis=1), most * (at.max(axis=1) - p.a_min)
         pair_told[some] = gaps.min(axis=1, initial=np.inf) > 2 * within
         others = np.diff(xi[order], axis=1) != 0
         xi_told[some] = np.where(others, gaps, np.inf).min(axis=1, initial=np.inf) > 2 * within
@@ -163,7 +164,7 @@ def equations(p: Problem, rule, nodes: dict | None, sample: Sample, most: float)
     state("a = m − c", "BSM_0000059", of[LEFT] - (of[RESOURCES] - c) if LEFT in of else None, f"the run stores no {LEFT}")
     near = None
     if ENTERING in of and nodes:
-        pair, near, pair_told, xi_told = drawn(p, nodes, of[ENTERING], of[RESOURCES], most * float(c.max()))
+        pair, near, pair_told, xi_told = drawn(p, nodes, of[ENTERING], of[RESOURCES], most)
         drew = Drew(pair, pair_told, xi_told) if np.all(near <= most * c) else None
     state("m = R k/(𝒢ψ) + ξ at a pair of the nodes of the solution's run", "BSM_0000059", near,
           "the solution's settings hold no nodes that this check recognizes" if ENTERING in of else f"the run stores no {ENTERING}")
@@ -178,7 +179,8 @@ def equations(p: Problem, rule, nodes: dict | None, sample: Sample, most: float)
 def counted(found: np.ndarray, agents: int, low: np.ndarray, high: np.ndarray) -> np.ndarray:
     """For the number of agents in a class, whose probability is between `low` and `high`: twice the smaller of the binomial
     distribution's two tails from there on, each at the end that makes it the larger."""
-    return np.minimum(1.0, 2 * np.minimum(bdtrc(found - 1, agents, np.minimum(high, 1)), bdtr(found, agents, np.maximum(low, 0))))
+    low, high = np.clip(low, 0, 1), np.clip(high, 0, 1)
+    return np.minimum(1.0, 2 * np.minimum(bdtrc(found - 1, agents, high), bdtr(found, agents, low)))
 
 
 def summed(found: float, values: np.ndarray, likely: np.ndarray, scale: np.ndarray, times: np.ndarray) -> float:
@@ -186,8 +188,7 @@ def summed(found: float, values: np.ndarray, likely: np.ndarray, scale: np.ndarr
     probabilities `likely` and the mean zero. For every t > 0 a sum S is at least s > 0 with at most the probability
     E[exp(tS)]/exp(ts), Chernoff's bound, and the other side is the same with the signs turned. So twice this is a bound for
     both. Any t gives one, and Newton's steps look for the t that makes it the least."""
-    if found < 0:
-        found, values = -found, -values
+    found, values, likely = abs(found), (values if found >= 0 else -values)[likely > 0], likely[likely > 0]
     spread = float(times @ scale**2 * (likely @ values**2))
     if found == 0 or spread == 0:
         return float(found == 0)
@@ -215,6 +216,7 @@ def chances(p: Problem, rule, nodes: dict | None, sample: Sample, drew: Drew | N
     of, w, neutral = sample.of, sample.weights, sample.measure != "probability"
     name, entry, invariant = MEASURES[sample.measure]
     out, known, unequal = [], drew is not None, "the agents have weights of their own"
+    rounding = 1e-12 * max(1.0, float(np.abs(of[RESOURCES]).max()))
     unknown = ("the nodes the agents drew from are not known" if not nodes else
                f"the run stores no {ENTERING}, without which nobody's pair of nodes can be told" if ENTERING not in of else
                "the resources of an agent are on none of the nodes' pairs")
@@ -234,7 +236,7 @@ def chances(p: Problem, rule, nodes: dict | None, sample: Sample, drew: Drew | N
         due, known_to = (middle, known_to) if due is None else (due, abs(middle - due))
         found = float(np.mean(has) if sample.equal else w @ has)
         error = math.sqrt(float(likely @ (values - middle) ** 2) / count if sample.equal else float(w**2 @ (has - found) ** 2))
-        beyond = math.copysign(max(abs(found - due) - known_to, 0.0), found - due)
+        beyond = math.copysign(max(abs(found - due) - known_to - rounding, 0.0), found - due)
         bound = summed(count * beyond, values - middle, likely, np.ones(1), np.array([count])) if sample.equal else 1.0
         state(statement, source, bound, **more, found=found, due=due, standard_errors=(found - due) / error if error > 0 else None)
 
@@ -245,6 +247,13 @@ def chances(p: Problem, rule, nodes: dict | None, sample: Sample, drew: Drew | N
         i = int(np.argmin(bounds))
         state(statement, source, bounds[i] * len(bounds), **({"farthest": names[i]} if len(names) > 1 else {}), found=int(found[i]),
               due=float(agents * share[i]), agents=int(agents), classes=len(bounds))
+
+    # The population the sample should be of. Where everyone in it enters with nothing, no resources show ψ.
+    where = p.on(nodes["psi"], nodes["xi"], nodes["weights"]) if known else p
+    corner = trellis_theory.spends_all_up_to(p, rule) if p.binds else -math.inf
+    own = computed(where, rule, corner, neutral) if p.immortal else None
+    shown = own is None or own.settled.least < 1 - 1e-12 or p.a_min != 0
+    untold = "nobody's pair can be told" if shown else "in this population everyone enters with nothing, and then no resources show ψ"
 
     # The shocks.
     by_pair, by_xi, by_psi, by_lean = (
@@ -264,7 +273,7 @@ def chances(p: Problem, rule, nodes: dict | None, sample: Sample, drew: Drew | N
             classes(by_pair, entry, [f"ψ = {x:.4g} with ξ = {y:.4g}" for x, y in zip(psi, xi)] + [f"ψ = {x:.4g}" for x in each_psi],
                     np.concatenate([pairs, np.bincount(of_psi, pairs)]), told.sum(), np.concatenate([likely, np.bincount(of_psi, likely)]))
         else:
-            missing(by_pair, entry, "nobody's pair can be told")
+            missing(by_pair, entry, untold, applies=shown)
         if seen.any():
             classes(by_xi, entry, [f"ξ = {y:.4g}" for y in each_xi], np.bincount(of_xi[drew.pair[seen]], minlength=len(each_xi)),
                     seen.sum(), np.bincount(of_xi, likely))
@@ -275,7 +284,7 @@ def chances(p: Problem, rule, nodes: dict | None, sample: Sample, drew: Drew | N
         elif told.any():
             mean(by_psi, entry, psi[drew.pair[told]], psi, likely)
         else:
-            missing(by_psi, entry, "nobody's pair can be told")
+            missing(by_psi, entry, untold, applies=shown)
 
         # What has nothing to do with k, or with the other shock, has no covariance with it.
         inverse, income = 1 / psi - likely @ (1 / psi), xi - likely @ xi
@@ -297,15 +306,12 @@ def chances(p: Problem, rule, nodes: dict | None, sample: Sample, drew: Drew | N
             state(by_lean, "BSM_0000059", found[between][0] * len(found), farthest=between, correlation=found[between][2],
                   standard_errors=found[between][1], classes=len(found))
         else:
-            missing(by_lean, "BSM_0000059", "too few agents tell", applies=len(sums) > 0 or len(each_psi) > 1 or len(each_xi) > 1)
+            missing(by_lean, "BSM_0000059", untold, applies=shown and max(len(each_psi), len(each_xi)) > 1)
 
     # Where the population stands.
-    where = p.on(nodes["psi"], nodes["xi"], nodes["weights"]) if known else p
     if not p.immortal:
         missing("the cross-section is the stationary one", invariant, "the stage does not say who takes the place of those who die", applies=False)
         return out, None
-    corner = trellis_theory.spends_all_up_to(p, rule) if p.binds else -math.inf
-    own = computed(where, rule, corner, neutral)
     if own is None:
         missing("the cross-section is the stationary one", invariant, "no stationary distribution was found for the stored rule")
         return out, None

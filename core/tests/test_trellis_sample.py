@@ -68,6 +68,16 @@ def a_simulation(folder, samples, measure=NEUTRAL, name="first", weights="equal"
     return run
 
 
+def asked(p, points, pairs, of, measure=NEUTRAL):
+    """The lines on a sample with no run beside it: its equations, and its statements."""
+    x, y = points
+    rule = trellis_theory.Stored("c[~]", {"form": "linear-interpolation", "x": x, "y": y, "below": "extend", "above": "extend"})
+    nodes, count = dict(zip(("psi", "xi", "weights"), pairs)), len(of["m"])
+    sample = trellis_sample.Sample(of, np.full(count, 1 / count), True, measure, 60)
+    lines, drew = trellis_sample.equations(p, rule, nodes, sample, 1e-6)
+    return lines, trellis_sample.chances(p, rule, nodes, sample, drew)[0]
+
+
 def failing(answer):
     """The lines that fail: the equations and the statements."""
     return [s.get("equation") or s["statement"] for s in (*answer["equations"], *answer["statements"]) if s["holds"] is False]
@@ -104,9 +114,7 @@ def test_a_right_sample_is_as_far_off_at_most_as_often_as_a_line_says(solved, mo
     """Over many right samples a line's bound is below one half in at most half of them, and below 0.1 in at most a tenth, as
     far as so many can tell. The stationary distributions are the same for each sample. They are computed once, and on fewer
     points than the command takes."""
-    p, pairs, (x, y) = a_problem(which), pairs_of(which), solved[which][1]["c[~]"]
-    rule = trellis_theory.Stored("c[~]", {"form": "linear-interpolation", "x": x, "y": y, "below": "extend", "above": "extend"})
-    nodes, measure = dict(zip(("psi", "xi", "weights"), pairs)), NEUTRAL if neutral else ORDINARY
+    p, pairs, points = a_problem(which), pairs_of(which), solved[which][1]["c[~]"]
     own, true, kept, found = trellis_sample.computed, trellis_sample.solve(p, 1e-6), {}, {}
 
     def once(problem, *given):
@@ -116,10 +124,8 @@ def test_a_right_sample_is_as_far_off_at_most_as_often_as_a_line_says(solved, mo
     monkeypatch.setattr(trellis_sample, "computed", once)
     monkeypatch.setattr(trellis_sample, "solve", lambda *_: true)
     for seed in range(300):
-        of = simulated(p, (x, y), pairs, neutral, agents=agents, periods=60, seed=seed)
-        sample = trellis_sample.Sample(of, np.full(agents, 1 / agents), True, measure, 60)
-        drew = trellis_sample.equations(p, rule, nodes, sample, 1e-6)[1]
-        for s in trellis_sample.chances(p, rule, nodes, sample, drew)[0]:
+        of = simulated(p, points, pairs, neutral, agents=agents, periods=60, seed=seed)
+        for s in asked(p, points, pairs, of, NEUTRAL if neutral else ORDINARY)[1]:
             found.setdefault(s["statement"], []).append(s["chance_at_most"])
     assert len(kept) == 2 and len(found) == (10 if which == "restrained" else 9)
     for statement, bounds in found.items():
@@ -136,6 +142,20 @@ def test_a_small_right_sample_holds(solved):
                          ("a thousand", simulated(p, functions["c[~]"], pairs, agents=1000))):
         answer = trellis_sample.hold(a_simulation(folder, sample, name=name))
         assert answer["verdict"] == "holds" and all(s["holds"] for s in answer["statements"]), name
+
+
+@pytest.mark.parametrize("least, cannot_apply", [(0.0, [PAIRS, PSI, LEAN]), (-0.3, [])])
+def test_a_population_in_which_nobody_saves_is_answered_too(least, cannot_apply):
+    """So impatient that everyone spends all they can, whatever they draw. Those who enter with nothing have resources that do
+    not show ψ, in a right sample too, and the lines that need it do not apply. Those who keep a debt have others; their
+    assets change by rounding alone, which fails no line. A sample in which some have more fails."""
+    p, pairs = a_problem(**{"β": 0.4, "a_Art": least}), pairs_of("restrained")
+    points = egm(p, pairs)["c[~]"]
+    lines, statements = asked(p, points, pairs, simulated(p, points, pairs, agents=500, periods=5))
+    assert trellis_sample.verdict(lines, statements) == "holds"
+    assert [s["statement"] for s in statements if not s.get("applies", True)] == cannot_apply
+    some = simulated(p, points, pairs, agents=500, periods=1, start=lambda rng, n: np.full(n, 5.0))
+    assert some["a"].max() > 0.1 and trellis_sample.verdict(*asked(p, points, pairs, some)) == "fails"
 
 
 def test_a_large_right_sample_is_not_failed_by_the_computation_s_own_error(solved):
@@ -374,6 +394,8 @@ def test_a_sum_that_cannot_be_and_one_that_is_where_it_should_be():
     assert trellis_sample.summed(10.5, values, likely, one, np.array([10])) < 1e-100
     assert trellis_sample.summed(0.0, values, likely, one, np.array([10])) == 1
     assert trellis_sample.summed(1.0, np.zeros(2), likely, one, np.array([10])) == 0                                    # nothing varies
+    never = np.array([-1.0, 1.0, 1e4]), np.array([0.5, 0.5, 0.0])                                       # a value nobody can draw
+    assert trellis_sample.summed(8.0, *never, one, np.array([10])) == trellis_sample.summed(8.0, values, likely, one, np.array([10])) > 1e-3
 
 
 @pytest.mark.parametrize("which", STAGES)
