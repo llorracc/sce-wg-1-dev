@@ -276,51 +276,86 @@ read along its last segment turns negative.
 A simulation stores what each of its agents had in the last period it ran: the assets k it entered with, its resources m, its
 consumption c and the assets a it was left with. All follow the rule ĉ of a stored solution. The sample is under one of two
 measures. Under the ordinary one a pair of shocks (ψ, ξ) has its own probability. Under the permanent-income-neutral one it
-has that times ψ, and these sum to one since ψ has mean one.
+has that times ψ, divided by the nodes' mean of ψ, which is one to rounding.
+
+A sample **holds** where every line below that applies was judged and holds. It **fails** where one fails. Where none fails and
+one could not be judged, the check neither passes the sample nor fails it, and says so.
 
 **Each agent's numbers.** c = ĉ(m), a = m − c, and m = ℛk/ψ + ξ at one of the pairs of nodes that the solution's run gave the
-shocks. A right simulation misses each by rounding. The third is missed where the transition is another than the stage's, and
-also where the shocks were drawn otherwise than from those nodes, which the check cannot tell from it.
+shocks. A right simulation misses each by rounding. So each is judged, within a millionth of the agent's consumption where the
+asker names no other share. Where an agent's resources are on none of the pairs, the sample fails. The check cannot tell
+another transition from draws on other nodes, so it can pass neither.
 
-**The shocks.** An agent drew the pair whose resources are nearest to its own. How often each node was drawn is held to its
-probability under the measure by Pearson's statistic, with values that are due fewer than five times taken together. An agent
-with no assets shows no trace of its ψ, so for ψ those with k at most 1e-6 are left out. That favors no value of ψ, since k is
-settled before the shocks are drawn. This line tells the two measures apart.
+**Which pair an agent drew.** It is the pair whose resources are nearest to its own. That is certain only where no two pairs
+make nearly the same resources at the agent's k: where they are further apart than twice what the check lets an equation be
+missed by. Agents with another k are left out. They are those who entered with nothing, whose resources show no trace of ψ,
+and the few at whose k two pairs coincide. The shocks of a right simulation are independent of k, so leaving agents out by
+their k favors no pair.
 
-**Resources, on average.** Given k, resources are on average ℛE[ψ⁻¹]k + 1, so m − ℛE[ψ⁻¹]k has the mean one over the agents.
-Under the permanent-income-neutral measure E[ψ⁻¹] is one, whatever nodes with the mean one were drawn from.
+**The shocks.** How often each pair was drawn is held to its probability under the measure by Pearson's statistic, with pairs
+that are due fewer than 20 times taken together. The same is asked of ξ alone, among all agents whose ξ can be told, which
+takes in those who entered with nothing. And the ψ drawn have the mean that the measure gives them: one under the ordinary
+measure, and E[ψ²] = 1 + var ψ under the permanent-income-neutral one.
+
+This last line is the one that tells the two measures apart. With n agents whose pair can be told, the two means are σ√n
+standard errors from each other, where σ is the standard deviation of ψ. With σ = 0.1 that is three for a thousand agents,
+which chance can bridge, and seven for 5,000. So a small sample can be named for the wrong measure and still hold.
+
+**Resources, on average.** Given k, resources are on average ℛE[ψ⁻¹]k + E[ξ], with both expectations over the nodes under the
+measure, since the shocks are independent of k. So the mean of m − ℛE[ψ⁻¹]k over the agents is E[ξ]. This is so in every
+period, stationary or not. It tests the transition and the means of the shocks, and nothing else.
 
 **Whether it stands still.** In a stationary cross-section k and a have one distribution, so a − k has the mean zero. A
-population that started elsewhere and has had too few periods still moves.
+population that started elsewhere and has had too few periods still moves. The reverse is not so: a population can keep its
+mean while it changes.
 
 **Whether it stands where it should.** The check computes the stationary distribution of ĉ on the run's nodes. Assets stand
-on 8,000 points, what falls between two goes to both in the shares that keep its mean, and periods pass until one changes
-nothing. The sample's means of m, c and a are held to that distribution's, and so is the share of agents left with the least
-assets where the constraint is artificial. Each computed number is known to about what it moves by with half as many points.
-That is printed after it, and only what a sample is off by beyond it counts. Where the nodes are not known, the distribution
-is computed under the shocks' own distributions, and nothing is judged by it: agents who draw from a few nodes are another
-population, and a large enough sample of them shows it.
+on 20,000 points, most of them where the population is. What falls between two goes to both, in the shares that keep its mean,
+and periods pass until one moves less than 1e-13 of the population. The sample's means of m, c and a are held to that
+distribution's, and so is the share of agents left with the least assets where the constraint is artificial.
 
-Where households die, the stage does not say who takes their place. Then the last two are not asked.
+Means can be right where the distribution is not. So the assets a are also held to it cell by cell, with Pearson's statistic.
+Those left with the least assets have a cell of their own, and ten cells of about equal shares take the others. On nodes some
+values of the assets hold a share of the agents each, and an edge on one of them would count these agents in the wrong cell. So
+each edge stands where the computed distribution has few agents within three of its points. The edges come from that
+distribution and not from the sample.
+
+These lines find a distance from the stationary distribution only where it is larger than chance, about five standard errors. A
+population that settles fast can be so near to it after eight periods that a sample of 10,000 does not show the rest.
+
+Each computed number is known to about what it moves by with half as many points. That is an estimate and not a bound. It is
+printed after the number, and only what a sample is off by beyond it counts. Where the nodes are not known, the distribution
+is computed under the shocks' own distributions, on 2,000 points with ten nodes of ψ and about 50 of ξ, and nothing is judged
+by it: agents who draw from a few nodes are another population, and a large enough sample of them shows it. Where the
+population comes to the last points, at assets in the thousands, no distribution is taken, and its lines are not judged.
+
+Where households die, the stage does not say who takes their place. Then these lines and the one before do not apply.
 
 **What chance allows.** The agents draw their shocks independently of each other. So in a large sample a mean over them is as
 far off as z standard errors with the probability erfc(|z|/√2), and Pearson's statistic has a chi-square distribution. The
-line gives this chance: how often a right sample is as far off. Below one in a million it fails, which of right simulations
-about one in a hundred thousand does. Agents whose draws were spread evenly, and are not independent, come nearer than chance
-would bring them, and do not fail by it.
+line gives this chance: how often a right sample is as far off. Below one in a million it fails. With ten lines at most ten
+right samples in a million fail, where each chance is exact. So far out it is only nearly so: in experiments with 20 million
+right counts, each value due 20 times or more, Pearson's chance fell below one in a million once or twice in a million. Agents
+whose draws were spread evenly, and are not independent, come nearer than chance would bring them, and do not fail by it.
 
-The core's tests hold the chances to what they say, over many right samples of a simulation of their own: each is spread
-evenly between zero and one. In a larger experiment, 6,000 right samples of 2,000 agents, chances below one in a thousand came
-up about once in a thousand. Where the agents had weights of their own, as unequal as permanent incomes become, they came up to
-three times as often. So for such a sample a small chance says less than it seems to.
-
-The tests also hold the change of measure to numbers: agents who live under the ordinary measure and are weighted by their
-permanent income pass as a sample of the permanent-income-neutral one, and with equal weights they fail.
+**Agents with weights of their own.** Their weighted means have the standard error √(Σw²(x − x̄)²), with weights that sum to
+one. Permanent incomes spread further with each period where nobody dies, until a few agents hold most of the weight. Then a
+small chance comes up far more often than it says. So nothing about chance is judged for such a sample. Its numbers are
+printed, with the number of agents of equal weight that it is worth, 1/Σw².
 
 **The three means.** Beside the sample's stand those of the stationary distribution of the stored rule, and of the true rule
-under the shocks' own distributions. The first two differ by chance. The last two differ by the cost of the solution, its
-nodes and its grid, and by any mistake. A small error in consumption can be a large one in assets, which are the little that
-a household near its target leaves. No tolerance is set for it.
+under the shocks' own distributions, where the RIC holds, on which the check's own solution rests. The first two differ by
+chance. The last two differ by the cost of the solution, its nodes and its grid, and by any mistake. A small error in
+consumption can be a large one in assets, which are the little that a household near its target leaves. No tolerance is set for
+it.
+
+**What this section rests on.** The arguments above, and experiments. An agent that had no part in it read an earlier form of
+this section and of the code, and found nine faults, among them that a wrong transition passed and that a population with the
+right means and another spread did. The core's tests hold the chances to what they say, over many right samples of a simulation
+of their own, and hold each of these mistakes to failing: another transition, another rule, another measure, too few periods,
+other probabilities, shocks that hang together, and the right means with another spread. They also hold the change of measure to
+numbers: agents who live under the ordinary measure and are weighted by their permanent income have the means of the
+permanent-income-neutral one, and with equal weights they fail.
 
 ## Which lines the ontology states
 
@@ -347,10 +382,11 @@ constraint `BSM_0000059`, the two measures `BSM_0000060` and `BSM_0000061`, and 
 
 The answer is printed, and written into `theory.yml` beside the run: the hashes of the files read, the conditions, each
 statement with the number found, where, the bound and the entry, the equations, the distances, and what the check cannot
-say. For a simulation it holds the sample's size and measure, the equations, each statement with its chance, and the means. The
-file is the command's own. No record names it, and it is written again whenever the command is run. Its form is provisional and
-has no schema yet.
+say. For a simulation it holds the verdict, the sample's size and measure, the equations, each statement with its chance, and
+the means. The file is the command's own. No record names it, and it is written again whenever the command is run. Its form is
+provisional and has no schema yet.
 
-The exit status is one where a statement about every correct solution or sample fails, and where the asker sets how much an
-equation may be missed by and one is not within that; it is zero otherwise. A run the check does not read, or a stage it does
-not know the theory of, is refused with the reason, and nothing is written.
+For a solution the exit status is one where a statement about every correct solution fails, and where the asker sets how much
+an equation may be missed by and one is not within that; it is zero otherwise. For a simulation it is zero only where the
+sample holds. A run the check does not read, or a stage it does not know the theory of, is refused with the reason, and
+nothing is written.

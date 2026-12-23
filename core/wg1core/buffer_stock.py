@@ -336,16 +336,41 @@ def solve(problem: Problem, goal: float, most: int = 3000) -> tuple[Rule, float]
         a, rule, early = at[pick], Rule(p, at[pick], c[pick], change[pick]), 0
 
 
-def stationary(problem: Problem, rule, corner: float, neutral: bool, points: int = 2000, pieces: int = 12) -> dict | None:
-    """The stationary distribution of a population whose members all follow a rule: the means of m, of c and of the assets
-    a, and the share of agents left with the least assets, who are those with resources of at most `corner`. Where
-    `neutral` is true it is the distribution under the permanent-income-neutral measure, which gives a pair of shocks its
-    probability times ψ.
+class Settled:
+    """The stationary distribution of a population whose members all follow a rule: its `means` of m, of c and of the assets
+    a, the share `least` of agents left with the least assets, and how the assets a are spread."""
+
+    def __init__(self, means: dict[str, float], least: float, points: np.ndarray, left: np.ndarray, share: np.ndarray):
+        order = np.argsort(left, axis=None)
+        self.means, self.least, self.points, self.left = means, least, points, left.ravel()[order]
+        self.up_to = np.concatenate([[0.0], np.cumsum(share.ravel()[order])])
+
+    def reached(self, at) -> np.ndarray:
+        """The share of agents left with at most these assets."""
+        return self.up_to[np.searchsorted(self.left, at, side="right")]
+
+    def edges(self, cells: int) -> np.ndarray:
+        """Assets that part the agents who are left with more than the least into this many cells of about equal shares. On
+        nodes some values of the assets hold a share of the agents each, and where these are is computed to about the distance
+        between two points. So an edge stands where few agents are within three of those."""
+        gap = np.diff(self.points)
+        at = (self.points[1:-1])[(self.reached(self.points[1:-1]) > self.least) & (self.reached(self.points[1:-1]) < 1)]
+        around = 3 * np.interp(at, self.points[1:], gap)
+        near = self.reached(at + around) - self.reached(at - around)
+        levels = self.least + (1 - self.least) * np.arange(1, cells) / cells
+        return np.unique([at[np.argmin(near + np.abs(self.reached(at) - level) / 10)] for level in levels])
+
+
+def stationary(problem: Problem, rule, corner: float, neutral: bool, points: int = 2000, pieces: int = 12) -> Settled | None:
+    """The stationary distribution of a population whose members all follow a rule, where agents are left with the least
+    assets who have resources of at most `corner`. Where `neutral` is true it is the distribution under the
+    permanent-income-neutral measure, which gives a pair of shocks its probability times ψ.
 
     Assets stand on points, and what falls between two goes to both, in the shares that keep its mean. Periods pass until
-    one changes nothing. Without pairs of shocks they are drawn from the distributions, with those of ξ cut into `pieces`,
-    since what is left of resources has a corner in ξ. A household whose resources are where the rule cannot be read goes to
-    the last point. None where the periods never come to that, or where the last points hold anyone."""
+    one moves next to nobody. A first pass on few points says how far up the population comes, and the points of the second
+    are where it is. Without pairs of shocks they are drawn from the distributions, with those of ξ cut into `pieces`, since
+    what is left of resources has a corner in ξ. A household whose resources are where the rule cannot be read goes to the last
+    point. None where the periods never come to an end, or where the last points hold anyone."""
     p = problem
     if p.pairs is not None:
         psi, xi, w = p.pairs
@@ -354,32 +379,43 @@ def stationary(problem: Problem, rule, corner: float, neutral: bool, points: int
         psi, xi, w = np.repeat(x, len(y)), np.tile(y, len(x)), np.outer(u, v).ravel()
     w = w * psi if neutral else w
     w = w / w.sum()
-    a = p.a_min + np.concatenate([[0.0], np.geomspace(1e-8, 1e4, points - 1)])
-    m = a[:, None] * (p.R / p.G) / psi + xi
-    c = np.asarray(rule(m))
-    left = np.clip(np.where(np.isfinite(c), m - c, a[-1]), p.a_min, a[-1])
-    c = np.where(np.isfinite(c), c, 0.0)                          # nobody is there, or the last point has some
-    i = np.clip(np.searchsorted(a, left, side="right") - 1, 0, points - 2).ravel()
-    up = (left.ravel() - a[i]) / (a[i + 1] - a[i])
-    start, share = np.repeat(np.arange(points), len(w)), np.tile(w, points)
-    passes = coo_matrix((np.concatenate([share * (1 - up), share * up]), (np.concatenate([i, i + 1]), np.concatenate([start, start]))),
-                        shape=(points, points)).tocsr()
-    now = np.zeros(points)
-    now[0] = 1.0
-    for _ in range(20000):
-        then = passes @ now
-        if np.abs(then - now).sum() < 1e-13:
-            break
-        now = then
-    else:
+
+    def settle(a):
+        m = a[:, None] * (p.R / p.G) / psi + xi
+        c = np.asarray(rule(m))
+        left = np.clip(np.where(np.isfinite(c), m - c, a[-1]), p.a_min, a[-1])
+        i = np.clip(np.searchsorted(a, left, side="right") - 1, 0, len(a) - 2).ravel()
+        up = (left.ravel() - a[i]) / (a[i + 1] - a[i])
+        start, share = np.repeat(np.arange(len(a)), len(w)), np.tile(w, len(a))
+        passes = coo_matrix((np.concatenate([share * (1 - up), share * up]), (np.concatenate([i, i + 1]), np.concatenate([start, start]))),
+                            shape=(len(a), len(a))).tocsr()
+        now = np.zeros(len(a))
+        now[0] = 1.0
+        for _ in range(20000):
+            then = passes @ now
+            if np.abs(then - now).sum() < 1e-13:
+                break
+            now = then
+        else:
+            return None
+        return None if now[-20:].sum() > 1e-12 else (m, np.where(np.isfinite(c), c, 0.0), left, now)      # nobody is where c is none
+
+    far = np.geomspace(1e-8, 1e4, 500)
+    first = settle(p.a_min + np.concatenate([[0.0], far]))
+    if first is None:
         return None
-    if now[-20:].sum() > 1e-12:
+    top = 1.1 * far[min(np.flatnonzero(first[3] > 1e-14)[-1], len(far) - 1)]
+    a = p.a_min + np.unique(np.concatenate([[0.0], np.geomspace(1e-8, top, points // 4), np.linspace(0, top, points - points // 4), far[far > top]]))
+    found = settle(a)
+    if found is None:
         return None
+    m, c, left, now = found
     if p.pairs is not None:
         least = (m <= corner + 1e-12 * max(1, abs(corner))) @ w
     else:                                                         # the share has a jump in ξ, so not over nodes
         least = p.xi.below(corner - a[:, None] * (p.R / p.G) / x) @ (u * x / (u @ x) if neutral else u)
-    return {"m": float(now @ (m @ w)), "c[~]": float(now @ (c @ w)), "a": float(now @ ((m - c) @ w)), "at_the_least": float(now @ least)}
+    means = {"m": float(now @ (m @ w)), "c[~]": float(now @ (c @ w)), "a": float(now @ ((m - c) @ w))}
+    return Settled(means, float(now @ least), a, left, now[:, None] * w)
 
 
 def target(problem: Problem, rule: Rule) -> float | None:

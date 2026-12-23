@@ -522,6 +522,11 @@ def command(args) -> int:
             raise SystemExit(f"{path}: {e}") from None
         (run / trellis.THEORY).write_text(yaml.safe_dump(answer, allow_unicode=True, sort_keys=False, width=120), encoding="utf-8")
         print(path, *check.table(answer), f"  {answer['says']}", f"  Written into {trellis.THEORY} beside the run.", sep="\n")
-        failed = failed or any(s["holds"] is False for s in answer["statements"])
-        failed = failed or args.equations_within is not None and not all(e["holds"] for e in answer["equations"])
+        failed = failed or not check.passes(answer)
     return int(failed)
+
+
+def passes(answer: dict) -> bool:
+    """Whether no statement about every correct solution fails, and each equation holds where the asker says within what."""
+    return (not any(s["holds"] is False for s in answer["statements"])
+            and ("equations_asked_within" not in answer or all(e["holds"] for e in answer["equations"])))

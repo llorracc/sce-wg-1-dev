@@ -30,6 +30,17 @@ was synchronized.
 
 ## Versions
 
+- **0.18.0**, 2026-12-23: `trellis-theory` on a simulation, corrected after an independent reading that found nine faults.
+  - The stage's equations are now judged with nothing asked for, within 1e-6 of consumption. Without `--equations-within` a
+    simulation with another transition had passed, since its agents are on none of the nodes' pairs and the lines that need
+    the pairs were left out.
+  - A sample holds only where every line that applies was judged and holds, and only then is the exit status zero. The answer
+    gives the verdict: `holds`, `fails` or `not judged`.
+  - The pairs of shocks are tested as pairs, the mean of the ψ drawn has a line of its own, and how the assets are spread is
+    held to the computed distribution cell by cell, where only its means were.
+  - Agents with weights of their own are no longer judged by any chance.
+  - The check's document states what each line can and cannot find ([the document](../schemas/theory-check.md), "A stored
+    cross-section"). The answer has a new form. The check of a solution, every other command and every run's key are unchanged.
 - **0.17.3**, 2026-12-23: words only. `trellis-status` says of a run whose record holds no executor's step that the executor
   was not started or the run was interrupted in it, where it said only the first. This page says how to make runs that are
   to be kept, when several are started together. No schema and no run's key changes.
@@ -445,7 +456,8 @@ wg1core trellis-theory <trellis folder>/{solutions,simulations}/<run> ... [--equ
   need not be the right one, which is what the equations and the distances are for. Where `--equations-within` gives the
   most that an equation may be missed by, the exit status is 1 also where one is missed by more or cannot be asked.
   Of a stored simulation it asks whether each agent's numbers satisfy the stage's equations, and whether the sample is one
-  that chance allows a population that follows the stored rule.
+  that chance allows a population that follows the stored rule. There the exit status is zero only where every line that
+  applies was judged and holds.
 
 ## The runs of record and the status table
 

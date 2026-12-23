@@ -665,7 +665,8 @@ def add_parser(sub) -> None:
                                            "<trellis folder>/simulations/<simulation>")
     y.add_argument("--equations-within", type=float, metavar="SHARE",
                    help="the most the stored numbers may miss an equation of the stage by, as a share of consumption, such "
-                        "as 1e-6: one missed by more, or that cannot be asked, makes the exit status 1 (default: not judged)")
+                        "as 1e-6: one missed by more, or that cannot be asked, makes the exit status 1 (default: not judged for "
+                        "a solution, and 1e-6 for a simulation, which has no iteration to leave anything over)")
     for kind, what in ((SOLUTION, "one run that solves a trellis: an adapter, the check of what it wrote, an executor"),
                        (SIMULATION, "one run that simulates a trellis from a stored solution, in the same three steps")):
         t = sub.add_parser(f"trellis-{kind.verb}", help=what)
