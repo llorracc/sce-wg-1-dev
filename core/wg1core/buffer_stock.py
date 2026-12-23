@@ -337,28 +337,32 @@ def solve(problem: Problem, goal: float, most: int = 3000) -> tuple[Rule, float]
 
 
 class Settled:
-    """The stationary distribution of a population whose members all follow a rule: its `means` of m, of c and of the assets
-    a, the share `least` of agents left with the least assets, and how the assets a are spread."""
+    """The stationary distribution of a population whose members all follow a rule: what each kind of agent has `of` k, m, c
+    and a, with the `share` of the agents who are of that kind; the `means` of these; and the share `least` of agents left
+    with the least assets."""
 
-    def __init__(self, means: dict[str, float], least: float, points: np.ndarray, left: np.ndarray, share: np.ndarray):
-        order = np.argsort(left, axis=None)
-        self.means, self.least, self.points, self.left = means, least, points, left.ravel()[order]
-        self.up_to = np.concatenate([[0.0], np.cumsum(share.ravel()[order])])
+    def __init__(self, of: dict[str, np.ndarray], share: np.ndarray, least: float, points: np.ndarray):
+        self.of, self.share, self.least, self.points = of, share / share.sum(), least, points
+        self.means = {name: float(self.share @ values) for name, values in of.items()}
+        order = np.argsort(of["a"])
+        self.left, self.up_to = of["a"][order], np.concatenate([[0.0], np.cumsum(self.share[order])])
 
     def reached(self, at) -> np.ndarray:
         """The share of agents left with at most these assets."""
         return self.up_to[np.searchsorted(self.left, at, side="right")]
 
-    def edges(self, cells: int) -> np.ndarray:
-        """Assets that part the agents who are left with more than the least into this many cells of about equal shares. On
-        nodes some values of the assets hold a share of the agents each, and where these are is computed to about the distance
-        between two points. So an edge stands where few agents are within three of those."""
+    def edges(self, cells: int) -> tuple[np.ndarray, np.ndarray]:
+        """Assets that part the agents who are left with more than the least into this many cells, and the share of agents near
+        each. On nodes some values of the assets hold a share of the agents each, and where these are is computed to about the
+        distance between two points. So the agents within three of those may stand on either side of an edge. Each edge is
+        placed where they are few and the cells come near to equal shares."""
         gap = np.diff(self.points)
         at = (self.points[1:-1])[(self.reached(self.points[1:-1]) > self.least) & (self.reached(self.points[1:-1]) < 1)]
         around = 3 * np.interp(at, self.points[1:], gap)
         near = self.reached(at + around) - self.reached(at - around)
         levels = self.least + (1 - self.least) * np.arange(1, cells) / cells
-        return np.unique([at[np.argmin(near + np.abs(self.reached(at) - level) / 10)] for level in levels])
+        chosen = np.unique([np.argmin(near + np.abs(self.reached(at) - level) / 10) for level in levels])
+        return at[chosen], near[chosen]
 
 
 def stationary(problem: Problem, rule, corner: float, neutral: bool, points: int = 2000, pieces: int = 12) -> Settled | None:
@@ -398,7 +402,7 @@ def stationary(problem: Problem, rule, corner: float, neutral: bool, points: int
             now = then
         else:
             return None
-        return None if now[-20:].sum() > 1e-12 else (m, np.where(np.isfinite(c), c, 0.0), left, now)      # nobody is where c is none
+        return None if now[-20:].sum() > 1e-12 else (m, np.where(np.isfinite(c), c, 0.0), left, now)     # nobody is where c is none
 
     far = np.geomspace(1e-8, 1e4, 500)
     first = settle(p.a_min + np.concatenate([[0.0], far]))
@@ -414,8 +418,10 @@ def stationary(problem: Problem, rule, corner: float, neutral: bool, points: int
         least = (m <= corner + 1e-12 * max(1, abs(corner))) @ w
     else:                                                         # the share has a jump in ξ, so not over nodes
         least = p.xi.below(corner - a[:, None] * (p.R / p.G) / x) @ (u * x / (u @ x) if neutral else u)
-    means = {"m": float(now @ (m @ w)), "c[~]": float(now @ (c @ w)), "a": float(now @ ((m - c) @ w))}
-    return Settled(means, float(now @ least), a, left, now[:, None] * w)
+    share = now[:, None] * w
+    some = share > 0
+    of = {"k": np.broadcast_to(a[:, None], m.shape), "m": m, "c[~]": c, "a": left}
+    return Settled({name: values[some] for name, values in of.items()}, share[some], float(now @ least), a)
 
 
 def target(problem: Problem, rule: Rule) -> float | None:

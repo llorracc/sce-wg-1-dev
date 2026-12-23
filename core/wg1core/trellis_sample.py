@@ -12,7 +12,8 @@ within `WITHIN` where the asker names no other share.
 
 **Were the shocks drawn as the measure says?** On those nodes an agent's k and m tell its pair of shocks. How often each
 pair was drawn is held to its probability: its own under the ordinary measure, and that times ψ under the
-permanent-income-neutral one. The mean of the ψ drawn tells the two apart.
+permanent-income-neutral one. The mean of the ψ drawn tells the two apart. And the shocks have nothing to do with k, nor
+with each other.
 
 **Does the cross-section stand still?** In a stationary population assets do not change on average over a period.
 
@@ -20,9 +21,9 @@ permanent-income-neutral one. The mean of the ψ drawn tells the two apart.
 and holds the sample's means to it, and how its assets are spread. The means of the true rule under the shocks' own
 distributions stand beside both.
 
-The last three are asked of a random sample. So each comes with its chance: how often a right sample is as far off. One
-that is below `CHANCE` fails. The sample holds where every line that applies was judged and holds, and only then does the
-command exit with zero. The arguments are in schemas/theory-check.md.
+The last three are asked of a random sample. So each comes with a bound on chance: a right sample is as far off at most that
+often, whatever the number of its agents. A line whose bound is below `CHANCE` fails. The sample holds where every line that
+applies was judged and holds, and only then does the command exit with zero. The arguments are in schemas/theory-check.md.
 """
 
 from __future__ import annotations
@@ -33,20 +34,19 @@ from pathlib import Path
 from typing import NamedTuple
 
 import numpy as np
-from scipy.special import erfc, gammaincc
+from scipy.special import bdtr, bdtrc
 
 from . import VERSION, trellis, trellis_theory
-from .buffer_stock import Problem, Unread, solve, stationary
+from .buffer_stock import Problem, Settled, Unread, solve, stationary
 
-FORM = "stored simulation held to the theory, second provisional form of 23 December 2026"
+FORM = "stored simulation held to the theory, third provisional form of 23 December 2026"
 SAMPLED, SAMPLE_FORM = "simulation.json", "stored simulation, provisional form of 19 December 2026"
 MEASURES = {"probability": ("the ordinary measure", "BSM_0000060", "BSM_0000100"),        # its entry, and the invariant
             "permanent-income-neutral": ("the permanent-income-neutral measure", "BSM_0000061", "BSM_0000101")}   # distribution's
 ENTERING, RESOURCES, SPENT, LEFT = "k", "m", trellis_theory.CONSUMPTION, "a"
 LEAST = "share left with the least assets"
-CHANCE = 1e-6           # a right sample is as far off less often than this
+CHANCE = 1e-6           # a line fails where a right sample is as far off less often than this
 WITHIN = 1e-6           # the most an agent's numbers may miss an equation by, as a share of its consumption
-FEWEST = 20             # values that are due less often than this are taken together, where how often each was drawn is asked
 CELLS = 10              # of about equal shares, for the agents left with more than the least assets
 HOLDS, FAILS, OPEN = "holds", "fails", "not judged"
 SAYS = {HOLDS: "Every line that applies was judged and holds: as far as chance lets it be told, the sample is one of the "
@@ -171,23 +171,47 @@ def equations(p: Problem, rule, nodes: dict | None, sample: Sample, most: float)
 
 
 # What chance allows ------------------------------------------------------------------------------------------------------
+#
+# Each of these two gives a bound for what a sample shows: a right sample is as far off, or farther, at most that often. Both
+# hold for any number of agents who draw independently of each other.
 
-def often(counts: np.ndarray, probabilities: np.ndarray, known_to: np.ndarray | float = 0.0) -> tuple[float, int]:
-    """Pearson's statistic for how often each value came, and its degrees of freedom. Values due fewer than `FEWEST` times
-    are taken together, and with the next rarest while they are still too few. Where a probability is known only to
-    `known_to`, only what is beyond that counts."""
-    due, loose = counts.sum() * probabilities, counts.sum() * np.broadcast_to(known_to, probabilities.shape)
-    order = np.argsort(due)
-    rare = int((due < FEWEST).sum())
-    together = max(rare, int(np.searchsorted(np.cumsum(due[order]), FEWEST)) + 1) if rare else 1
-    got, due, loose = (np.concatenate([[x[order[:together]].sum()], x[order[together:]]]) for x in (counts, due, loose))
-    return float((np.maximum(np.abs(got - due) - loose, 0) ** 2 / due).sum()), len(due) - 1
+def counted(found: np.ndarray, agents: int, low: np.ndarray, high: np.ndarray) -> np.ndarray:
+    """For the number of agents in a class, whose probability is between `low` and `high`: twice the smaller of the binomial
+    distribution's two tails from there on, each at the end that makes it the larger."""
+    return np.minimum(1.0, 2 * np.minimum(bdtrc(found - 1, agents, np.minimum(high, 1)), bdtr(found, agents, np.maximum(low, 0))))
+
+
+def summed(found: float, values: np.ndarray, likely: np.ndarray, scale: np.ndarray, times: np.ndarray) -> float:
+    """For a sum of independent terms: for each `scale`, so many `times` that number times one of the `values`, which have the
+    probabilities `likely` and the mean zero. For every t > 0 a sum S is at least s > 0 with at most the probability
+    E[exp(tS)]/exp(ts), Chernoff's bound, and the other side is the same with the signs turned. So twice this is a bound for
+    both. Any t gives one, and Newton's steps look for the t that makes it the least."""
+    if found < 0:
+        found, values = -found, -values
+    spread = float(times @ scale**2 * (likely @ values**2))
+    if found == 0 or spread == 0:
+        return float(found == 0)
+    t, low, high, best = found / spread, 0.0, math.inf, 0.0
+    for _ in range(100):
+        power = (t * scale)[:, None] * values
+        top = power.max(axis=1)
+        tilted = likely * np.exp(power - top[:, None])
+        total = tilted.sum(axis=1)
+        first, second = tilted @ values / total, tilted @ values**2 / total
+        best = max(best, t * found - float(times @ (np.log(total) + top)))
+        slope, curve = found - float(times @ (scale * first)), float(times @ (scale**2 * (second - first**2)))
+        step = slope / curve if curve > 0 else math.copysign(math.inf, slope)
+        if best > 700 or abs(step * slope) < 1e-9:
+            break
+        low, high = (t, high) if slope > 0 else (low, t)
+        t = t + step if low < t + step < high else 2 * t if high == math.inf else (low + high) / 2
+    return min(1.0, 2 * math.exp(-best))
 
 
 def chances(p: Problem, rule, nodes: dict | None, sample: Sample, drew: Drew | None) -> tuple[list[dict], dict | None]:
-    """What a right sample does on average, each with its chance; and the means set beside each other. Nothing is judged of
-    agents with weights of their own, whose chances are not what they say. And nothing that rests on the nodes is judged where
-    the agents drew from others, or from none that this check knows."""
+    """What a right sample shows, each with its bound on chance; and the means set beside each other. Nothing is judged of
+    agents with weights of their own, for whom the bounds do not hold. And nothing that rests on the nodes is judged where the
+    agents drew from others, or from none that this check knows."""
     of, w, neutral = sample.of, sample.weights, sample.measure != "probability"
     name, entry, invariant = MEASURES[sample.measure]
     out, known, unequal = [], drew is not None, "the agents have weights of their own"
@@ -195,113 +219,161 @@ def chances(p: Problem, rule, nodes: dict | None, sample: Sample, drew: Drew | N
                f"the run stores no {ENTERING}, without which nobody's pair of nodes can be told" if ENTERING not in of else
                "the resources of an agent are on none of the nodes' pairs")
 
-    def state(statement, source, chance, rests_on_the_nodes=True, **found):
+    def state(statement, source, bound, rests_on_the_nodes=True, **found):
         why = unequal if not sample.equal else unknown if rests_on_the_nodes and not known else None
-        out.append({"statement": statement, "entry": source, **found, "chance": float(chance),
-                    **({"not_judged": why} if why else {}), "holds": None if why else bool(chance >= CHANCE)})
+        out.append({"statement": statement, "entry": source, **found, **({"chance_at_most": min(1.0, float(bound))} if sample.equal else {}),
+                    **({"not_judged": why} if why else {}), "holds": None if why else bool(bound >= CHANCE)})
 
     def missing(statement, source, why, applies=True):
         out.append({"statement": statement, "entry": source, "not_asked": why, **({} if applies else {"applies": False}), "holds": None})
 
-    def mean(statement, source, values, due, known_to=1e-12, among=None, **more):
-        """Holds a mean to what is due, which is itself known only to `known_to`: only what is beyond that counts."""
-        v = w if among is None else w[among] / w[among].sum()
-        found = float(v @ values)
-        error = math.sqrt(float(v**2 @ (values - found) ** 2))
-        beyond = max(abs(found - due) - known_to, 0.0)
-        away = math.copysign(beyond / error if error > 0 else math.inf if beyond else 0.0, found - due)
-        state(statement, source, erfc(abs(away) / math.sqrt(2)), **more, found=found, due=float(due), standard_errors=away)
+    def mean(statement, source, has, values, likely, known_to=0.0, due=None, **more):
+        """Holds the mean of what the agents have to that of a distribution. It is known only to `known_to`, or as nearly as it
+        comes to what is `due`."""
+        middle, count = float(likely @ values), len(has)
+        due, known_to = (middle, known_to) if due is None else (due, abs(middle - due))
+        found = float(np.mean(has) if sample.equal else w @ has)
+        error = math.sqrt(float(likely @ (values - middle) ** 2) / count if sample.equal else float(w**2 @ (has - found) ** 2))
+        beyond = math.copysign(max(abs(found - due) - known_to, 0.0), found - due)
+        bound = summed(count * beyond, values - middle, likely, np.ones(1), np.array([count])) if sample.equal else 1.0
+        state(statement, source, bound, **more, found=found, due=due, standard_errors=(found - due) / error if error > 0 else None)
 
-    def counted(statement, source, counts, likely, known_to=0.0):
-        statistic, freedom = often(counts, likely, known_to) if counts.sum() else (0.0, 0)
-        if freedom:
-            state(statement, source, gammaincc(freedom / 2, statistic / 2), chi_square=statistic, degrees_of_freedom=freedom,
-                  agents=int(counts.sum()))
-        else:
-            missing(statement, source, "too few agents tell")
+    def classes(statement, source, names, found, agents, share, known_to=0.0):
+        """Holds the number of agents in each of these classes to its share. The bound for the farthest off, times the number
+        of classes, is one for all of them."""
+        bounds = counted(found, agents, share - known_to, share + known_to)
+        i = int(np.argmin(bounds))
+        state(statement, source, bounds[i] * len(bounds), **({"farthest": names[i]} if len(names) > 1 else {}), found=int(found[i]),
+              due=float(agents * share[i]), agents=int(agents), classes=len(bounds))
 
     # The shocks.
-    by_pair, by_xi, by_psi = (f"each pair of nodes is drawn as often as {name} says", "each node of ξ is drawn as often as it should be",
-                              f"the ψ drawn are on average what {name} makes them")
+    by_pair, by_xi, by_psi, by_lean = (
+        f"each pair of nodes, and each of ψ, is drawn as often as {name} says", "each node of ξ is drawn as often as it should be",
+        f"the ψ drawn are on average what {name} makes them", "the shocks drawn are correlated neither with k nor with each other")
     if not known or not sample.equal:
-        for says in (by_pair, by_xi, by_psi):
+        for says in (by_pair, by_xi, by_psi, by_lean):
             missing(says, entry, unequal if known else unknown)
-    if nodes:
-        likely = nodes["weights"] * (nodes["psi"] if neutral else 1.0)
+    else:
+        psi, xi, k = nodes["psi"], nodes["xi"], of[ENTERING]
+        likely = nodes["weights"] * (psi if neutral else 1.0)
         likely = likely / likely.sum()
-    if known and sample.equal:
-        told = drew.pair_told
-        counted(by_pair, entry, np.bincount(drew.pair[told], minlength=len(likely)), likely)
-        values, place = np.unique(nodes["xi"], return_inverse=True)
-        counted(by_xi, entry, np.bincount(place[drew.pair[drew.xi_told]], minlength=len(values)), np.bincount(place, likely))
-        if len(np.unique(nodes["psi"])) == 1:
-            missing(by_psi, entry, "ψ has one node", applies=False)
-        elif told.sum() > 1:
-            mean(by_psi, entry, nodes["psi"][drew.pair[told]], likely @ nodes["psi"], among=told)
+        told, seen = drew.pair_told, drew.xi_told
+        (each_psi, of_psi), (each_xi, of_xi) = (np.unique(shock, return_inverse=True) for shock in (psi, xi))
+        pairs = np.bincount(drew.pair[told], minlength=len(likely))
+        if told.any():
+            classes(by_pair, entry, [f"ψ = {x:.4g} with ξ = {y:.4g}" for x, y in zip(psi, xi)] + [f"ψ = {x:.4g}" for x in each_psi],
+                    np.concatenate([pairs, np.bincount(of_psi, pairs)]), told.sum(), np.concatenate([likely, np.bincount(of_psi, likely)]))
         else:
-            missing(by_psi, entry, "too few agents tell")
+            missing(by_pair, entry, "nobody's pair can be told")
+        if seen.any():
+            classes(by_xi, entry, [f"ξ = {y:.4g}" for y in each_xi], np.bincount(of_xi[drew.pair[seen]], minlength=len(each_xi)),
+                    seen.sum(), np.bincount(of_xi, likely))
+        else:
+            missing(by_xi, entry, "nobody's ξ can be told")
+        if len(each_psi) == 1:
+            missing(by_psi, entry, "ψ has one node", applies=False)
+        elif told.any():
+            mean(by_psi, entry, psi[drew.pair[told]], psi, likely)
+        else:
+            missing(by_psi, entry, "nobody's pair can be told")
 
-    # Resources.
-    where = p.on(nodes["psi"], nodes["xi"], nodes["weights"]) if known else p
-    if ENTERING in of:
-        inverse, income = (likely @ (1 / nodes["psi"]), likely @ nodes["xi"]) if known else (1.0 if neutral else p.mean_inverse(), 1.0)
-        mean("resources are on average ℛE[ψ⁻¹]k + E[ξ], under the measure", "BSM_0000059",
-             of[RESOURCES] - p.R / p.G * inverse * of[ENTERING], income)
+        # What has nothing to do with k, or with the other shock, has no covariance with it.
+        inverse, income = 1 / psi - likely @ (1 / psi), xi - likely @ xi
+        both, sums = inverse * income - likely @ (inverse * income), {}
+        if len(each_psi) > 1 and told.any() and np.ptp(k[told]) > 1e-12:
+            sums["k and 1/ψ"] = inverse[drew.pair[told]], *gathered(inverse, likely), k[told] - k[told].mean()
+        if len(each_xi) > 1 and seen.any() and np.ptp(k[seen]) > 1e-12:
+            sums["k and ξ"] = income[drew.pair[seen]], *gathered(income, likely), k[seen] - k[seen].mean()
+        if min(len(each_psi), len(each_xi)) > 1 and told.any():
+            sums["1/ψ and ξ"] = both[drew.pair[told]], both, likely, None
+        found = {}
+        for between, (drawn_, values, q, by) in sums.items():
+            scale, times = (np.ones(1), np.array([len(drawn_)])) if by is None else (by, np.ones(len(by)))
+            total = float(drawn_.sum() if by is None else by @ drawn_)
+            errors = total / math.sqrt(float(times @ scale**2 * (q @ values**2)))
+            found[between] = summed(total, values, q, scale, times), errors, errors / math.sqrt(len(drawn_))
+        if found:
+            between = min(found, key=lambda b: found[b][0])
+            state(by_lean, "BSM_0000059", found[between][0] * len(found), farthest=between, correlation=found[between][2],
+                  standard_errors=found[between][1], classes=len(found))
+        else:
+            missing(by_lean, "BSM_0000059", "too few agents tell", applies=len(sums) > 0 or len(each_psi) > 1 or len(each_xi) > 1)
 
     # Where the population stands.
+    where = p.on(nodes["psi"], nodes["xi"], nodes["weights"]) if known else p
     if not p.immortal:
         missing("the cross-section is the stationary one", invariant, "the stage does not say who takes the place of those who die", applies=False)
         return out, None
-    if ENTERING in of and LEFT in of:
-        mean("assets do not change on average over the period", invariant, of[LEFT] - of[ENTERING], 0.0, rests_on_the_nodes=False)
     corner = trellis_theory.spends_all_up_to(p, rule) if p.binds else -math.inf
     own = computed(where, rule, corner, neutral)
     if own is None:
         missing("the cross-section is the stationary one", invariant, "no stationary distribution was found for the stored rule")
         return out, None
+    settled = own.settled
+    if ENTERING in of and LEFT in of:
+        mean("assets do not change on average over the period", invariant, of[LEFT] - of[ENTERING], settled.of[LEFT] - settled.of[ENTERING],
+             settled.share, due=0.0)
     true = None
     if p.thorn_R < 1:                                             # the module's own solution rests on the RIC
         rule_of_theirs = solve(p, 1e-6)[0]
         true = computed(p, rule_of_theirs, rule_of_theirs.corner, neutral)
-    at_the_least = of[RESOURCES] <= corner + 1e-12 * max(1, abs(corner)) if p.binds else np.zeros(len(w), dtype=bool)
     means = {}
-    asked = [(quantity, f"the mean of {quantity}", of[quantity]) for quantity in (RESOURCES, SPENT, LEFT) if quantity in of]
-    asked += [(LEAST, f"the {LEAST}", at_the_least.astype(float))] if p.binds else []
-    for quantity, called, values in asked:
-        due, known_to = own.numbers[quantity]
-        mean(f"{called} is the stationary distribution's", invariant, values, due, known_to)
-        means[quantity] = {"sample": float(w @ values), "stored_rule": due, "known_to": known_to,
-                           **({"true_rule": true.numbers[quantity][0], "true_known_to": true.numbers[quantity][1]} if true else {})}
+    for quantity in (q for q in (RESOURCES, SPENT, LEFT) if q in of):
+        mean(f"the mean of {quantity} is the stationary distribution's", invariant, of[quantity], settled.of[quantity], settled.share,
+             own.known_to[quantity])
+        means[quantity] = {"sample": float(w @ of[quantity]), "stored_rule": settled.means[quantity], "known_to": own.known_to[quantity],
+                           **({"true_rule": true.settled.means[quantity], "true_known_to": true.known_to[quantity]} if true else {})}
+    at_the_least = of[RESOURCES] <= corner + 1e-12 * max(1, abs(corner)) if p.binds else np.zeros(len(w), dtype=bool)
+    if p.binds:
+        says = f"the {LEAST} is the stationary distribution's"
+        if sample.equal:
+            classes(says, invariant, [LEAST], np.array([at_the_least.sum()]), len(w), np.array([settled.least]), own.known_to[LEAST])
+        else:
+            missing(says, invariant, unequal)
+        means[LEAST] = {"sample": float(w @ at_the_least), "stored_rule": settled.least, "known_to": own.known_to[LEAST],
+                        **({"true_rule": true.settled.least, "true_known_to": true.known_to[LEAST]} if true else {})}
     says = f"the assets a are spread as the stationary distribution's, over {len(own.edges) + 1 + p.binds} cells"
     if LEFT in of and sample.equal and known:
-        cells = np.where(at_the_least, 0, 1 + np.searchsorted(own.edges, of[LEFT], side="left"))
-        shares, known_to = (x if p.binds else x[1:] for x in (own.shares, own.known_to))
-        counted(says, invariant, np.bincount(cells, minlength=len(own.shares))[0 if p.binds else 1:], shares, known_to)
+        cells = np.bincount(np.searchsorted(own.edges, of[LEFT][~at_the_least], side="left"), minlength=len(own.edges) + 1)
+        ends = [p.a_min, *own.edges, math.inf]
+        names = [f"{low:.4g} < a ≤ {high:.4g}" for low, high in zip(ends[:-1], ends[1:])] + [f"a ≤ {edge:.4g}" for edge in own.edges]
+        classes(says, invariant, names, np.concatenate([cells, at_the_least.sum() + np.cumsum(cells)[:-1]]), len(w), *own.classes)
     else:
         missing(says, invariant, f"the run stores no {LEFT}" if LEFT not in of else unequal if not sample.equal else unknown)
     return out, means
 
 
+def gathered(values: np.ndarray, likely: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The values with each once, and its probability."""
+    each, place = np.unique(values, return_inverse=True)
+    return each, np.bincount(place, likely)
+
+
 class Computed(NamedTuple):
-    """A stationary distribution's numbers, each with how well it is known; and its shares of the agents by their assets a:
-    those left with the least, and then those between two of the edges, each share with how well it is known."""
-    numbers: dict[str, tuple[float, float]]
+    """A stationary distribution, and how well each of its numbers is known: its means, the share left with the least assets,
+    and the shares in the `classes` of the agents' assets a. These are the cells between two of the edges, and then all that
+    is up to an edge."""
+    settled: Settled
+    known_to: dict[str, float]
     edges: np.ndarray
-    shares: np.ndarray
-    known_to: np.ndarray
+    classes: tuple[np.ndarray, np.ndarray]
 
 
 def computed(p: Problem, rule, corner: float, neutral: bool) -> Computed | None:
     """The stationary distribution of a rule, computed twice: how well a number is known is what it moves by where there are
-    half as many points, and half as many pieces."""
+    half as many points, and half as many pieces. For a share it is also the share of agents near its edges."""
     fine = ({"points": 20000}, {"points": 10000}) if p.pairs is not None else ({"points": 2000, "pieces": 12}, {"points": 1000, "pieces": 6})
     best, other = (stationary(p, rule, corner, neutral, **how) for how in fine)
     if best is None or other is None:
         return None
-    edges = best.edges(CELLS)
-    shares, others = (np.diff(np.concatenate([[0.0, one.least], one.reached(edges), [1.0]])) for one in (best, other))
-    return Computed({**{name: (value, abs(value - other.means[name])) for name, value in best.means.items()},
-                     LEAST: (best.least, abs(best.least - other.least))}, edges, shares, np.abs(shares - others))
+    edges, near = best.edges(CELLS)
+
+    def in_classes(one):
+        up_to = one.reached(edges)
+        return np.concatenate([np.diff(np.concatenate([[one.least], up_to, [1.0]])), up_to])
+    shares, beside = in_classes(best), np.concatenate([[0.0], near, [0.0]])
+    moved = {**{name: abs(value - other.means[name]) for name, value in best.means.items()}, LEAST: abs(best.least - other.least)}
+    return Computed(best, moved, edges, (shares, np.abs(shares - in_classes(other)) + np.concatenate([beside[:-1] + beside[1:], near])))
 
 
 # The answer --------------------------------------------------------------------------------------------------------------
@@ -340,15 +412,19 @@ def table(answer: dict) -> list[str]:
            f"{sample['period']}, weights {sample['weights']}{worth}, under {name}  [{entry}]; they follow the stored solution {answer['solution']}",
            "  The stage's equations for each agent: the most one is missed by, as a share of its consumption",
            *trellis_theory.equation_lines(answer),
-           f"  What chance allows, with how often a right sample is as far off: below {answer['fails_below_the_chance']:g} it fails"]
+           f"  What chance allows, with how often at most a right sample is as far off: below {answer['fails_below_the_chance']:g} it fails"]
     for s in answer["statements"]:
         if "not_asked" in s:
             out.append(f"    {verdict[None]}  not asked  {s['statement']}: {s['not_asked']}  [{s['entry']}]")
             continue
-        found = (f"{s['found']:.6g}, where {s['due']:.6g} is due, {s['standard_errors']:+.2f} standard errors" if "due" in s else
-                 f"chi-square {s['chi_square']:.4g} for {s['degrees_of_freedom']} degrees of freedom, over {s['agents']} agents")
+        away = f", {s['standard_errors']:+.2f} standard errors" if s.get("standard_errors") is not None else ""
+        which = f"farthest off {s['farthest']}, " if "farthest" in s else ""
+        found = which + (f"{s['found']} of {s['agents']} agents, where {s['due']:.1f} are due" if "agents" in s else
+                         f"with a correlation of {s['correlation']:+.4f}{away}" if "correlation" in s else
+                         f"{s['found']:.6g}, where {s['due']:.6g} is due{away}")
         unjudged = f"; not judged, since {s['not_judged']}" if "not_judged" in s else ""
-        out.append(f"    {verdict[s['holds']]}  {s['chance']:.2g}  {s['statement']}: {found}{unjudged}  [{s['entry']}]")
+        chance = f"{s['chance_at_most']:.2g}" if "chance_at_most" in s else "-"
+        out.append(f"    {verdict[s['holds']]}  {chance}  {s['statement']}: {found}{unjudged}  [{s['entry']}]")
     if answer["means"]:
         out.append("  The means: in the sample; in the stationary distribution of the stored rule, on its nodes where they are known; "
                    "and in that of the true rule, under the shocks' own distributions")

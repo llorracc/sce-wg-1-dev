@@ -30,6 +30,21 @@ was synchronized.
 
 ## Versions
 
+- **0.19.0**, 2026-12-23: `trellis-theory` on a simulation, corrected after a second independent reading.
+  - Each line now gives a bound on chance that holds for any number of agents who draw independently, where it gave the chance
+    of a large sample. Far out that chance was less than the true one, so that some right samples failed more often than it
+    said, and always one in which nobody was left with the least assets. A number of agents is held to its binomial
+    distribution, and a sum to Chernoff's bound. A sample must be a little farther off to fail than before.
+  - How often each pair of shocks was drawn is asked of a sample of any size. Below about a thousand agents it was not, and
+    such a sample could never hold.
+  - A new line asks whether the shocks drawn are correlated with k or with each other. Shocks that lean on k had passed. It
+    takes the place of the line on average resources, which follows from it and from the pairs.
+  - How the assets are spread is asked of each cell and of all that is up to each edge, and the share of agents near an edge
+    is part of the error.
+  - Where the nodes are not known, nothing at all is judged by chance. Whether the cross-section stands still had been.
+  - The document ([the check's](../schemas/theory-check.md)) says what the lines do not see. Its argument on how far a rule can
+    be from the true one stands after a second reading, with one sentence corrected and the conditions it needs stated.
+  - The answer on a simulation has a new form. The check of a solution, every other command and every run's key are unchanged.
 - **0.18.0**, 2026-12-23: `trellis-theory` on a simulation, corrected after an independent reading that found nine faults.
   - The stage's equations are now judged with nothing asked for, within 1e-6 of consumption. Without `--equations-within` a
     simulation with another transition had passed, since its agents are on none of the nodes' pairs and the lines that need

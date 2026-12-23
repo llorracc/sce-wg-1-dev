@@ -37,7 +37,7 @@ growth patience factor Þ̊_𝒢 = Þ̊/𝒢. The limiting MPC as resources grow
 
 ## One step back of the period
 
-Let next period's rule be c, positive and increasing. For a household that ends this period with a, write
+Let next period's rule be c, continuous, positive and increasing. For a household that ends this period with a, write
 
 - X_c(a) = 𝒢ψ c(ℛa/ψ + ξ) for next period's consumption, in units of this period's permanent income;
 - N(X) = (E[X^(−ϱ)])^(−1/ϱ) for its certainty equivalent under u′;
@@ -48,8 +48,8 @@ rule Kc, where y = Kc(m) is the one number with
 
     y = min{ m − a_min, Φ_c(m − y) }.
 
-There is one, since the right side does not rise with y. **The true solution is the rule that K leaves as it is,** and the
-limit of the rules that K makes, one after another, of the last period's rule, c = m − a_min.
+There is one, since the right side is continuous and does not rise with y. **The true solution is the rule that K leaves as
+it is,** and the limit of the rules that K makes, one after another, of the last period's rule, c = m − a_min.
 
 N has these properties, for every distribution, and so for nodes that stand for one:
 
@@ -165,10 +165,10 @@ beside its distribution's.
 ## How far a rule can be from the true one
 
 The distance of two rules is measured here in shares of consumption: it is how much c/d or d/c exceeds one, at the resources
-where it exceeds it most. Let the RIC hold, and let next period's rule never fall as resources rise and be positive above
-a_min, so that K is defined.
+where it exceeds it most. Let the RIC hold, and let next period's rule be continuous, never fall as resources rise and be
+positive above a_min, so that K is defined.
 
-*One step brings two rules nearer by the return patience factor.*
+*If at least one of two rules has slopes of at least κ_min, one step makes their distance at most Þ̊_R times what it was.*
 
 - *From above.* Let c have slopes of at least κ_min, and let δ ≥ 0 be the most by which c/d exceeds one. Then
   Kc ≤ (1 + Þ̊_Rδ)Kd. Let y = Kc(m) and a = m − y, so that y ≤ Φ_c(a), and let z = 1/(1 + Þ̊_Rδ), which is at most one. Try
@@ -184,16 +184,22 @@ a_min, so that K is defined.
   Kd ≥ (1 − Þ̊_Rε)Kc. The same, with z = 1 − Þ̊_Rε and with the slopes of d: Φ_d(a + (1 − z)y) ≥ (1 − ε)y + (1 − z)y κ_min/Þ̊_R,
   which is zy.
 
-The factor cannot be made smaller. As resources grow, one step turns a rule's slope κ into κ/(κ + Þ̊_R), and a small excess of
-κ over κ_min shrinks by Þ̊_R.
+Where one rule alone has such slopes, call it c. The first part then bounds how far Kc is above Kd. The second bounds how
+far it is below, with the two names exchanged: if d/c exceeds one by at most δ′, then c/d falls short of one by at most
+ε = δ′/(1 + δ′), and Kd/Kc exceeds one by at most Þ̊_Rε/(1 − Þ̊_Rε), which is no more than Þ̊_Rδ′. Where neither rule has them, a step
+can leave more of the distance than that.
+
+The factor cannot be made smaller. As resources grow, one step turns a rule's slope κ into κ/(κ + Þ̊_R). So where c comes to have
+the slope κ_min and d the slope κ_min/(1 + δ), the step leaves Kc/Kd at exactly 1 + Þ̊_Rδ in that limit.
 
 *So there is one true rule, and the steps lead to it.* Start from the last period's rule, c₀ = m − a_min. Its slope is one, so
 every rule that K makes of it has slopes of at least κ_min. The first step lowers it, to no less than c₀/(1 + Þ̊_R): every m′
 that can follow is at least a_min, so X(a) ≥ R(a − a_min) and Φ(a) ≥ (a − a_min)/Þ̊_R, and y ≥ (m − a_min − y)/Þ̊_R gives it. So the
 n-th step lowers the rule by no more than the share Þ̊_Rⁿ, and the rules converge, to a rule c\* with slopes of at least κ_min that K
 leaves as it is. No other rule at a bounded distance from c\* is left as it is, since a step would bring it nearer. This rests
-on the RIC alone. The ontology's entries on existence, `BSM_0000105` and `BSM_0000202`, assume other conditions and not the RIC,
-and it has none for a limit below zero.
+on the RIC, and on what is said here of rules and of the resources that can follow. It gives one solution of the Euler
+equation with its constraint, and it does not show that this rule is the one of greatest value. The ontology's entries on
+existence, `BSM_0000105` and `BSM_0000202`, assume other conditions and not the RIC, and it has none for a limit below zero.
 
 *So one step from any rule bounds how far that rule is from the true one.* Let ĉ be a rule that never falls and consumes at
 most m − a_min and at least some fixed share of it. Let one step raise it by at most the share u of itself and lower it by at
@@ -208,30 +214,43 @@ times the step's move, which is 25 times where Þ̊_R is 0.96. And it is not loc
 counts: where it goes on with a slope κ̄ other than κ_min, the step changes it by the share 1/(κ̄ + Þ̊_R) − 1 as resources grow,
 however good it is at its points.
 
-*An endogenous grid method's own step does the same, if it always goes on above its last point with one slope.* Let its grid
-of assets begin at a_min and be the same at every step, and let κ̄ be that slope, with κ_min ≤ κ̄ ≤ 1. Its rule goes in straight
+*An endogenous grid method's own step does the same, if it always goes on above its last point with one slope.* Write K̂ for
+that step. Let its grid of assets be the same each time, and let κ̄ be that slope, with κ_min ≤ κ̄ ≤ 1. Its rule goes in straight
 lines through (a_min, 0) and the points (a_i + Φ_c(a_i), Φ_c(a_i)), and from the last of them with the slope κ̄. Since m = a + y,
-that is the rule K would make with Φ_c replaced by a function Φ̂_c of a: it has the same values at the grid's points, is linear
-between them, and rises with the slope κ̄/(1 − κ̄) above the last. The argument uses two facts of Φ_c, and Φ̂_c has both.
+that is the rule K would make with Φ_c replaced by a function Φ̂_c of a. This has the same values at the grid's points, and is
+zero at a_min if the grid begins above it. It is linear between these, and above the last it rises with the slope κ̄/(1 − κ̄),
+or is infinite if κ̄ is one. The argument uses two facts of Φ_c, and Φ̂_c has both.
 
 - Φ_c rises by at least κ_min t/Þ̊_R when a rises by t. So do its chords, and κ̄/(1 − κ̄) ≥ κ_min/Þ̊_R.
 - Where one such function is at least the share z ≤ 1 of another at the grid's points, it is so on the lines between them, and
   above the last point, where both rise with one slope.
 
-So the method's steps have one limit, and the move of the last step bounds how far the stored rule is from it, by the formula
-above. This limit is the solution with the run's nodes and grid, and not the true one.
+Another reading above the last point serves as well if it adds the same to both rules at the same distance from their last
+points, with slopes from κ_min to one.
 
-*Where it reads its rule above the last point along the last segment, the argument does not cover it.* That reading gives the
-point before the last a negative weight, and there are rules that one step moves apart. The step is covered at the assets from
-which no resources above the last point can follow. Whether the method as a whole then has one limit is not shown here.
+So the method's steps have one limit. The first leaves at least the share min{κ̄, 1/(1 + Þ̊_R)} of the last period's rule. So it
+moves the rule by a finite distance, and each later one by at most Þ̊_R times the distance before. One more step from the
+stored rule bounds how far it is from the limit, by the formula above. The move of the step that made the stored rule bounds it too,
+by Þ̊_R times that formula. This limit is the solution with the run's nodes and grid, and not the true one.
+
+*Where it reads its rule above the last point along the last segment, the argument covers less.* That reading gives the
+point before the last a negative weight. At every m at or below the last point of K̂d it still holds that K̂c ≤ (1 + Þ̊_Rδ)K̂d:
+if K̂d(m) were less than zy, the assets m − zy that the argument tries would be less than m − K̂d(m), and so within the grid.
+Above that point one step can move two rules apart, even two that are close. Whether the method as a whole then has one
+limit is not shown here. Nor is it for a reading that goes toward a given line, since what that adds depends on how far
+from the line the rule is at its last point.
 
 *What the literature says.* The linear case is the paper's, whose lemma on the limiting MPCs has 1/κ turn into 1 + Þ̊_R/κ
 (`BSM_0000107`). Other statements are of other measures. The paper shows that the Bellman operator, with bounds on the MPC,
 contracts value functions in a weighted norm (`BSM_0000106`). In the liquidity-constrained model the steps are known to
-converge for rules whose marginal utilities are at a bounded distance, under the MST-βR and the FVAC (`BSM_0000202`). The
-ontology does not state the factor Þ̊_R for the distance used here, and it was not looked for elsewhere. The argument is
-written out because the check rests on it. It has had one critical reading, by an AI agent that had no part in it, which
-also tried to break it by experiment.
+converge for rules whose marginal utilities are at a bounded distance, under the MST-βR and the FVAC (`BSM_0000202`). Neither
+the ontology, nor the paper, nor that of the endogenous grid method states the factor Þ̊_R for the distance used here, and it
+was not looked for elsewhere. The argument is written out because the check rests on it. Two AI agents that had no part in it
+read it critically, one after the other, and tried to break it by experiment. The second also wrote out a proof of each
+step. It found both claims right, and one sentence wrong, on what the argument covers of a reading along the last segment.
+And it found conditions that were not stated: which rule needs the slopes, that rules are continuous, and how far the
+method's first step goes. All of this is corrected above. On its thousands of pairs of rules the factor was reached and
+never exceeded.
 
 **The check's own solution.** It solves the problem from the parameters and the distributions, with expectations by
 Gauss–Legendre quadrature under the distributions, split where next period's rule has its corner. Then it takes one step
@@ -243,13 +262,14 @@ there is, is asked of each piece, and without that no bound is given. Two parts 
   line only rises with m, toward a limit that is known. So it is no larger there than at one of its two ends, and as a share
   it falls to zero.
 
-Three things are estimates and not proofs. The largest move is taken over some hundreds of points, those the rule was found
-at, those between them, and more far beyond them. The error of the quadrature is the difference that half again as many nodes
-make at every fifth of these, which is added to the move. And each distribution is normalized by that quadrature, and a
-lognormal without bounds is cut at nine standard deviations.
+Three things are estimates and not proofs. The largest move is taken over some hundreds of points: those the rule was found
+at, those between them, and more far beyond them, at the natural limit down to assets of 1e-18. The error of the quadrature
+is the difference that half again as many nodes make at every fifth of these, which is added to the move. And each
+distribution is normalized by that quadrature, and a lognormal without bounds is cut at nine standard deviations.
 
-The bound is one of the rule. A marginal value is known to ϱ times that share. The target is known to the bound times
-ℛE[ψ⁻¹]c/(1 − Þ̊_𝒢E[ψ⁻¹]), by the argument on it above, and that is printed beside it.
+The bound is one of the rule. Where it is the share b, a marginal value is known to the share (1 − b)^(−ϱ) − 1, about ϱb where b
+is small. The target is known to the bound times ℛE[ψ⁻¹]c/(1 − Þ̊_𝒢E[ψ⁻¹]), by the argument on it above, and that is printed
+beside it.
 
 **The distances.** Each stored function is set beside that solution between its first and last points: consumption at its own
 points, at the solution's and between them, and a marginal value at its own points. So its distance is measured, and not
@@ -284,7 +304,8 @@ one could not be judged, the check neither passes the sample nor fails it, and s
 **Each agent's numbers.** c = ĉ(m), a = m − c, and m = ℛk/ψ + ξ at one of the pairs of nodes that the solution's run gave the
 shocks. A right simulation misses each by rounding. So each is judged, within a millionth of the agent's consumption where the
 asker names no other share. Where an agent's resources are on none of the pairs, the sample fails. The check cannot tell
-another transition from draws on other nodes, so it can pass neither.
+another transition from draws on other nodes, so it can pass neither. A simulation that draws from the shocks' own
+distributions therefore fails, however good it is: its agents are another population than those who live with the nodes.
 
 **Which pair an agent drew.** It is the pair whose resources are nearest to its own. That is certain only where no two pairs
 make nearly the same resources at the agent's k: where they are further apart than twice what the check lets an equation be
@@ -292,18 +313,40 @@ missed by. Agents with another k are left out. They are those who entered with n
 and the few at whose k two pairs coincide. The shocks of a right simulation are independent of k, so leaving agents out by
 their k favors no pair.
 
-**The shocks.** How often each pair was drawn is held to its probability under the measure by Pearson's statistic, with pairs
-that are due fewer than 20 times taken together. The same is asked of ξ alone, among all agents whose ξ can be told, which
-takes in those who entered with nothing. And the ψ drawn have the mean that the measure gives them: one under the ordinary
-measure, and E[ψ²] = 1 + var ψ under the permanent-income-neutral one.
+**What chance allows.** All that follows is asked of a random sample. Each line gives a bound on chance: a right sample is as
+far off, or farther, at most that often. Below one in a million the line fails. So with ten lines at most ten right samples
+in a million fail, whatever the number of agents. One thing is assumed of the simulator, that in every period its agents draw
+their shocks independently of each other. There are two bounds.
 
-This last line is the one that tells the two measures apart. With n agents whose pair can be told, the two means are σ√n
-standard errors from each other, where σ is the standard deviation of ψ. With σ = 0.1 that is three for a thousand agents,
-which chance can bridge, and seven for 5,000. So a small sample can be named for the wrong measure and still hold.
+- *For the number of agents in a class.* Where each of n agents is in it with the probability q, their number is binomial. The
+  bound is twice the smaller of its two tails from the number found on. Where several classes are asked together, the
+  smallest of their bounds, times the number of classes, is a bound for all of them.
+- *For a sum over the agents,* of independent terms with known distributions and the mean zero. For every t > 0 the sum S is
+  at least s > 0 with at most the probability E[exp(tS)]/exp(ts), Chernoff's bound. The check looks for the t that makes this
+  the least, and doubles it for the two sides. The price is that a sample must be a little farther off to fail. With many
+  agents the bound is one in a million at 5.4 standard errors, and the chance itself is at 4.9.
 
-**Resources, on average.** Given k, resources are on average ℛE[ψ⁻¹]k + E[ξ], with both expectations over the nodes under the
-measure, since the shocks are independent of k. So the mean of m − ℛE[ψ⁻¹]k over the agents is E[ξ]. This is so in every
-period, stationary or not. It tests the transition and the means of the shocks, and nothing else.
+An earlier form gave the chances of large samples, which so far out are not true of every sample. Where one agent in a hundred is
+left with the least assets, some seven right samples of 2,000 agents in ten thousand would have failed by them, and every one
+in which nobody was. What is due is computed, and only what a sample is off by beyond the error of that counts. Agents whose
+draws were spread evenly are not independent. They come nearer than chance would bring them, and do not fail by it.
+
+**The shocks.** Four lines ask whether they were drawn as they should be.
+
+- *How often each pair was drawn,* and each node of ψ, is held to its probability under the measure.
+- *How often each node of ξ was drawn* is asked of all agents whose ξ can be told, among them those who entered with nothing.
+- *The mean of the ψ drawn* is one under the ordinary measure, and E[ψ²] = 1 + var ψ under the permanent-income-neutral one.
+- *The shocks are correlated neither with k nor with each other.* The sums over the agents of (k − k̄)(ψ⁻¹ − E[ψ⁻¹]), of
+  (k − k̄)(ξ − E[ξ]) and of (ψ⁻¹ − E[ψ⁻¹])(ξ − E[ξ]) have the mean zero, the first two at any k that these agents have.
+
+The last line is there because each pair can be drawn as often as it should be while those who enter with more draw a high ψ
+more often. Then no agent's numbers are off, and average assets are. In every period, stationary or not, resources are on
+average ℛE[ψ⁻¹]k̄ + E[ξ]. That follows from the transition and these lines, and has no line of its own.
+
+*Telling the two measures apart.* The mean of ψ is the strongest of these lines for that. With n agents whose pair can be
+told, the two means are σ√n standard errors from each other, where σ is the standard deviation of ψ. With σ = 0.1 that is 3.2
+for a thousand agents, which chance can bridge. Of the samples named for the wrong measure half fail at 2,900 agents, and 99 in
+a hundred at 6,000. So a small sample can be named for the wrong measure and still hold.
 
 **Whether it stands still.** In a stationary cross-section k and a have one distribution, so a − k has the mean zero. A
 population that started elsewhere and has had too few periods still moves. The reverse is not so: a population can keep its
@@ -312,51 +355,55 @@ mean while it changes.
 **Whether it stands where it should.** The check computes the stationary distribution of ĉ on the run's nodes. Assets stand
 on 20,000 points, most of them where the population is. What falls between two goes to both, in the shares that keep its mean,
 and periods pass until one moves less than 1e-13 of the population. The sample's means of m, c and a are held to that
-distribution's, and so is the share of agents left with the least assets where the constraint is artificial.
+distribution's, and so is the number of agents left with the least assets where the constraint is artificial.
 
-Means can be right where the distribution is not. So the assets a are also held to it cell by cell, with Pearson's statistic.
-Those left with the least assets have a cell of their own, and ten cells of about equal shares take the others. On nodes some
-values of the assets hold a share of the agents each, and an edge on one of them would count these agents in the wrong cell. So
-each edge stands where the computed distribution has few agents within three of its points. The edges come from that
-distribution and not from the sample.
+Means can be right where the distribution is not. So the assets a are also held to it in classes. Those who are left with more
+than the least are parted into ten cells of about equal shares, and the classes are these cells and what is up to each edge
+between two. On nodes some values of the assets hold a share of the agents each, and an edge near one of them can count
+these agents on the wrong side. So an edge is put where few agents are within three of the distribution's points and the
+cells are still near to equal shares, and the share of those few is added to the error of the classes beside it. The edges
+come from that distribution and not from the sample.
 
-These lines find a distance from the stationary distribution only where it is larger than chance, about five standard errors. A
-population that settles fast can be so near to it after eight periods that a sample of 10,000 does not show the rest.
+*What these lines do not see.* They find a distance from the stationary distribution only where it is larger than chance.
+Take 10,000 agents whose assets vary as much as their mean, as those of the restrained consumer in the core's tests do. Their
+mean of a is known to one percent, and its line fails at 5.4 times that. So an error of five percent in it can pass. Two such
+populations held in every experiment: one that had had only eight periods, and one in which one agent in a hundred lost all
+its assets in every period. A larger sample shows less of an error. And no line sees what is inside a cell, how the assets
+beyond the last edge are spread, or how resources are among those who spend all they may.
 
-Each computed number is known to about what it moves by with half as many points. That is an estimate and not a bound. It is
-printed after the number, and only what a sample is off by beyond it counts. Where the nodes are not known, the distribution
-is computed under the shocks' own distributions, on 2,000 points with ten nodes of ψ and about 50 of ξ, and nothing is judged
-by it: agents who draw from a few nodes are another population, and a large enough sample of them shows it. Where the
-population comes to the last points, at assets in the thousands, no distribution is taken, and its lines are not judged.
+The error of each computed number is taken to be what it moves by with half as many points. That is an estimate and not a
+bound. For the means it is printed. Where the nodes are not known, the distribution is computed under the shocks' own
+distributions, on 2,000 points with ten nodes of ψ and about 50 of ξ, and nothing is judged by it: agents who draw from a few
+nodes are another population, and a large enough sample of them shows it. Where the population comes to the last points, at
+assets in the thousands, no distribution is taken, and its lines are not judged.
 
 Where households die, the stage does not say who takes their place. Then these lines and the one before do not apply.
 
-**What chance allows.** The agents draw their shocks independently of each other. So in a large sample a mean over them is as
-far off as z standard errors with the probability erfc(|z|/√2), and Pearson's statistic has a chi-square distribution. The
-line gives this chance: how often a right sample is as far off. Below one in a million it fails. With ten lines at most ten
-right samples in a million fail, where each chance is exact. So far out it is only nearly so. In experiments with millions of
-right samples, of 2,000 agents or more for a mean and with each value due 20 times or more for Pearson's statistic, a chance
-fell below one in a million once or twice in a million. Agents whose draws were spread evenly, and are not independent, come
-nearer than chance would bring them, and do not fail by it.
-
-**Agents with weights of their own.** Their weighted means have the standard error √(Σw²(x − x̄)²), with weights that sum to
-one. Permanent incomes spread further with each period where nobody dies, until a few agents hold most of the weight. Then a
-small chance comes up far more often than it says. So nothing about chance is judged for such a sample. Its numbers are
-printed, with the number of agents of equal weight that it is worth, 1/Σw².
+**Agents with weights of their own.** Permanent incomes spread further with each period where nobody dies, until a few agents
+hold most of the weight. The bounds are for agents who count the same, so nothing is judged by chance for such a sample, and
+no bound is given. Its weighted means are printed, with how many standard errors √(Σw²(x − x̄)²) they are off, where the weights
+w sum to one, and with the number of agents of equal weight that it is worth, 1/Σw².
 
 **The three means.** Beside the sample's stand those of the stationary distribution of the stored rule, and of the true rule
 under the shocks' own distributions, where the RIC holds, on which the check's own solution rests. The first two differ by
-chance. The last two differ by the cost of the solution, its nodes and its grid, and by any mistake. A small error in
-consumption can be a large one in assets, which are the little that a household near its target leaves. No tolerance is set for
-it.
+chance, by the error of the computed one, and by what the population still lacks of being stationary. The last two differ by
+the cost of the solution, its nodes and its grid, and by any mistake. A small error in consumption can be a large one in
+assets, which are the little that a household near its target leaves. No tolerance is set for it.
 
-**What this section rests on.** The arguments above, and experiments. An agent that had no part in it read an earlier form of
-this section and of the code, and found nine faults, among them that a wrong transition passed and that a population with the
-right means and another spread did. The core's tests hold the chances to what they say, over many right samples of a simulation
-of their own, and hold each of these mistakes to failing: another transition, another rule, another measure, too few periods,
-other probabilities, shocks that hang together, and the right means with another spread. They also hold the change of measure to
-numbers: agents who live under the ordinary measure and are weighted by their permanent income have the means of the
-permanent-income-neutral one, and with equal weights they fail.
+**What this section rests on.** The arguments above, and experiments. Two AI agents that had no part in it read it with the
+code, one after the other, and held both to simulations of their own. The first found nine faults in the first form, among
+them that a wrong transition passed and that a population with the right means and another spread did. The second found nine
+in the next: among them that the chances of large samples failed right ones more often than they said, that a sample of a
+thousand agents could never hold, and that shocks that lean on k passed. The bounds and the line on correlation answer
+these, and nobody else has read them yet.
+
+The core's tests add up exactly how often a right sample's bound is below each level, down to one in ten billion, for numbers
+of agents and for sums, and find it no more often than the bound says. They ask the same of every line, for levels of one in
+a hundred and more, over right samples of a simulation of their own. They hold each of these mistakes to failing: another
+transition, another rule, another measure, too few periods, other probabilities, shocks that hang together, shocks that lean
+on k, and the right means with another spread. They also hold the change of measure to numbers: agents who live under the
+ordinary measure and are weighted by their permanent income have the means of the permanent-income-neutral one, and with
+equal weights they fail.
 
 ## Which lines the ontology states
 
@@ -383,8 +430,8 @@ constraint `BSM_0000059`, the two measures `BSM_0000060` and `BSM_0000061`, and 
 
 The answer is printed, and written into `theory.yml` beside the run: the hashes of the files read, the conditions, each
 statement with the number found, where, the bound and the entry, the equations, the distances, and what the check cannot
-say. For a simulation it holds the verdict, the sample's size and measure, the equations, each statement with its chance, and
-the means. The file is the command's own. No record names it, and it is written again whenever the command is run. Its form is
+say. For a simulation it holds the verdict, the sample's size and measure, the equations, each statement with its bound on
+chance, and the means. The file is the command's own. No record names it, and it is written again whenever the command is run. Its form is
 provisional and has no schema yet.
 
 For a solution the exit status is one where a statement about every correct solution fails, and where the asker sets how much

@@ -2,7 +2,8 @@
 
 The simulation held here is a few lines of numpy in the test, `simulated`: agents who follow the rule of a stored solution,
 which the endogenous grid method of test_trellis_theory.py gives, and draw their shocks on its nodes. It writes the files a
-run would hold. Each wrong cross-section has one mistake made on purpose; several are an independent reader's of the check."""
+run would hold. Each wrong cross-section has one mistake made on purpose; several are those of the check's two independent
+readers."""
 
 from __future__ import annotations
 
@@ -12,7 +13,7 @@ import math
 import numpy as np
 import pytest
 from scipy.optimize import linprog
-from scipy.stats import kstest
+from scipy.stats import binom
 from test_trellis_theory import STAGES, a_problem, a_run, edited, egm, pairs_of
 
 from wg1core import canonical, runner, trellis, trellis_sample, trellis_theory
@@ -20,9 +21,9 @@ from wg1core.buffer_stock import Unread, stationary
 
 NEUTRAL, ORDINARY = "permanent-income-neutral", "probability"
 PAIRS, PSI = (f"{one} {trellis_sample.MEASURES[NEUTRAL][0]} {other}" for one, other in
-              (("each pair of nodes is drawn as often as", "says"), ("the ψ drawn are on average what", "makes them")))
+              (("each pair of nodes, and each of ψ, is drawn as often as", "says"), ("the ψ drawn are on average what", "makes them")))
 XI, STILL = "each node of ξ is drawn as often as it should be", "assets do not change on average over the period"
-RESOURCES = "resources are on average ℛE[ψ⁻¹]k + E[ξ], under the measure"
+LEAN = "the shocks drawn are correlated neither with k nor with each other"
 RULE, _, TRANSITION = ("c = the stored rule at m", "a = m − c", "m = R k/(𝒢ψ) + ξ at a pair of the nodes of the solution's run")
 
 
@@ -41,13 +42,13 @@ def solved(tmp_path_factory):
 def simulated(p, rule, pairs, neutral=True, agents=20000, periods=120, seed=1, growth=1.0, chance=None, scale=1.0, start=None, draw=None):
     """What agents have in the last period, all of whom start from nothing where `start` says no other. The rest puts a
     mistake in: `growth` into the transition, `scale` into the rule, `chance` other probabilities in the place of the nodes'
-    own, and `draw` pairs of nodes drawn in another way."""
+    own, and `draw` pairs of nodes drawn in another way, by agents who enter with given assets."""
     psi, xi, w = pairs
     rng, likely = np.random.default_rng(seed), (w if chance is None else chance) * (psi if neutral else 1.0)
     x, y = rule
     a = np.full(agents, p.a_min) if start is None else start(rng, agents)
     for _ in range(periods):
-        i = rng.choice(len(w), agents, p=likely / likely.sum()) if draw is None else draw(rng, agents)
+        i = rng.choice(len(w), agents, p=likely / likely.sum()) if draw is None else draw(rng, a)
         k, m = a, growth * p.R / p.G * a / psi[i] + xi[i]
         c = scale * np.interp(m, x, y)
         a = m - c
@@ -98,10 +99,11 @@ def test_a_right_cross_section_holds(solved, which, measure):
         assert max(held["known_to"], held["true_known_to"]) < 5e-3 * held["true_rule"], name
 
 
-@pytest.mark.parametrize("which, neutral", [("restrained", True), ("natural", False)])
-def test_the_chances_are_true(solved, monkeypatch, which, neutral):
-    """A chance says how often a right sample is as far off. So over many right samples each is as often below 0.1 as one in
-    ten, and spread evenly. The stationary distributions are the same for each sample and are computed once."""
+@pytest.mark.parametrize("which, neutral, agents", [("restrained", True, 200), ("natural", False, 2000)])
+def test_a_right_sample_is_as_far_off_at_most_as_often_as_a_line_says(solved, monkeypatch, which, neutral, agents):
+    """Over many right samples a line's bound is below one half in at most half of them, and below 0.1 in at most a tenth, as
+    far as so many can tell. The stationary distributions are the same for each sample. They are computed once, and on fewer
+    points than the command takes."""
     p, pairs, (x, y) = a_problem(which), pairs_of(which), solved[which][1]["c[~]"]
     rule = trellis_theory.Stored("c[~]", {"form": "linear-interpolation", "x": x, "y": y, "below": "extend", "above": "extend"})
     nodes, measure = dict(zip(("psi", "xi", "weights"), pairs)), NEUTRAL if neutral else ORDINARY
@@ -110,17 +112,30 @@ def test_the_chances_are_true(solved, monkeypatch, which, neutral):
     def once(problem, *given):
         of_nodes = problem.pairs is not None
         return kept[of_nodes] if of_nodes in kept else kept.setdefault(of_nodes, own(problem, *given))
+    monkeypatch.setattr(trellis_sample, "stationary", lambda *given, points, **how: stationary(*given, points=points // 5, **how))
     monkeypatch.setattr(trellis_sample, "computed", once)
     monkeypatch.setattr(trellis_sample, "solve", lambda *_: true)
     for seed in range(300):
-        of = simulated(p, (x, y), pairs, neutral, agents=2000, periods=60, seed=seed)
-        sample = trellis_sample.Sample(of, np.full(2000, 1 / 2000), True, measure, 60)
+        of = simulated(p, (x, y), pairs, neutral, agents=agents, periods=60, seed=seed)
+        sample = trellis_sample.Sample(of, np.full(agents, 1 / agents), True, measure, 60)
         drew = trellis_sample.equations(p, rule, nodes, sample, 1e-6)[1]
         for s in trellis_sample.chances(p, rule, nodes, sample, drew)[0]:
-            found.setdefault(s["statement"], []).append(s["chance"])
+            found.setdefault(s["statement"], []).append(s["chance_at_most"])
     assert len(kept) == 2 and len(found) == (10 if which == "restrained" else 9)
-    for statement, chances in found.items():
-        assert kstest(chances, "uniform").pvalue > 1e-3 and 0.05 < np.mean(np.array(chances) < 0.1) < 0.16, statement
+    for statement, bounds in found.items():
+        for level in (0.5, 0.1, 0.01):
+            assert binom.sf((np.array(bounds) <= level).sum() - 1, 300, level) > 1e-3, statement
+
+
+def test_a_small_right_sample_holds(solved):
+    """Every line is judged whatever the number of agents. That nobody is left with the least assets says nothing among ten."""
+    folder, functions = solved["restrained"]
+    p, pairs = a_problem(), pairs_of("restrained")
+    of_ten = (simulated(p, functions["c[~]"], pairs, agents=10, seed=seed) for seed in range(1000))
+    for name, sample in (("ten", next(s for s in of_ten if s["a"].min() > p.a_min + 1e-9)),
+                         ("a thousand", simulated(p, functions["c[~]"], pairs, agents=1000))):
+        answer = trellis_sample.hold(a_simulation(folder, sample, name=name))
+        assert answer["verdict"] == "holds" and all(s["holds"] for s in answer["statements"]), name
 
 
 def test_a_large_right_sample_is_not_failed_by_the_computation_s_own_error(solved):
@@ -158,7 +173,7 @@ def test_another_transition_fails_with_nothing_asked_for(solved, which, measure,
     run = a_simulation(folder, sample, measure, name=f"growth {measure}")
     answer = trellis_sample.hold(run)
     assert answer["verdict"] == "fails" and TRANSITION in failing(answer) and missed(answer)[2] > 1e-4 and max(missed(answer)[:2]) < 1e-12
-    assert [s["holds"] for s in answer["statements"] if "drawn" in s["statement"]] == [None] * 3
+    assert [s["holds"] for s in answer["statements"] if "drawn" in s["statement"]] == [None] * 4
     assert runner.main(["trellis-theory", str(run)]) == 1
     assert "on none of the nodes' pairs" in capsys.readouterr().out
 
@@ -181,11 +196,28 @@ def test_shocks_that_hang_together_fail(solved):
     up_to = [np.cumsum(np.bincount(place, w * psi)) / (w @ psi) for _, place in parts]
     at = {pair: i for i, pair in enumerate(zip(parts[0][1], parts[1][1]))}
 
-    def draw(rng, agents):
-        u = rng.random(agents)
+    def draw(rng, a):
+        u = rng.random(len(a))
         return np.array([at[pair] for pair in zip(*(np.minimum(np.searchsorted(s, u), len(s) - 1) for s in up_to))])
     answer = trellis_sample.hold(a_simulation(folder, simulated(p, functions["c[~]"], (psi, xi, w), draw=draw), name="together"))
-    assert PAIRS in failing(answer) and XI not in failing(answer) and PSI not in failing(answer) and max(missed(answer)) < 1e-12
+    assert {PAIRS, LEAN} <= set(failing(answer)) and max(missed(answer)) < 1e-12
+    assert XI not in failing(answer) and PSI not in failing(answer)
+
+
+def test_shocks_that_lean_on_assets_fail(solved):
+    """Who enters with more draws a high ψ more often, and who enters with less, less often. Nobody's numbers are off, and
+    over all agents each pair is drawn as often as it should be."""
+    folder, functions = solved["natural"]
+    p, (psi, xi, w) = a_problem("natural"), pairs_of("natural")
+    q = w * psi / (w @ psi)
+    lean = 0.1 * (psi - q @ psi) / math.sqrt(q @ (psi - q @ psi) ** 2)
+
+    def draw(rng, a):
+        high = a > np.median(a)
+        return np.where(high, rng.choice(len(w), len(a), p=q * (1 + lean)), rng.choice(len(w), len(a), p=q * (1 - lean)))
+    answer = trellis_sample.hold(a_simulation(folder, simulated(p, functions["c[~]"], (psi, xi, w), draw=draw), name="leaning"))
+    assert LEAN in failing(answer) and max(missed(answer)) < 1e-12 and not {PAIRS, XI, PSI} & set(failing(answer))
+    assert next(s for s in answer["statements"] if s["statement"] == LEAN)["farthest"] == "k and 1/ψ"
 
 
 def test_a_population_with_the_right_means_and_another_spread_fails(solved):
@@ -201,14 +233,14 @@ def test_a_population_with_the_right_means_and_another_spread_fails(solved):
     assert few.status == 0 and (few.x > 1e-9).sum() <= 4
     sample = simulated(p, functions["c[~]"], (psi, xi, w), periods=1, start=lambda rng, n: rng.choice(k, n, p=few.x / few.x.sum()))
     answer = trellis_sample.hold(a_simulation(folder, sample, name="few values"))
-    assert failing(answer) == [spread(answer)["statement"]] and spread(answer)["chance"] < 1e-9
+    assert failing(answer) == [spread(answer)["statement"]] and spread(answer)["chance_at_most"] < 1e-9
 
 
 # What cannot be judged -----------------------------------------------------------------------------------------------------
 
 def test_agents_with_weights_of_their_own_are_not_judged(solved, capsys):
     """Agents of the ordinary measure, weighted by permanent income, are a sample of the neutral one, whose means theirs come
-    near. But their chances say less than they seem to, so nothing is judged by them."""
+    near. But the bounds are for agents of equal weight, so nothing is judged, and none is given."""
     folder, functions = solved["natural"]
     p, (psi, xi, w), (x, y) = a_problem("natural"), pairs_of("natural"), functions["c[~]"]
     rng, a, level = np.random.default_rng(4), np.zeros(60000), np.ones(60000)
@@ -220,7 +252,9 @@ def test_agents_with_weights_of_their_own_are_not_judged(solved, capsys):
     run = a_simulation(folder, sample, name="weighted", weights=level.tolist())
     answer = trellis_sample.hold(run)
     assert answer["verdict"] == "not judged" and max(missed(answer)) < 1e-12 and {s["holds"] for s in answer["statements"]} == {None}
-    assert min(s["chance"] for s in answer["statements"] if "chance" in s) > 1e-3
+    assert not any("chance_at_most" in s for s in answer["statements"])
+    away = [abs(s["standard_errors"]) for s in answer["statements"] if "standard_errors" in s]
+    assert len(away) == 4 and max(away) < 4                                                              # a − k, m, c and a
     assert answer["sample"]["worth_agents_of_equal_weight"] == pytest.approx(level.sum() ** 2 / (level**2).sum())
     assert runner.main(["trellis-theory", str(run)]) == 1 and "of equal weight" in capsys.readouterr().out
     assert trellis_sample.hold(a_simulation(folder, sample, name="unweighted"))["verdict"] == "fails"
@@ -245,9 +279,9 @@ def test_without_the_nodes_nothing_that_rests_on_them_is_judged(tmp_path):
     answer = trellis_sample.hold(run)
     lines = {s["statement"]: s for s in answer["statements"]}
     held = lines["the mean of a is the stationary distribution's"]
-    assert held["holds"] is None and held["chance"] < 1e-6 and answer["verdict"] == "not judged"
-    assert [e["missed_by"] is None for e in answer["equations"]] == [False, False, True] and lines[STILL]["holds"] is True
-    assert [name for name, s in lines.items() if s["holds"] is not None] == [STILL]
+    assert held["holds"] is None and held["chance_at_most"] < 1e-6 and answer["verdict"] == "not judged"
+    assert [e["missed_by"] is None for e in answer["equations"]] == [False, False, True] and lines[STILL]["chance_at_most"] > 1e-3
+    assert not any(s["holds"] is not None for s in lines.values())
     assert any("not judged, since the nodes the agents drew from are not known" in line for line in trellis_sample.table(answer))
 
 
@@ -292,18 +326,54 @@ def test_pairs_given_twice_are_one(solved, tmp_path):
     edited(a_run(tmp_path, "restrained", functions), "problem.json",
            lambda p: (p["digests"].update(problem_sha256="the problem", settingized_sha256="the solution"), halved(p)))
     answer = trellis_sample.hold(a_simulation(tmp_path, simulated(a_problem(), functions["c[~]"], pairs_of("restrained"))))
-    assert answer["verdict"] == "holds" and answer["statements"][0]["degrees_of_freedom"] == len(pairs_of("restrained")[0]) - 1
+    psi = pairs_of("restrained")[0]
+    assert answer["verdict"] == "holds" and answer["statements"][0]["classes"] == len(psi) + len(np.unique(psi))
 
 
-def test_how_often_takes_rare_values_together():
-    due = np.array([1, 3, 12, 8, 476, 500])
-    statistic, freedom = trellis_sample.often(np.array([0, 4, 10, 10, 476, 500]), due / 1000)       # the first four together
-    assert freedom == 2 and statistic == pytest.approx(0.0)
-    assert trellis_sample.often(np.array([3, 497, 500]), np.array([0.003, 0.497, 0.5]))[1] == 1       # and with the next rarest
-    statistic, freedom = trellis_sample.often(np.array([250, 750]), np.array([0.5, 0.5]))
-    assert freedom == 1 and statistic == pytest.approx(250.0)
-    assert trellis_sample.often(np.array([250, 750]), np.array([0.5, 0.5]), 0.25)[0] == 0
-    assert trellis_sample.often(np.array([4, 6]), np.array([0.5, 0.5]))[1] == 0
+LEVELS = 10.0 ** -np.arange(1, 11)
+
+
+@pytest.mark.parametrize("agents", [1, 10, 200, 2000])
+@pytest.mark.parametrize("share", [1e-4, 0.01, 0.23, 0.5, 0.99])
+def test_a_number_of_agents_is_as_far_off_at_most_as_often_as_its_bound_says(agents, share):
+    """Added up over every number that can be found, for levels down to one in ten billion."""
+    found, exactly = np.arange(agents + 1), np.array(share)
+    bound, likely = trellis_sample.counted(found, agents, exactly, exactly), binom.pmf(found, agents, share)
+    assert all(likely[bound <= level].sum() <= level * (1 + 1e-9) for level in LEVELS)
+    assert np.all(trellis_sample.counted(found, agents, 0.9 * exactly, 1.1 * exactly) >= bound)          # a share less well known
+
+
+@pytest.mark.parametrize("raw, likely, scales", [
+    ([0, 1], [0.9, 0.1], {1: 40}), ([0, 1], [0.999, 0.001], {1: 1000}), ([0, 1, 5], [0.7, 0.28, 0.02], {1: 60}),
+    ([-3, 0, 1], [0.05, 0.6, 0.35], {1: 200, -2: 30}), ([0, 1, 2, 3], [0.1, 0.4, 0.4, 0.1], {1: 300, 2: 100, -3: 50, 7: 2})])
+def test_a_sum_is_as_far_off_at_most_as_often_as_its_bound_says(raw, likely, scales):
+    """The same of a sum, whose distribution is found term by term. And the bound is near the tail that it bounds: a search that
+    ended early would make it larger, and the check blunt with nothing to show for it."""
+    raw, likely, total, lowest = np.array(raw), np.array(likely), np.ones(1), 0
+    for scale, times in scales.items():
+        first = min(scale * raw)
+        one = np.zeros(abs(scale) * np.ptp(raw) + 1)
+        one[scale * raw - first] = likely
+        for _ in range(times):
+            total = np.convolve(total, one)
+        lowest += times * first
+    middle = likely @ raw
+    at = (lowest + np.arange(len(total)) - middle * sum(scale * times for scale, times in scales.items()))[total > 0]
+    total = total[total > 0]
+    by = np.array(list(scales), dtype=float), np.array(list(scales.values()), dtype=float)
+    bound = np.array([trellis_sample.summed(x, raw - middle, likely, *by) for x in at])
+    assert all(total[bound <= level].sum() <= level for level in LEVELS)
+    tail = np.where(at > 0, np.cumsum(total[::-1])[::-1], np.cumsum(total))
+    asked = (tail > 1e-10) & (tail < 1e-2)
+    assert asked.sum() > 5 and np.all(bound[asked] < 40 * tail[asked])
+
+
+def test_a_sum_that_cannot_be_and_one_that_is_where_it_should_be():
+    values, likely, one = np.array([-1.0, 1.0]), np.array([0.5, 0.5]), np.ones(1)
+    assert trellis_sample.summed(10.0, values, likely, one, np.array([10])) == pytest.approx(2 * 0.5**10, rel=1e-6)      # the most there is
+    assert trellis_sample.summed(10.5, values, likely, one, np.array([10])) < 1e-100
+    assert trellis_sample.summed(0.0, values, likely, one, np.array([10])) == 1
+    assert trellis_sample.summed(1.0, np.zeros(2), likely, one, np.array([10])) == 0                                    # nothing varies
 
 
 @pytest.mark.parametrize("which", STAGES)
@@ -327,10 +397,10 @@ def test_the_stationary_distribution_balances(which, neutral):
     assert fine.means["a"] == pytest.approx(stationary(p, rule, corner, neutral).means["a"], rel=2e-3)
 
     settled = stationary(on, rule, corner, neutral, points=8000)
-    edges = settled.edges(10)
+    edges, near = settled.edges(10)
     shares = np.diff(np.concatenate([[settled.least], settled.reached(edges), [1.0]]))
     assert len(edges) == 9 and 0.04 < shares.min() / (1 - settled.least) and shares.max() / (1 - settled.least) < 0.16
-    assert np.all(settled.reached(edges + 1e-4) - settled.reached(edges - 1e-4) < 3e-3)       # no edge where many agents are
+    assert np.all(near < 3e-3) and np.all(settled.reached(edges + 1e-4) - settled.reached(edges - 1e-4) < 3e-3)   # few are near
     assert settled.reached(p.a_min + 1e-9) == pytest.approx(settled.least, abs=1e-6)
 
 
