@@ -13,8 +13,9 @@ page gives the reason for each line it prints. The arithmetic is in `core/wg1cor
    solved with a slightly wrong discount factor passes them all.
 2. Do the stage's equations hold among the stored functions, at their own points? This finds that discount factor. A right
    translation misses them by rounding and by what is left of the iteration.
-3. How far is the solution from the true one? This holds whatever is wrong with it, and beside that the cost of the nodes
-   that stand for the shocks and of the grid.
+3. How far is the solution from the true one? It is measured against a solution the check computes itself, from the
+   parameters and the distributions, and the true one is within a bound of that. So any mistake shows, beside the cost of
+   the nodes that stand for the shocks and of the grid.
 
 None of them says that the stage file states the model its author meant. The check reads the model from that file, whose
 equations it knows word for word, and it refuses a file that has others.
@@ -49,7 +50,7 @@ rule Kc, where y = Kc(m) is the one number with
 There is one, since the right side does not rise with y. **The true solution is the rule that K leaves as it is,** and the
 limit of the rules that K makes, one after another, of the last period's rule, c = m − a_min.
 
-N has five properties, for every distribution, and so for nodes that stand for one:
+N has these properties, for every distribution, and so for nodes that stand for one:
 
 - it is increasing, and N(λX) = λN(X) for a number λ > 0;
 - N(X + Y) ≥ N(X) + N(Y), Minkowski's inequality for the negative exponent −ϱ; so N is concave;
@@ -154,56 +155,101 @@ hold none is not asked the second equation.
 
 ## How far a rule can be from the true one
 
-*One step brings two rules nearer by the return patience factor.* Let the RIC hold.
+The distance of two rules is measured here in shares of consumption: it is how much c/d or d/c exceeds one, at the resources
+where it exceeds it most. Let the RIC hold, and let next period's rule never fall as resources rise and be positive above
+a_min, so that K is defined.
 
-- *Let c have slopes of at least κ_min, and let c ≤ (1 + δ)d. Then Kc ≤ (1 + Þ̊_Rδ)Kd.* Let y = Kc(m), a = m − y and
-  z = 1/(1 + Þ̊_Rδ). Try zy at m under d, which leaves a + (1 − z)y. By the argument on the least slope, with (1 − z)y in the
-  place of (1 − κ)h, N(X_c) is higher there by at least κ_min R(1 − z)y. Since d ≥ c/(1 + δ),
+*One step brings two rules nearer by the return patience factor.*
+
+- *From above.* Let c have slopes of at least κ_min, and let δ ≥ 0 be the most by which c/d exceeds one. Then
+  Kc ≤ (1 + Þ̊_Rδ)Kd. Let y = Kc(m) and a = m − y, so that y ≤ Φ_c(a), and let z = 1/(1 + Þ̊_Rδ), which is at most one. Try
+  zy at m under d, which leaves a + (1 − z)y. By the argument on the least slope, with (1 − z)y in the place of (1 − κ)h,
+  N(X_c) is higher there by at least κ_min R(1 − z)y. Since d ≥ c/(1 + δ),
 
       Φ_d(a + (1 − z)y) ≥ y (1 + (1 − z)κ_min/Þ̊_R)/(1 + δ),
 
   which is at least zy if (1 − z)(1 + κ_min/Þ̊_R) ≥ zδ. As 1 + κ_min/Þ̊_R = 1/Þ̊_R, that is (1 − z)/z ≥ Þ̊_Rδ, which holds with
-  equality.
-- *Let d have slopes of at least κ_min, and let d ≥ (1 − ε)c. Then Kd ≥ (1 − Þ̊_Rε)Kc.* The same, with z = 1 − Þ̊_Rε and with the
-  slopes of d: Φ_d(a + (1 − z)y) ≥ (1 − ε)y + (1 − z)y κ_min/Þ̊_R, which is at least zy.
+  equality. So at zy the right side of the step is at least zy, and it does not rise with y. Hence Kd(m), where the two
+  are equal, is at least zy.
+- *From below.* Let d have slopes of at least κ_min, and let ε ≥ 0 be the most by which d/c falls short of one. Then
+  Kd ≥ (1 − Þ̊_Rε)Kc. The same, with z = 1 − Þ̊_Rε and with the slopes of d: Φ_d(a + (1 − z)y) ≥ (1 − ε)y + (1 − z)y κ_min/Þ̊_R,
+  which is zy.
 
-*An endogenous grid method's own step does the same.* Let its grid of assets begin at a_min and be the same at every step.
-Its rule goes in straight lines through (a_min, 0) and the points (a_i + Φ_c(a_i), Φ_c(a_i)). Since m = a + y, that is the rule
-K would make with Φ_c replaced by the function Φ̂_c that is linear in a between the same values. The argument uses two facts of
-Φ_c, and Φ̂_c has both. Φ_c rises by at least κ_min t/Þ̊_R when a rises by t, and so do its chords. And where one such function is
-at least a given share of another at the grid's points, it is so on the lines between them. So the method's steps have one
-limit, from any rule such as the ĉ of the next paragraph, and the last step's move bounds how far the stored rule is from
-that limit, by the formula there. This limit is the solution with the run's nodes and grid, and not the true one.
+The factor cannot be made smaller. As resources grow, one step turns a rule's slope κ into κ/(κ + Þ̊_R), and a small excess of
+κ over κ_min shrinks by Þ̊_R.
 
-One thing more is needed: that the rule be read above its last point along a line whose slope is at least the limiting MPC
-and which no step changes. A reading along the last segment gives the point before the last a negative weight, and two rules
-can then move apart. So where such a reading is used, for assets so high that next period's resources can pass the last
-point, the argument does not cover the method's step.
+*So there is one true rule, and the steps lead to it.* Start from the last period's rule, c₀ = m − a_min. Its slope is one, so
+every rule that K makes of it has slopes of at least κ_min. The first step lowers it, to no less than c₀/(1 + Þ̊_R): every m′
+that can follow is at least a_min, so X(a) ≥ R(a − a_min) and Φ(a) ≥ (a − a_min)/Þ̊_R, and y ≥ (m − a_min − y)/Þ̊_R gives it. So the
+n-th step lowers the rule by no more than the share Þ̊_Rⁿ, and the rules converge, to a rule c\* with slopes of at least κ_min that K
+leaves as it is. No other rule at a bounded distance from c\* is left as it is, since a step would bring it nearer. This rests
+on the RIC alone. The ontology's entries on existence, `BSM_0000105` and `BSM_0000202`, assume other conditions and not the RIC,
+and it has none for a limit below zero.
 
-*So one step from any rule bounds how far that rule is from the true one.* Let ĉ be an increasing rule that consumes at most
-m − a_min and at least some fixed share of it, and let one step raise ĉ by at most the share u of itself and lower it by at
-most the share v, at every m. The true rule c\* has slopes of at least κ_min and is what K makes of itself, and its ratio to ĉ
-is bounded. If c\* ≤ (1 + δ)ĉ with the smallest such δ, then c\* ≤ (1 + Þ̊_Rδ)Kĉ ≤ (1 + Þ̊_Rδ)(1 + u)ĉ, so
-1 + δ ≤ (1 + Þ̊_Rδ)(1 + u), and in the same way from below. Hence, while Þ̊_R(1 + u) < 1,
+*So one step from any rule bounds how far that rule is from the true one.* Let ĉ be a rule that never falls and consumes at
+most m − a_min and at least some fixed share of it. Let one step raise it by at most the share u of itself and lower it by at
+most the share v, at every m, the resources above its last point included. The ratio of c\* to ĉ is bounded. If c\* ≤ (1 + δ)ĉ
+with the smallest such δ, then c\* ≤ (1 + Þ̊_Rδ)Kĉ ≤ (1 + Þ̊_Rδ)(1 + u)ĉ, so 1 + δ ≤ (1 + Þ̊_Rδ)(1 + u), and in the same way from
+below. Hence, while Þ̊_R(1 + u) < 1,
 
     −v/(1 − Þ̊_R(1 − v)) ≤ c*(m)/ĉ(m) − 1 ≤ u/(1 − Þ̊_R(1 + u))      at every m.
 
-Beyond that ĉ needs no property of the true rule, so the bound holds of a rule however it was found. The argument also gives
-that no other rule at a bounded relative distance from c\* is left as it is by a step. It is written out here because the
-check rests on it. The ontology does not state it, and whether the literature does has not been looked up.
+Beyond that ĉ needs no property of the true rule, so the bound holds of a rule however it was found. It is some 1/(1 − Þ̊_R)
+times the step's move, which is 25 times where Þ̊_R is 0.96. And it is not local. What the rule does above its last point
+counts: where it goes on with a slope κ̄ other than κ_min, the step changes it by the share 1/(κ̄ + Þ̊_R) − 1 as resources grow,
+however good it is at its points.
+
+*An endogenous grid method's own step does the same, if it always goes on above its last point with one slope.* Let its grid
+of assets begin at a_min and be the same at every step, and let κ̄ be that slope, with κ_min ≤ κ̄ ≤ 1. Its rule goes in straight
+lines through (a_min, 0) and the points (a_i + Φ_c(a_i), Φ_c(a_i)), and from the last of them with the slope κ̄. Since m = a + y,
+that is the rule K would make with Φ_c replaced by a function Φ̂_c of a: it has the same values at the grid's points, is linear
+between them, and rises with the slope κ̄/(1 − κ̄) above the last. The argument uses two facts of Φ_c, and Φ̂_c has both.
+
+- Φ_c rises by at least κ_min t/Þ̊_R when a rises by t. So do its chords, and κ̄/(1 − κ̄) ≥ κ_min/Þ̊_R.
+- Where one such function is at least the share z ≤ 1 of another at the grid's points, it is so on the lines between them, and
+  above the last point, where both rise with one slope.
+
+So the method's steps have one limit, and the move of the last step bounds how far the stored rule is from it, by the formula
+above. This limit is the solution with the run's nodes and grid, and not the true one.
+
+*Where it reads its rule above the last point along the last segment, the argument does not cover it.* That reading gives the
+point before the last a negative weight, and there are rules that one step moves apart. The step is covered at the assets from
+which no resources above the last point can follow. Whether the method as a whole then has one limit is not shown here.
+
+*What the literature says.* The linear case is the paper's, whose lemma on the limiting MPCs has 1/κ turn into 1 + Þ̊_R/κ
+(`BSM_0000107`). Other statements are of other measures. The paper shows that the Bellman operator, with bounds on the MPC,
+contracts value functions in a weighted norm (`BSM_0000106`). In the liquidity-constrained model the steps are known to
+converge for rules whose marginal utilities are at a bounded distance, under the MST-βR and the FVAC (`BSM_0000202`). The
+ontology does not state the factor Þ̊_R for the distance used here, and it was not looked for elsewhere. The argument is
+written out because the check rests on it. It has had one critical reading, by an AI agent that had no part in it, which
+also tried to break it by experiment.
 
 **The check's own solution.** It solves the problem from the parameters and the distributions, with expectations by
 Gauss–Legendre quadrature under the distributions, split where next period's rule has its corner. Then it takes one step
-from its rule, at the points it was found at, between them and far beyond them, and states the bound. Two parts of that are
-estimates and not proofs: the largest move is taken over some hundreds of points and not over all, and the error of the
-quadrature is the difference that half again as many nodes make at every fifth of them, which is added to the moves.
+from its rule and states the bound. The rule is a cubic between its points. That it never falls and never spends more than
+there is, is asked of each piece, and without that no bound is given. Two parts of the move are bounded without sampling:
+
+- *between the rule's corner and the step's,* where one of the two spends all it may, by how far apart the corners are;
+- *above all points,* where the rule is a line with the limiting slope. By the properties of N, what the step adds to such a
+  line only rises with m, toward a limit that is known. So it is no larger there than at one of its two ends, and as a share
+  it falls to zero.
+
+Three things are estimates and not proofs. The largest move is taken over some hundreds of points, those the rule was found
+at, those between them, and more far beyond them. The error of the quadrature is the difference that half again as many nodes
+make at every fifth of these, which is added to the move. And each distribution is normalized by that quadrature, and a
+lognormal without bounds is cut at nine standard deviations.
+
+The bound is one of the rule. A marginal value is known to ϱ times that share. The target is known to the bound times
+ℛE[ψ⁻¹]c/(1 − Þ̊_𝒢E[ψ⁻¹]), by the argument on it above, and that is printed beside it.
 
 **The distances.** Each stored function is set beside that solution between its first and last points, at its own points and
-between them. The theory gives no tolerance for a distance, so none is judged.
+between them. So its distance is measured, and not bounded: at each of these points the true rule is within the bound of the
+solution the stored one is set beside, and the two numbers together say how far the stored rule is from the true one there.
+Nothing of the run enters that solution. The theory gives no tolerance for a distance, so none is judged.
 
 **What the nodes cost, and what the grid costs.** The stored solution is approximate in two ways, by the nodes that stand for
 the shocks and by the lines between its points. Where the run's nodes are known, the check also solves the problem of a
-household that faces those nodes, with the same proof of its distance. The distance from that solution holds the grid's
+household that faces those nodes, with a bound found in the same way. The distance from that solution holds the grid's
 cost and any mistake; what the distance from the true solution has beyond it is the cost of the nodes.
 
 ## Above the last point

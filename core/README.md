@@ -30,6 +30,12 @@ was synchronized.
 
 ## Versions
 
+- **0.15.2**, 2026-12-23: `trellis-theory` after a critical reading of its document's argument on how far a rule can be from
+  the true one. The argument stands. The document now names the measure and the assumptions, says why there is one true rule,
+  puts what an endogenous grid method's own step needs before what follows from it, and says what in the bound is an
+  estimate. The command says that the distances are measured against a solution of its own, and how well it knows the
+  target. It asks of its own rule what the argument asks of a rule, and bounds the step's move between the rule's corner
+  and the step's and above all points, where it took a few points for all. No distance found before is another now.
 - **0.15.1**, 2026-12-23: an image is built from the files git records of its folder, in the tree its build record names,
   and from no file git ignores. Before, two checkouts of one commit, one of them with an old build in it, gave one tag
   two images by turns, and the image of a run in progress was gone when the other was built. Each image also has a name
@@ -46,8 +52,8 @@ was synchronized.
 - **0.14.0**, on the owner's word of 2026-12-23: a stored solution of a buffer-stock model held to the theory, by the
   command `wg1core trellis-theory`, with nothing of a toolkit's and no other solution beside it. It asks whether the
   solution has what every correct one has, whether the stage's equations hold among the stored functions, and how far
-  the solution is from the true one, which a bound proved in [the check's document](../schemas/theory-check.md) answers
-  from the problem alone. The answer is printed and written into `theory.yml` beside the run, a file no record names and
+  the solution is from the true one. That is measured against a solution the command computes from the problem alone, with
+  a bound on that one's own distance ([the check's document](../schemas/theory-check.md)). The answer is printed and written into `theory.yml` beside the run, a file no record names and
   a run may hold. Its form is provisional and has no schema. The modules `trellis_theory` and `buffer_stock` are new. No
   other command, no schema and no run's key changes.
 - **0.13.1**, 2026-12-23: two faults of 0.13.0, found by the first simulations run in its form. A simulation was asked

@@ -20,7 +20,7 @@ import yaml
 from scipy.special import ndtr, ndtri
 
 from wg1core import canonical, laws, runner, trellis, trellis_theory
-from wg1core.buffer_stock import Distribution, Problem, Unread, farthest, solve, step
+from wg1core.buffer_stock import Distribution, Problem, Rule, Unread, farthest, moves, solve, step
 
 ONTOLOGIES = Path(__file__).parents[2] / "ontologies"
 beside_the_ontology = pytest.mark.skipif(not ONTOLOGIES.is_dir(), reason="the package's tests run outside the repository")
@@ -254,6 +254,56 @@ def test_an_endogenous_grid_step_brings_rules_nearer_by_the_same_factor():
             largest[past] = max([largest[past]] + [after / before / p.thorn_R for before, after in
                                                    zip(apart(steep, other), apart(*made)) if before > 0])
     assert 0.5 < largest["given"] <= 1 + 1e-7 and largest["last segment"] > 1
+
+
+def test_the_steps_from_the_last_period_s_rule_lead_to_one_rule():
+    """The n-th step lowers it by no more than the return patience factor to the power n, over random models, a limit
+    below zero among them; and it stays above the limiting MPC's line."""
+    rng, below = np.random.default_rng(11), 0
+    for i in range(12):
+        p = a_model(rng, most=0.97)
+        if p.binds and i % 2:
+            p.a_min, below = -0.2, below + 1
+        m = p.a_min + np.geomspace(1e-4, 1e4, 300)
+        rule = Straight([p.a_min, p.a_min + 1], [0, 1], 1.0)
+        for n in range(1, 7):
+            c = moved(p, rule, m)
+            share = c / rule(m) - 1
+            assert -share.min() <= p.thorn_R ** n * (1 + 1e-6) and share.max() <= 1e-9
+            assert np.all(c >= p.mpc_min * (m - p.a_min) * (1 - 1e-9))
+            rule = Straight(np.append(p.a_min, m), np.append(0.0, c), (c[-1] - c[-2]) / (m[-1] - m[-2]))
+    assert below
+
+
+def test_a_rule_that_falls_or_spends_more_than_there_is_is_not_proper():
+    p = a_problem("natural")
+    a = np.array([0.1, 0.5, 2.0, 10.0])
+    c, change, _ = step(p, Straight([0, 1], [0, 0.5], p.mpc_min), a, 24)
+    assert Rule(p, a, c, change).is_proper()
+    assert not Rule(p, a, np.array([1.0, 1.2, 0.6, 3.0]), change).is_proper()                 # it falls between two points
+    assert not Rule(p, a, c, np.append(-0.5, change[1:])).is_proper()                         # and here at one
+    assert not Rule(p, np.array([-0.1, 0.5, 2.0, 10.0]), c, change).is_proper()               # a dollar gives more than a dollar
+
+
+@pytest.mark.parametrize("which", STAGES)
+def test_what_a_step_moves_is_no_more_where_no_point_is_taken(which):
+    """Between the rule's corner and the step's, and above the last of the assets: over rules that are off, what the step
+    moves them by there, at many points, is no more than `moves` says from its few."""
+    p, rng = a_problem(which), np.random.default_rng(5)
+    for _ in range(12):
+        a = p.a_min + np.append([0.0] if p.binds else [], np.geomspace(0.01, 50, 12))
+        c, change, _ = step(p, Straight([p.a_min, p.a_min + 1], [0, 0.6], p.mpc_min), a, 24)
+        rule = Rule(p, a, np.maximum.accumulate(c * rng.uniform(0.85, 1.15, len(a))), change)
+        at = np.append(a, [1e4, 1e6])
+        made = step(p, rule, at, 48)[0]
+        share, beyond = moves(p, rule, at, made)
+        far = np.geomspace(1e6, 1e13, 60)
+        assert np.abs(step(p, rule, far, 48)[0] / rule(far + step(p, rule, far, 48)[0]) - 1).max() <= beyond * (1 + 1e-6)
+        if p.binds:
+            corners = np.sort([rule.x[0], p.a_min + made[0]])
+            m = np.linspace(*corners, 50)
+            off = moved(p, rule, m) / rule(m) - 1
+            assert np.abs(off).max() <= abs(share[0]) * (1 + 1e-6)
 
 
 @pytest.mark.parametrize("which", STAGES)

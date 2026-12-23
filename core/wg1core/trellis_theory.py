@@ -15,11 +15,12 @@ The answer says where, and by how much.
 gave the shocks where its settings hold them. There a right translation misses by rounding and by what is left of the
 iteration, and a wrong one by more, however small the approximation's own error.
 
-**How far is it from the true solution?** The module solves the problem itself, with a proved bound on how far its own
-answer is from the true one (buffer_stock.py), and sets the stored functions beside it; then once more on the run's own
-nodes, so that what the nodes cost is seen apart from what the grid costs.
+**How far is it from the true solution?** The module solves the problem itself, with a bound on how far its own answer is
+from the true one (buffer_stock.py), and measures how far the stored functions are from that answer; then once more on the
+run's own nodes, so that what the nodes cost is seen apart from what the grid costs.
 
-schemas/theory-check.md has the argument for each statement and says which the ontology of buffer-stock models states.
+schemas/theory-check.md has the argument for each statement and for the bound, says what in the bound is an estimate, and
+names the statements that the ontology of buffer-stock models has.
 The answer is printed, and written into theory.yml beside the run, a file of the command's own that no record names. The
 command exits nonzero where a statement about every correct solution fails, and never for a distance, for which the
 theory sets no tolerance.
@@ -313,14 +314,14 @@ def equations(p: Problem, functions: dict[str, Stored], nodes: dict | None) -> l
 
 def apart(p: Problem, functions: dict[str, Stored], goal: float) -> dict:
     """The stored functions beside the module's own solution of a problem: how far above and below it they lie at most, as
-    shares of it, between their first and last points."""
+    shares of it, where they are set beside it: at their own points and between them, from the first to the last."""
     rule, within = solve(p, goal)
     c, out = functions[CONSUMPTION], {}
 
     def extremes(name, stored, own, at, where):
         off = stored / own - 1
         i, j = np.argmax(off), np.argmin(off)
-        out[name] = {"above": {"share": max(float(off[i]), 0.0), where: float(at[i])},
+        out[name] = {"measured_at": len(at), "above": {"share": max(float(off[i]), 0.0), where: float(at[i])},
                      "below": {"share": max(-float(off[j]), 0.0), where: float(at[j])}}
 
     m = np.unique(np.concatenate([c.x, rule.x[(rule.x > c.x[0]) & (rule.x < c.x[-1])]]))
@@ -335,8 +336,10 @@ def apart(p: Problem, functions: dict[str, Stored], goal: float) -> dict:
     keeps = target(p, rule)
     if keeps is not None and c.x[0] <= keeps <= c.x[-1]:
         out[CONSUMPTION]["at_the_target"] = float(c(keeps) / rule(keeps) - 1)
-    return {"known_within": within if within < math.inf else None, "functions": out, "target": keeps,
-            **({"constraint_binds_up_to": float(rule.x[0])} if p.binds else {})}
+    known = {"known_within": within if within < math.inf else None}
+    if keeps is not None and within < math.inf and p.thorn_G_mod < 1:     # the expected change falls by at least this per m
+        known["target_known_within"] = p.R / p.G * p.E_psi_inv * within * float(rule(keeps)) / (1 - p.thorn_G_mod)
+    return {**known, "functions": out, "target": keeps, **({"constraint_binds_up_to": float(rule.x[0])} if p.binds else {})}
 
 
 def beyond(p: Problem, functions: dict[str, Stored]) -> dict:
@@ -417,13 +420,15 @@ def table(answer: dict) -> list[str]:
                              ("from_the_solution_on_its_own_nodes", "the solution of the same problem on its own nodes")):
             if held[name]:
                 within = held[name]["known_within"]
-                known = "no bound found" if within is None else f"known here to {within:.0e} of itself"
-                out.append(f"  How far it is from {called}, {known}")
+                known = "with no bound on its own distance from it" if within is None else f"within {within:.0e} of it"
+                out.append(f"  How far it is from {called}, measured against one computed here, {known}")
                 for f, d in held[name]["functions"].items():
                     ends = [f"{d[k]['share']:.2g} {k} at {place(d[k])}" for k in ("above", "below") if d[k]["share"] > 0]
                     more = f"; at the target {d['at_the_target']:+.2g}" if "at_the_target" in d else ""
                     out.append(f"    {f}: at most {', and '.join(ends) or '0'}{more}")
-                out += [f"    the {k.replace('_', ' ')}: {number(held['stored'][k])}, there {number(held[name][k])}" for k in held["stored"]]
+                for k in held["stored"]:
+                    known = f", known to {held[name][f'{k}_known_within']:.0e}" if f"{k}_known_within" in held[name] else ""
+                    out.append(f"    the {k.replace('_', ' ')}: {number(held['stored'][k])}, there {number(held[name][k])}{known}")
     out.append("  Above its last point, by the reading its file gives")
     for name, b in answer["beyond_the_last_point"].items():
         more = ([f"the MPC is {b['limiting_mpc']['stored']:.6g} in the limit, and {b['limiting_mpc']['true']:.6g} in the true solution"]

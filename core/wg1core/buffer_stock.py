@@ -1,5 +1,5 @@
 """A stationary buffer-stock problem: what the theory computes from its parameters and distributions alone, and a computed
-solution with a proved bound on its distance from the true one.
+solution with a bound on its distance from the true one.
 
 The problem is the ontology of buffer-stock models', normalized by permanent income. A household with the resources m
 consumes c and ends the period with the assets a = m − c, at least a_min; it enters the next one with m′ = (R/𝒢)a/ψ + ξ.
@@ -9,10 +9,11 @@ each other and over time, each with mean one.
 - `Distribution` reads a shock's distribution as Bellman's package writes it out, and gives nodes for expectations.
 - `Problem` holds the parameters and the quantities the theory builds from them, under the ontology's names.
 - `step` is one step back of the period: from next period's consumption rule, the consumption the Euler equation asks for.
-- `solve` finds the rule one step leaves as it is, and `farthest` says how far any rule can be from the true one, from how
-  much one step moves it.
+- `solve` finds the rule one step leaves as it is; `moves` says how much one step lowers and raises a rule at most, and
+  `farthest` how far the true rule can then be from it.
 
-The arguments are in schemas/theory-check.md. The module reads no toolkit's file, and no stored solution enters here.
+The arguments are in schemas/theory-check.md, which also says what in the bound is an estimate. The module reads no
+toolkit's file, and no stored solution enters here.
 """
 
 from __future__ import annotations
@@ -237,6 +238,34 @@ class Rule:
     def __call__(self, m):
         return self.read(np.asarray(m, dtype=float))[0]
 
+    def is_proper(self) -> bool:
+        """Whether the rule never falls and never spends more than there is, which the bound asks of a rule: its slope is
+        from zero to one on every piece. On a cubic the slope is least and greatest at the ends or where it turns."""
+        _, _, s, second, third = self.cubic
+        width = np.where(np.isfinite(self.width), self.width, 0.0)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            turns = np.clip(np.nan_to_num(-second / (3 * third)), 0, width)
+        slopes = np.stack([s + t * (2 * second + 3 * third * t) for t in (0 * width, turns, width)])
+        return bool(slopes.min() >= 0 and slopes.max() <= 1 + 1e-12)
+
+
+def moves(problem: Problem, rule: Rule, at: np.ndarray, c: np.ndarray) -> tuple[np.ndarray, float]:
+    """How much one step moves a rule, as shares of it: at the resources at + c, where c is what the step gives at the
+    assets `at`; and above the last of these, the most.
+
+    Where the constraint binds and the first of the assets is the least, the first move is the most between the rule's
+    corner and the step's: there one of the two spends all it may and the other no less than at its corner. Above the last
+    of the assets every resource that can follow must be beyond the rule's last point, where it is a line with the limiting
+    slope. The step gives a rule with that slope too in the limit, and what lies between the two only rises toward
+    `limit`, so it is no larger there than at one of the two ends."""
+    share = c / rule(at + c) - 1
+    if problem.binds and at[0] == problem.a_min:
+        share[0] = c[0] / rule.y[0] - 1
+    line = rule.y[-1] - problem.mpc_min * rule.x[-1]
+    limit = problem.fhw * (line + problem.mpc_min) - line
+    last = rule(at[-1] + c[-1])
+    return share, float(max(abs(c[-1] - last), abs(limit)) / last)
+
 
 def farthest(problem: Problem, down: float, up: float) -> float:
     """How far the true rule can be from a rule, as a share of the rule and at any m, where one step moves the rule down
@@ -251,7 +280,8 @@ def solve(problem: Problem, goal: float, most: int = 3000) -> tuple[Rule, float]
     The rule is found at given end-of-period assets, ten steps back from a rough start and then by Newton's method on the
     Euler equation. One step from it, taken at those assets, between them and far beyond them, gives the bound; the
     expectation is then taken with more nodes, and with more still at every fifth point, whose difference enters the
-    bound. So the bound holds whatever the method made of the rule. While it is above the goal, points are added where the
+    bound. So the bound holds whatever the method made of the rule, if the rule never falls and never spends more than
+    there is, which is asked of every piece of it. While it is above the goal, points are added where the
     step moved the rule by too much, beyond the last one too: where human wealth is infinite, consumption comes near its
     limiting line only at very large resources."""
     p, n = problem, 24
@@ -274,9 +304,9 @@ def solve(problem: Problem, goal: float, most: int = 3000) -> tuple[Rule, float]
         near = np.concatenate([middle, first / ratios, last * ratios])
         at = np.concatenate([a, p.a_min + np.concatenate([near, first / 10.0 ** np.arange(4, 9), last * 10.0 ** np.arange(4, 9)])])
         c, change, _ = step(p, rule, at, 3 * n // 2)
-        moved = c / rule(at + c) - 1
+        moved, beyond = moves(p, rule, at, c)
         nodes = 0.0 if p.pairs is not None else np.abs(step(p, rule, at[::5], 9 * n // 4)[0] / c[::5] - 1).max()
-        within = farthest(p, max(-moved.min(), 0) + nodes, max(moved.max(), 0) + nodes)
+        within = farthest(p, max(-moved.min(), beyond) + nodes, max(moved.max(), beyond) + nodes) if rule.is_proper() else math.inf
         best, tries = ((within, rule), 0) if within < best[0] else (best, tries + 1)
         moved = np.abs(moved)
         more_nodes = p.pairs is None and max(moved[: len(a)].max(), nodes) > allowed      # the nodes are what is wanting
