@@ -20,11 +20,15 @@
 - `trellis_status`: the statuses of trellis folders, as Bellman's package reads them from what the folders hold, and
   what the records of their stored runs say; the `wg1core trellis-status` command. `trellis_questions` is the script
   that asks the package, here and after a run, in its image.
+- `trellis_theory`: a stored solution of a buffer-stock model held to what the theory says of every correct one, to the
+  stage's equations, and to the true solution; the `wg1core trellis-theory` command.
+- `buffer_stock`: a stationary buffer-stock problem, what the theory computes from its parameters and distributions
+  alone, and a computed solution with a proved bound on its distance from the true one.
 - `schemas/`: the validators of an experiment file, of an execution record, of a model repository's registry entry,
   and of the record of a run of a trellis folder.
 """
 
-VERSION = "0.13.1"
+VERSION = "0.14.0"
 
 
 def identity() -> dict:

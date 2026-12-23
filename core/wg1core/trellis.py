@@ -94,10 +94,11 @@ TRELLIS = "trellis.yml"
 PROBLEM, RECORD, REPORT = "problem.json", "record.yml", "report.yml"
 ARGUMENTS = "arguments.yml"                # of a run in the form of 19 December 2026, and of no run made here
 SOLVED = "solution.json"                   # what a stored solution holds, and a simulation starts from
+THEORY = "theory.yml"                      # what trellis-theory writes beside a stored solution (trellis_theory.py)
 STEPS = ("adapter", "check", "executor")
 LOGS = {step: f"{step}.log" for step in STEPS}
 BUILD_LOGS = {image: f"build-{image}.log" for image in ("package", "adapter", "executor")}
-OWN = {RECORD, *LOGS.values(), *BUILD_LOGS.values()}  # the command's own files in a run's folder, never a result
+OWN = {RECORD, THEORY, *LOGS.values(), *BUILD_LOGS.values()}  # the commands' own files in a run's folder, never a result
 
 
 class Kind(NamedTuple):
@@ -630,7 +631,7 @@ def run(kind: Kind, args) -> int:
 
 
 def add_parser(sub) -> None:
-    """The parsers of the commands on trellis folders, this module's two and trellis_status.py's."""
+    """The parsers of the commands on trellis folders: this module's two, trellis_status.py's and trellis_theory.py's."""
     test = ("a file that holds a test of a stationary period, in the form of Bellman's working proposal: a question asked "
             "of a stored solution, and no setting")
     q = sub.add_parser("trellis-status", help="the statuses of trellis folders, as Bellman's package reads them, and "
@@ -639,6 +640,8 @@ def add_parser(sub) -> None:
     q.add_argument("--bellman", required=True, help="a checkout of Bellman, whose package reads the statuses")
     q.add_argument("--convergence", help=f"{test}; without it each run answers by the test it holds")
     q.add_argument("--json", action="store_true", help="print the same as data")
+    y = sub.add_parser("trellis-theory", help="a stored solution held to what the theory says of every correct one")
+    y.add_argument("runs", nargs="+", help="a run of trellis-solve, <trellis folder>/solutions/<solution>")
     for kind, what in ((SOLUTION, "one run that solves a trellis: an adapter, the check of what it wrote, an executor"),
                        (SIMULATION, "one run that simulates a trellis from a stored solution, in the same three steps")):
         t = sub.add_parser(f"trellis-{kind.verb}", help=what)

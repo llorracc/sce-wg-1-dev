@@ -1,0 +1,457 @@
+"""A stored solution held to the theory: the `wg1core trellis-theory` command.
+
+    wg1core trellis-theory <trellis folder>/solutions/<solution> ...
+
+The command reads a run of `trellis-solve`: the problem it solved, problem.json, and the functions it stored,
+solution.json. It asks three things, with nothing of the toolkit's and no other solution beside it.
+
+**Has the stored solution what every correct solution of its model has?** The parameters and the distributions alone give
+bounds on consumption and on the marginal propensity to consume, the concavity of consumption, where the constraint
+binds, and one target. An endogenous grid method keeps each of these whatever its settings, with one exception that the
+document names, so its result breaks one only by a mistake. Another method can break one by its own approximation, and the
+answer says by how much.
+
+**Do the stage's equations hold among the stored functions?** Each is asked at the stored points, on the nodes the run
+gave the shocks where its settings hold them. There a right translation misses by rounding and by what is left of the
+iteration, and a wrong one by more, however small the approximation's own error.
+
+**How far is it from the true solution?** The module solves the problem itself, with a proved bound on how far its own
+answer is from the true one (buffer_stock.py), and sets the stored functions beside it; then once more on the run's own
+nodes, so that what the nodes cost is seen apart from what the grid costs.
+
+schemas/theory-check.md has the argument for each statement and says which the ontology of buffer-stock models states.
+The answer is printed, and written into theory.yml beside the run, a file of the command's own that no record names. The
+command exits nonzero where a statement about every correct solution fails, and never for a distance, for which the
+theory sets no tolerance.
+
+**What it cannot say.** A solution inside every bound need not be the right one; the equations and the distances say more,
+and none of them says that the stage file states the model its author meant. The equations the module knows are those of
+`EQUATIONS`, word for word, and it refuses a stage file that has others.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+from . import VERSION, trellis
+from .buffer_stock import Distribution, Problem, Unread, solve, step, target
+
+FORM = "stored solution held to the theory, provisional form of 23 December 2026"
+PROBLEM_FORMS = ("stated problem, provisional form of 19 December 2026",
+                 "stated problem, provisional form of 22 December 2026")
+SOLUTION_FORM = "stored solution, provisional form of 19 December 2026"
+EQUATIONS = {  # the stage's equations as its file writes them, without their notes
+    "market resources": "m = R*k/(𝒢*ψ) + ξ",
+    "end-of-period assets": "a = m - c",
+    "utility": "𝑢(c : ℝ₊₊) := c^(1-ϱ)/(1-ϱ)",
+    "the choice": "c = argmax_{cp : 𝒞(m)}(𝑢(cp) + β*ℒ*V[>])",
+    "the value of a decision": "V = 𝑢(c) + β*ℒ*V[>]",
+    "the value on arrival": "V[<] = E_{ψ,ξ}((𝒢*ψ)^(1-ϱ) * V)"}
+CONSTRAINT = {  # by whether the stage has an artificial limit
+    True: {"the feasible set": "𝒞(x : Xm) := (0, x - a_Art]"},
+    False: {"the feasible set": "𝒞(x : Xm) := (0, x + h_min[>])", "the least income ahead": "h_min = ξ_u + h_min[>]",
+            "the least income ahead, on arrival": "h_min[<] = (𝒢*ψ_min/R)*h_min"}}
+CONSUMPTION, ENDING, ARRIVING = "c[~]", "D_{a}V[>]", "D_{k}V[<]"
+ROUNDING = 16 * np.finfo(float).eps
+
+
+# What a run holds --------------------------------------------------------------------------------------------------------
+
+class Stored:
+    """A function a solution holds, linear between its points, and beyond them what its file says."""
+
+    def __init__(self, name: str, held: dict):
+        if held.get("form") not in ("linear-interpolation", "point-slope"):
+            raise Unread(f"{name} is stored in the form {held.get('form')!r}: this check reads the two that are linear "
+                         "between points")
+        self.x, self.y = np.array(held["x"], dtype=float), np.array(held["y"], dtype=float)
+        if not np.all(np.diff(self.x) > 0):
+            raise Unread(f"{name} has two values at one point, or points out of order")
+        self.below, self.above = held["below"], held["above"]
+        self.slopes = np.diff(self.y) / np.diff(self.x)
+        size = np.maximum(np.abs(self.x), np.abs(self.y))
+        self.rounding = ROUNDING * (size[1:] + size[:-1]) / np.diff(self.x)       # how far rounded points can put a slope off
+        self.limit = self.above["slope"] if isinstance(self.above, dict) else self.slopes[-1] if self.above == "extend" else None
+
+    def __call__(self, at):
+        at, (x, y) = np.asarray(at, dtype=float), (self.x, self.y)
+        low = y[0] + self.slopes[0] * (at - x[0]) if self.below == "extend" else np.nan
+        if isinstance(self.above, dict):
+            high = (self.above["intercept"] + self.above["slope"] * at
+                    - self.above["gap"] * np.exp(-self.above["decay"] * np.maximum(at - x[-1], 0)))
+        else:
+            high = y[-1] + self.slopes[-1] * (at - x[-1]) if self.above == "extend" else np.nan
+        return np.where(at < x[0], low, np.where(at > x[-1], high, np.interp(at, x, y)))
+
+
+def read(run: Path) -> tuple[Problem, dict[str, Stored], dict | None, dict]:
+    """The problem a run solved, the functions it stored, the nodes it gave the shocks where its settings hold them, and
+    what was read: the hashes of the files, and the functions the check leaves aside."""
+    try:
+        problem, solution = (json.loads((run / name).read_text(encoding="utf-8")) for name in (trellis.PROBLEM, trellis.SOLVED))
+    except (OSError, ValueError) as e:
+        raise Unread(f"no run of a solution: {e}") from None
+    if problem.get("form") not in PROBLEM_FORMS or solution.get("form") != SOLUTION_FORM:
+        raise Unread(f"{trellis.PROBLEM} is in the form {problem.get('form')!r} and {trellis.SOLVED} in the form "
+                     f"{solution.get('form')!r}, which this check does not read")
+    if problem.get("parameterization") != solution.get("parameterization"):
+        raise Unread("the problem and the solution are of two parameterizations")
+    periods = problem["periods"]
+    if len(periods) != 1 or len(periods[0]["stages"]) != 1 or periods[0].get("stationary") != {"a": "k"}:
+        raise Unread("the trellis is not one stationary period of one stage whose assets a are the next period's k")
+    (key, stage), = periods[0]["stages"].items()
+    of, shocks = stage["parameters"], stage["distributions"]
+    known = stage_file(run.parents[1], problem["digests"]["files"], "a_Art" in of)
+    if set(shocks) != {"ψ", "ξ"}:
+        raise Unread(f"the stage's shocks are {', '.join(sorted(shocks))}, not ψ and ξ")
+    stated = Problem(*(float(of[name]) for name in ("β", "ℒ", "ϱ", "R", "𝒢")), Distribution(shocks["ψ"]),
+                     Distribution(shocks["ξ"]), float(of["a_Art"]) if "a_Art" in of else None)
+    held = solution["periods"][0]["stages"][key]["functions"]
+    functions = {name: Stored(name, held[name]) for name in (CONSUMPTION, ENDING, ARRIVING) if name in held}
+    if CONSUMPTION not in functions:
+        raise Unread(f"the solution holds no {CONSUMPTION}")
+    aside = sorted(set(held) - set(functions))
+    return stated, functions, own_nodes(problem.get("attached") or [], stated), {
+        "digests": {**{name: trellis.sha256_file(run / name) for name in (trellis.PROBLEM, trellis.SOLVED)}, **known},
+        **({"not_read": aside} if aside else {})}
+
+
+def stage_file(folder: Path, files: dict, artificial: bool) -> dict:
+    """The stage file the problem was stated from, by its hash, once its equations are found to be, word for word, those
+    the theory here is of."""
+    for name, digest in files.items():
+        path = folder / name
+        text = path.read_text(encoding="utf-8") if name.endswith(".bl") and path.is_file() else ""
+        if any(line.startswith("@stage:") for line in text.splitlines()):
+            if trellis.sha256_file(path) != digest:
+                raise Unread(f"{name} has changed since the run")
+            lines = {" ".join(line.split("::")[0].split("#")[0].split()) for line in text.splitlines()}
+            for what, equation in {**EQUATIONS, **CONSTRAINT[artificial]}.items():
+                if equation not in lines:
+                    raise Unread(f"{name} has no line `{equation}`: its equation for {what} is not the one this check knows")
+            return {name: digest}
+    raise Unread("the trellis folder no longer holds the stage file the problem was stated from")
+
+
+def own_nodes(attached: list, p: Problem) -> dict | None:
+    """The nodes a run gave the two shocks: the one setting that holds `nodes`, pairs of them, with their `weights`. The
+    pairs are read as (ψ, ξ), the stage's order, unless only the other order fits the distributions."""
+    found = [(f"{row['handler']}: {name}", held) for row in attached for name, held in (row.get("settings") or {}).items()
+             if isinstance(held, dict) and set(held) == {"nodes", "weights"}]
+    if len(found) != 1:
+        return None
+    where, held = found[0]
+    try:
+        nodes, w = np.array(held["nodes"], dtype=float), np.array(held["weights"], dtype=float)
+    except (TypeError, ValueError):
+        return None
+    if nodes.ndim != 2 or nodes.shape[1] != 2 or w.shape != (len(nodes),) or abs(w.sum() - 1) > 1e-9:
+        return None
+    for order in ((0, 1), (1, 0)):
+        psi, xi = nodes[:, order[0]], nodes[:, order[1]]
+        if p.psi.could_have(psi, w) and p.xi.could_have(xi, w):
+            return {"setting": where, "psi": psi, "xi": xi, "weights": w}
+    return None
+
+
+# What every correct solution has -----------------------------------------------------------------------------------------
+
+# The entries of the ontology of buffer-stock models that the check cites: each one's name and, for a result, the class of
+# models it is stated within and the conditions it assumes. A test holds them to the ontology's source.
+ENTRIES = {
+    "BSM_0000014": ("constraint-in-force", None, ()), "BSM_0000054": ("euler-equation", None, ()),
+    "BSM_0000168": ("marginal-value-arrival", None, ()), "BSM_0000169": ("marginal-value-continuation", None, ()),
+    "BSM_0000083": ("ric", None, ()), "BSM_0000084": ("wric", None, ()), "BSM_0000085": ("fhwc", None, ()),
+    "BSM_0000087": ("fvac", None, ()), "BSM_0000089": ("gic-mod", None, ()), "BSM_0000199": ("discounted-return", None, ()),
+    "BSM_0000108": ("mpc-bounds-of-the-limit", "bst-model", ("WRIC", "RIC")),
+    "BSM_0000109": ("target", "bst-model", ("WRIC", "FVAC", "GIC-Mod")),
+    "BSM_0000192": ("natural-constraint-never-binds", "natural-with-point-mass", ()),
+    "BSM_0000193": ("artificial-constraint-binds", "with-artificial-constraint", ()),
+    "BSM_0000202": ("mst-existence", "liquidity-constrained", ("FVAC", "MST-βR"))}
+CONDITIONS = {  # by its short name: the entry, what it is called, its factor, and the factor's place in Problem
+    "RIC": ("BSM_0000083", "return impatience", "return patience factor", "thorn_R"),
+    "WRIC": ("BSM_0000084", "weak return impatience", "weak return patience factor", "wrp"),
+    "FHWC": ("BSM_0000085", "finite human wealth", "finite human wealth factor", "fhw"),
+    "FVAC": ("BSM_0000087", "finite value of autarky", "value-of-autarky factor", "vaf"),
+    "GIC-Mod": ("BSM_0000089", "strong growth impatience", "risk-modified growth patience factor", "thorn_G_mod"),
+    "MST-βR": ("BSM_0000199", "the discounted-return condition of Ma, Stachurski and Toda", "discounted return factor", "g_beta_R")}
+
+
+def covering(entries, inside: set[str], given: dict[str, dict]) -> str | None:
+    """The first of the entries that covers the model: the model is in the entry's class, and the entry's conditions hold."""
+    for entry in entries:
+        _, within, assumed = ENTRIES[entry]
+        if (within is None or within in inside) and all(given[name]["holds"] for name in assumed):
+            return entry
+    return None
+
+
+def classes(p: Problem) -> set[str]:
+    """The ontology's classes the problem is in, of those its results are stated within."""
+    if p.binds:
+        return {"with-artificial-constraint"} | ({"liquidity-constrained"} if p.a_min == 0 else set())
+    return {"natural-with-point-mass"} | ({"bst-model"} if p.immortal and p.psi.bounded and p.xi.bounded else set())
+
+
+def conditions(p: Problem) -> dict[str, dict]:
+    """The conditions the statements assume, by their short names: each holds where its factor is below one."""
+    return {name: {"called": called, "entry": entry, "factor": factor, "found": getattr(p, place), "held_to": "below 1",
+                   "holds": bool(getattr(p, place) < 1)}
+            for name, (entry, called, factor, place) in CONDITIONS.items() if name != ("WRIC" if p.binds else "MST-βR")}
+
+
+def spends_all_up_to(p: Problem, c: Stored) -> float:
+    """The highest stored point up to which, from the lowest on, consumption leaves the least assets allowed."""
+    on = np.abs(c.x - p.a_min - c.y) <= ROUNDING * np.maximum(1, np.abs(c.x))
+    return float(c.x[len(on) - 1 if on.all() else np.argmin(on) - 1]) if on[0] else p.a_min
+
+
+def crossings(p: Problem, c: Stored) -> list[float]:
+    """The resources that a household following the stored rule expects to keep."""
+    change = p.expected_change(c.x, c.y)
+    i = np.flatnonzero((change[:-1] > 0) != (change[1:] > 0))
+    return [float(c.x[j] - change[j] * (c.x[j + 1] - c.x[j]) / (change[j + 1] - change[j])) for j in i]
+
+
+def statements(p: Problem, functions: dict[str, Stored], given: dict[str, dict]) -> list[dict]:
+    """What every correct solution of the model has, held against the stored one from its first point to its last. A bound
+    may be missed by the rounding of the stored points and by nothing more."""
+    c, inside, out = functions[CONSUMPTION], classes(p), []
+    some = c.x > p.a_min
+    m, spent = c.x[some], c.y[some] / (c.x[some] - p.a_min)
+
+    def state(statement, argument, found, held_to, missed_by, allowed=0.0, at=None, entries=(), assumes=()):
+        holds = None if missed_by is None or any(not given[a]["holds"] for a in assumes) else bool(missed_by <= allowed)
+        out.append({"statement": statement, "found": found, **({} if at is None else {"at": float(at)}), "held_to": held_to,
+                    "holds": holds, **({"missed_by": float(missed_by)} if holds is False else {}),
+                    "entry": covering(entries, inside, given), "argument": argument, **({"assumes": list(assumes)} if assumes else {})})
+
+    i, j = np.argmax(spent), np.argmin(spent)
+    state("consumption leaves the least assets allowed, or more", "What a household may spend", float(spent[i]),
+          "at most 1, as a share of the resources above the lowest", spent[i] - 1, 1e-12, m[i], ["BSM_0000014"])
+    bound = spends_all_up_to(p, c)
+    if p.binds:
+        state("the constraint binds from the lowest resources up to some m", "Where the constraint binds", bound,
+              f"above {p.a_min:g}", float(bound <= p.a_min), entries=["BSM_0000193"])
+    else:
+        state("no period ends at the natural limit; the stored rule ends one there up to m", "Where the constraint binds",
+              bound, f"no m above {p.a_min:g}", bound - p.a_min, entries=["BSM_0000192"])
+    state("consumption is at least the limiting MPC times the resources above the lowest", "The least slope",
+          float(spent[j]), f"at least {p.mpc_min:.6g}, as a share of them", p.mpc_min - spent[j], 1e-12, m[j],
+          ["BSM_0000202", "BSM_0000108"])
+    low, high = np.argmin(c.slopes + c.rounding), np.argmax(c.slopes - c.rounding)
+    state("the MPC is at least its limit as resources grow", "The least slope", float(c.slopes[low]),
+          f"at least {p.mpc_min:.6g}", p.mpc_min - c.slopes[low], c.rounding[low], c.x[low], ["BSM_0000108"])
+    state("the MPC is at most one" if p.binds else "the MPC is at most its limit as resources fall", "The greatest slope",
+          float(c.slopes[high]), f"at most {p.mpc_max:.6g}", c.slopes[high] - p.mpc_max, c.rounding[high], c.x[high],
+          ["BSM_0000108"], () if p.binds else ("WRIC",))
+    rise, slack = np.diff(c.slopes), c.rounding[1:] + c.rounding[:-1]
+    if len(rise):
+        i = np.argmax(rise - slack)
+        state("the MPC falls as resources grow: consumption is concave", "Concavity", float(rise[i]), "a rise of at most 0",
+              rise[i], slack[i], c.x[i + 1])
+    if p.mpc_min > 0 and p.h < math.inf:
+        share = c.y[some] / (p.mpc_min * (m - 1 + p.h))
+        i = np.argmax(share)
+        state("consumption is at most what it would be under perfect foresight", "Perfect foresight is the most",
+              float(share[i]), "at most 1, as a share of that", share[i] - 1, 1e-12, m[i], assumes=("RIC", "FHWC"))
+    found = crossings(p, c)
+    short = not found and p.expected_change(c.x[-1], c.y[-1]) > 0     # the stored points end below the target
+    state("there is one target", "One target", len(found), "exactly 1", None if short else float(len(found) != 1),
+          at=found[0] if len(found) == 1 else None, entries=["BSM_0000109"], assumes=("GIC-Mod",))
+    for name in (ENDING, ARRIVING):
+        if name in functions:
+            v = functions[name]
+            change = np.diff(v.y) / np.abs(v.y[:-1])
+            i = np.argmax(change)
+            state(f"{name} is positive and falls", "Marginal values", float(change[i]),
+                  "a change below 0 from each point to the next, as a share", max(change[i], -np.min(v.y)), -1e-300, v.x[i])
+    return out
+
+
+# The stage's equations among the stored functions ------------------------------------------------------------------------
+
+def equations(p: Problem, functions: dict[str, Stored], nodes: dict | None) -> list[dict]:
+    """By how much the stored functions miss each of the stage's equations at the stored points, as a share of the
+    consumption the equation asks for."""
+    out, c = [], functions[CONSUMPTION]
+
+    def state(equation, entry, miss, at, where, **more):
+        kept = np.isfinite(miss)
+        if kept.any():
+            i = np.argmax(np.abs(miss[kept]))
+            out.append({"equation": equation, "entry": entry, "missed_by": float(np.abs(miss[kept])[i]),
+                        "at": {where: float(at[kept][i])}, **more})
+
+    if ENDING in functions:
+        a, v = c.x - c.y, functions[ENDING]
+        within = (c.y > 0) & (a >= v.x[0]) & (a <= v.x[-1])
+        miss = c.y[within] / p.worth(v(a[within])) - 1
+        held = a[within] - p.a_min <= ROUNDING * np.maximum(1, np.abs(c.x[within])) if p.binds else np.zeros(len(miss), bool)
+        state("u′(c) = β̊ D_{a}V[>], and at least that where the constraint binds", "BSM_0000054",
+              np.where(held, np.maximum(miss, 0), miss), c.x[within], "m")
+    if ARRIVING in functions and nodes:
+        v = functions[ARRIVING]
+        m = v.x[:, None] * (p.R / p.G) / nodes["psi"] + nodes["xi"]
+        with np.errstate(divide="ignore", invalid="ignore"):
+            value = p.R * ((p.G * nodes["psi"] * c(m)) ** -p.rho) @ nodes["weights"]
+            miss = p.worth(v.y) / p.worth(value) - 1
+        state("D_{k}V[<] = E[R(𝒢ψ)^(−ϱ) u′(c)], on the run's own nodes", "BSM_0000168", miss, v.x, "k")
+    if ENDING in functions and ARRIVING in functions:
+        v, w = functions[ENDING], functions[ARRIVING]
+        within = (v.x >= w.x[0]) & (v.x <= w.x[-1])
+        state("D_{a}V[>] = D_{k}V[<] at k = a", "BSM_0000169", p.worth(v.y[within]) / p.worth(w(v.x[within])) - 1, v.x[within], "a")
+    return out
+
+
+# How far it is from the true solution ------------------------------------------------------------------------------------
+
+def apart(p: Problem, functions: dict[str, Stored], goal: float) -> dict:
+    """The stored functions beside the module's own solution of a problem: how far above and below it they lie at most, as
+    shares of it, between their first and last points."""
+    rule, within = solve(p, goal)
+    c, out = functions[CONSUMPTION], {}
+
+    def extremes(name, stored, own, at, where):
+        off = stored / own - 1
+        i, j = np.argmax(off), np.argmin(off)
+        out[name] = {"above": {"share": max(float(off[i]), 0.0), where: float(at[i])},
+                     "below": {"share": max(-float(off[j]), 0.0), where: float(at[j])}}
+
+    m = np.unique(np.concatenate([c.x, rule.x[(rule.x > c.x[0]) & (rule.x < c.x[-1])]]))
+    m = np.concatenate([m, (m[1:] + m[:-1]) / 2])
+    m = m[m > p.a_min]
+    extremes(CONSUMPTION, c(m), rule(m), m, "m")
+    for name, where in ((ENDING, "a"), (ARRIVING, "k")):
+        if name in functions:
+            at = functions[name].x
+            at = at[at >= p.a_min if p.binds else at > p.a_min]
+            extremes(name, functions[name](at), step(p, rule, at, 48)[0] ** -p.rho / p.discount, at, where)
+    keeps = target(p, rule)
+    if keeps is not None and c.x[0] <= keeps <= c.x[-1]:
+        out[CONSUMPTION]["at_the_target"] = float(c(keeps) / rule(keeps) - 1)
+    return {"known_within": within if within < math.inf else None, "functions": out, "target": keeps,
+            **({"constraint_binds_up_to": float(rule.x[0])} if p.binds else {})}
+
+
+def beyond(p: Problem, functions: dict[str, Stored]) -> dict:
+    """What comes of reading the stored functions above their last points. Reported and not judged: there a function is what
+    its reading makes it."""
+    out = {}
+    for name, f in functions.items():
+        entry = {"last_point": float(f.x[-1]), "read": "toward a line" if isinstance(f.above, dict) else f.above}
+        if name == CONSUMPTION and f.limit is not None:
+            entry["limiting_mpc"] = {"stored": float(f.limit), "true": p.mpc_min}
+            line = f.above["intercept"] if isinstance(f.above, dict) else f.y[-1] - f.limit * f.x[-1]
+            if p.h < math.inf and f.limit > p.mpc_min * (1 + 1e-9):
+                entry["above_perfect_foresight_from"] = float((p.mpc_min * (p.h - 1) - line) / (f.limit - p.mpc_min))
+        elif name != CONSUMPTION and f.above == "extend" and f.limit < 0:
+            entry["negative_from"] = float(f.x[-1] - f.y[-1] / f.limit)
+        out[name] = entry
+    return out
+
+
+# The command -------------------------------------------------------------------------------------------------------------
+
+SAYS = ("A solution inside every bound need not be the right one: what the equations and the distances say is how wrong it "
+        "can be. The distance from the true solution holds the cost of the run's nodes and grid beside any mistake. Nothing "
+        "here says that the stage file states the model its author meant.")
+
+
+def hold(run: Path) -> dict:
+    """A stored solution held to the theory: what theory.yml says of it."""
+    p, functions, nodes, what = read(run)
+    given = conditions(p)
+    out = {"form": FORM, "core_version": VERSION, "solution": run.name, **what, "classes": sorted(classes(p)),
+           "conditions": given, "statements": statements(p, functions, given),
+           "own_nodes": nodes and {"setting": nodes["setting"], "pairs": len(nodes["weights"]),
+                                   "means": {"ψ": float(nodes["weights"] @ nodes["psi"]), "ξ": float(nodes["weights"] @ nodes["xi"])}},
+           "equations": equations(p, functions, nodes)}
+    stored = {"target": (crossings(p, functions[CONSUMPTION]) or [None])[0],
+              **({"constraint_binds_up_to": spends_all_up_to(p, functions[CONSUMPTION])} if p.binds else {})}
+    if given["RIC"]["holds"]:
+        out["distances"] = {"stored": stored, "from_the_true_solution": apart(p, functions, 1e-6),
+                            "from_the_solution_on_its_own_nodes":
+                                nodes and apart(p.on(nodes["psi"], nodes["xi"], nodes["weights"]), functions, 1e-5)}
+    else:
+        out["distances"] = None                                   # the bound on the module's own solution rests on the RIC
+    return {**out, "beyond_the_last_point": beyond(p, functions), "says": SAYS}
+
+
+def rounded(value):
+    """The same with every number to seven figures: what is beyond them is no part of the answer."""
+    if isinstance(value, dict):
+        return {k: rounded(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [rounded(v) for v in value]
+    return float(f"{value:.7g}") if isinstance(value, float) else value
+
+
+def table(answer: dict) -> list[str]:
+    """The answer as the command prints it."""
+    verdict, source = {True: "holds", False: "FAILS", None: "  ?  "}, lambda e: e or "schemas/theory-check.md"
+    out = ["  Its model's conditions, from the parameters and the distributions alone"]
+    out += [f"    {verdict[c['holds']]}  {name}, {c['called']}: the {c['factor']} is {c['found']:.6g}, {c['held_to']}  [{c['entry']}]"
+            for name, c in answer["conditions"].items()]
+    out.append("  What every correct solution has, from the stored one's first point to its last")
+    for s in answer["statements"]:
+        at, by = f" at {s['at']:.6g}" if "at" in s else "", f", missed by {s['missed_by']:.2g}" if "missed_by" in s else ""
+        out.append(f"    {verdict[s['holds']]}  {s['statement']}: {s['found']:.6g}{at}, {s['held_to']}{by}  [{source(s['entry'])}]")
+    nodes = answer["own_nodes"]
+    out.append("  The stage's equations among the stored functions, at their own points: the most each is missed by, as a share "
+               "of consumption")
+    out += [f"    {e['missed_by']:.1e}  {e['equation']}: at {place(e['at'])}  [{e['entry']}]" for e in answer["equations"]]
+    out.append(f"    The run's own nodes: {nodes['pairs']} pairs of shocks, the setting {nodes['setting']}" if nodes else
+               "    The run's settings hold no nodes that this check recognizes, so one equation is not asked, and what the "
+               "nodes cost is not told apart")
+    held = answer["distances"]
+    if held is None:
+        out.append("  No distance from the true solution: return impatience fails, and the bound rests on it")
+    else:
+        for name, called in (("from_the_true_solution", "the true solution"),
+                             ("from_the_solution_on_its_own_nodes", "the solution of the same problem on its own nodes")):
+            if held[name]:
+                within = held[name]["known_within"]
+                known = "no bound found" if within is None else f"known here to {within:.0e} of itself"
+                out.append(f"  How far it is from {called}, {known}")
+                for f, d in held[name]["functions"].items():
+                    ends = [f"{d[k]['share']:.2g} {k} at {place(d[k])}" for k in ("above", "below") if d[k]["share"] > 0]
+                    more = f"; at the target {d['at_the_target']:+.2g}" if "at_the_target" in d else ""
+                    out.append(f"    {f}: at most {', and '.join(ends) or '0'}{more}")
+                out += [f"    the {k.replace('_', ' ')}: {number(held['stored'][k])}, there {number(held[name][k])}" for k in held["stored"]]
+    out.append("  Above its last point, by the reading its file gives")
+    for name, b in answer["beyond_the_last_point"].items():
+        more = ([f"the MPC is {b['limiting_mpc']['stored']:.6g} in the limit, and {b['limiting_mpc']['true']:.6g} in the true solution"]
+                if "limiting_mpc" in b else [])
+        more += [f"above perfect foresight from m = {b['above_perfect_foresight_from']:.4g}"] if "above_perfect_foresight_from" in b else []
+        more += [f"negative from {b['negative_from']:.4g}"] if "negative_from" in b else []
+        out.append(f"    {name}, from {b['last_point']:.4g}: {'; '.join([b['read'], *more])}")
+    return out
+
+
+def place(held: dict) -> str:
+    """Where a number was found, such as `m = 1.04`."""
+    return ", ".join(f"{k} = {v:.4g}" for k, v in held.items() if k != "share")
+
+
+def number(value: float | None) -> str:
+    return "none" if value is None else f"{value:.6g}"
+
+
+def command(args) -> int:
+    failed = False
+    for path in args.runs:
+        run = Path(path).resolve()
+        try:
+            answer = json.loads(json.dumps(rounded(hold(run))))       # each block apart: the strict YAML subset has no anchors
+        except Unread as e:
+            raise SystemExit(f"{path}: {e}") from None
+        (run / trellis.THEORY).write_text(yaml.safe_dump(answer, allow_unicode=True, sort_keys=False, width=120), encoding="utf-8")
+        print(path, *table(answer), f"  {SAYS}", f"  Written into {trellis.THEORY} beside the run.", sep="\n")
+        failed = failed or any(s["holds"] is False for s in answer["statements"])
+    return int(failed)

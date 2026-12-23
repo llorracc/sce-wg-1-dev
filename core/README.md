@@ -30,6 +30,13 @@ was synchronized.
 
 ## Versions
 
+- **0.14.0**, on the owner's word of 2026-12-23: a stored solution of a buffer-stock model held to the theory, by the
+  command `wg1core trellis-theory`, with nothing of a toolkit's and no other solution beside it. It asks whether the
+  solution has what every correct one has, whether the stage's equations hold among the stored functions, and how far
+  the solution is from the true one, which a bound proved in [the check's document](../schemas/theory-check.md) answers
+  from the problem alone. The answer is printed and written into `theory.yml` beside the run, a file no record names and
+  a run may hold. Its form is provisional and has no schema. The modules `trellis_theory` and `buffer_stock` are new. No
+  other command, no schema and no run's key changes.
 - **0.13.1**, 2026-12-23: two faults of 0.13.0, found by the first simulations run in its form. A simulation was asked
   about on a view of the folder in which its stored solution stood as a link, and Bellman's package refuses a path
   that leaves the folder, so no simulation counted; the view now holds copies. And of two runs started together, which
@@ -299,6 +306,7 @@ wg1core trellis-solve <trellis folder> <solution> --adapter <name> --bellman <ch
 wg1core trellis-simulate <trellis folder> <simulation> --solution <stored solution> --adapter <name> \
     --bellman <checkout of Bellman> [...]
 wg1core trellis-status <trellis folder> ... --bellman <checkout of Bellman> [--convergence <file>] [--json]
+wg1core trellis-theory <trellis folder>/solutions/<solution> ...
 ```
 
 - **`run`** checks the experiment with the model's results schema and anchors and refuses one with problems, then runs
@@ -378,6 +386,13 @@ wg1core trellis-status <trellis folder> ... --bellman <checkout of Bellman> [--c
   ([the records' document](../schemas/execution-record.md), "The statuses of a trellis folder"). It runs no adapter and
   reads no registry file. Its exit status is nonzero on a problem: a trellis file the package does not read, results
   without a record, a record that does not validate, or a file that is not the one its record names.
+- **`trellis-theory`** holds stored solutions of a buffer-stock model to the theory, from the two files of a run,
+  `problem.json` and `solution.json` ([the check's document](../schemas/theory-check.md)). For each condition it prints
+  the number found, the bound it is held to and the ontology's entry the bound comes from; then by how much the stored
+  functions miss the stage's equations, and how far they are from the true solution. It writes the same into
+  `theory.yml` beside the run. It needs no container and no checkout of Bellman, and refuses a model it does not know the
+  theory of. Its exit status is 1 where a statement about every correct solution fails. A solution inside every bound
+  need not be the right one, which is what the equations and the distances are for.
 
 ## The runs of record and the status table
 
@@ -434,6 +449,8 @@ and this package offers the reader for that kind, `wg1core.status:read`, as an e
 | `status` | what a repository holds, its runs of record with what their records say; REMARK's reader for the kind `canonical-model` |
 | `trellis` | one run of a trellis folder, which solves it or simulates it from a stored solution: an adapter, the check of what it attached, and an executor, each in a container, and the run's record |
 | `trellis_status` | the statuses of trellis folders, as Bellman's package answers them, beside what the stored runs' records say; `trellis_questions` is the script that asks, here and after a run, in Bellman's image |
+| `trellis_theory` | a stored solution of a buffer-stock model held to what the theory says of every correct one, to the stage's equations, and to the true solution |
+| `buffer_stock` | a stationary buffer-stock problem: the quantities the theory builds from its parameters and distributions, one step back of its period, and a computed solution with a proved bound on its distance from the true one |
 | `schemas/` | `experiment.schema.json`, `execution-record.schema.json`, `runs.registry.schema.json`, `study.schema.json`, `trellis-record.schema.json` |
 
 The tests, `tests/test_core.py` and `tests/test_status.py`, build a tiny model repository of their own and run

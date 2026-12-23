@@ -16,6 +16,7 @@ registry's records. The `wg1core` command.
     wg1core trellis-simulate <trellis folder> <simulation> --solution <stored solution> --adapter <name> \\
         --bellman <checkout of Bellman> ...
     wg1core trellis-status <trellis folder> ... --bellman <checkout of Bellman> [--convergence <file>] [--json]
+    wg1core trellis-theory <trellis folder>/solutions/<solution> ...
 
 Every command reads a model repository's registry file, `--registry`, `harness/toolkits.yaml` under the current
 directory by default. The file names the toolkits, each with its adapter, the command that starts it where that is
@@ -69,8 +70,9 @@ toolkit/member/level name, running nothing.
 `trellis-solve` and `trellis-simulate` are the third contract: one run of a trellis folder, which solves the trellis or
 simulates it from a stored solution: an adapter, the check of what it attached, and an executor, each in a container of
 its own, with the run's record, record.yml, beside the results (trellis.py). `trellis-status` prints the statuses of trellis folders, as Bellman's
-package reads them from what the folders hold, and what the records of their stored runs say (trellis_status.py). None of
-them needs a registry file.
+package reads them from what the folders hold, and what the records of their stored runs say (trellis_status.py).
+`trellis-theory` holds a stored solution to what the theory says of every correct solution of its model, and says how far
+it is from the true one (trellis_theory.py). None of them needs a registry file.
 """
 
 from __future__ import annotations
@@ -1498,6 +1500,13 @@ def cmd_trellis_status(args) -> int:
     return trellis_status.command(args)
 
 
+def cmd_trellis_theory(args) -> int:
+    """A stored solution held to what the theory says of every correct one, with nothing of the toolkit's beside it."""
+    from . import trellis_theory
+
+    return trellis_theory.command(args)
+
+
 def default_registry() -> str:
     for candidate in REGISTRY_FILES:
         if Path(candidate).is_file():
@@ -1559,7 +1568,7 @@ def main(argv=None) -> int:
     return {"list": cmd_list, "run": cmd_run, "verify": cmd_verify, "compare": cmd_compare, "register": cmd_register,
             "status": cmd_status, "plan": cmd_plan, "solve": cmd_solve, "find": cmd_find,
             "trellis-solve": trellis.cmd_trellis_solve, "trellis-simulate": trellis.cmd_trellis_simulate,
-            "trellis-status": cmd_trellis_status}[args.command](args)
+            "trellis-status": cmd_trellis_status, "trellis-theory": cmd_trellis_theory}[args.command](args)
 
 
 if __name__ == "__main__":
