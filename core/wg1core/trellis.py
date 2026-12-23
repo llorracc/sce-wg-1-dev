@@ -97,7 +97,7 @@ PROBLEM, RECORD, REPORT = "problem.json", "record.yml", "report.yml"
 ARGUMENTS = "arguments.yml"                # of a run in the form of 19 December 2026, and of no run made here
 SOLVED = "solution.json"                   # what a stored solution holds, and a simulation starts from
 TEST = "stationary-period.yml"             # the test of its stationary period that a trellis folder keeps
-THEORY = "theory.yml"                      # what trellis-theory writes beside a stored solution (trellis_theory.py)
+THEORY = "theory.yml"                      # what trellis-theory writes beside a stored solution or simulation
 STEPS = ("adapter", "check", "executor")
 LOGS = {step: f"{step}.log" for step in STEPS}
 BUILD_LOGS = {image: f"build-{image}.log" for image in ("package", "adapter", "executor")}
@@ -138,8 +138,11 @@ def git_root(path: Path) -> Path:
 
 
 def repository(root: Path) -> dict:
-    """The repository block, refused where the origin is not a remote a record may name."""
-    repo = records.repository(root)
+    """The repository block, refused where there is no origin or no commit, or the origin is no remote a record may name."""
+    try:
+        repo = records.repository(root)
+    except RuntimeError as e:
+        raise SystemExit(f"{root}: a record names the repository by its remote `origin` and its commit: {e}") from None
     if not records.remote_is_named(repo["remote"]):
         raise SystemExit(f"{root}: its origin, {repo['remote']}, is not a remote a record can name")
     return repo
@@ -657,10 +660,11 @@ def add_parser(sub) -> None:
     q.add_argument("--bellman", required=True, help="a checkout of Bellman, whose package reads the statuses")
     q.add_argument("--convergence", help=f"{test}; and where it keeps none, each run answers by the test it holds")
     q.add_argument("--json", action="store_true", help="print the same as data")
-    y = sub.add_parser("trellis-theory", help="a stored solution held to what the theory says of every correct one")
-    y.add_argument("runs", nargs="+", help="a run of trellis-solve, <trellis folder>/solutions/<solution>")
+    y = sub.add_parser("trellis-theory", help="a stored solution or simulation held to what the theory says of every right one")
+    y.add_argument("runs", nargs="+", help="a run of trellis-solve, <trellis folder>/solutions/<solution>, or of trellis-simulate, "
+                                           "<trellis folder>/simulations/<simulation>")
     y.add_argument("--equations-within", type=float, metavar="SHARE",
-                   help="the most the stored functions may miss an equation of the stage by, as a share of consumption, such "
+                   help="the most the stored numbers may miss an equation of the stage by, as a share of consumption, such "
                         "as 1e-6: one missed by more, or that cannot be asked, makes the exit status 1 (default: not judged)")
     for kind, what in ((SOLUTION, "one run that solves a trellis: an adapter, the check of what it wrote, an executor"),
                        (SIMULATION, "one run that simulates a trellis from a stored solution, in the same three steps")):

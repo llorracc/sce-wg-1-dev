@@ -16,7 +16,7 @@ registry's records. The `wg1core` command.
     wg1core trellis-simulate <trellis folder> <simulation> --solution <stored solution> --adapter <name> \\
         --bellman <checkout of Bellman> ...
     wg1core trellis-status <trellis folder> ... --bellman <checkout of Bellman> [--convergence <file>] [--json]
-    wg1core trellis-theory <trellis folder>/solutions/<solution> ... [--equations-within 1e-6]
+    wg1core trellis-theory <trellis folder>/{solutions,simulations}/<run> ... [--equations-within 1e-6]
 
 Every command reads a model repository's registry file, `--registry`, `harness/toolkits.yaml` under the current
 directory by default. The file names the toolkits, each with its adapter, the command that starts it where that is
@@ -72,7 +72,8 @@ simulates it from a stored solution: an adapter, the check of what it attached, 
 its own, with the run's record, record.yml, beside the results (trellis.py). `trellis-status` prints the statuses of trellis folders, as Bellman's
 package reads them from what the folders hold, and what the records of their stored runs say (trellis_status.py).
 `trellis-theory` holds a stored solution to what the theory says of every correct solution of its model, and says how far
-it is from the true one (trellis_theory.py). None of them needs a registry file.
+it is from the true one (trellis_theory.py); and a stored simulation to what it says of a sample of agents who follow that
+solution (trellis_sample.py). None of them needs a registry file.
 """
 
 from __future__ import annotations
@@ -1501,7 +1502,7 @@ def cmd_trellis_status(args) -> int:
 
 
 def cmd_trellis_theory(args) -> int:
-    """A stored solution held to what the theory says of every correct one, with nothing of the toolkit's beside it."""
+    """A stored solution or simulation held to what the theory says of every right one, with nothing of the toolkit's."""
     from . import trellis_theory
 
     return trellis_theory.command(args)

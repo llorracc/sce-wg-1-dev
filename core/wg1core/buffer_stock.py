@@ -24,8 +24,9 @@ import math
 import numpy as np
 from numpy.polynomial.legendre import leggauss
 from scipy.optimize import brentq
-from scipy.sparse import csc_matrix
+from scipy.sparse import coo_matrix, csc_matrix
 from scipy.sparse.linalg import splu
+from scipy.special import ndtr
 
 FAR = 9.0  # where a normal without a bound is cut, in standard deviations: the probability beyond is below 1e-18
 
@@ -78,14 +79,26 @@ class Distribution:
         self.parts.append({"weight": weight, "mu": mu, "sigma": sigma, "low": low, "high": high, "z": z,
                            "mass": float(weights @ np.exp(-at * at / 2))})
 
-    def nodes(self, n: int) -> tuple[np.ndarray, np.ndarray]:
-        """Values and weights whose sums are the expectations of smooth functions: n for each part, one for each point."""
+    def nodes(self, n: int, pieces: int = 1) -> tuple[np.ndarray, np.ndarray]:
+        """Values and weights whose sums are the expectations of smooth functions: one for each point, and n for each of the
+        pieces a part is cut into. A function with a corner costs less where the pieces are more."""
         x, w = [np.array([v]) for _, v in self.points], [np.array([q]) for q, _ in self.points]
         for p in self.parts:
-            z, u = between(*p["z"], n)
+            ends = np.linspace(*p["z"], pieces + 1)
+            z, u = (np.concatenate(part) for part in zip(*(between(low, high, n) for low, high in zip(ends[:-1], ends[1:]))))
             x.append(np.exp(p["mu"] + p["sigma"] * z))
             w.append(p["weight"] * u * np.exp(-z * z / 2) / p["mass"])
         return np.concatenate(x), np.concatenate(w)
+
+    def below(self, x: np.ndarray) -> np.ndarray:
+        """The probability of a value of at most x."""
+        out = sum((q * (np.asarray(x) >= value) for q, value in self.points), np.zeros(np.shape(x)))
+        for p in self.parts:
+            with np.errstate(divide="ignore"):
+                z = np.clip((np.log(np.maximum(x, 0)) - p["mu"]) / p["sigma"], *p["z"])
+            low, high = ndtr(p["z"][0]), ndtr(p["z"][1])
+            out = out + p["weight"] * (ndtr(z) - low) / (high - low)
+        return out
 
     def expectation(self, f) -> float:
         x, w = self.nodes(120)
@@ -145,6 +158,10 @@ class Problem:
         out = copy.copy(self)
         out.pairs = psi, xi, weights
         return out
+
+    def mean_inverse(self) -> float:
+        """E[ψ⁻¹], over the pairs of shocks the household faces where it has some."""
+        return self.E_psi_inv if self.pairs is None else float(self.pairs[2] @ (1 / self.pairs[0]))
 
     def expected_change(self, m, c):
         """The expected change of resources from one period to the next, under the distributions."""
@@ -317,6 +334,53 @@ def solve(problem: Problem, goal: float, most: int = 3000) -> tuple[Rule, float]
         pick = np.concatenate([np.arange(len(a)), new])
         pick = pick[np.argsort(at[pick])]
         a, rule, early = at[pick], Rule(p, at[pick], c[pick], change[pick]), 0
+
+
+def stationary(problem: Problem, rule, corner: float, neutral: bool, points: int = 2000, pieces: int = 12) -> dict | None:
+    """The stationary distribution of a population whose members all follow a rule: the means of m, of c and of the assets
+    a, and the share of agents left with the least assets, who are those with resources of at most `corner`. Where
+    `neutral` is true it is the distribution under the permanent-income-neutral measure, which gives a pair of shocks its
+    probability times ψ.
+
+    Assets stand on points, and what falls between two goes to both, in the shares that keep its mean. Periods pass until
+    one changes nothing. Without pairs of shocks they are drawn from the distributions, with those of ξ cut into `pieces`,
+    since what is left of resources has a corner in ξ. None where the periods never come to that, where the last point holds
+    anyone, or where the rule cannot be read at resources the population has."""
+    p = problem
+    if p.pairs is not None:
+        psi, xi, w = p.pairs
+    else:
+        (x, u), (y, v) = p.psi.nodes(10), p.xi.nodes(4, pieces)
+        psi, xi, w = np.repeat(x, len(y)), np.tile(y, len(x)), np.outer(u, v).ravel()
+    w = w * psi if neutral else w
+    w = w / w.sum()
+    a = p.a_min + np.concatenate([[0.0], np.geomspace(1e-8, 1e4, points - 1)])
+    m = a[:, None] * (p.R / p.G) / psi + xi
+    c = np.asarray(rule(m))
+    left = np.clip(m - c, p.a_min, a[-1])
+    if not np.all(np.isfinite(c)):
+        return None
+    i = np.clip(np.searchsorted(a, left, side="right") - 1, 0, points - 2).ravel()
+    up = (left.ravel() - a[i]) / (a[i + 1] - a[i])
+    start, share = np.repeat(np.arange(points), len(w)), np.tile(w, points)
+    passes = coo_matrix((np.concatenate([share * (1 - up), share * up]), (np.concatenate([i, i + 1]), np.concatenate([start, start]))),
+                        shape=(points, points)).tocsr()
+    now = np.zeros(points)
+    now[0] = 1.0
+    for _ in range(20000):
+        then = passes @ now
+        if np.abs(then - now).sum() < 1e-13:
+            break
+        now = then
+    else:
+        return None
+    if now[-20:].sum() > 1e-12:
+        return None
+    if p.pairs is not None:
+        least = (m <= corner + 1e-12 * max(1, abs(corner))) @ w
+    else:                                                         # the share has a jump in ξ, so not over nodes
+        least = p.xi.below(corner - a[:, None] * (p.R / p.G) / x) @ (u * x / (u @ x) if neutral else u)
+    return {"m": float(now @ (m @ w)), "c[~]": float(now @ (c @ w)), "a": float(now @ ((m - c) @ w)), "at_the_least": float(now @ least)}
 
 
 def target(problem: Problem, rule: Rule) -> float | None:

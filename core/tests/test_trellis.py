@@ -424,6 +424,20 @@ def checkouts(tmp_path, names, files):
     return [(tmp_path / name, trellis.checkout_state(tmp_path / name)) for name in names]
 
 
+def test_a_repository_a_record_cannot_name_is_refused_in_words(tmp_path):
+    (tmp_path / "x").mkdir()
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path / "x", check=True)
+    with pytest.raises(SystemExit, match="by its remote `origin` and its commit: .*remote"):
+        trellis.repository(tmp_path / "x")
+    subprocess.run(["git", "remote", "add", "origin", str(tmp_path / "elsewhere")], cwd=tmp_path / "x", check=True)
+    with pytest.raises(SystemExit, match="by its remote `origin` and its commit: git rev-parse HEAD"):
+        trellis.repository(tmp_path / "x")
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-q", "--allow-empty", "-m", "t"],
+                   cwd=tmp_path / "x", check=True)
+    with pytest.raises(SystemExit, match="is not a remote a record can name"):
+        trellis.repository(tmp_path / "x")
+
+
 def test_an_image_is_built_from_what_git_records_and_is_named_by_its_own_id(tmp_path, monkeypatch):
     """Two checkouts of one commit, one with what earlier builds left there and git ignores: docker is given one context
     for both. Each image is also named by its ID, so that a run keeps its image whatever is built after it."""

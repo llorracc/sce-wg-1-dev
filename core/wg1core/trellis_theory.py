@@ -2,6 +2,9 @@
 
     wg1core trellis-theory <trellis folder>/solutions/<solution> ... [--equations-within 1e-6]
 
+It also takes a run of `trellis-simulate`, <trellis folder>/simulations/<simulation>: trellis_sample.py says what it asks of
+one. What follows is of a solution.
+
 The command reads a run of `trellis-solve`: the problem it solved, problem.json, and the functions it stored,
 solution.json. It asks three things, with nothing of the toolkit's and no other solution beside it.
 
@@ -36,6 +39,7 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -340,25 +344,30 @@ def spreads(p: Problem, nodes: dict) -> dict:
 
 def apart(p: Problem, functions: dict[str, Stored], goal: float) -> dict:
     """The stored functions beside the module's own solution of a problem: how far above and below it they lie at most, as
-    shares of it, where they are set beside it: at their own points and between them, from the first to the last."""
+    shares of it, where they are set beside it, from their first points to their last. Consumption is set beside it at the
+    points of both and between them. A marginal value is at its own points, and apart from that between them, where a
+    straight line can be far too high however right the points are."""
     rule, within = solve(p, goal)
     c, out = functions[CONSUMPTION], {}
 
-    def extremes(name, stored, own, at, where):
+    def extremes(stored, own, at, where):
         off = stored / own - 1
         i, j = np.argmax(off), np.argmin(off)
-        out[name] = {"measured_at": len(at), "above": {"share": max(float(off[i]), 0.0), where: float(at[i])},
-                     "below": {"share": max(-float(off[j]), 0.0), where: float(at[j])}}
+        return {"measured_at": len(at), "above": {"share": max(float(off[i]), 0.0), where: float(at[i])},
+                "below": {"share": max(-float(off[j]), 0.0), where: float(at[j])}}
 
     m = np.unique(np.concatenate([c.x, rule.x[(rule.x > c.x[0]) & (rule.x < c.x[-1])]]))
     m = np.concatenate([m, (m[1:] + m[:-1]) / 2])
     m = m[m > p.a_min]
-    extremes(CONSUMPTION, c(m), rule(m), m, "m")
+    out[CONSUMPTION] = extremes(c(m), rule(m), m, "m")
     for name, where in ((ENDING, "a"), (ARRIVING, "k")):
         if name in functions:
-            at = functions[name].x
-            at = at[at >= p.a_min if p.binds else at > p.a_min]
-            extremes(name, functions[name](at), step(p, rule, at, 48)[0] ** -p.rho / p.discount, at, where)
+            x = functions[name].x
+            x = x[x >= p.a_min if p.binds else x > p.a_min]
+            between = (x[:-1, None] + np.diff(x)[:, None] * np.array([0.25, 0.5, 0.75])).ravel()
+            at_them, off_them = (extremes(functions[name](at), step(p, rule, at, 48)[0] ** -p.rho / p.discount, at, where)
+                                 for at in (x, between))
+            out[name] = {**at_them, "between_its_points": off_them}
     keeps = target(p, rule)
     if keeps is not None and c.x[0] <= keeps <= c.x[-1]:
         out[CONSUMPTION]["at_the_target"] = float(c(keeps) / rule(keeps) - 1)
@@ -434,14 +443,7 @@ def table(answer: dict) -> list[str]:
     nodes = answer["own_nodes"]
     out.append("  The stage's equations among the stored functions, at their own points: the most each is missed by, as a share "
                "of consumption")
-    most = answer.get("equations_asked_within")
-    for e in answer["equations"]:
-        held = "" if most is None else f"{verdict[e['holds']]}  "
-        if e["missed_by"] is None:
-            out.append(f"    {held}not asked  {e['equation']}: {e['not_asked']}  [{e['entry']}]")
-        else:
-            asked = "" if most is None else f", at most {most:g} asked"
-            out.append(f"    {held}{e['missed_by']:.1e}  {e['equation']}: at {place(e['at'])}, of {e['points']} points{asked}  [{e['entry']}]")
+    out += equation_lines(answer)
     if nodes:
         out.append(f"    The run's own nodes: {nodes['pairs']} pairs of shocks, the setting {nodes['setting']}")
         for name, s in nodes["shocks"].items():
@@ -461,9 +463,9 @@ def table(answer: dict) -> list[str]:
                 known = "with no bound on its own distance from it" if within is None else f"within {within:.0e} of it"
                 out.append(f"  How far it is from {called}, measured against one computed here, {known}")
                 for f, d in held[name]["functions"].items():
-                    ends = [f"{d[k]['share']:.2g} {k} at {place(d[k])}" for k in ("above", "below") if d[k]["share"] > 0]
                     more = f"; at the target {d['at_the_target']:+.2g}" if "at_the_target" in d else ""
-                    out.append(f"    {f}: at most {', and '.join(ends) or '0'}{more}")
+                    more = f"; between its points at most {off_by(d['between_its_points'])}" if "between_its_points" in d else more
+                    out.append(f"    {f}: at most {off_by(d)}{more}")
                 for k in held["stored"]:
                     known = f", known to {held[name][f'{k}_known_within']:.0e}" if f"{k}_known_within" in held[name] else ""
                     out.append(f"    the {k.replace('_', ' ')}: {number(held['stored'][k])}, there {number(held[name][k])}{known}")
@@ -477,9 +479,27 @@ def table(answer: dict) -> list[str]:
     return out
 
 
+def equation_lines(answer: dict) -> list[str]:
+    """A line for each equation: the most it is missed by and where, or why it was not asked."""
+    out, most, verdict = [], answer.get("equations_asked_within"), {True: "holds  ", False: "FAILS  ", None: "  ?    "}
+    for e in answer["equations"]:
+        held = "" if most is None else verdict[e["holds"]]
+        if e["missed_by"] is None:
+            out.append(f"    {held}not asked  {e['equation']}: {e['not_asked']}  [{e['entry']}]")
+        else:
+            asked = "" if most is None else f", at most {most:g} asked"
+            out.append(f"    {held}{e['missed_by']:.1e}  {e['equation']}: at {place(e['at'])}, of {e['points']}{asked}  [{e['entry']}]")
+    return out
+
+
+def off_by(held: dict) -> str:
+    """How far above and below a function lies at most, and where."""
+    return ", and ".join(f"{held[k]['share']:.2g} {k} at {place(held[k])}" for k in ("above", "below") if held[k]["share"] > 0) or "0"
+
+
 def place(held: dict) -> str:
     """Where a number was found, such as `m = 1.04`."""
-    return ", ".join(f"{k} = {v:.4g}" for k, v in held.items() if k != "share")
+    return ", ".join(f"{k} {v}" if isinstance(v, int) else f"{k} = {v:.4g}" for k, v in held.items() if k != "share")
 
 
 def number(value: float | None) -> str:
@@ -490,15 +510,18 @@ def command(args) -> int:
     failed = False
     if args.equations_within is not None and not 0 < args.equations_within < math.inf:
         raise SystemExit("--equations-within is a share of consumption above zero, such as 1e-6")
+    from . import trellis_sample
+
     for path in args.runs:
         run = Path(path).resolve()
+        check = trellis_sample if run.parent.name == trellis.SIMULATION.runs else sys.modules[__name__]
         try:
-            answer = hold(run, args.equations_within)
+            answer = check.hold(run, args.equations_within)
             answer = json.loads(json.dumps(rounded(answer)))          # each block apart: the strict YAML subset has no anchors
         except Unread as e:
             raise SystemExit(f"{path}: {e}") from None
         (run / trellis.THEORY).write_text(yaml.safe_dump(answer, allow_unicode=True, sort_keys=False, width=120), encoding="utf-8")
-        print(path, *table(answer), f"  {SAYS}", f"  Written into {trellis.THEORY} beside the run.", sep="\n")
+        print(path, *check.table(answer), f"  {answer['says']}", f"  Written into {trellis.THEORY} beside the run.", sep="\n")
         failed = failed or any(s["holds"] is False for s in answer["statements"])
         failed = failed or args.equations_within is not None and not all(e["holds"] for e in answer["equations"])
     return int(failed)

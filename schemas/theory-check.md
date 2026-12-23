@@ -5,7 +5,8 @@
 The command holds a stored solution of a buffer-stock model to what the theory says of every correct solution of that
 model, and says how far it is from the true one. It needs no other solution beside it, and nothing of the toolkit's. This
 page gives the reason for each line it prints. The arithmetic is in `core/wg1core/buffer_stock.py`, and the command in
-`core/wg1core/trellis_theory.py`.
+`core/wg1core/trellis_theory.py`. It also takes a stored simulation, `<trellis folder>/simulations/<simulation>`, which the
+section "A stored cross-section" is about (`core/wg1core/trellis_sample.py`).
 
 **What it holds, and what it cannot.** It asks three questions, each sharper than the one before.
 
@@ -250,10 +251,14 @@ lognormal without bounds is cut at nine standard deviations.
 The bound is one of the rule. A marginal value is known to ϱ times that share. The target is known to the bound times
 ℛE[ψ⁻¹]c/(1 − Þ̊_𝒢E[ψ⁻¹]), by the argument on it above, and that is printed beside it.
 
-**The distances.** Each stored function is set beside that solution between its first and last points, at its own points and
-between them. So its distance is measured, and not bounded: at each of these points the true rule is within the bound of the
-solution the stored one is set beside, and the two numbers together say how far the stored rule is from the true one there.
-Nothing of the run enters that solution. The theory gives no tolerance for a distance, so none is judged.
+**The distances.** Each stored function is set beside that solution between its first and last points: consumption at its own
+points, at the solution's and between them, and a marginal value at its own points. So its distance is measured, and not
+bounded: at each of these points the true rule is within the bound of the solution the stored one is set beside, and the two
+numbers together say how far the stored rule is from the true one there. Nothing of the run enters that solution. The theory
+gives no tolerance for a distance, so none is judged.
+
+What a marginal value is between its points is given apart from that. Near the least assets of a household whose income can
+be zero it falls so steeply that a straight line between two right values is far too high.
 
 **What the nodes cost, and what the grid costs.** The stored solution is approximate in two ways, by the nodes that stand for
 the shocks and by the lines between its points. Where the run's nodes are known, the check also solves the problem of a
@@ -265,6 +270,48 @@ cost and any mistake; what the distance from the true solution has beyond it is 
 What a stored function is there is what its reading makes it. The command says what that comes to, and judges none of it: the
 limiting MPC beside the true one, from where the rule exceeds that of perfect foresight, and from where a marginal value
 read along its last segment turns negative.
+
+## A stored cross-section
+
+A simulation stores what each of its agents had in the last period it ran: the assets k it entered with, its resources m, its
+consumption c and the assets a it was left with. All follow the rule ĉ of a stored solution. The sample is under one of two
+measures. Under the ordinary one a pair of shocks (ψ, ξ) has its own probability. Under the permanent-income-neutral one it
+has that times ψ, and these sum to one since ψ has mean one.
+
+**Each agent's numbers.** c = ĉ(m), a = m − c, and m = ℛk/ψ + ξ at one of the pairs of nodes that the solution's run gave the
+shocks. A right simulation misses each by rounding. The third is missed where the transition is another than the stage's, and
+also where the shocks were drawn otherwise than from those nodes, which the check cannot tell from it.
+
+**The shocks.** An agent drew the pair whose resources are nearest to its own. How often each node was drawn is held to its
+probability under the measure by Pearson's statistic, with values that are due fewer than five times taken together. An agent
+with no assets shows no trace of its ψ, so for ψ those with k at most 1e-6 are left out. That favors no value of ψ, since k is
+settled before the shocks are drawn. This line tells the two measures apart.
+
+**Resources, on average.** Given k, resources are on average ℛE[ψ⁻¹]k + 1, so m − ℛE[ψ⁻¹]k has the mean one over the agents.
+Under the permanent-income-neutral measure E[ψ⁻¹] is one, whatever nodes with the mean one were drawn from.
+
+**Whether it stands still.** In a stationary cross-section k and a have one distribution, so a − k has the mean zero. A
+population that started elsewhere and has had too few periods still moves.
+
+**Whether it stands where it should.** The check computes the stationary distribution of ĉ on the run's nodes. Assets stand
+on 8,000 points, what falls between two goes to both in the shares that keep its mean, and periods pass until one changes
+nothing. The sample's means of m, c and a are held to that distribution's, and so is the share of agents left with the least
+assets where the constraint is artificial. Each computed number is known to about what it moves by with half as many points.
+That is printed after it, and only what a sample is off by beyond it counts. Without known nodes the distribution is computed
+under the shocks' own distributions.
+
+Where households die, the stage does not say who takes their place. Then the last two are not asked.
+
+**What chance allows.** The agents draw their shocks independently of each other. So a mean over them is as far off as z
+standard errors with the probability erfc(|z|/√2), and Pearson's statistic has a chi-square distribution. The line gives this
+chance: how often a right sample is as far off. Below one in a million it fails, which about one right simulation in a hundred
+thousand does. Agents whose draws were spread evenly, and are not independent, come nearer than chance would bring them, and
+do not fail by it.
+
+**The three means.** Beside the sample's stand those of the stationary distribution of the stored rule, and of the true rule
+under the shocks' own distributions. The first two differ by chance. The last two differ by the cost of the solution, its
+nodes and its grid, and by any mistake. A small error in consumption can be a large one in assets, which are the little that
+a household near its target leaves. No tolerance is set for it.
 
 ## Which lines the ontology states
 
@@ -283,13 +330,18 @@ zero-income event alone, infinite lives and bounded shocks, which is the paper's
 | concavity, perfect foresight, marginal values | none | this page | this page |
 | the three equations | `BSM_0000054`, `BSM_0000168`, `BSM_0000169`, every buffer-stock model | the entry | the entry |
 
+The lines on a cross-section name the entries that define what is asked: the consumption function `BSM_0000052`, the budget
+constraint `BSM_0000059`, the two measures `BSM_0000060` and `BSM_0000061`, and the invariant distributions `BSM_0000100` and
+`BSM_0000101`. What chance allows is this page's.
+
 ## The answer
 
 The answer is printed, and written into `theory.yml` beside the run: the hashes of the files read, the conditions, each
 statement with the number found, where, the bound and the entry, the equations, the distances, and what the check cannot
-say. The file is the command's own. No record names it, and it is written again whenever the command is run. Its form is
-provisional and has no schema yet.
+say. For a simulation it holds the sample's size and measure, the equations, each statement with its chance, and the means. The
+file is the command's own. No record names it, and it is written again whenever the command is run. Its form is provisional and
+has no schema yet.
 
-The exit status is one where a statement about every correct solution fails, and where the asker sets how much an equation
-may be missed by and one is not within that; it is zero otherwise. A run the check does not read, or a stage it does not know
-the theory of, is refused with the reason, and nothing is written.
+The exit status is one where a statement about every correct solution or sample fails, and where the asker sets how much an
+equation may be missed by and one is not within that; it is zero otherwise. A run the check does not read, or a stage it does
+not know the theory of, is refused with the reason, and nothing is written.

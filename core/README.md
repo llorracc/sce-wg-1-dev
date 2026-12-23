@@ -30,6 +30,15 @@ was synchronized.
 
 ## Versions
 
+- **0.17.0**, 2026-12-23: `trellis-theory` also takes a stored simulation. It asks whether each agent's numbers satisfy the
+  stage's equations, with the stored rule and at the nodes of the solution's run; whether the shocks were drawn as often as
+  the measure says; whether the cross-section stands still; and whether its means are those of the stationary distribution of
+  the stored rule, which the command computes itself. What is asked of a random sample is given with its chance, and fails
+  below one in a million ([the check's document](../schemas/theory-check.md), "A stored cross-section"). The means of the
+  true rule's population stand beside them. For a solution, a marginal value's distance from the true one is now also given
+  between its points, where a straight line can be far too high. The module `trellis_sample` is new. A run in a repository
+  without a remote `origin`, or without a commit, is refused in words, where it ended in Python's own message. No schema and
+  no run's key changes.
 - **0.16.0**, 2026-12-23: `trellis-theory` can be asked for a verdict on the stage's equations. `--equations-within` gives the
   most that one may be missed by, and the exit status is then 1 where one is missed by more or cannot be asked. Until now a
   run whose marginal values were wrong, and whose consumption was right, had the exit status 0 with the miss printed. An
@@ -332,7 +341,7 @@ wg1core trellis-solve <trellis folder> <solution> --adapter <name> --bellman <ch
 wg1core trellis-simulate <trellis folder> <simulation> --solution <stored solution> --adapter <name> \
     --bellman <checkout of Bellman> [...]
 wg1core trellis-status <trellis folder> ... --bellman <checkout of Bellman> [--convergence <file>] [--json]
-wg1core trellis-theory <trellis folder>/solutions/<solution> ... [--equations-within 1e-6]
+wg1core trellis-theory <trellis folder>/{solutions,simulations}/<run> ... [--equations-within 1e-6]
 ```
 
 - **`run`** checks the experiment with the model's results schema and anchors and refuses one with problems, then runs
@@ -421,6 +430,8 @@ wg1core trellis-theory <trellis folder>/solutions/<solution> ... [--equations-wi
   theory of. Its exit status is 1 where a statement about every correct solution fails. A solution inside every bound
   need not be the right one, which is what the equations and the distances are for. Where `--equations-within` gives the
   most that an equation may be missed by, the exit status is 1 also where one is missed by more or cannot be asked.
+  Of a stored simulation it asks whether each agent's numbers satisfy the stage's equations, and whether the sample is one
+  that chance allows a population that follows the stored rule.
 
 ## The runs of record and the status table
 
