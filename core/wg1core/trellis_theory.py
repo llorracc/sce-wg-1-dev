@@ -569,7 +569,7 @@ def command(args) -> int:
 def recorded(run: Path, kind: trellis.Kind, test: dict, folder: Path) -> dict:
     """What a run's record says of the check that its trellis folder asks for: the answer in short, or why there is none. The
     whole answer is in theory.yml. A check that ends in an error gives none, and the record says so."""
-    entry = {"test": test, "core_version": VERSION}
+    entry = {"test": test, "checked_by": {"program": "wg1core trellis-theory", "version": VERSION}}
     try:
         answer = answered(run, kind, test["equations_within"], folder)
     except Exception as e:

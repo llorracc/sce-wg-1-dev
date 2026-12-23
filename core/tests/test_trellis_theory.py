@@ -534,7 +534,7 @@ def test_a_record_s_words_for_a_solution(tmp_path, right):
     assert trellis_theory.recorded(run, trellis.SOLUTION, ask, tmp_path)["distance"] is None         # no return impatience
     (tmp_path / "stages/x.bl").unlink()
     refused = trellis_theory.recorded(run, trellis.SOLUTION, ask, tmp_path)
-    assert refused == {"test": ask, "core_version": refused["core_version"], "verdict": None,
+    assert refused == {"test": ask, "checked_by": refused["checked_by"], "verdict": None,
                        "refused": "the trellis folder no longer holds the stage file the problem was stated from"}
 
 

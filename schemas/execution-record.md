@@ -133,9 +133,9 @@ At the record's top, under `extensions.trellis`, stands what Bellman's reader ho
   exits nonzero; a stored solution that is not converged by the test is an answer, and no failure of the run;
 - `theory`, since the schema's draft 5 and only where the trellis folder asks, by its file `theory-check.yml`, that its runs
   be held to the theory ([the check's document](theory-check.md)). It is asked once the package has read the run back and
-  counts it. The entry holds what the file asks, the core's version, the verdict (`holds`, `fails` or `not judged`), by how
-  much each equation of the stage is missed, the lines that fail or could not be judged, and in a solution's record how far
-  its consumption is from the true one, on which no verdict rests. It too is a question and no setting, which neither the
+  counts it. The entry holds what the file asks, the program that answered with its version, the verdict (`holds`, `fails` or
+  `not judged`), by how much each equation of the stage is missed, the lines that fail or could not be judged, and in a
+  solution's record how far its consumption is from the true one, on which no verdict rests. It too is a question and no setting, which neither the
   identifier nor the run's key covers. A run that fails is an answer, and no failure of the run. Where the check refuses the
   run its reason stands in the verdict's place, and the command exits nonzero. The whole answer is beside the record in
   `theory.yml`, which no digest covers, since the check can be asked again at any time;

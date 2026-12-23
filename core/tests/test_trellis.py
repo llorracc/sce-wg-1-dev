@@ -107,10 +107,11 @@ def test_the_test_of_convergence_stands_in_the_record_with_its_answer_or_the_pac
         records.validate(record, trellis.SCHEMA_ID)
 
 
-HOLDING = {"test": {"equations_within": 1.0e-06}, "core_version": "0", "verdict": "holds",
+CHECKER = {"program": "p", "version": "0"}
+HOLDING = {"test": {"equations_within": 1.0e-06}, "checked_by": CHECKER, "verdict": "holds",
            "equations": [{"equation": "a = m - c", "missed_by": 0.0}], "fails": [], "not_judged": []}
 FAR = {"above": 0.004, "below": 0.0, "known_within": 1.0e-06}
-REFUSING = {"test": {"equations_within": 1.0e-06}, "core_version": "0", "verdict": None, "refused": "another model"}
+REFUSING = {"test": {"equations_within": 1.0e-06}, "checked_by": CHECKER, "verdict": None, "refused": "another model"}
 
 
 @VERBS
@@ -122,7 +123,8 @@ def test_what_came_of_the_check_against_the_theory_stands_in_the_record(verb):
     good = [{**HOLDING, **of_its_own}, {**HOLDING, "verdict": "fails", "fails": ["a line"], **of_its_own}, {**unasked, **of_its_own}, REFUSING]
     bad = [{**HOLDING, **of_its_own, "refused": "why"}, {**HOLDING, **of_its_own, "verdict": "solved"}, {**REFUSING, "fails": []},
            {k: v for k, v in REFUSING.items() if k != "refused"}, {**HOLDING, **of_its_own, "test": {"equations_within": 0.0}},
-           {**HOLDING, **({} if verb == "solve" else {"distance": FAR})}, {**HOLDING, **of_its_own, "status": "solved"}]
+           {**HOLDING, **({} if verb == "solve" else {"distance": FAR})}, {**HOLDING, **of_its_own, "status": "solved"},
+           {**HOLDING, **of_its_own, "checked_by": {"program": "p"}}]
     for entry in [*good, *([{**HOLDING, "distance": None}] if verb == "solve" else [])]:
         held["theory"] = entry
         records.validate(record, trellis.SCHEMA_ID)
@@ -729,7 +731,8 @@ def test_a_run_s_numbers_are_held_to_the_theory_where_its_folder_asks(stand, rig
     record, notes, problems = stand.record(verb)
     held = record["extensions"]["trellis"]
     said, whole = held["theory"], canonical.load_strict((stand.out(verb) / "theory.yml").read_text(encoding="utf-8"), booleans=True)
-    assert (said["test"], said["core_version"], said["verdict"]) == ({"equations_within": 1.0e-06}, VERSION, "holds")
+    assert (said["test"], said["verdict"]) == ({"equations_within": 1.0e-06}, "holds")
+    assert said["checked_by"] == {"program": "wg1core trellis-theory", "version": VERSION}
     assert said["equations"] == [{k: e[k] for k in ("equation", "missed_by")} for e in whole["equations"]] and len(said["equations"]) == 3
     assert max(e["missed_by"] for e in said["equations"]) < 1.0e-06 and said["fails"] == said["not_judged"] == []
     assert whole["verdict"] == "holds" and whole["equations_asked_within"] == 1.0e-06
@@ -773,7 +776,7 @@ def test_a_check_that_refuses_the_run_fails_the_command_and_its_words_are_kept(s
     assert "the check against the theory: refused: problem.json is in the form None" in capsys.readouterr().out
     record, _, problems = stand.record(verb)
     said = record["extensions"]["trellis"]["theory"]
-    assert problems == [] and record["run_key"] and set(said) == {"test", "core_version", "verdict", "refused"} and said["verdict"] is None
+    assert problems == [] and record["run_key"] and set(said) == {"test", "checked_by", "verdict", "refused"} and said["verdict"] is None
 
 
 def test_a_check_that_ends_in_an_error_is_recorded_as_no_answer(stand, monkeypatch, capsys):

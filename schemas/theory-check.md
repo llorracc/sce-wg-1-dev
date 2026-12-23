@@ -483,8 +483,8 @@ an equation of the stage by, as a share of consumption. (YAML reads 1e-06 as tex
 
 `trellis-solve` and `trellis-simulate` then ask it of the run they have made, once Bellman's package has read it back and
 counts it. They write into the run's record what came of it ([the records' document](execution-record.md), `theory`): the
-number asked, the core's version, the verdict, by how much each equation is missed, the lines that fail or could not be
-judged, and for a solution how far its consumption is from the true one. `trellis-status` prints this for every stored run,
+number asked, the program that answered with its version, the verdict, by how much each equation is missed, the lines that
+fail or could not be judged, and for a solution how far its consumption is from the true one. `trellis-status` prints this for every stored run,
 and says so where none was asked.
 
 It is a question asked of stored numbers and no setting. So it changes neither a run's identifier nor its key, and it changes

@@ -289,13 +289,13 @@ def test_a_record_of_the_draft_before_is_checked_against_that_draft(folder):
 
 @pytest.mark.parametrize("entry, says", [
     ({**HOLDING, "distance": FAR}, "holds (an equation may be missed by 1e-06); consumption is at most 0.004 above the true solution's "
-                                   "and 0 below it, by the core's 0"),
+                                   "and 0 below it, by p 0"),
     ({**HOLDING, "verdict": "fails", "equations": [{"equation": "a = m - c", "missed_by": 0.02}, {"equation": "b", "missed_by": None}],
       "fails": ["the MPC is at most one"], "not_judged": ["b: why"], "distance": None},
-     "fails (an equation may be missed by 1e-06): a = m - c, missed by 0.02; the MPC is at most one, by the core's 0"),
+     "fails (an equation may be missed by 1e-06): a = m - c, missed by 0.02; the MPC is at most one, by p 0"),
     ({**HOLDING, "verdict": "not judged", "not_judged": ["b: why"], "distance": None},
-     "not judged (an equation may be missed by 1e-06): b: why, by the core's 0"),
-    (REFUSING, "refused: another model, by the core's 0"), (None, "not asked")])
+     "not judged (an equation may be missed by 1e-06): b: why, by p 0"),
+    (REFUSING, "refused: another model, by p 0"), (None, "not asked")])
 def test_what_came_of_the_check_against_the_theory_is_said_of_a_run_and_changes_no_status(folder, entry, says):
     record = recorded(folder)
     if entry:

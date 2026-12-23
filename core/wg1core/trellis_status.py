@@ -258,7 +258,7 @@ def theory_text(run: dict) -> str:
     if not (run["record"] or "").startswith("valid"):
         return ""
     said = run["theory"]
-    return f"{trellis.theory_in_words(said)}, by the core's {said['core_version']}" if said else "not asked"
+    return f"{trellis.theory_in_words(said)}, by {said['checked_by']['program']} {said['checked_by']['version']}" if said else "not asked"
 
 
 def as_markdown(data: dict) -> str:

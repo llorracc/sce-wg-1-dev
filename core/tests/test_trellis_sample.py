@@ -468,7 +468,7 @@ def test_a_record_s_words_for_a_simulation(solved):
     folder, functions = solved["restrained"]
     p, pairs, ask = a_problem(), pairs_of("restrained"), {"equations_within": 1e-6}
     said = trellis_theory.recorded(a_simulation(folder, simulated(p, functions["c[~]"], pairs), name="recorded"), trellis.SIMULATION, ask, folder)
-    assert set(said) == {"test", "core_version", "verdict", "equations", "fails", "not_judged"}
+    assert set(said) == {"test", "checked_by", "verdict", "equations", "fails", "not_judged"}
     assert (said["test"], said["verdict"], said["fails"], said["not_judged"]) == (ask, "holds", [], [])
     assert [e["equation"] for e in said["equations"]] == [RULE, "a = m − c", TRANSITION] and max(e["missed_by"] for e in said["equations"]) < 1e-6
 

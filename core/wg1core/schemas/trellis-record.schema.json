@@ -726,7 +726,7 @@
    "additionalProperties": false,
    "required": [
     "test",
-    "core_version",
+    "checked_by",
     "verdict"
    ],
    "properties": {
@@ -745,10 +745,24 @@
       }
      }
     },
-    "core_version": {
-     "description": "The version of the core whose check it was: another may judge by other lines.",
-     "type": "string",
-     "minLength": 1
+    "checked_by": {
+     "description": "The program that answered, with its version: another may judge by other lines.",
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "program",
+      "version"
+     ],
+     "properties": {
+      "program": {
+       "type": "string",
+       "minLength": 1
+      },
+      "version": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
     },
     "verdict": {
      "description": "`holds` where every line that applies was judged and holds, `fails` where one fails, and `not judged` where none fails and one could not be judged. Null where the check refused the run.",

@@ -30,6 +30,9 @@ was synchronized.
 
 ## Versions
 
+- **0.20.1**, 2026-12-23: the entry `theory` of a run's record names the program that answered, with its version, under
+  `checked_by`, in place of `core_version`. So whatever reads the entry need not know which program the core is. Draft 5 of
+  the record's schema is changed in this, since no record was kept in its first form.
 - **0.20.0**, 2026-12-23: a trellis folder can ask that each of its runs be held to the theory, as `trellis-theory` does.
   - The folder's file `theory-check.yml` holds one number, `equations_within`, the most that a run's numbers may miss an
     equation of the stage by. Without the file nothing is asked. `trellis-solve` and `trellis-simulate` ask it once Bellman's
