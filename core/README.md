@@ -30,6 +30,11 @@ was synchronized.
 
 ## Versions
 
+- **0.13.1**, 2026-12-23: two faults of 0.13.0, found by the first simulations run in its form. A simulation was asked
+  about on a view of the folder in which its stored solution stood as a link, and Bellman's package refuses a path
+  that leaves the folder, so no simulation counted; the view now holds copies. And of two runs started together, which
+  built one image at the same time, docker failed one; a build now waits for another of the same image on the machine,
+  so both also take one image, with one ID. No schema changes, and a run's key is the same.
 - **0.13.0**, on the owner's word of 2026-12-23: a run of a trellis folder has the three steps of Bellman's working
   proposal of 22 December 2026, where it had two. An adapter now translates the model for a toolkit's routine and
   attaches to the trellis everything the routine is given, and runs no toolkit; Bellman's package checks that it

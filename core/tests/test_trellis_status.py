@@ -335,8 +335,13 @@ from pathlib import Path
 Status = namedtuple("Status", "status parameterization solution convergence reasons simulation")
 Convergence = namedtuple("Convergence", "converged ground largest_difference tolerance")
 Run = namedtuple("Run", "name differences")
+def inside(folder):  # as the package refuses a path that leaves the folder
+    outside = [p for p in Path(folder).rglob("*") if Path(folder).resolve() not in p.resolve().parents]
+    if outside:
+        raise ValueError(f"{outside[0]} is not inside the trellis folder")
 def trellis_status(folder, parameterization=None, convergence=None):
     print("a line the package prints")
+    inside(folder)
     if parameterization == "refused":
         raise ValueError(f"{folder}/trellis.yml: refused")
     held = sorted(str(p.relative_to(folder)) for p in Path(folder).rglob("*") if not p.is_symlink())
@@ -345,6 +350,7 @@ def trellis_status(folder, parameterization=None, convergence=None):
     return Status("solvable", parameterization, None, Convergence(True, "g", 0.5, 1.0),
                   (f"{folder}/x", repr(held), repr(runs), repr(read), repr(convergence)), None)
 def read_trellis_folder(folder, parameterization=None):
+    inside(folder)
     return Path(folder)
 def stored_solution(read, name):
     return Run(name, ((read / "solutions" / name / "record.yml").read_text(), f"{read}/executors"))

@@ -7,6 +7,9 @@ from __future__ import annotations
 import copy
 import json
 import subprocess
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 import yaml
@@ -405,6 +408,32 @@ def test_an_adapter_with_a_dockerfile_runs_in_an_image_of_its_own_built_from_the
     assert stand.built[1:] == [("adapter", {"PACKAGE_IMAGE": "n"}), ("executor", None)]
     assert [s["image"] for s in stand.started[3:]] == [IMAGES["adapter"], IMAGES["package"], IMAGES["executor"]]
     assert list(stand.record("solve", "y")[0]["builds"]) == ["package", "adapter", "executor"]
+
+
+@pytest.mark.parametrize("tags, most", [(("n:1", "n:1", "n:1"), 1), (("n:1", "n:2"), 2)])
+def test_one_image_is_built_once_at_a_time(tmp_path, monkeypatch, tags, most):
+    """Runs started together build their images together. Two builds of one image wait for each other, and two of
+    different images do not: here each of those waits for the other to have begun."""
+    begun, at_once, together = [], [], threading.Barrier(most, timeout=20)
+
+    def docker(command, **kwargs):
+        if command[:2] == ["docker", "build"]:
+            begun.append(command)
+            together.wait()
+            at_once.append(len(begun))
+            time.sleep(0.02)
+            begun.remove(command)
+        return subprocess.CompletedProcess(command, 0, "sha256:x", "")
+
+    monkeypatch.setattr(trellis.subprocess, "run", docker)
+    monkeypatch.setattr(records, "environment", lambda *a: environment("a"))
+    monkeypatch.setattr(trellis.tempfile, "gettempdir", lambda: str(tmp_path))
+    outs = [tmp_path / str(i) for i in range(len(tags))]
+    for out in outs:
+        out.mkdir()
+    with ThreadPoolExecutor() as pool:
+        built = list(pool.map(lambda tag, out: trellis.build("executor", tag, out, out, out, repo(), "a", out, where()), tags, outs))
+    assert max(at_once) == most and [b[1]["image"]["name"] for b in built] == list(tags)
 
 
 def test_the_command_names_another_executor_where_told(stand):

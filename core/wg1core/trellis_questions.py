@@ -62,17 +62,15 @@ def read_back(folder, kind, name, parameterization, test):
 
 
 def view(folder, kind, name, at, run=None):
-    """A copy of the folder without its other runs, in which one run stands, by a link to its folder, `run` where it is
-    not the folder's own. The trellis file, what it names, and the adapters and the executors are copied, not linked,
-    since the package refuses a path that leaves the folder."""
+    """A copy of the folder without its other runs, in which one run stands: `run` where that is not the folder's own.
+    Everything is copied and nothing linked, since the package refuses a path that leaves the folder."""
     left_out = {SOLUTIONS, SIMULATIONS}
     shutil.copytree(folder, at, symlinks=True, ignore=lambda where, names: left_out if Path(where) == folder else ())
     runs = {(kind, name): run or folder / kind / name}
     if kind == SIMULATIONS and (folder / SOLUTIONS).is_dir():
         runs.update({(SOLUTIONS, p.name): p for p in (folder / SOLUTIONS).iterdir() if p.is_dir()})
     for (k, n), stands in runs.items():
-        (at / k).mkdir(exist_ok=True)
-        (at / k / n).symlink_to(stands, target_is_directory=True)
+        shutil.copytree(stands, at / k / n)
     return at
 
 

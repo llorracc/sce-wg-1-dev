@@ -62,6 +62,7 @@ adapter's files and its prompt.
 
 from __future__ import annotations
 
+import contextlib
 import datetime
 import hashlib
 import json
@@ -69,6 +70,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -273,14 +275,27 @@ def docker(*args: str, check: bool = True) -> subprocess.CompletedProcess:
     return done
 
 
+@contextlib.contextmanager
+def alone(tag: str):
+    """One build of an image at a time, on this machine and for this user: of two at once docker fails one, and where
+    neither comes from its cache they give one image two IDs, and so one run two keys."""
+    import fcntl  # not on Windows, where nothing here is run
+
+    locks = Path(tempfile.gettempdir()) / f"wg1core-{os.getuid()}"
+    locks.mkdir(mode=0o700, exist_ok=True)
+    with open(locks / re.sub(r"[^A-Za-z0-9._-]", "-", tag), "w", encoding="utf-8") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)  # let go when the file is closed
+        yield
+
+
 def build(image: str, tag: str, dockerfile: Path, context: Path, root: Path, repo: dict, env_path: str, out: Path,
           where: dict, arguments: dict | None = None) -> tuple[str, dict, dict]:
     """Builds an image, the package's, the adapter's or the executor's, and returns its ID, its build record and its
     environment block. The log is `build-<image>.log` in the run's folder."""
     environment = records.environment(root, repo, env_path, "dockerfile", where["runtime"])
     log_name = BUILD_LOGS[image]
-    started, clock = records.now(), time.perf_counter()
-    with open(out / log_name, "w", encoding="utf-8") as log:
+    with alone(tag), open(out / log_name, "w", encoding="utf-8") as log:
+        started, clock = records.now(), time.perf_counter()
         # Without a provenance attestation, which carries the build's times, so that a build from the cache gives the
         # same image ID, and with it the same run key; with one, every build of an unchanged image has a new ID.
         code = subprocess.run(["docker", "build", "--provenance=false", "--file", str(dockerfile), "--tag", tag,
