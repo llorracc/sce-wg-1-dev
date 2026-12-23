@@ -30,6 +30,9 @@ was synchronized.
 
 ## Versions
 
+- **0.20.2**, 2026-12-23: a record made on a Mac gives the machine's memory and the name of its processor. The core read both
+  from files that only Linux has, and such a record said that the machine had no memory. A record made on Linux is unchanged,
+  and so is every run's key.
 - **0.20.1**, 2026-12-23: the entry `theory` of a run's record names the program that answered, with its version, under
   `checked_by`, in place of `core_version`. So whatever reads the entry need not know which program the core is. Draft 5 of
   the record's schema is changed in this, since no record was kept in its first form.

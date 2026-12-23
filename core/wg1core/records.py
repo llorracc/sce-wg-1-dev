@@ -193,13 +193,21 @@ def remote_is_named(remote: str) -> bool:
     return re.fullmatch(pattern, remote) is not None
 
 
+def _mac(name: str) -> str:
+    """What a Mac says of itself under a name, where Linux has a file; empty elsewhere."""
+    try:
+        return subprocess.run(["/usr/sbin/sysctl", "-n", name], capture_output=True, text=True).stdout.strip()
+    except OSError:
+        return ""
+
+
 def machine(runtime: str) -> dict:
     """The `where` block: the machine's facts, the runtime, and the continuous-integration run when there is one;
     nothing of the run's settings."""
     cpu = next((ln.split(":", 1)[1].strip() for ln in _read("/proc/cpuinfo").splitlines()
-                if ln.startswith("model name")), platform.processor() or platform.machine())
-    mem = next((int(ln.split()[1]) * 1024 for ln in _read("/proc/meminfo").splitlines()
-                if ln.startswith("MemTotal:")), 0)
+                if ln.startswith("model name")), "")
+    cpu = cpu or _mac("machdep.cpu.brand_string") or platform.processor() or platform.machine()
+    mem = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") if hasattr(os, "sysconf") else 0  # none on Windows
     pretty = next((ln.split("=", 1)[1].strip().strip('"') for ln in _read("/etc/os-release").splitlines()
                    if ln.startswith("PRETTY_NAME=")), platform.platform())
     out = {"host": platform.node(), "cpu": cpu, "cores": os.cpu_count() or 1, "memory_bytes": mem, "os": pretty,

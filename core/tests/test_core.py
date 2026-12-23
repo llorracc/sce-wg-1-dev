@@ -458,6 +458,17 @@ def test_the_record_names_the_continuous_integration_run(model, monkeypatch):
     records.validate(r)
 
 
+def test_a_mac_s_record_gives_its_memory_and_its_processor(monkeypatch):
+    """A Mac has none of the files that Linux keeps of its processor, its memory and its name. A record made there said
+    that the machine had no memory."""
+    here = records.machine("none")
+    monkeypatch.setattr(records, "_read", lambda path: "")
+    monkeypatch.setattr(records, "_mac", {"machdep.cpu.brand_string": "a Mac's processor"}.get)
+    there = records.machine("none")
+    assert there["memory_bytes"] == here["memory_bytes"] > 0
+    assert there["cpu"] == "a Mac's processor" and there["os"]
+
+
 def test_a_clone_whose_origin_is_a_local_path_is_refused_before_anything_runs(model):
     git(model["root"], "remote", "set-url", "origin", str(model["root"].parent / "elsewhere"))
     with pytest.raises(SystemExit, match="origin is"):
