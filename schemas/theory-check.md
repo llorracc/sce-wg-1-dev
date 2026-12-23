@@ -297,8 +297,9 @@ population that started elsewhere and has had too few periods still moves.
 on 8,000 points, what falls between two goes to both in the shares that keep its mean, and periods pass until one changes
 nothing. The sample's means of m, c and a are held to that distribution's, and so is the share of agents left with the least
 assets where the constraint is artificial. Each computed number is known to about what it moves by with half as many points.
-That is printed after it, and only what a sample is off by beyond it counts. Without known nodes the distribution is computed
-under the shocks' own distributions.
+That is printed after it, and only what a sample is off by beyond it counts. Where the nodes are not known, the distribution
+is computed under the shocks' own distributions, and nothing is judged by it: agents who draw from a few nodes are another
+population, and a large enough sample of them shows it.
 
 Where households die, the stage does not say who takes their place. Then the last two are not asked.
 

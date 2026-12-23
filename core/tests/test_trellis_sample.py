@@ -141,6 +141,29 @@ def test_weights_of_the_agents_own_are_taken(solved):
     assert failing(unweighted) != []
 
 
+def test_a_list_of_the_same_weights_is_equal_weights(solved):
+    folder, functions = solved["restrained"]
+    sample = simulated(a_problem(), functions["c[~]"], pairs_of("restrained"), agents=5000)
+    answer = trellis_sample.hold(a_simulation(folder, sample, name="listed", weights=[1 / 5000] * 5000))
+    assert answer["sample"]["weights"] == "equal" and all(s["holds"] for s in answer["statements"])
+
+
+def test_without_the_nodes_the_stationary_distribution_judges_nothing(tmp_path, solved):
+    """Agents who drew from three nodes a shock, by a solution whose run does not say what they were. The population is not
+    the one under the shocks' own distributions, and a large sample shows it; that is no mistake of the simulation."""
+    p, few = a_problem("natural"), pairs_of("natural", 3)
+    functions = egm(p, few)
+    a_run(tmp_path, "natural", functions, nodes=False)
+    run = a_simulation(tmp_path, simulated(p, functions["c[~]"], few, agents=200_000, periods=100), name="unknown")
+    edited(run, "problem.json", lambda q: q.pop("solution"))                                          # as in the earlier form
+    answer = trellis_sample.hold(run)
+    held = lines(answer)["the mean of a is the stationary distribution's"]
+    assert held["holds"] is None and held["chance"] < 1e-6 and failing(answer) == []
+    assert [e["missed_by"] is None for e in answer["equations"]] == [False, False, True]
+    assert lines(answer)["assets do not change on average over the period"]["holds"] is True
+    assert any("not judged, since the nodes drawn from are not known" in line for line in trellis_sample.table(answer))
+
+
 def test_what_is_not_stored_is_not_asked(solved):
     folder, functions = solved["restrained"]
     sample = simulated(a_problem(), functions["c[~]"], pairs_of("restrained"))

@@ -84,10 +84,11 @@ def read(run: Path) -> tuple[Problem, trellis_theory.Stored, dict | None, Sample
     if first["measure"] not in MEASURES:
         raise Unread(f"a sample under the measure {first['measure']!r}: this check knows {' and '.join(MEASURES)}")
     of = {name: np.array(s["values"], dtype=float) for name, s in found.items()}
-    count, equal = len(of[RESOURCES]), first["weights"] == "equal"
-    weights = np.full(count, 1.0) if equal else np.array(first["weights"], dtype=float)
+    count = len(of[RESOURCES])
+    weights = np.full(count, 1.0) if first["weights"] == "equal" else np.array(first["weights"], dtype=float)
     if any(len(values) != count or not np.all(np.isfinite(values)) for values in (*of.values(), weights)):
         raise Unread("the samples are not of the same agents, or hold what is no number")
+    equal = bool(np.all(weights == weights[0]))
     return p, functions[SPENT], nodes, Sample(of, weights / weights.sum(), equal, first["measure"], first["time"]), {
         "solution": solution.name, "digests": {**{name: trellis.sha256_file(run / name) for name in (trellis.PROBLEM, SAMPLED)},
                                                "the solution's": what["digests"]}}
@@ -149,25 +150,27 @@ def chances(p: Problem, rule, nodes: dict | None, sample: Sample, pairs: np.ndar
     name, entry, invariant = MEASURES[sample.measure]
     out = []
 
-    def state(statement, source, chance, **found):
-        out.append({"statement": statement, "entry": source, **found, "chance": float(chance), "holds": bool(chance >= CHANCE)})
+    def state(statement, source, chance, judged=True, **found):
+        out.append({"statement": statement, "entry": source, **found, "chance": float(chance), "holds": bool(chance >= CHANCE) if judged else None})
 
     def missing(statement, source, why):
         out.append({"statement": statement, "entry": source, "not_asked": why, "holds": None})
 
-    def mean(statement, source, values, due, known_to=1e-12):
-        """Holds a mean to what is due, which is itself known only to `known_to`: only what is beyond that counts."""
+    def mean(statement, source, values, due, judged, known_to=1e-12):
+        """Holds a mean to what is due, which is itself known only to `known_to`: only what is beyond that counts. It is not
+        judged where what is due rests on nodes, and the agents drew from others or from none this check knows."""
         found = float(w @ values)
         error = math.sqrt(float(w**2 @ (values - found) ** 2))
         beyond = max(abs(found - due) - known_to, 0.0)
         away = math.copysign(beyond / error if error > 0 else math.inf if beyond else 0.0, found - due)
-        state(statement, source, erfc(abs(away) / math.sqrt(2)), found=found, due=due, standard_errors=away)
+        state(statement, source, erfc(abs(away) / math.sqrt(2)), judged, found=found, due=due, standard_errors=away)
 
-    where = p.on(nodes["psi"], nodes["xi"], nodes["weights"]) if pairs is not None else p
+    known = pairs is not None
+    where = p.on(nodes["psi"], nodes["xi"], nodes["weights"]) if known else p
     for shock, key in (("ψ", "psi"), ("ξ", "xi")):
         says = f"each node of {shock} is drawn as often as {name} says"
-        if pairs is None or not sample.equal:
-            missing(says, entry, "the agents have weights of their own" if pairs is not None else
+        if not known or not sample.equal:
+            missing(says, entry, "the agents have weights of their own" if known else
                     "the resources of the agents are on no nodes that this check knows: others were drawn from, or none, or the "
                     "transition is another than the stage's")
             continue
@@ -184,12 +187,13 @@ def chances(p: Problem, rule, nodes: dict | None, sample: Sample, pairs: np.ndar
             missing(says, entry, "it has one node, or too few agents tell")
     if ENTERING in of:
         return_ = p.R / p.G * (1.0 if neutral else where.mean_inverse())
-        mean("resources are on average ℛE[ψ⁻¹]k + 1, under the measure", "BSM_0000059", of[RESOURCES] - return_ * of[ENTERING], 1.0)
+        mean("resources are on average ℛE[ψ⁻¹]k + 1, under the measure", "BSM_0000059", of[RESOURCES] - return_ * of[ENTERING], 1.0,
+             neutral or known)                                    # under the neutral measure E[ψ⁻¹] is one, whatever the nodes
     if not p.immortal:
         missing("the cross-section is the stationary one", invariant, "the stage does not say who takes the place of those who die")
         return out, None
     if ENTERING in of and LEFT in of:
-        mean("assets do not change on average over the period", invariant, of[LEFT] - of[ENTERING], 0.0)
+        mean("assets do not change on average over the period", invariant, of[LEFT] - of[ENTERING], 0.0, True)
     corner = trellis_theory.spends_all_up_to(p, rule) if p.binds else -math.inf
     own = computed(where, rule, corner, neutral)
     if own is None:
@@ -205,7 +209,7 @@ def chances(p: Problem, rule, nodes: dict | None, sample: Sample, pairs: np.ndar
         asked.append((LEAST, f"the {LEAST}", (of[RESOURCES] <= corner + 1e-12 * max(1, abs(corner))).astype(float)))
     for quantity, called, values in asked:
         due, known_to = own[quantity]
-        mean(f"{called} is the stationary distribution's", invariant, values, due, known_to)
+        mean(f"{called} is the stationary distribution's", invariant, values, due, known, known_to)
         means[quantity] = {"sample": float(w @ values), "stored_rule": due, "known_to": known_to,
                            **({"true_rule": true[quantity][0], "true_known_to": true[quantity][1]} if true else {})}
     return out, means
@@ -250,7 +254,8 @@ def table(answer: dict) -> list[str]:
             continue
         found = (f"{s['found']:.6g}, where {s['due']:.6g} is due, {s['standard_errors']:+.2f} standard errors" if "due" in s else
                  f"chi-square {s['chi_square']:.4g} for {s['degrees_of_freedom']} degrees of freedom, over {s['agents']} agents")
-        out.append(f"    {verdict[s['holds']]}  {s['chance']:.2g}  {s['statement']}: {found}  [{s['entry']}]")
+        unjudged = "" if s["holds"] is not None else "; not judged, since the nodes drawn from are not known"
+        out.append(f"    {verdict[s['holds']]}  {s['chance']:.2g}  {s['statement']}: {found}{unjudged}  [{s['entry']}]")
     if answer["means"]:
         out.append("  The means: in the sample; in the stationary distribution of the stored rule, on its nodes where they are known; "
                    "and in that of the true rule, under the shocks' own distributions")
