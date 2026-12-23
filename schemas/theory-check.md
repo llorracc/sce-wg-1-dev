@@ -255,13 +255,20 @@ event. And that distance and the one used here do not bound each other. Where re
 have marginal utilities that are both near zero. Where they are small, rules that are close can have marginal utilities far
 apart. So those results neither give the claims above nor follow from them.
 
+Nearest to the argument here is Coleman's proof that a production economy with an income tax has one equilibrium (1991; read in
+the working paper of 1989). Under constant relative risk aversion, and where the return on capital falls as capital rises, a
+step from t times a rule, with 0 < t < 1, gives more than t times what a step from the rule gives (its Theorem 11). So two
+positive rules that a step leaves as they are cannot differ (its Theorem 8). For rules that are at most 1 + δ times one
+another it says that at each level of capital a step leaves less than δ, and not how much less. The factor here comes from
+the slopes, and it needs no return that falls.
+
 The distance here is a form of a known one. Where δ is the most by which c/d or d/c exceeds one, log(1 + δ) is 1/ϱ times
 Thompson's distance between the marginal utilities, sup|log u′(c) − log u′(d)|. But in Thompson's the step's factor is not
 Þ̊_R: in the limit of large resources above, where the factor is reached, a step leaves log(1 + Þ̊_Rδ), and that is more than
 Þ̊_R log(1 + δ).
 
 The factor Þ̊_R for shares of consumption was found nowhere: not in the ontology, the paper or that of the endogenous grid
-method, nor in the papers on time iteration that were searched for it on 23 December 2026. Older papers on time iteration,
+method, nor in the papers on time iteration that were searched for it on 23 December 2026. Some older papers on time iteration,
 and the general theory of such distances, were not opened. So the argument has no source, and it is written out because the
 check rests on it. Two AI agents that had no part in it read it critically, one after the other, and tried to break it by
 experiment. The second also wrote out a proof of each step. It found both claims right, and one sentence wrong, on what the
@@ -271,6 +278,7 @@ thousands of pairs of rules the factor was reached and never exceeded.
 
 | paper | where it was read |
 |---|---|
+| Coleman, "Equilibrium in a production economy with an income tax", Econometrica, 1991 | [the working paper of 1989](https://www.federalreserve.gov/pubs/ifdp/1989/366/ifdp366.pdf) |
 | Li and Stachurski, "Solving the income fluctuation problem with unbounded rewards", Journal of Economic Dynamics and Control, 2014 | [the authors' version](https://julia.quantecon.org/_static/pdfs/pi2.pdf) |
 | Ma, Stachurski and Toda, "The income fluctuation problem and the evolution of wealth", Journal of Economic Theory, 2020 | [arXiv:1905.13045](https://arxiv.org/abs/1905.13045) |
 
