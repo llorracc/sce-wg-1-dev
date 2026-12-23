@@ -132,6 +132,15 @@ the package's tests, were searched for the older spellings. The two buffer-stock
 heads to migrate; its two public buffer-stock files now write the ontology's spellings, and six other stage files do not
 yet.
 
+## The ninth reading, at the sixteenth memorial, 2026-12-23
+
+Bellman's public commit still b8aef36. Read at 00:32 on the fork's main, still 1844486, from a copy made by
+`git archive`: the output is byte for byte the eighth reading's file. Bellman's stage files, being at the same commit,
+are the ones the eighth reading searched.
+
+**The line put to the owner:** unchanged from the eighth reading. Bellman reads 12 of the ontology's 21 spellings, and 5
+of its 17 heads have a spelling of the ontology's to migrate to.
+
 ## What it does not show
 
 - Which spellings Bellman's own files write, or how often: the script reads its table only. The eighth reading searched

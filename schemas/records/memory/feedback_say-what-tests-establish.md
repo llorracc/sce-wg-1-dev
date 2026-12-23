@@ -1,6 +1,6 @@
 ---
 name: feedback_say-what-tests-establish
-description: "When reporting that tests pass, say what they check; the ontology's tests solve no model, and a bare count read as if they did"
+description: "When reporting that tests pass, say what they check; the ontology's tests solve no model, and a bare count read as if they did; matching outputs show that programs agree, not that a result is right (2026-12-23)"
 metadata:
   type: feedback
 ---
@@ -21,5 +21,15 @@ checker's verification do. A bare count invites that reading, and it overstates 
   Bellman's commits calibrated a family it does not know, as though a later one did not. That was inferred from a test's
   helper, which returned before it calibrated; run through every step, all the commits did the same
   ([the defect](../defects.md)). When two versions are contrasted, run the same steps on both.
+- Matching outputs show that two programs agree, which they also do when both are wrong in the same way. On 2026-12-23
+  the owner decided that the next shared work's results are merged once there is confidence in what they rest on, not
+  only on tests that see the programs from outside
+  ([the rulings](../rulings/2026-12-23_the-finished-branches-deleted-and-the-next-shared-work-held.md)).
+  Minutes before, the fork's session had called two repositories ready for that work on passing tests and files that
+  came out the same.
+- So when saying that a result is right, name what it rests on: a published result that gives its formula, a derivation,
+  or an algorithm's published steps followed in the code. The ontology of buffer-stock models records the first kind,
+  with sources, for the limits of the marginal propensity to consume, for human wealth and for the targets. What counts
+  for the next shared work is the owner's to say; this list is the session's reading.
 
 See [[project_state]].

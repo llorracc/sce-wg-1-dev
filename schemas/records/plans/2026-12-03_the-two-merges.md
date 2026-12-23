@@ -1,5 +1,10 @@
 # Plan: the two merges of the three branches, the parameter files first
 
+**Status at the sixteenth memorial, 2026-12-23: CLOSED.** The fork's part of the second merge, drafts 10 and 11 of the
+ontology, reached main on 2026-12-19 by #51 [model-side], and #49 [pd-more-spellings] and #50 [pd-equiprobable] were
+closed. The owner's new direction of that day took the place of the next shared branch named below. The branch this plan
+used, `cdc/harmonize-probability-distributions`, was deleted in the fork on 2026-12-23.
+
 **Status at the eleventh memorial, 2026-12-10: the first merge is DONE in the three repositories,** the buffer-stock
 repository's #5 [harmonize-laws] merged at 19:25:24 on the owner's word there, by its session's report. **The rest of
 the second merge moves to the next shared branch,** from the first sync point of the three repositories

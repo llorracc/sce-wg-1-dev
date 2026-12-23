@@ -1,9 +1,31 @@
 ---
 name: project_state
-description: "What the schema project holds, what is settled and what is open, as of the fifteenth memorial, 2026-12-21: the coordinated reference merged in the three repositories, the fork's part by #53 [coordinated-reference] and tagged; the fork's main at 1844486 by #54 [bellman-pin], which pins Bellman's export of that day; nothing open in the fork; whether the reference settles the consolidation his to say; as of the fourteenth memorial, 2026-12-20: the fork's main at 00afd03, the core's 0.8.0, by #51 [model-side] and #52 [core-on-main]; #49 and #50 closed; the owner's new direction for the next shared work held until the three repositories work together at the heads of their main branches; the working group's repository reorganized by project; as of the thirteenth memorial, 2026-12-15: the session winding down until Bellman's maintainer answers; the next shared work's decisions of 12 to 15 December and the fork's two local branches kept outside; 32 dead citations of the paper on main repaired locally, two changed statements of the paper waiting for his word; Bellman's public package reading six more of the ontology's spellings; as of the twelfth memorial, 2026-12-11: the sync point's form the owner's, S0 reached by his plan; four steps of Bellman's unreleased work checked overnight, each unchanged; the buffer-stock models' Bellman files' one source the buffer-stock repository; as of the eleventh memorial, 2026-12-10: the first merge complete in the three repositories; the first sync point S0 of the next shared work, the fork's row b9f577d, the buffer-stock repository's in sync; #49 and #50 the first step after it; as of the tenth memorial, 2026-12-10: the fork's part of the first merge merged (#48 [pd-operations], b9f577d); the rest of the second merge on the next shared branch; drafts 10 and 11 (#49, #50) waiting for it; approximations with the method; two old branches deleted; as of the ninth memorial, 2026-12-05: draft 10 as #49 [pd-more-spellings], a draft merged after #48; #47 closed; the single-row chain not recorded; as of the eighth memorial, 2026-12-04: the first merge ready, every pull request green, waiting on Bellman's maintainer's approval; #47 not to be merged; the branch rule; Bellman's spellings migrating with a nudge at every memorial; as of the seventh memorial, 2026-12-04: two merges, the parameter files first; the fork's part of the first built and pushed on its shared branch at 6cb39e5 (the names survey, draft 9 revised, the core's 0.4.0), none of it on main and no pull request open; the names taken; next the buffer-stock repository's move; earlier blocks below"
+description: "What the schema project holds, what is settled and what is open, as of the sixteenth memorial, 2026-12-23: the fork's main unmoved at 1844486 and checked as a start for the next shared work; that work held until the three repositories are prepared for it together, its results to be merged jointly once there is confidence in what they rest on; the 19 finished branches deleted; as of the fifteenth memorial, 2026-12-21: the coordinated reference merged in the three repositories, the fork's part by #53 [coordinated-reference] and tagged; the fork's main at 1844486 by #54 [bellman-pin], which pins Bellman's export of that day; nothing open in the fork; whether the reference settles the consolidation his to say; as of the fourteenth memorial, 2026-12-20: the fork's main at 00afd03, the core's 0.8.0, by #51 [model-side] and #52 [core-on-main]; #49 and #50 closed; the owner's new direction for the next shared work held until the three repositories work together at the heads of their main branches; the working group's repository reorganized by project; a block for each earlier memorial below"
 metadata:
   type: project
 ---
+
+**As of the sixteenth memorial, 2026-12-23, 00:39**, what has changed since the blocks below
+([the journal](../journal/2026-12-23_session-record.md),
+[the rulings](../rulings/2026-12-23_the-finished-branches-deleted-and-the-next-shared-work-held.md)):
+- **The fork's main has not moved:** 1844486, the core's 0.8.0, no pull request open. On 2026-12-23 it was checked as a
+  start for the next shared work: its own tests pass, and Bellman reads its forms, both at its public pin and in its
+  newest unpublished state ([the row](../findings/2026-12-10_the-first-sync-point/README.md)).
+- **The next shared work of the three repositories is held,** on the owner's decision of 2026-12-23 at 00:26:52. They are
+  first prepared to work on it together, and its results are merged jointly, once there is confidence in what they rest
+  on. The consolidation it had waited for was settled on 2026-12-21 at 22:23:09. Its design is kept outside these
+  records.
+- **The fork's 19 finished branches are deleted.** GitHub has four: `main`, `records`, `ontology-pointers` and
+  `cdc/source-of-the-ontology-copies`, which must stay. The local branches of the next shared work and of its earlier
+  plan stay local.
+- **HARK's main has a Gauss rule for its truncated lognormals** since 2026-12-22, by econ-ark/HARK#1954
+  [truncated-gauss]. The practice note of the ontology of probability distributions does not name it yet
+  ([deferred](../deferred.md)).
+- **The working group's repository:** unchanged at 662c661, its #38 [ontology-pointers] open and waiting for his word.
+- **Open:** what each of the three repositories is to have ready; and, as before, the comparator's pairs, the runner's
+  image identity, the paper's two changed statements, the next drafts of the ontologies, the method side of the earlier
+  local branches, and the rulings of 9 to 15 December, kept outside.
+- **The nudge's ninth reading:** unchanged, 12 of 21 spellings read and 5 of 17 heads to migrate.
 
 **As of the fifteenth memorial, 2026-12-21, 21:56**, what has changed since the blocks below
 ([the journals of 2026-12-20](../journal/2026-12-20_session-record.md) and

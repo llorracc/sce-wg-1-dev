@@ -1,5 +1,8 @@
 # Plan: moving three repositories to a revised ontology of probability distributions
 
+**Status at the sixteenth memorial, 2026-12-23: CLOSED,** as [the plan of the two merges](2026-12-03_the-two-merges.md)
+is; its branch was deleted in the fork that day.
+
 **Status at the eleventh memorial, 2026-12-10: its first merge done in the three repositories** (#48 [pd-operations], b9f577d; the buffer-stock repository's #5 [harmonize-laws] at 19:25:24 on the owner's word there); the rest of the second merge moves to the next shared branch of the three repositories, by the owner's word of 18:22:48 that day, so this plan's branch receives nothing more ([the rulings](../rulings/2026-12-06_approximations-draft-11-and-the-first-merge-in-the-fork.md)).
 
 **Status until 2026-12-10: ACTIVE**, since 2026-12-02. **Its current stage is [the plan of the two merges](2026-12-03_the-two-merges.md),**

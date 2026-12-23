@@ -1,6 +1,6 @@
 ---
 name: project_harmonize-branch
-description: "cdc/harmonize-probability-distributions: one branch name in three repositories (this fork, wg1-buffer-stock, Bellman's development repository) for the coordinated move to a revised ontology of probability distributions; each changed and merged only by its own session, on the owner's word there; wholly in main since #48 merged on 2026-12-10 (b9f577d), kept only as #49's base, the rest of the second merge on the next shared branch"
+description: "cdc/harmonize-probability-distributions: one branch name in three repositories (this fork, wg1-buffer-stock, Bellman's development repository) for the coordinated move to a revised ontology of probability distributions; each changed and merged only by its own session, on the owner's word there; wholly in main since #48 [pd-operations] merged on 2026-12-10 (b9f577d); deleted in the fork on 2026-12-23"
 metadata:
   type: project
 ---
@@ -32,12 +32,14 @@ draft into this branch, merged after #48 has merged and this branch has taken ma
 **Since 2026-12-10 the branch is wholly in main and receives nothing more.** #48 [pd-operations] merged at 18:25:50
 by a merge commit, b9f577d, on the owner's word here, so 6cb39e5, which the buffer-stock repository pins, is reachable
 from main. By his word of 18:22:48 in Bellman's session (checked), the rest of the second merge goes on the next shared
-branch of the three repositories, draft 10 with it. The branch stays on the fork at ef7389f only as the base of #49
-[pd-more-spellings], until #49 is retargeted to the next shared branch once that branch is on GitHub. Deleting it
-before then would move #49's base to main, since GitHub's documentation says that deleting a merged pull request's
-head branch moves the open pull requests based on it to that pull request's base (corrected at the eleventh memorial
-from "would close #49")
-([the rulings](../rulings/2026-12-06_approximations-draft-11-and-the-first-merge-in-the-fork.md)).
+branch of the three repositories, draft 10 with it
+([the rulings](../rulings/2026-12-06_approximations-draft-11-and-the-first-merge-in-the-fork.md)). The branch then stayed
+on the fork, at ef7389f, only as the base of #49 [pd-more-spellings], which was closed on 2026-12-19 with its commits in
+main by #51 [model-side].
+
+**It was deleted on 2026-12-23,** on GitHub and here with its worktree, on the owner's word
+([the rulings of that day](../rulings/2026-12-23_the-finished-branches-deleted-and-the-next-shared-work-held.md)).
+This file is kept as its history.
 
 **As of 2026-12-04 the branch is on the fork at ef7389f,** four commits past main's last: the names survey
 (c05b08e), draft 9 revised (1d041e6), the core's 0.4.0 (6cb39e5) and a fix to the check of the file of sample points

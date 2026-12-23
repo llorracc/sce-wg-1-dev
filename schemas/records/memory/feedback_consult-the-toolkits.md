@@ -18,4 +18,7 @@ session's view of every other toolkit.
 **How to apply:** before drafting a change to what a results file carries, or to what a toolkit must compute, ask the HARK
 session and the HAFiscal session for their views. Give them the finding, the alternatives and specific questions, and
 report their answers to the owner. A draft already made stays unmerged until they have answered. Name the sessions not
-consulted, such as another toolkit's, when that applies. See [[feedback_iterate-and-propose]].
+consulted, such as another toolkit's, when that applies. Before saying that a toolkit lacks something, read its main of
+that day: on 2026-12-22 the fork's session told the owner twice that better nodes for a truncated lognormal needed new
+code in HARK, whose main had had such a rule since 14:58 that afternoon (econ-ark/HARK#1954 [truncated-gauss]); corrected
+on 2026-12-23. See [[feedback_iterate-and-propose]].

@@ -96,6 +96,25 @@ git grep -h -o -I -E 'econ-ark/bellman[^ )"]*[@=]([0-9a-f]{7,40})' 2d2c608 -- . 
   Bellman files (8721d99), on the owner's decision of 22:35:51. Its references to the fork were read again and are
   unchanged.
 
+## The row read again, 2026-12-23
+
+At 00:03:10 the owner asked whether the fork's main is fit to have a branch cut from it for the next shared work of the
+three repositories. Its tests ran from 00:03 to 00:05, and its test of Bellman's reads again at 00:33.
+
+- **The commit: 1844486,** the fork's main, the same here and on GitHub, with no pull request open and nothing
+  uncommitted in any worktree.
+- **Main's own tests pass,** on GitHub and here: the core's, 173 passed and 2 skipped on Python 3.11 and on 3.13; the
+  ontology of probability distributions', 38 passed and 1 skipped; the ontology of buffer-stock models', 54 passed.
+- **Bellman reads its forms.** Bellman's public package at the pin, b8aef36: 7 passed. Bellman's newest unpublished
+  state, of 00:12 that night: 6 passed. The seventh test asks that the package come from the pinned commit, and with
+  `REQUIRE_BELLMAN` set it fails for a package installed from a folder, as it should.
+- **The buffer-stock repository's references to the fork,** on its main and on its working branch: the core at 7fe8e0c,
+  the coordinated reference's commit, whose `core/` is the same tree as main's (e685af8); and the ontologies copied from
+  93a5399, a public commit not in main, on a branch that stays for that purpose.
+
+The next shared work was held at 00:26:52 that night, before any step from this row
+([the rulings](../../rulings/2026-12-23_the-finished-branches-deleted-and-the-next-shared-work-held.md)).
+
 ## What it establishes, and what it does not
 
 - **Established:** at S0, Bellman's public package at its pin and its development main at its row's commit both read
@@ -105,7 +124,15 @@ git grep -h -o -I -E 'econ-ark/bellman[^ )"]*[@=]([0-9a-f]{7,40})' 2d2c608 -- . 
   session records; and that the buffer-stock repository's runs give their old results at S0. Its session reports that
   they do: every suite at its count, and all 57,879 leaves identical at every level.
 
+- **The row of 2026-12-23 shows the same two things and no more:** the forms are read, and the references are known. None
+  of its tests solves a model, and none shows that what any of the three repositories computes is right.
+
 ## Pending
+
+**As of 2026-12-23:** the first step below was taken on 2026-12-19, when #51 [model-side] brought the commits of #49
+[pd-more-spellings] and #50 [pd-equiprobable] to main, with the core's 0.4.2. The new direction of that day then took the
+place of the plan that S0 began. The next step waits for the owner's word on what each repository is to have ready.
+
 
 - The first step from S0:
   - #49 to the next shared branch with the core's 0.4.1, and #50 on it;

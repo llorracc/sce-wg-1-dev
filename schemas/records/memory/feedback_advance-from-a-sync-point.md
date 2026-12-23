@@ -1,6 +1,6 @@
 ---
 name: feedback_advance-from-a-sync-point
-description: "Before the next shared work advances, Bellman, the fork and the buffer-stock repository reach a recorded sync point, and each step moves it to the next the same way (the owner's words of 2026-12-10 at 21:09:23 in the buffer-stock repository's session, checked); the fork's row at the first, S0, is b9f577d"
+description: "Before the next shared work advances, Bellman, the fork and the buffer-stock repository reach a recorded sync point, and each step moves it to the next the same way (the owner's words of 2026-12-10 at 21:09:23 in the buffer-stock repository's session, checked); the fork's row at the first, S0, is b9f577d; since 2026-12-23 each repository is prepared before the work goes on, and its results are merged jointly"
 metadata:
   type: feedback
 ---
@@ -20,6 +20,15 @@ for its answer.
 The buffer-stock repository's session proposed this form, and the three sessions agreed to it. He confirmed it as his
 at 22:35:51 that night in Bellman's session (checked here), and by his plan in Bellman's records the first sync point
 was reached that night (22:46:20, by that session's report).
+
+**Since 2026-12-23, 00:26:52, preparation comes first and the merge is joint.** The three repositories are prepared to
+work together before the next shared work goes on, and its results are merged together, once there is confidence that
+they are right from what they rest on (the owner's decision in Bellman's session, checked here;
+[the rulings](../rulings/2026-12-23_the-finished-branches-deleted-and-the-next-shared-work-held.md)).
+A step had been taken in two repositories within hours of his yes to its plan, and he found that it had gone ahead too
+soon. A sync point shows that the three agree on one state. It does not show that they are ready for a step, nor that
+anything in them is right. So a yes to a plan starts nothing here by itself: ask first what each repository is to have
+ready, this one included.
 
 **Why:** the work spans three repositories with pins between them. A step taken by one against another's moving
 branch leaves the pins and the checks naming different states.
