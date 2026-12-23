@@ -10,6 +10,7 @@ import subprocess
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import pytest
 import yaml
@@ -410,14 +411,65 @@ def test_an_adapter_with_a_dockerfile_runs_in_an_image_of_its_own_built_from_the
     assert list(stand.record("solve", "y")[0]["builds"]) == ["package", "adapter", "executor"]
 
 
+def checkouts(tmp_path, names, files):
+    """Checkouts of one commit, which holds an executor's folder with these files, each with its state."""
+    first = tmp_path / names[0]
+    for path, text in files.items():
+        (first / path).parent.mkdir(parents=True, exist_ok=True)
+        (first / path).write_text(text)
+    for words in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-qm", "t"]):
+        subprocess.run(["git", *words], cwd=first, check=True)
+    for name in names[1:]:
+        subprocess.run(["git", "clone", "-q", str(first), str(tmp_path / name)], check=True)
+    return [(tmp_path / name, trellis.checkout_state(tmp_path / name)) for name in names]
+
+
+def test_an_image_is_built_from_what_git_records_and_is_named_by_its_own_id(tmp_path, monkeypatch):
+    """Two checkouts of one commit, one with what earlier builds left there and git ignores: docker is given one context
+    for both. Each image is also named by its ID, so that a run keeps its image whatever is built after it."""
+    roots = checkouts(tmp_path, ["a", "b"], {".gitignore": "build/\n__pycache__/\n", "x/Dockerfile": "FROM scratch\n",
+                                             "x/run.py": "1\n", "x/sub/data": "2\n"})
+    for path in ("build/lib/old.py", "x/build/lib/old.py", "x/__pycache__/run.pyc"):
+        (roots[1][0] / path).parent.mkdir(parents=True, exist_ok=True)
+        (roots[1][0] / path).write_text("old")
+    given, named, inherited = [], [], subprocess.run
+
+    def docker(command, **kwargs):
+        if command[0] != "docker":
+            return inherited(command, **kwargs)
+        if command[1] == "build":
+            context, file = Path(command[-1]), Path(command[command.index("--file") + 1])
+            given.append((file.read_text(), {str(p.relative_to(context)): (p.stat().st_mode & 0o777, p.is_file() and p.read_text())
+                                             for p in context.rglob("*")}))
+        if command[1] == "tag":
+            named.append(command[2:])
+        return subprocess.CompletedProcess(command, 0, f"sha256:{len(given):064x}\n", "")
+
+    monkeypatch.setattr(trellis.subprocess, "run", docker)
+    records_of = []
+    for root, state in roots:
+        assert state["dirty"] is False
+        (root / "out").mkdir()
+        records_of.append(trellis.build("executor", "n/x:1", root / "x/Dockerfile", root / "x", root, {**repo(), **state}, "x",
+                                        root / "out", where())[1])
+    assert given[0] == given[1] == ("FROM scratch\n", {"Dockerfile": (0o644, "FROM scratch\n"), "run.py": (0o644, "1\n"),
+                                                       "sub": (0o755, False), "sub/data": (0o644, "2\n")})
+    names = [r["image"]["name"] for r in records_of]
+    assert names == ["n/x:id-000000000000", "n/x:id-000000000000"] and named == [["n/x:1", n] for n in names]
+    assert [r["image"]["id"][-1] for r in records_of] == ["1", "2"]
+
+
 @pytest.mark.parametrize("tags, most", [(("n:1", "n:1", "n:1"), 1), (("n:1", "n:2"), 2)])
 def test_one_image_is_built_once_at_a_time(tmp_path, monkeypatch, tags, most):
     """Runs started together build their images together. Two builds of one image wait for each other, and two of
     different images do not: here each of those waits for the other to have begun."""
-    begun, at_once, together = [], [], threading.Barrier(most, timeout=20)
+    begun, at_once, together, inherited = [], [], threading.Barrier(most, timeout=20), subprocess.run
+    ((root, state),) = checkouts(tmp_path, ["a"], {"x/Dockerfile": "FROM scratch\n"})
 
     def docker(command, **kwargs):
-        if command[:2] == ["docker", "build"]:
+        if command[0] != "docker":
+            return inherited(command, **kwargs)
+        if command[1] == "build":
             begun.append(command)
             together.wait()
             at_once.append(len(begun))
@@ -426,14 +478,14 @@ def test_one_image_is_built_once_at_a_time(tmp_path, monkeypatch, tags, most):
         return subprocess.CompletedProcess(command, 0, "sha256:x", "")
 
     monkeypatch.setattr(trellis.subprocess, "run", docker)
-    monkeypatch.setattr(records, "environment", lambda *a: environment("a"))
     monkeypatch.setattr(trellis.tempfile, "gettempdir", lambda: str(tmp_path))
     outs = [tmp_path / str(i) for i in range(len(tags))]
     for out in outs:
         out.mkdir()
     with ThreadPoolExecutor() as pool:
-        built = list(pool.map(lambda tag, out: trellis.build("executor", tag, out, out, out, repo(), "a", out, where()), tags, outs))
-    assert max(at_once) == most and [b[1]["image"]["name"] for b in built] == list(tags)
+        built = list(pool.map(lambda tag, out: trellis.build("executor", tag, root / "x/Dockerfile", root / "x", root,
+                                                             {**repo(), **state}, "x", out, where()), tags, outs))
+    assert max(at_once) == most and len(built) == len(tags)
 
 
 def test_the_command_names_another_executor_where_told(stand):

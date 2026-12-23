@@ -387,6 +387,29 @@ def test_the_environment_hash_sees_only_what_git_records(model):
     assert again == clean and tree and len(tree) in (40, 64)
 
 
+def test_a_directory_is_written_as_git_records_it(model):
+    """The files of a tree and no others, each with git's mode, whatever stands beside them or has become of them since."""
+    m = runner.Model(model["registry"])
+    folder = m.root / "harness" / "parts"
+    folder.mkdir()
+    (folder / "données.txt").write_text("é\n", encoding="utf-8")
+    (folder / "run.sh").write_text("x")
+    (folder / "run.sh").chmod(0o775)
+    (folder / "empty").write_bytes(b"")
+    (folder / "link").symlink_to("run.sh")
+    (m.root / ".gitignore").write_text("*.pyc\n")
+    (folder / "x.pyc").write_text("x")
+    tree = records.worktree_tree(m.root)                      # untracked files that git does not ignore stand in it
+    (folder / "run.sh").write_text("changed since")
+    into = records.write_tree(m.root, tree, "harness/parts", m.root.parent / "written")
+    assert sorted(p.name for p in into.iterdir()) == ["données.txt", "empty", "link", "run.sh"]
+    assert (into / "run.sh").read_text() == "x" and (into / "empty").read_bytes() == b"" and (into / "link").is_symlink()
+    assert (into / "données.txt").read_text(encoding="utf-8") == "é\n"
+    assert [(into / n).stat().st_mode & 0o777 for n in ("run.sh", "données.txt", ".")] == [0o755, 0o644, 0o755]
+    with pytest.raises(RuntimeError, match="nothing tracked under nowhere"):
+        records.write_tree(m.root, tree, "nowhere", m.root.parent / "none")
+
+
 def test_the_verifier_runs_from_the_root_with_absolute_paths(model):
     """The verifier's command runs from the repository's root, its own paths written from there, and `{member}` and
     `{results}` are replaced by absolute paths."""

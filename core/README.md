@@ -30,6 +30,12 @@ was synchronized.
 
 ## Versions
 
+- **0.15.1**, 2026-12-23: an image is built from the files git records of its folder, in the tree its build record names,
+  and from no file git ignores. Before, two checkouts of one commit, one of them with an old build in it, gave one tag
+  two images by turns, and the image of a run in progress was gone when the other was built. Each image also has a name
+  of its own ID, which no other build moves; the record gives it by that name, and an adapter's image is built on the
+  package's by that name. No schema changes. An image's ID is of its files' modes too, which are now the ones git
+  records, so an unchanged executor's image has another ID than before, and its next run another key.
 - **0.15.0**, 2026-12-23: a trellis folder's own test of its stationary period, `stationary-period.yml`, where Bellman's
   working proposal now says a folder may keep it, is the one `trellis-solve` and `trellis-status` ask where `--convergence`
   names no other. So a run made without the option now has the test and its answer in its record. No schema changes, and a

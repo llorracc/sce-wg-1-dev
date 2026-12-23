@@ -144,6 +144,9 @@ programs' steps say under their own `extensions.trellis` which program it was: i
 toolkit and its method in words. The adapter's adds the executor it was made for, and the executor's its routine, its
 report whole and, in a simulation, the run's key in the stored solution's own record.
 
+Each image is built from what git records of its folder in the tree its build record names, so that what was built is what
+the record names, and no file git ignores is in it. Its name in the record is of its own ID, and no later build moves it.
+
 Bellman's code is named by its content, in the build record of its package's image, and never by the remote of the
 checkout the command was given: the tree of the package that was built, its version, the checkout's commit and state, and
 a public repository only where the command was told one, unchecked.

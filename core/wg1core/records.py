@@ -95,33 +95,62 @@ def tree_that_ran(repo: dict) -> str:
     return repo["worktree_tree"] if repo["dirty"] else repo["commit"]
 
 
-def environment_hash(root: Path, tree: str, path: str) -> tuple[str, str | None]:
-    """The schema's hash of an environment directory in a tree, and git's own name for that directory's tree.
+def tree_files(root: Path, tree: str, path: str) -> list[tuple[str, bytes, bytes]]:
+    """The files git records under a directory in a tree: each one's mode, its path from the directory, and its bytes, or
+    a symbolic link's text.
 
     `git ls-tree -r -z <tree> -- <path>` lists what git records there, never the index or the files on disk; `-z` gives
     each name as it is, where without it git quotes a name with a byte outside ASCII, a quote, a backslash or a control
-    character, as `core.quotePath` says, so two machines could hash one tree differently. Each blob's bytes, or a
-    symbolic link's text, are hashed alone; then the listing `<type> <mode> <sha256> <path>` with the path relative to
-    the directory, sorted bytewise on the path, is hashed."""
+    character, as `core.quotePath` says, so two machines could read one tree differently."""
     done = subprocess.run(["git", "ls-tree", "-r", "-z", tree, "--", path], cwd=root, capture_output=True)
     if done.returncode:
         raise RuntimeError(f"git ls-tree -r -z {tree} -- {path}: {done.stderr.decode('utf-8', 'replace').strip()}")
     prefix = path.encode("utf-8")
-    lines = []
+    entries = []
     for entry in done.stdout.split(b"\0"):
         if not entry:
             continue
         meta, _, name = entry.partition(b"\t")
         mode, kind, obj = meta.decode("ascii").split()
-        if kind != "blob":
-            continue
-        blob = subprocess.run(["git", "cat-file", "blob", obj], cwd=root, capture_output=True).stdout
-        relname = name[len(prefix):].lstrip(b"/") if name.startswith(prefix) else name
-        lines.append((relname, f"{'link' if mode == '120000' else 'blob'} {mode} "
-                      f"{hashlib.sha256(blob).hexdigest()} ".encode("ascii") + relname + b"\n"))
-    if not lines:
+        if kind == "blob":
+            entries.append((mode, name[len(prefix):].lstrip(b"/") if name.startswith(prefix) else name, obj))
+    if not entries:
         raise RuntimeError(f"nothing tracked under {path} in {tree[:12]}")
-    lines.sort(key=lambda p: p[0])
+    held = subprocess.run(["git", "cat-file", "--batch"], cwd=root, capture_output=True,
+                          input="".join(f"{obj}\n" for _, _, obj in entries).encode("ascii")).stdout
+    files, at = [], 0
+    for mode, name, obj in entries:                 # each answer is `<name> blob <size>`, a line, the bytes, a line's end
+        end = held.find(b"\n", at)
+        said = held[at:end].split()
+        if end < 0 or len(said) != 3:
+            raise RuntimeError(f"git cat-file: {obj}, which {tree[:12]} records under {path}, is not read")
+        files.append((mode, name, held[end + 1:end + 1 + int(said[2])]))
+        at = end + 2 + int(said[2])
+    return files
+
+
+def write_tree(root: Path, tree: str, path: str, into: Path) -> Path:
+    """Writes the files git records under a directory in a tree into a new folder, and nothing else: no file git ignores,
+    and each with the mode git records, so that every checkout of a tree gives the same folder."""
+    for mode, name, held in tree_files(root, tree, path):
+        file = into / os.fsdecode(name)
+        file.parent.mkdir(parents=True, exist_ok=True)
+        if mode == "120000":
+            file.symlink_to(os.fsdecode(held))
+        else:
+            file.write_bytes(held)
+            file.chmod(0o755 if mode == "100755" else 0o644)
+    for folder in [into, *(p for p in into.rglob("*") if p.is_dir() and not p.is_symlink())]:
+        folder.chmod(0o755)
+    return into
+
+
+def environment_hash(root: Path, tree: str, path: str) -> tuple[str, str | None]:
+    """The schema's hash of an environment directory in a tree, and git's own name for that directory's tree. Each file's
+    bytes, or a symbolic link's text, are hashed alone; then the listing `<type> <mode> <sha256> <path>` with the path
+    relative to the directory, sorted bytewise on the path, is hashed."""
+    lines = sorted((name, f"{'link' if mode == '120000' else 'blob'} {mode} {hashlib.sha256(held).hexdigest()} ".encode("ascii")
+                    + name + b"\n") for mode, name, held in tree_files(root, tree, path))
     digest = hashlib.sha256(b"".join(text for _, text in lines)).hexdigest()
     done = subprocess.run(["git", "rev-parse", f"{tree}:{path}"], cwd=root, capture_output=True, text=True)
     return digest, (done.stdout.strip() if done.returncode == 0 else None)

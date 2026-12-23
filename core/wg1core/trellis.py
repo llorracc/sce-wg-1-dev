@@ -35,6 +35,7 @@ command's, another `name` than its folder's or another toolkit than the other's,
 not hold, and a stored solution the folder does not hold. The executor of a simulation is not started where the stored
 solution's record gives another problem's hash than the package has just stated, or none.
 
+Each image is built from what git records of its folder in the tree the record names, and from no file git ignores.
 Every container has no network, runs as the calling user with `--init`, the thread variables set to `--threads`, the
 CPU, memory and wall-time caps given, and a scratch /tmp; only the run's folder is writable, at /out, and not for the
 check.
@@ -298,22 +299,32 @@ def alone(tag: str):
 def build(image: str, tag: str, dockerfile: Path, context: Path, root: Path, repo: dict, env_path: str, out: Path,
           where: dict, arguments: dict | None = None) -> tuple[str, dict, dict]:
     """Builds an image, the package's, the adapter's or the executor's, and returns its ID, its build record and its
-    environment block. The log is `build-<image>.log` in the run's folder."""
+    environment block. The log is `build-<image>.log` in the run's folder.
+
+    It is built from what git records of the two folders in the tree the record names, and from no file git ignores, such
+    as compiled modules or an old build. With those, two checkouts of one commit gave one tag two images by turns. And it
+    gets a second name, of its own ID, which no other build moves: docker drops an image when its last name moves to
+    another, and then a run in progress has lost it."""
     environment = records.environment(root, repo, env_path, "dockerfile", where["runtime"])
-    log_name = BUILD_LOGS[image]
-    with alone(tag), open(out / log_name, "w", encoding="utf-8") as log:
+    log_name, tree = BUILD_LOGS[image], records.tree_that_ran(repo)
+    with alone(tag), tempfile.TemporaryDirectory(prefix="wg1core-build-") as scratch, \
+            open(out / log_name, "w", encoding="utf-8") as log:
         started, clock = records.now(), time.perf_counter()
+        file, files = (records.write_tree(root, tree, str(folder.resolve().relative_to(root)), Path(scratch) / name)
+                       for name, folder in (("dockerfile", dockerfile.parent), ("context", context)))
         # Without a provenance attestation, which carries the build's times, so that a build from the cache gives the
         # same image ID, and with it the same run key; with one, every build of an unchanged image has a new ID.
-        code = subprocess.run(["docker", "build", "--provenance=false", "--file", str(dockerfile), "--tag", tag,
-                               *[w for k, v in (arguments or {}).items() for w in ("--build-arg", f"{k}={v}")], str(context)],
+        code = subprocess.run(["docker", "build", "--provenance=false", "--file", str(file / dockerfile.name), "--tag", tag,
+                               *[w for k, v in (arguments or {}).items() for w in ("--build-arg", f"{k}={v}")], str(files)],
                               stdout=log, stderr=subprocess.STDOUT).returncode
-    duration, ended = time.perf_counter() - clock, records.now()
-    if code:
-        raise SystemExit(f"the {image}'s image did not build; see {out / log_name}")
-    image_id = docker("image", "inspect", "--format", "{{.Id}}", tag).stdout.strip()
+        duration, ended = time.perf_counter() - clock, records.now()
+        if code:
+            raise SystemExit(f"the {image}'s image did not build; see {out / log_name}")
+        image_id = docker("image", "inspect", "--format", "{{.Id}}", tag).stdout.strip()
+        own = f"{tag.rpartition(':')[0]}:id-{image_id.removeprefix('sha256:')[:12]}"
+        docker("tag", tag, own)
     record = {"$schema": CORE_ID, "record_version": records.RECORD_VERSION, "kind": "build", "recorder": identity(),
-              "repository": repo, "environment": environment, "image": {"name": tag, "id": image_id},
+              "repository": repo, "environment": environment, "image": {"name": own, "id": image_id},
               "where": where, "conditions": {"network": True},
               "when": {"started": started, "ended": ended, "duration_seconds": round(duration, 3)},
               "outcome": {"exit_code": code, "termination": "exited", "log": log_name}}
