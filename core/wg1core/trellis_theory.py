@@ -1,6 +1,6 @@
 """A stored solution held to the theory: the `wg1core trellis-theory` command.
 
-    wg1core trellis-theory <trellis folder>/solutions/<solution> ...
+    wg1core trellis-theory <trellis folder>/solutions/<solution> ... [--equations-within 1e-6]
 
 The command reads a run of `trellis-solve`: the problem it solved, problem.json, and the functions it stored,
 solution.json. It asks three things, with nothing of the toolkit's and no other solution beside it.
@@ -12,8 +12,9 @@ only by a mistake, or by how the rule is read outside its points. Another method
 The answer says where, and by how much.
 
 **Do the stage's equations hold among the stored functions?** Each is asked at the stored points, on the nodes the run
-gave the shocks where its settings hold them. There a right translation misses by rounding and by what is left of the
-iteration, and a wrong one by more, however small the approximation's own error.
+gave the shocks where its settings hold them. There a right translation for an endogenous grid method misses by rounding
+and by what is left of the iteration, and a wrong one by more, however small the approximation's own error. The nodes are
+then themselves held to the distributions, by their means and standard deviations.
 
 **How far is it from the true solution?** The module solves the problem itself, with a bound on how far its own answer is
 from the true one (buffer_stock.py), and measures how far the stored functions are from that answer; then once more on the
@@ -22,7 +23,8 @@ run's own nodes, so that what the nodes cost is seen apart from what the grid co
 schemas/theory-check.md has the argument for each statement and for the bound, says what in the bound is an estimate, and
 names the statements that the ontology of buffer-stock models has.
 The answer is printed, and written into theory.yml beside the run, a file of the command's own that no record names. The
-command exits nonzero where a statement about every correct solution fails, and never for a distance, for which the
+command exits nonzero where a statement about every correct solution fails; where `--equations-within` gives the most that
+an equation may be missed by, also where one is missed by more or cannot be asked; and never for a distance, for which the
 theory sets no tolerance.
 
 **What it cannot say.** A solution inside every bound need not be the right one; the equations and the distances say more,
@@ -277,37 +279,61 @@ def statements(p: Problem, functions: dict[str, Stored], given: dict[str, dict])
 
 # The stage's equations among the stored functions ------------------------------------------------------------------------
 
-def equations(p: Problem, functions: dict[str, Stored], nodes: dict | None) -> list[dict]:
-    """By how much the stored functions miss each of the stage's equations at the stored points, as a share of the
-    consumption the equation asks for."""
-    out, c = [], functions[CONSUMPTION]
+def equations(p: Problem, functions: dict[str, Stored], nodes: dict | None, most: float | None = None) -> list[dict]:
+    """By how much the stored functions miss each of the stage's equations, at most over the stored points at which it can
+    be asked, as a share of the consumption the equation asks for; or why it cannot be asked at any. Where the asker gives
+    the most a miss may be, each says whether it holds by that."""
+    out, c, v, w = [], functions[CONSUMPTION], functions.get(ENDING), functions.get(ARRIVING)
+    lacks = {name: f"the run stores no {name}" for name, f in ((ENDING, v), (ARRIVING, w)) if f is None}
+    if not nodes:
+        lacks["nodes"] = "the run's settings hold no nodes that this check recognizes"
 
-    def state(equation, entry, miss, at, where, **more):
-        kept = np.isfinite(miss)
-        if kept.any():
-            i = np.argmax(np.abs(miss[kept]))
-            out.append({"equation": equation, "entry": entry, "missed_by": float(np.abs(miss[kept])[i]),
-                        "at": {where: float(at[kept][i])}, **more})
+    def state(equation, entry, needs, misses):
+        said = {"equation": equation, "entry": entry}
+        why = [lacks[name] for name in needs if name in lacks]
+        if not why:
+            with np.errstate(divide="ignore", invalid="ignore"):
+                miss, at, where = misses()
+            kept = np.isfinite(miss)
+            if kept.any():
+                i = np.argmax(np.abs(miss[kept]))
+                said.update(missed_by=float(np.abs(miss[kept])[i]), at={where: float(at[kept][i])}, points=int(kept.sum()))
+            else:
+                why = ["its two sides can be read together at no stored point"]
+        if why:
+            said.update(missed_by=None, not_asked="; ".join(why))
+        out.append({**said, "holds": None if most is None or why else said["missed_by"] <= most})
 
-    if ENDING in functions:
-        a, v = c.x - c.y, functions[ENDING]
+    def euler():
+        a = c.x - c.y
         within = (c.y > 0) & (a >= v.x[0]) & (a <= v.x[-1])
         miss = c.y[within] / p.worth(v(a[within])) - 1
         held = a[within] - p.a_min <= ROUNDING * np.maximum(1, np.abs(c.x[within])) if p.binds else np.zeros(len(miss), bool)
-        state("u′(c) = β̊ D_{a}V[>], and at least that where the constraint binds", "BSM_0000054",
-              np.where(held, np.maximum(miss, 0), miss), c.x[within], "m")
-    if ARRIVING in functions and nodes:
-        v = functions[ARRIVING]
-        m = v.x[:, None] * (p.R / p.G) / nodes["psi"] + nodes["xi"]
-        with np.errstate(divide="ignore", invalid="ignore"):
-            value = p.R * ((p.G * nodes["psi"] * c(m)) ** -p.rho) @ nodes["weights"]
-            miss = p.worth(v.y) / p.worth(value) - 1
-        state("D_{k}V[<] = E[R(𝒢ψ)^(−ϱ) u′(c)], on the run's own nodes", "BSM_0000168", miss, v.x, "k")
-    if ENDING in functions and ARRIVING in functions:
-        v, w = functions[ENDING], functions[ARRIVING]
+        return np.where(held, np.maximum(miss, 0), miss), c.x[within], "m"
+
+    def arrival():
+        m = w.x[:, None] * (p.R / p.G) / nodes["psi"] + nodes["xi"]
+        value = p.R * ((p.G * nodes["psi"] * c(m)) ** -p.rho) @ nodes["weights"]
+        return p.worth(w.y) / p.worth(value) - 1, w.x, "k"
+
+    def connector():
         within = (v.x >= w.x[0]) & (v.x <= w.x[-1])
-        state("D_{a}V[>] = D_{k}V[<] at k = a", "BSM_0000169", p.worth(v.y[within]) / p.worth(w(v.x[within])) - 1, v.x[within], "a")
+        return p.worth(v.y[within]) / p.worth(w(v.x[within])) - 1, v.x[within], "a"
+
+    state("u′(c) = β̊ D_{a}V[>], and at least that where the constraint binds", "BSM_0000054", (ENDING,), euler)
+    state("D_{k}V[<] = E[R(𝒢ψ)^(−ϱ) u′(c)], on the run's own nodes", "BSM_0000168", (ARRIVING, "nodes"), arrival)
+    state("D_{a}V[>] = D_{k}V[<] at k = a", "BSM_0000169", (ENDING, ARRIVING), connector)
     return out
+
+
+def spreads(p: Problem, nodes: dict) -> dict:
+    """The mean and the standard deviation of each shock on the run's own nodes, beside its distribution's. The equations
+    are asked on those nodes, so they say nothing of nodes that stand for another distribution."""
+    def of(x, w):
+        mean = float(w @ x)
+        return {"mean": mean, "standard_deviation": math.sqrt(max(float(w @ (x - mean) ** 2), 0.0))}
+    return {name: {"on_the_nodes": of(nodes[key], nodes["weights"]), "of_the_distribution": of(*own.nodes(120))}
+            for name, key, own in (("ψ", "psi", p.psi), ("ξ", "xi", p.xi))}
 
 
 # How far it is from the true solution ------------------------------------------------------------------------------------
@@ -366,15 +392,15 @@ SAYS = ("A solution inside every bound need not be the right one: what the equat
         "here says that the stage file states the model its author meant.")
 
 
-def hold(run: Path) -> dict:
-    """A stored solution held to the theory: what theory.yml says of it."""
+def hold(run: Path, most: float | None = None) -> dict:
+    """A stored solution held to the theory: what theory.yml says of it. `most` is how much an equation may be missed by,
+    where the asker sets that."""
     p, functions, nodes, what = read(run)
     given = conditions(p)
     out = {"form": FORM, "core_version": VERSION, "solution": run.name, **what, "classes": sorted(classes(p)),
            "conditions": given, "statements": statements(p, functions, given),
-           "own_nodes": nodes and {"setting": nodes["setting"], "pairs": len(nodes["weights"]),
-                                   "means": {"ψ": float(nodes["weights"] @ nodes["psi"]), "ξ": float(nodes["weights"] @ nodes["xi"])}},
-           "equations": equations(p, functions, nodes)}
+           "own_nodes": nodes and {"setting": nodes["setting"], "pairs": len(nodes["weights"]), "shocks": spreads(p, nodes)},
+           **({} if most is None else {"equations_asked_within": most}), "equations": equations(p, functions, nodes, most)}
     stored = {"target": (crossings(p, functions[CONSUMPTION]) or [None])[0],
               **({"constraint_binds_up_to": spends_all_up_to(p, functions[CONSUMPTION])} if p.binds else {})}
     if given["RIC"]["holds"]:
@@ -408,10 +434,22 @@ def table(answer: dict) -> list[str]:
     nodes = answer["own_nodes"]
     out.append("  The stage's equations among the stored functions, at their own points: the most each is missed by, as a share "
                "of consumption")
-    out += [f"    {e['missed_by']:.1e}  {e['equation']}: at {place(e['at'])}  [{e['entry']}]" for e in answer["equations"]]
-    out.append(f"    The run's own nodes: {nodes['pairs']} pairs of shocks, the setting {nodes['setting']}" if nodes else
-               "    The run's settings hold no nodes that this check recognizes, so one equation is not asked, and what the "
-               "nodes cost is not told apart")
+    most = answer.get("equations_asked_within")
+    for e in answer["equations"]:
+        held = "" if most is None else f"{verdict[e['holds']]}  "
+        if e["missed_by"] is None:
+            out.append(f"    {held}not asked  {e['equation']}: {e['not_asked']}  [{e['entry']}]")
+        else:
+            asked = "" if most is None else f", at most {most:g} asked"
+            out.append(f"    {held}{e['missed_by']:.1e}  {e['equation']}: at {place(e['at'])}, of {e['points']} points{asked}  [{e['entry']}]")
+    if nodes:
+        out.append(f"    The run's own nodes: {nodes['pairs']} pairs of shocks, the setting {nodes['setting']}")
+        for name, s in nodes["shocks"].items():
+            on, own = s["on_the_nodes"], s["of_the_distribution"]
+            out.append(f"      {name}: mean {on['mean']:.6g} and standard deviation {on['standard_deviation']:.4g}, where its "
+                       f"distribution has {own['mean']:.6g} and {own['standard_deviation']:.4g}")
+    else:
+        out.append("    What the nodes cost is not told apart from what the grid costs, since the nodes are not known")
     held = answer["distances"]
     if held is None:
         out.append("  No distance from the true solution: return impatience fails, and the bound rests on it")
@@ -450,13 +488,17 @@ def number(value: float | None) -> str:
 
 def command(args) -> int:
     failed = False
+    if args.equations_within is not None and not 0 < args.equations_within < math.inf:
+        raise SystemExit("--equations-within is a share of consumption above zero, such as 1e-6")
     for path in args.runs:
         run = Path(path).resolve()
         try:
-            answer = json.loads(json.dumps(rounded(hold(run))))       # each block apart: the strict YAML subset has no anchors
+            answer = hold(run, args.equations_within)
+            answer = json.loads(json.dumps(rounded(answer)))          # each block apart: the strict YAML subset has no anchors
         except Unread as e:
             raise SystemExit(f"{path}: {e}") from None
         (run / trellis.THEORY).write_text(yaml.safe_dump(answer, allow_unicode=True, sort_keys=False, width=120), encoding="utf-8")
         print(path, *table(answer), f"  {SAYS}", f"  Written into {trellis.THEORY} beside the run.", sep="\n")
         failed = failed or any(s["holds"] is False for s in answer["statements"])
+        failed = failed or args.equations_within is not None and not all(e["holds"] for e in answer["equations"])
     return int(failed)

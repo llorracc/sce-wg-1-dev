@@ -1,6 +1,6 @@
 # A stored solution held to the theory
 
-    wg1core trellis-theory <trellis folder>/solutions/<solution> ...
+    wg1core trellis-theory <trellis folder>/solutions/<solution> ... [--equations-within 1e-6]
 
 The command holds a stored solution of a buffer-stock model to what the theory says of every correct solution of that
 model, and says how far it is from the true one. It needs no other solution beside it, and nothing of the toolkit's. This
@@ -147,11 +147,19 @@ Three equations tie the stored functions together, and each is asked at the stor
 The numbers are shares of consumption: a marginal value v of assets is worth the consumption (β̊v)^(−1/ϱ). An endogenous grid
 method imposes the first two at its own points, so there a right translation misses them by rounding. It misses the third
 by what is left of the iteration. **A miss that is neither says that the toolkit solved another problem than the stage's,**
-or that a result of its was taken for another function than it is. No tolerance is set here, since the run's own is the
-measure. Another method misses the equations by its own approximation.
+or that a result of its was taken for another function than it is. The rule can then be right and every statement above can
+hold: with the discount factor in the marginal value, where the stage has it before the marginal value, an endogenous grid
+method finds the same consumption.
+
+Another method misses the equations by its own approximation, so the check sets no tolerance of its own. The asker can set
+one with `--equations-within`. Then an equation missed by more, or one that cannot be asked, makes the exit status one. For
+an endogenous grid method 1e-6 is far above rounding, and every mistake in the check's tests is missed by a thousand times
+that or more.
 
 The nodes are read from the one setting of the run that holds `nodes`, pairs (ψ, ξ), with their `weights`. A run whose settings
-hold none is not asked the second equation.
+hold none is not asked the second equation. As the equations are asked on the run's own nodes, they say nothing of nodes that
+stand for another distribution than the stage's. So the mean and the standard deviation of each shock on the nodes are given
+beside its distribution's.
 
 ## How far a rule can be from the true one
 
@@ -282,5 +290,6 @@ statement with the number found, where, the bound and the entry, the equations, 
 say. The file is the command's own. No record names it, and it is written again whenever the command is run. Its form is
 provisional and has no schema yet.
 
-The exit status is one where a statement about every correct solution fails, and zero otherwise. A run the check does not
-read, or a stage it does not know the theory of, is refused with the reason, and nothing is written.
+The exit status is one where a statement about every correct solution fails, and where the asker sets how much an equation
+may be missed by and one is not within that; it is zero otherwise. A run the check does not read, or a stage it does not know
+the theory of, is refused with the reason, and nothing is written.

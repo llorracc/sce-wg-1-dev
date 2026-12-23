@@ -30,6 +30,13 @@ was synchronized.
 
 ## Versions
 
+- **0.16.0**, 2026-12-23: `trellis-theory` can be asked for a verdict on the stage's equations. `--equations-within` gives the
+  most that one may be missed by, and the exit status is then 1 where one is missed by more or cannot be asked. Until now a
+  run whose marginal values were wrong, and whose consumption was right, had the exit status 0 with the miss printed. An
+  equation that cannot be asked is now named, with the reason, and each says at how many points it was asked. The mean and
+  the standard deviation of each shock on the run's own nodes are printed beside its distribution's, since the equations are
+  asked on those nodes and cannot tell that they stand for another. The form of `theory.yml` is still provisional. No other
+  command, no schema and no run's key changes.
 - **0.15.2**, 2026-12-23: `trellis-theory` after a critical reading of its document's argument on how far a rule can be from
   the true one. The argument stands. The document now names the measure and the assumptions, says why there is one true rule,
   puts what an endogenous grid method's own step needs before what follows from it, and says what in the bound is an
@@ -325,7 +332,7 @@ wg1core trellis-solve <trellis folder> <solution> --adapter <name> --bellman <ch
 wg1core trellis-simulate <trellis folder> <simulation> --solution <stored solution> --adapter <name> \
     --bellman <checkout of Bellman> [...]
 wg1core trellis-status <trellis folder> ... --bellman <checkout of Bellman> [--convergence <file>] [--json]
-wg1core trellis-theory <trellis folder>/solutions/<solution> ...
+wg1core trellis-theory <trellis folder>/solutions/<solution> ... [--equations-within 1e-6]
 ```
 
 - **`run`** checks the experiment with the model's results schema and anchors and refuses one with problems, then runs
@@ -412,7 +419,8 @@ wg1core trellis-theory <trellis folder>/solutions/<solution> ...
   functions miss the stage's equations, and how far they are from the true solution. It writes the same into
   `theory.yml` beside the run. It needs no container and no checkout of Bellman, and refuses a model it does not know the
   theory of. Its exit status is 1 where a statement about every correct solution fails. A solution inside every bound
-  need not be the right one, which is what the equations and the distances are for.
+  need not be the right one, which is what the equations and the distances are for. Where `--equations-within` gives the
+  most that an equation may be missed by, the exit status is 1 also where one is missed by more or cannot be asked.
 
 ## The runs of record and the status table
 

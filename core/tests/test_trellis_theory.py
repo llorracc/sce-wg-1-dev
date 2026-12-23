@@ -340,9 +340,9 @@ def stage_text(which):
     return "# a stage\n@stage: x\n" + "".join(f"    {line}    :: [id=x]\n" for line in lines)
 
 
-def a_run(folder, which="restrained", functions=None, nodes=True, name="first", swapped=False):
+def a_run(folder, which="restrained", functions=None, nodes=True, name="first", swapped=False, pairs=None):
     """A trellis folder with one run, in the forms the package and an executor write."""
-    pairs = pairs_of(which)
+    pairs = pairs or pairs_of(which)
     functions = functions or egm(a_problem(which), pairs)
     (folder / "stages").mkdir(parents=True, exist_ok=True)
     (folder / "stages" / "x.bl").write_text(stage_text(which), encoding="utf-8")
@@ -374,7 +374,8 @@ def failing(answer):
 
 
 def missed(answer):
-    return {e["entry"]: e["missed_by"] for e in answer["equations"]}
+    """By its entry, how much each equation that could be asked is missed by."""
+    return {e["entry"]: e["missed_by"] for e in answer["equations"] if "not_asked" not in e}
 
 
 @pytest.mark.parametrize("which", STAGES)
@@ -383,7 +384,10 @@ def test_a_right_solution_has_every_property_and_misses_no_equation(tmp_path, ri
     answer = trellis_theory.hold(run)
     assert failing(answer) == [] and all(s["holds"] for s in answer["statements"])
     assert set(missed(answer)) == {"BSM_0000054", "BSM_0000168", "BSM_0000169"} and max(missed(answer).values()) < 1e-10
-    assert answer["own_nodes"]["pairs"] == len(pairs_of(which)[0]) and answer["own_nodes"]["means"] == pytest.approx({"ψ": 1, "ξ": 1})
+    assert answer["own_nodes"]["pairs"] == len(pairs_of(which)[0]) and all(e["holds"] is None for e in answer["equations"])
+    for shock in answer["own_nodes"]["shocks"].values():                       # five nodes at the means of their bins
+        on, own = shock["on_the_nodes"], shock["of_the_distribution"]
+        assert on["mean"] == pytest.approx(1) == own["mean"] and 0.9 < on["standard_deviation"] / own["standard_deviation"] < 1
     true, own = (answer["distances"][k] for k in ("from_the_true_solution", "from_the_solution_on_its_own_nodes"))
     assert true["known_within"] <= 1e-6 and own["known_within"] <= 1e-5
     off = {k: v["functions"]["c[~]"]["above"]["share"] for k, v in (("true", true), ("own", own))}
@@ -445,7 +449,38 @@ def test_the_nodes_are_read_in_either_order_and_missed_where_there_are_none(tmp_
     without = trellis_theory.hold(a_run(tmp_path / "b", "natural", right["natural"], nodes=False))
     assert without["own_nodes"] is None and set(missed(without)) == {"BSM_0000054", "BSM_0000169"}
     assert without["distances"]["from_the_solution_on_its_own_nodes"] is None
-    assert any("no nodes that this check recognizes" in line for line in trellis_theory.table(without))
+    assert any("not asked" in line and "no nodes that this check recognizes" in line for line in trellis_theory.table(without))
+
+
+def test_nodes_of_another_distribution_miss_no_equation_and_show_their_spread(tmp_path):
+    psi, xi, w = pairs_of("restrained")
+    wide = 1 + 1.8 * (psi - 1), xi, w
+    answer = trellis_theory.hold(a_run(tmp_path, functions=egm(a_problem(), wide), pairs=wide))
+    assert failing(answer) == [] and len(missed(answer)) == 3 and max(missed(answer).values()) < 1e-10
+    of = {name: s["on_the_nodes"]["standard_deviation"] / s["of_the_distribution"]["standard_deviation"]
+          for name, s in answer["own_nodes"]["shocks"].items()}
+    assert of["ψ"] == pytest.approx(1.8 * of["ξ"]) and 0.9 < of["ξ"] < 1
+
+
+def test_the_asker_sets_how_much_an_equation_may_be_missed_by(tmp_path, right, capsys):
+    ask = ["trellis-theory", "--equations-within", "1e-6"]
+    run = a_run(tmp_path, functions=right["restrained"])
+    assert runner.main([*ask, str(run)]) == 0
+    said = capsys.readouterr().out
+    assert said.count("at most 1e-06 asked") == 3 and "FAILS" not in said
+
+    moved = changed(right["restrained"], "D_{a}V[>]", lambda x, y: (x, 0.96 * y))         # the discount factor in it
+    run = a_run(tmp_path, functions=moved, name="moved")
+    assert runner.main(["trellis-theory", str(run)]) == 0 and "FAILS" not in capsys.readouterr().out
+    assert runner.main([*ask, str(run)]) == 1 and "FAILS  2.0e-02  u′(c) = β̊ D_{a}V[>]" in capsys.readouterr().out
+    answer = canonical.load_strict((run / trellis.THEORY).read_text(encoding="utf-8"), booleans=True)
+    assert answer["equations_asked_within"] == 1e-6 and [e["holds"] for e in answer["equations"]] == [False, True, False]
+
+    run = a_run(tmp_path, functions=right["restrained"], nodes=False, name="without")
+    assert runner.main(["trellis-theory", str(run)]) == 0
+    assert runner.main([*ask, str(run)]) == 1                      # what cannot be asked is not taken for a yes
+    with pytest.raises(SystemExit, match="above zero"):
+        runner.main(["trellis-theory", "--equations-within", "0", str(run)])
 
 
 def test_a_rule_that_spends_everything_near_zero_breaks_the_natural_limit(tmp_path, right):
@@ -460,7 +495,7 @@ def test_a_rule_whose_points_end_below_the_target_is_not_judged_on_it(tmp_path, 
     m, c = right["restrained"]["c[~]"]
     answer = trellis_theory.hold(a_run(tmp_path, functions={"c[~]": (m[m < 1], c[m < 1])}))
     (target,) = [s for s in answer["statements"] if s["statement"] == "there is one target"]
-    assert target["holds"] is None and failing(answer) == [] and answer["equations"] == []
+    assert target["holds"] is None and failing(answer) == [] and missed(answer) == {} and len(answer["equations"]) == 3
 
 
 def test_a_function_is_read_beyond_its_points_as_its_file_says():

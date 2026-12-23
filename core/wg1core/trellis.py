@@ -659,6 +659,9 @@ def add_parser(sub) -> None:
     q.add_argument("--json", action="store_true", help="print the same as data")
     y = sub.add_parser("trellis-theory", help="a stored solution held to what the theory says of every correct one")
     y.add_argument("runs", nargs="+", help="a run of trellis-solve, <trellis folder>/solutions/<solution>")
+    y.add_argument("--equations-within", type=float, metavar="SHARE",
+                   help="the most the stored functions may miss an equation of the stage by, as a share of consumption, such "
+                        "as 1e-6: one missed by more, or that cannot be asked, makes the exit status 1 (default: not judged)")
     for kind, what in ((SOLUTION, "one run that solves a trellis: an adapter, the check of what it wrote, an executor"),
                        (SIMULATION, "one run that simulates a trellis from a stored solution, in the same three steps")):
         t = sub.add_parser(f"trellis-{kind.verb}", help=what)

@@ -16,7 +16,7 @@ registry's records. The `wg1core` command.
     wg1core trellis-simulate <trellis folder> <simulation> --solution <stored solution> --adapter <name> \\
         --bellman <checkout of Bellman> ...
     wg1core trellis-status <trellis folder> ... --bellman <checkout of Bellman> [--convergence <file>] [--json]
-    wg1core trellis-theory <trellis folder>/solutions/<solution> ...
+    wg1core trellis-theory <trellis folder>/solutions/<solution> ... [--equations-within 1e-6]
 
 Every command reads a model repository's registry file, `--registry`, `harness/toolkits.yaml` under the current
 directory by default. The file names the toolkits, each with its adapter, the command that starts it where that is
