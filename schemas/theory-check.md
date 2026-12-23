@@ -334,9 +334,10 @@ Where households die, the stage does not say who takes their place. Then these l
 **What chance allows.** The agents draw their shocks independently of each other. So in a large sample a mean over them is as
 far off as z standard errors with the probability erfc(|z|/√2), and Pearson's statistic has a chi-square distribution. The
 line gives this chance: how often a right sample is as far off. Below one in a million it fails. With ten lines at most ten
-right samples in a million fail, where each chance is exact. So far out it is only nearly so: in experiments with 20 million
-right counts, each value due 20 times or more, Pearson's chance fell below one in a million once or twice in a million. Agents
-whose draws were spread evenly, and are not independent, come nearer than chance would bring them, and do not fail by it.
+right samples in a million fail, where each chance is exact. So far out it is only nearly so. In experiments with millions of
+right samples, of 2,000 agents or more for a mean and with each value due 20 times or more for Pearson's statistic, a chance
+fell below one in a million once or twice in a million. Agents whose draws were spread evenly, and are not independent, come
+nearer than chance would bring them, and do not fail by it.
 
 **Agents with weights of their own.** Their weighted means have the standard error √(Σw²(x − x̄)²), with weights that sum to
 one. Permanent incomes spread further with each period where nobody dies, until a few agents hold most of the weight. Then a
