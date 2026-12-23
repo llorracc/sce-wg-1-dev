@@ -30,6 +30,10 @@ was synchronized.
 
 ## Versions
 
+- **0.20.3**, 2026-12-23: two repairs of what reads a run's folder. `verify` stopped at the first job of the second contract
+  whose solve had failed, and the jobs after it got no verdict. It now gives each job one, and leaves the record of a failed
+  solve as it is. `register` took the records from the folder in which the run was made. It now takes them from the folder it
+  is given, which matters where a run was copied or moved. No record's form and no run's key changes.
 - **0.20.2**, 2026-12-23: a record made on a Mac gives the machine's memory and the name of its processor. The core read both
   from files that only Linux has, and such a record said that the machine had no memory. A record made on Linux is unchanged,
   and so is every run's key.

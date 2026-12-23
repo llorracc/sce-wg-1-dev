@@ -1366,6 +1366,8 @@ def cmd_verify(args) -> int:
         record = records.results_record(j["dir"])
         if record.is_file():
             data = json.loads(record.read_text(encoding="utf-8"))
+            if data["extensions"]["sce-wg-1"].get("step") == "solve":
+                continue  # a solve that failed: nothing was measured, and a verdict is a results file's, not a solve's
             verdict = {"verdict": "verified" if v["status"] == "ok" else "failed"}
             problems = [v["checker"]] if v.get("checker") and v["status"] != "ok" else []
             problems += [f"missing report {q}" for q in v.get("missing_reports", [])]
@@ -1383,15 +1385,16 @@ def cmd_register(args) -> int:
     """Copies a run's records into the registry: <registry>/<stamp>_<experiment>/<toolkit>_<member>_<level>.json
     for each job, or for its solve under contract 2 with <toolkit>_<member>_<level>_measure.json for its measure, and
     <toolkit>_build.json for each build, each validated; and for a case job its case file, as
-    cases/<toolkit>_<member>_<level>.json, checked against its record (`case_bytes`). A record's relative paths
-    refer to the run folder it came from, named in its `run.id`."""
+    cases/<toolkit>_<member>_<level>.json, checked against its record (`case_bytes`). The records are those of the
+    folder given, as `verify` and `compare` read them, also where the run was copied or moved. A record's relative
+    paths refer to the run folder it came from, named in its `run.id`."""
     model = Model(Path(args.registry))
     run = Path(args.run).resolve()
     manifest = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
     stamp = manifest["started"].replace(":", "-")[:16]
     name = manifest["experiment"]["name"].replace("/", "-")
     folder = (Path(args.registry_dir).resolve() if args.registry_dir else model.registry_dir) / f"{stamp}_{name}"
-    job_dirs = [Path(j["dir"]) if Path(j["dir"]).is_absolute() else model.root / j["dir"] for j in manifest["jobs"]]
+    job_dirs = [run / j["toolkit"] / j["member"] / j["level"] for j in manifest["jobs"]]
     # every case file is checked before anything is copied, so that a changed one leaves the registry as it was
     held_cases = {}
     for j, job_dir in zip(manifest["jobs"], job_dirs):
