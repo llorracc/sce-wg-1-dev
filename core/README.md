@@ -30,6 +30,9 @@ was synchronized.
 
 ## Versions
 
+- **0.17.3**, 2026-12-23: words only. `trellis-status` says of a run whose record holds no executor's step that the executor
+  was not started or the run was interrupted in it, where it said only the first. This page says how to make runs that are
+  to be kept, when several are started together. No schema and no run's key changes.
 - **0.17.2**, 2026-12-23: `trellis-theory` on a simulation, after a second reading of it. A stored rule that ends above
   everyone's resources is now enough for the stationary distribution. A simulation of more than one stage, one with a weight
   below zero, and one with an agent who consumes nothing are refused in words. The tests hold the chances to what they say,
@@ -425,6 +428,9 @@ wg1core trellis-theory <trellis folder>/{solutions,simulations}/<run> ... [--equ
   package refuses that test, and where it does not count the run.
 - **`trellis-simulate`** makes one run that simulates the trellis from the stored solution `--solution` names, in the
   same three steps and with the same options and form of record.
+
+  Runs started together in one working tree each see the others' new files, and their records then say that the tree had
+  uncommitted changes. So a run that is to be kept is made in a worktree of its own, or once the run before it is committed.
 - **`trellis-status`** prints the statuses of trellis folders, each path a trellis folder or a folder of them, as
   Bellman's package reads them from what the folders hold, and what the records of their stored runs say
   ([the records' document](../schemas/execution-record.md), "The statuses of a trellis folder"). It runs no adapter and

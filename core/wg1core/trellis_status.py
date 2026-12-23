@@ -176,7 +176,7 @@ def read_run(folder: Path, kind: str, name: str) -> tuple[dict, list[str]]:
         if changed:
             row["notes"].append(f"the adapter changed what it may not: {', '.join(changed)}")
         if "executor" not in steps and not row["notes"]:
-            row["notes"].append("the executor was not started")
+            row["notes"].append("the executor was not started, or the run was interrupted in it")
         if repository["dirty"]:
             row["notes"].append("run from a tree with uncommitted changes")
     problems, notes = held_to(folder, run, digests, {w: row[w] for w in ("adapter", "executor")},

@@ -192,7 +192,7 @@ def test_a_file_a_machine_adds_by_itself_changes_no_adapter_and_no_executor(fold
     assert trellis_status.report([folder], solved_by_all)["runs"][0]["notes"] == ["its adapter has changed since the run"]
 
 
-@pytest.mark.parametrize("steps, note", [(1, "the adapter did not end cleanly (timeout)"), (2, "the executor was not started")])
+@pytest.mark.parametrize("steps, note", [(1, "the adapter did not end cleanly (timeout)"), (2, "the executor was not started, or the run was interrupted in it")])
 def test_a_run_whose_executor_was_not_started(folder, steps, note):
     record = a_record(steps=steps)
     if steps == 1:

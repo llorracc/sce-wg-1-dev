@@ -536,7 +536,7 @@ def test_an_adapter_that_writes_no_settingized_trellis_is_the_run_s_last_step(st
     assert list(record["steps"]) == ["adapter"] and problems == [] and record["run_key"] is None
     assert held["settingized_sha256"] is None and ("problem.json" in held["digests"]) == (wrote is not None)
     assert notes == [{2: "the adapter did not end cleanly (exit code 2)", 124: "the adapter did not end cleanly (timeout)",
-                      0: "the executor was not started"}[(ended or [0])[0]]]
+                      0: "the executor was not started, or the run was interrupted in it"}[(ended or [0])[0]]]
 
 
 @VERBS
@@ -569,7 +569,7 @@ def test_a_simulation_starts_only_from_a_solution_of_the_problem_it_simulates(st
     assert [s["step"] for s in stand.started] == ["adapter", "check"]
     record, notes, problems = stand.record("simulate")
     assert record["run_key"] is None and problems == []
-    assert notes == ["the executor was not started", "run from a tree with uncommitted changes"]
+    assert notes == ["the executor was not started, or the run was interrupted in it", "run from a tree with uncommitted changes"]
 
 
 def test_a_simulation_s_adapter_starts_from_the_solution_the_command_was_given(stand, capsys):
