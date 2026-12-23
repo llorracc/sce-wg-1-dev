@@ -30,6 +30,9 @@ was synchronized.
 
 ## Versions
 
+- **0.14.1**, 2026-12-23: a run reads the working tree's state again, up to four times in all, where a file goes while git
+  reads it. Runs started together in one working tree met this: one stopped where another emptied its folder at that
+  moment. No schema changes, and a run's key is the same.
 - **0.14.0**, on the owner's word of 2026-12-23: a stored solution of a buffer-stock model held to the theory, by the
   command `wg1core trellis-theory`, with nothing of a toolkit's and no other solution beside it. It asks whether the
   solution has what every correct one has, whether the stage's equations hold among the stored functions, and how far

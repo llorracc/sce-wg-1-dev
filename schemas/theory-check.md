@@ -161,6 +161,19 @@ hold none is not asked the second equation.
 - *Let d have slopes of at least κ_min, and let d ≥ (1 − ε)c. Then Kd ≥ (1 − Þ̊_Rε)Kc.* The same, with z = 1 − Þ̊_Rε and with the
   slopes of d: Φ_d(a + (1 − z)y) ≥ (1 − ε)y + (1 − z)y κ_min/Þ̊_R, which is at least zy.
 
+*An endogenous grid method's own step does the same.* Let its grid of assets begin at a_min and be the same at every step.
+Its rule goes in straight lines through (a_min, 0) and the points (a_i + Φ_c(a_i), Φ_c(a_i)). Since m = a + y, that is the rule
+K would make with Φ_c replaced by the function Φ̂_c that is linear in a between the same values. The argument uses two facts of
+Φ_c, and Φ̂_c has both. Φ_c rises by at least κ_min t/Þ̊_R when a rises by t, and so do its chords. And where one such function is
+at least a given share of another at the grid's points, it is so on the lines between them. So the method's steps have one
+limit, from any rule such as the ĉ of the next paragraph, and the last step's move bounds how far the stored rule is from
+that limit, by the formula there. This limit is the solution with the run's nodes and grid, and not the true one.
+
+One thing more is needed: that the rule be read above its last point along a line whose slope is at least the limiting MPC
+and which no step changes. A reading along the last segment gives the point before the last a negative weight, and two rules
+can then move apart. So where such a reading is used, for assets so high that next period's resources can pass the last
+point, the argument does not cover the method's step.
+
 *So one step from any rule bounds how far that rule is from the true one.* Let ĉ be an increasing rule that consumes at most
 m − a_min and at least some fixed share of it, and let one step raise ĉ by at most the share u of itself and lower it by at
 most the share v, at every m. The true rule c\* has slopes of at least κ_min and is what K makes of itself, and its ratio to ĉ

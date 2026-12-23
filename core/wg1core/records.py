@@ -24,6 +24,7 @@ import platform
 import re
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 SCHEMAS = Path(__file__).resolve().parent / "schemas"
@@ -60,14 +61,20 @@ def https_remote(url: str) -> str:
     return u[:-4] if u.endswith(".git") else u
 
 
-def worktree_tree(root: Path) -> str:
+def worktree_tree(root: Path, tries: int = 4) -> str:
     """The tree of the working tree as it is, tracked changes and untracked unignored files included, written
-    through a temporary index that both commands read, so that the real index is neither read nor changed."""
+    through a temporary index that both commands read, so that the real index is neither read nor changed.
+
+    git fails where a file it has listed is gone when it reads it, as when another run in the same working tree empties
+    or writes its folder at that moment. The tree is then read again from the start, up to `tries` times in all."""
     index = tempfile.mktemp(prefix="wg1-index-")
     env = {**os.environ, "GIT_INDEX_FILE": index}
     try:
         for args in (["add", "-A"], ["write-tree"]):
             done = subprocess.run(["git", *args], cwd=root, env=env, capture_output=True, text=True)
+            if done.returncode and tries > 1:
+                time.sleep(0.5)
+                return worktree_tree(root, tries - 1)
             if done.returncode:
                 raise RuntimeError(f"git {' '.join(args)} on a temporary index: {done.stderr.strip()}")
         return done.stdout.strip()

@@ -229,6 +229,33 @@ def test_one_step_brings_rules_nearer_by_the_return_patience_factor():
     assert 0.5 < largest <= 1 + 1e-7
 
 
+def test_an_endogenous_grid_step_brings_rules_nearer_by_the_same_factor():
+    """Its rule goes through the exact step's points at given assets, in straight lines, and past the last with a given
+    slope. The ratio of two such rules is largest and smallest at a point of one of them. Read past the last point along
+    its last segment, the rules can move apart, so the document's argument leaves that reading out."""
+    rng, largest = np.random.default_rng(1), {"given": 0.0, "last segment": 0.0}
+    for _ in range(150):
+        p = a_model(rng)
+        steep, other = a_rule(p, rng, p.mpc_min), a_rule(p, rng, 0.02 * p.mpc_min)
+        a = p.a_min + np.append([0.0] if p.binds else [], np.sort(10 ** rng.uniform(-3, rng.uniform(0, 2.5), rng.integers(3, 40))))
+        ends = np.append(p.a_min + np.geomspace(1e-9, 1e-4, 5), 1e9)
+
+        def apart(c, d):
+            ratio = c(at := np.unique(np.concatenate([c.x[1:], d.x[1:], ends]))) / d(at)
+            return ratio.max() - 1, 1 - ratio.min()
+
+        for past in largest:
+            made = []
+            for rule in (steep, other):
+                y = step(p, rule, a, 8)[0]
+                last = p.mpc_min if past == "given" else (y[-1] - y[-2]) / (a[-1] + y[-1] - a[-2] - y[-2])
+                made.append(Straight(np.append(p.a_min, a + y), np.append(0.0, y), last))
+            assert made[0].slopes.min() >= p.mpc_min * (1 - 1e-9)
+            largest[past] = max([largest[past]] + [after / before / p.thorn_R for before, after in
+                                                   zip(apart(steep, other), apart(*made)) if before > 0])
+    assert 0.5 < largest["given"] <= 1 + 1e-7 and largest["last segment"] > 1
+
+
 @pytest.mark.parametrize("which", STAGES)
 def test_the_bound_holds_for_a_rule_that_is_off(which):
     """What one step moves a rule by bounds how far the rule is from the true one, known here to 1e-7."""

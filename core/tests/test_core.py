@@ -176,6 +176,26 @@ def test_a_rerun_skips_what_is_done_and_redoes_what_changed(model):
     assert r["repository"]["dirty"] is True and len(r["repository"]["worktree_tree"]) in (40, 64)
 
 
+def test_a_file_that_goes_while_git_reads_the_tree_has_it_read_again(tmp_path, monkeypatch):
+    """As when another run in the same working tree empties its folder at that moment."""
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    (tmp_path / "a.txt").write_text("a", encoding="utf-8")
+    tree, real, failures = records.worktree_tree(tmp_path), subprocess.run, [2]
+
+    def git_that_misses_a_file(words, **kwargs):
+        if words[:2] == ["git", "add"] and failures[0]:
+            failures[0] -= 1
+            return subprocess.CompletedProcess(words, 128, "", "fatal: unable to stat 'b.txt': No such file or directory")
+        return real(words, **kwargs)
+
+    monkeypatch.setattr(records.subprocess, "run", git_that_misses_a_file)
+    monkeypatch.setattr(records.time, "sleep", lambda seconds: None)
+    assert records.worktree_tree(tmp_path) == tree and failures == [0]
+    failures[0] = 99
+    with pytest.raises(RuntimeError, match="unable to stat 'b.txt'"):
+        records.worktree_tree(tmp_path)
+
+
 def test_verification_fills_the_verdicts_and_catches_a_missing_quantity(model, monkeypatch):
     assert run(model, "--levels", "low") == 0
     assert command(model, "verify") == 0
