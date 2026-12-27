@@ -336,9 +336,11 @@ has that times ψ, divided by the nodes' mean of ψ, which is one to rounding.
 A sample **holds** where every line below that applies was judged and holds. It **fails** where one fails. Where none fails and
 one could not be judged, the check neither passes the sample nor fails it, and says so.
 
-**Each agent's numbers.** c = ĉ(m), a = m − c, and m = ℛk/ψ + ξ at one of the pairs of nodes that the solution's run gave the
-shocks. A right simulation misses each by rounding. So each is judged, within a millionth of the agent's consumption where the
-asker names no other share. Where an agent's resources are on none of the pairs, the sample fails. The check cannot tell
+**Each agent's numbers.** c = ĉ(m), a = m − c, c ≤ m − a_min, and m = ℛk/ψ + ξ at one of the pairs of nodes that the solution's
+run gave the shocks. A right simulation misses each by rounding. So each is judged, within a millionth of the agent's
+consumption where the asker names no other share. The constraint is asked although the agents follow ĉ, whose own check asks
+it too. Where ĉ has households spend a little more than they may, every other line can hold: the agents do as ĉ says, and
+the population they are held to, which has nobody below a_min, differs from theirs by that little. Where an agent's resources are on none of the pairs, the sample fails. The check cannot tell
 another transition from draws on other nodes, so it can pass neither. A simulation that draws from the shocks' own
 distributions therefore fails, however good it is: its agents are another population than those who live with the nodes.
 
@@ -431,12 +433,13 @@ code, one after the other, and held both to simulations of their own. The first 
 them that a wrong transition passed and that a population with the right means and another spread did. The second found nine
 in the next: among them that the chances of large samples failed right ones more often than they said, that a sample of a
 thousand agents could never hold, and that shocks that lean on k passed. The bounds and the line on correlation answer
-these, and nobody else has read them yet.
+these, and nobody else has read them yet. The line on the constraint came later, from a trial on stored runs: a sample in
+which a quarter of the agents spent more than they may had passed.
 
 The core's tests add up exactly how often a right sample's bound is below each level, down to one in ten billion, for numbers
 of agents and for sums, and find it no more often than the bound says. They ask the same of every line, for levels of one in
 a hundred and more, over right samples of a simulation of their own. They hold each of these mistakes to failing: another
-transition, another rule, another measure, too few periods, other probabilities, shocks that hang together, shocks that lean
+transition, another rule, a rule that spends more than there is, another measure, too few periods, other probabilities, shocks that hang together, shocks that lean
 on k, and the right means with another spread. They also hold the change of measure to numbers: agents who live under the
 ordinary measure and are weighted by their permanent income have the means of the permanent-income-neutral one, and with
 equal weights they fail.
@@ -459,7 +462,7 @@ zero-income event alone, infinite lives and bounded shocks, which is the paper's
 | the three equations | `BSM_0000054`, `BSM_0000168`, `BSM_0000169`, every buffer-stock model | the entry | the entry |
 
 The lines on a cross-section name the entries that define what is asked: the consumption function `BSM_0000052`, the budget
-constraint `BSM_0000059`, the two measures `BSM_0000060` and `BSM_0000061`, and the invariant distributions `BSM_0000100` and
+constraint `BSM_0000059`, the borrowing constraint `BSM_0000014`, the two measures `BSM_0000060` and `BSM_0000061`, and the invariant distributions `BSM_0000100` and
 `BSM_0000101`. What chance allows is this page's.
 
 ## The answer

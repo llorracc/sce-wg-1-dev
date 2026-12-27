@@ -6,9 +6,9 @@ A simulation stores what each of its agents had in one period: the assets k it e
 consumption c, and the assets a it was left with. Everyone follows the rule of a stored solution. The check asks four
 things of these numbers, with nothing of the toolkit's beside them.
 
-**Do the stage's equations hold for each agent?** c is the stored rule at m, a is m − c, and m is R k/(𝒢ψ) + ξ at one of the
-pairs of nodes that the solution's run gave the shocks. A right simulation misses each by rounding, so each is judged,
-within `WITHIN` where the asker names no other share.
+**Do the stage's equations hold for each agent, and its constraint?** c is the stored rule at m, a is m − c, nobody spends more
+than m − a_min, and m is R k/(𝒢ψ) + ξ at one of the pairs of nodes that the solution's run gave the shocks. A right simulation
+misses each by rounding, so each is judged, within `WITHIN` where the asker names no other share.
 
 **Were the shocks drawn as the measure says?** On those nodes an agent's k and m tell its pair of shocks. How often each
 pair was drawn is held to its probability: its own under the ordinary measure, and that times ψ under the
@@ -52,7 +52,8 @@ CELLS = 10              # of about equal shares, for the agents left with more t
 SAYS = {HOLDS: "Every line that applies was judged and holds: as far as chance lets it be told, the sample is one of the "
                "population that follows the stored rule. How near its means are to the true ones rests on that solution too, which "
                "the check of the solution is for.",
-        FAILS: "The sample is not one of the population that follows the stored rule, or it is named for another measure.",
+        FAILS: "The sample is not one of the population that follows the stored rule, or some of its agents spend more than they "
+               "may, or it is named for another measure.",
         OPEN: "No line fails, and one or more could not be judged. So this neither passes the sample nor fails it."}
 
 
@@ -147,8 +148,8 @@ class Drew(NamedTuple):
 
 
 def equations(p: Problem, rule, nodes: dict | None, sample: Sample, most: float) -> tuple[list[dict], Drew | None]:
-    """By how much an agent's numbers miss each of the stage's equations at most, as a share of its consumption; and the
-    pairs of nodes the agents drew, where all are on one."""
+    """By how much an agent's numbers miss each of the stage's equations and its constraint at most, as a share of its
+    consumption; and the pairs of nodes the agents drew, where all are on one."""
     out, of, c, drew = [], sample.of, sample.of[SPENT], None
 
     def state(equation, entry, off, why):
@@ -163,6 +164,8 @@ def equations(p: Problem, rule, nodes: dict | None, sample: Sample, most: float)
 
     state("c = the stored rule at m", "BSM_0000052", c - rule(of[RESOURCES]), "an agent's resources are where the rule is not stored")
     state("a = m − c", "BSM_0000059", of[LEFT] - (of[RESOURCES] - c) if LEFT in of else None, f"the run stores no {LEFT}")
+    # Asked of m and c, so also where no a is stored. Nothing else shows a rule that spends a little more than there is.
+    state("c ≤ m − a_min", "BSM_0000014", np.maximum(c - (of[RESOURCES] - p.a_min), 0), "")
     near = None
     if ENTERING in of and nodes:
         pair, near, pair_told, xi_told = drawn(p, nodes, of[ENTERING], of[RESOURCES], most)
@@ -412,7 +415,7 @@ def table(answer: dict) -> list[str]:
     worth = f", worth {sample['worth_agents_of_equal_weight']:.0f} of equal weight" if "worth_agents_of_equal_weight" in sample else ""
     out = [f"  The sample {answer['verdict'].upper() if answer['verdict'] == FAILS else answer['verdict']}: {sample['agents']} agents in period "
            f"{sample['period']}, weights {sample['weights']}{worth}, under {name}  [{entry}]; they follow the stored solution {answer['solution']}",
-           "  The stage's equations for each agent: the most one is missed by, as a share of its consumption",
+           "  The stage's equations and its constraint for each agent: the most one is missed by, as a share of its consumption",
            *trellis_theory.equation_lines(answer),
            f"  What chance allows, with how often at most a right sample is as far off: below {answer['fails_below_the_chance']:g} it fails"]
     for s in answer["statements"]:

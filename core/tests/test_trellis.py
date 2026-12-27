@@ -733,7 +733,8 @@ def test_a_run_s_numbers_are_held_to_the_theory_where_its_folder_asks(stand, rig
     said, whole = held["theory"], canonical.load_strict((stand.out(verb) / "theory.yml").read_text(encoding="utf-8"), booleans=True)
     assert (said["test"], said["verdict"]) == ({"equations_within": 1.0e-06}, "holds")
     assert said["checked_by"] == {"program": "wg1core trellis-theory", "version": VERSION}
-    assert said["equations"] == [{k: e[k] for k in ("equation", "missed_by")} for e in whole["equations"]] and len(said["equations"]) == 3
+    assert said["equations"] == [{k: e[k] for k in ("equation", "missed_by")} for e in whole["equations"]]
+    assert len(said["equations"]) == (3 if verb == "solve" else 4)
     assert max(e["missed_by"] for e in said["equations"]) < 1.0e-06 and said["fails"] == said["not_judged"] == []
     assert whole["verdict"] == "holds" and whole["equations_asked_within"] == 1.0e-06
     if verb == "solve":

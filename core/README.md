@@ -30,6 +30,10 @@ was synchronized.
 
 ## Versions
 
+- **0.20.4**, 2026-12-27: `trellis-theory` asks of a simulation that nobody spends more than the borrowing constraint allows.
+  Where the stored rule has households spend a little too much, the agents who followed it had passed every line, though the
+  check of the solution fails such a rule. The line stands among the equations, in the answer and in a run's record. No
+  record's form, no verdict on a solution and no run's key changes.
 - **0.20.3**, 2026-12-23: two repairs of what reads a run's folder. `verify` stopped at the first job of the second contract
   whose solve had failed, and the jobs after it got no verdict. It now gives each job one, and leaves the record of a failed
   solve as it is. `register` took the records from the folder in which the run was made. It now takes them from the folder it

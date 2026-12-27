@@ -24,7 +24,8 @@ PAIRS, PSI = (f"{one} {trellis_sample.MEASURES[NEUTRAL][0]} {other}" for one, ot
               (("each pair of nodes, and each of ψ, is drawn as often as", "says"), ("the ψ drawn are on average what", "makes them")))
 XI, STILL = "each node of ξ is drawn as often as it should be", "assets do not change on average over the period"
 LEAN = "the shocks drawn are correlated neither with k nor with each other"
-RULE, _, TRANSITION = ("c = the stored rule at m", "a = m − c", "m = R k/(𝒢ψ) + ξ at a pair of the nodes of the solution's run")
+RULE, BUDGET, LIMIT, TRANSITION = EQUATIONS = ("c = the stored rule at m", "a = m − c", "c ≤ m − a_min",
+                                               "m = R k/(𝒢ψ) + ξ at a pair of the nodes of the solution's run")
 
 
 @pytest.fixture(scope="module")
@@ -83,8 +84,14 @@ def failing(answer):
     return [s.get("equation") or s["statement"] for s in (*answer["equations"], *answer["statements"]) if s["holds"] is False]
 
 
-def missed(answer):
-    return [e["missed_by"] for e in answer["equations"]]
+def missed(answer, *but):
+    """By how much each equation is missed, but for those named."""
+    assert tuple(e["equation"] for e in answer["equations"]) == EQUATIONS
+    return [e["missed_by"] for e in answer["equations"] if e["equation"] not in but]
+
+
+def unasked(answer):
+    return [e["equation"] for e in answer["equations"] if e["missed_by"] is None]
 
 
 def spread(answer):
@@ -193,7 +200,8 @@ def test_another_transition_fails_with_nothing_asked_for(solved, which, measure,
     sample = simulated(p, functions["c[~]"], pairs_of(which), neutral=measure == NEUTRAL, growth=p.G)
     run = a_simulation(folder, sample, measure, name=f"growth {measure}")
     answer = trellis_sample.hold(run)
-    assert answer["verdict"] == "fails" and TRANSITION in failing(answer) and missed(answer)[2] > 1e-4 and max(missed(answer)[:2]) < 1e-12
+    assert answer["verdict"] == "fails" and TRANSITION in failing(answer) and max(missed(answer)) > 1e-4
+    assert max(missed(answer, TRANSITION)) < 1e-12
     assert [s["holds"] for s in answer["statements"] if "drawn" in s["statement"]] == [None] * 4
     assert runner.main(["trellis-theory", str(run)]) == 1
     assert "on none of the nodes' pairs" in capsys.readouterr().out
@@ -203,10 +211,25 @@ def test_another_rule_and_other_probabilities_fail(solved):
     folder, functions = solved["natural"]
     p, pairs, (x, y) = a_problem("natural"), pairs_of("natural"), functions["c[~]"]
     answer = trellis_sample.hold(a_simulation(folder, simulated(p, (x, y), pairs, scale=0.999), name="rule"))
-    assert RULE in failing(answer) and missed(answer)[0] == pytest.approx(1 / 0.999 - 1) and max(missed(answer)[1:]) < 1e-12
+    assert RULE in failing(answer) and max(missed(answer)) == pytest.approx(1 / 0.999 - 1) and max(missed(answer, RULE)) < 1e-12
     twice = pairs[2] * np.where(pairs[1] == 0, 2, 1)                                                # the event of no income
     answer = trellis_sample.hold(a_simulation(folder, simulated(p, (x, y), pairs, chance=twice), name="chances"))
     assert max(missed(answer)) < 1e-12 and XI in failing(answer) and PSI not in failing(answer)
+
+
+@pytest.mark.parametrize("least", [0.0, -0.3])
+def test_a_rule_that_spends_more_than_a_household_may_fails(least):
+    """Whoever the constraint holds is left with a little less than the least. The agents follow the stored rule, and the
+    population they are held to is that rule's with nobody below the least, which differs by that little. So of all lines
+    only the one on the constraint shows it."""
+    p, pairs = a_problem(a_Art=least), pairs_of("restrained")
+    x, y = egm(p, pairs)["c[~]"]
+    for more, fails in ((0.0, []), (0.001, [LIMIT])):
+        points = x, y + np.where(np.arange(len(x)) < 2, more, 0)                                  # up to the rule's corner
+        of = simulated(p, points, pairs)
+        lines, statements = asked(p, points, pairs, of)
+        assert [s.get("equation") or s["statement"] for s in (*lines, *statements) if not s["holds"]] == fails
+        assert next(e for e in lines if e["equation"] == LIMIT)["missed_by"] == pytest.approx(((least - of["a"]) / of["c[~]"]).max(), abs=1e-12)
 
 
 def test_shocks_that_hang_together_fail(solved):
@@ -301,7 +324,7 @@ def test_without_the_nodes_nothing_that_rests_on_them_is_judged(tmp_path):
     lines = {s["statement"]: s for s in answer["statements"]}
     held = lines["the mean of a is the stationary distribution's"]
     assert held["holds"] is None and held["chance_at_most"] < 1e-6 and answer["verdict"] == "not judged"
-    assert [e["missed_by"] is None for e in answer["equations"]] == [False, False, True] and lines[STILL]["chance_at_most"] > 1e-3
+    assert unasked(answer) == [TRANSITION] and lines[STILL]["chance_at_most"] > 1e-3
     assert not any(s["holds"] is not None for s in lines.values())
     assert any("not judged, since the nodes the agents drew from are not known" in line for line in trellis_sample.table(answer))
 
@@ -310,7 +333,7 @@ def test_what_is_not_stored_is_not_asked(solved):
     folder, functions = solved["restrained"]
     sample = simulated(a_problem(), functions["c[~]"], pairs_of("restrained"))
     answer = trellis_sample.hold(a_simulation(folder, {q: sample[q] for q in ("m", "c[~]")}, name="two"))
-    assert missed(answer)[0] < 1e-12 and missed(answer)[1:] == [None, None] and answer["verdict"] == "not judged"
+    assert unasked(answer) == [BUDGET, TRANSITION] and max(missed(answer, BUDGET, TRANSITION)) < 1e-12 and answer["verdict"] == "not judged"
     assert set(answer["means"]) == {"m", "c[~]", trellis_sample.LEAST}
     said = "\n".join(trellis_sample.table(answer))
     assert "the run stores no k" in said and "not judged, since the run stores no k, without which nobody's pair of nodes can be told" in said
@@ -453,7 +476,7 @@ def test_the_command_takes_a_simulation_and_exits_by_it(solved, capsys):
     run = a_simulation(folder, simulated(p, functions["c[~]"], pairs), name="asked")
     assert runner.main(["trellis-theory", str(run)]) == 0
     said = capsys.readouterr().out
-    assert said.count("at most 1e-06 asked") == 3 and "FAILS" not in said and trellis_sample.SAYS["holds"] in said
+    assert said.count("at most 1e-06 asked") == len(EQUATIONS) and "FAILS" not in said and trellis_sample.SAYS["holds"] in said
     answer = canonical.load_strict((run / trellis.THEORY).read_text(encoding="utf-8"), booleans=True)
     assert answer["form"] == trellis_sample.FORM and answer["solution"] == "first" and answer["sample"]["agents"] == 20000
     assert answer["verdict"] == "holds" and answer["equations_asked_within"] == 1e-6
@@ -470,7 +493,7 @@ def test_a_record_s_words_for_a_simulation(solved):
     said = trellis_theory.recorded(a_simulation(folder, simulated(p, functions["c[~]"], pairs), name="recorded"), trellis.SIMULATION, ask, folder)
     assert set(said) == {"test", "checked_by", "verdict", "equations", "fails", "not_judged"}
     assert (said["test"], said["verdict"], said["fails"], said["not_judged"]) == (ask, "holds", [], [])
-    assert [e["equation"] for e in said["equations"]] == [RULE, "a = m − c", TRANSITION] and max(e["missed_by"] for e in said["equations"]) < 1e-6
+    assert max(missed(said)) < 1e-6
 
     sample = simulated(p, functions["c[~]"], pairs, agents=2000)
     weighted = a_simulation(folder, sample, name="weighted", weights=np.linspace(1, 2, 2000).tolist())
