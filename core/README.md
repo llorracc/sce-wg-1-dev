@@ -421,6 +421,10 @@ wg1core trellis-status <trellis folder> ... --bellman <checkout of Bellman> [--c
 wg1core trellis-theory <trellis folder>/{solutions,simulations}/<run> ... [--equations-within 1e-6]
 ```
 
+As of 28 December 2026, `trellis-solve`, `trellis-simulate` and `trellis-status` need a version of Bellman that is not
+public yet: a checkout of its public repository lacks the folder `adapters/`, and the commands refuse it, naming the
+files they need.
+
 - **`run`** checks the experiment with the model's results schema and anchors and refuses one with problems, then runs
   one job for each toolkit, member and level, in parallel. With `--runtime uv`, the default, each job runs in the
   adapter's uv project on this machine; with `--runtime docker`, each toolkit's image is built first from the Dockerfile
