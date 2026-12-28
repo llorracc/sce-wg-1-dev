@@ -528,3 +528,16 @@ Faults found in this project's own work, with their status.
   and the sentence was inferred from that. **Status:** corrected on main on 2026-12-21 by #54 [bellman-pin], whose
   helper calibrates first. The commit, now under the tag `coordinated-2026-12-20`, and the description of #53
   [coordinated-reference] keep the sentence. Bellman's session told.
+- **A record made on a Mac says that the machine has no memory.** The core reads the memory and the processor's name from
+  files that only Linux has (`machine` in `core/wg1core/records.py`). On a Mac a record gives 0 bytes of memory and
+  names the processor by its kind alone (`arm`). Main's code gave both on 2026-12-27, run as on a Mac, without those
+  files. **Status:** repaired on a local branch on 2026-12-23 at 12:39:31; open on main at 1844486, the core's 0.8.0.
+- **`wg1core verify` stops at a solve that failed.** Under contract 2, where a job has a solve and a measure, it writes
+  its verdict into the record of a solve that failed. The record's schema refuses it there, the command ends in an
+  error, and the jobs after it get no verdict. Reported by the buffer-stock repository's session. **Status:** repaired
+  on the local branch on 2026-12-23 at 13:01:40; open on main at 1844486, where the repair's test fails (run on
+  2026-12-27).
+- **`wg1core register` takes a copied run's records from the original.** It reads the folder that the run's manifest
+  names, where `verify` and `compare` read the folder they are given. For a run that was copied or moved, it registers
+  the original's records or finds none. Reported and repaired with the fault above. **Status:** open on main at 1844486,
+  where the repair's test fails (run on 2026-12-27).

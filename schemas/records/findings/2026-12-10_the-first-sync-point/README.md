@@ -115,6 +115,18 @@ three repositories. Its tests ran from 00:03 to 00:05, and its test of Bellman's
 The next shared work was held at 00:26:52 that night, before any step from this row
 ([the rulings](../../rulings/2026-12-23_the-finished-branches-deleted-and-the-next-shared-work-held.md)).
 
+## The row read again, 2026-12-27
+
+Read at 22:40 and 22:47, at the seventeenth memorial. The next shared work has gone on since 2026-12-23 at 01:20:01, on
+local branches ([the rulings](../../rulings/2026-12-27_the-next-shared-work-goes-on-and-the-techniques-database.md)).
+
+- **The commit: 1844486,** the fork's main, unmoved, the same here and on GitHub, with no pull request open. Its own
+  tests were not run again.
+- **Bellman reads its forms.** Bellman's newest public export, a05e7bd: 6 passed. Bellman's newest unpublished state, of
+  10:51 that day: 6 passed. The seventh test asks that the package come from the pinned commit.
+- **The buffer-stock repository's references to the fork,** on its main and on its working branch: unchanged, the core
+  at 7fe8e0c and the ontologies copied from 93a5399, whose three folders its copies equal.
+
 ## What it establishes, and what it does not
 
 - **Established:** at S0, Bellman's public package at its pin and its development main at its row's commit both read
@@ -124,14 +136,16 @@ The next shared work was held at 00:26:52 that night, before any step from this 
   session records; and that the buffer-stock repository's runs give their old results at S0. Its session reports that
   they do: every suite at its count, and all 57,879 leaves identical at every level.
 
-- **The row of 2026-12-23 shows the same two things and no more:** the forms are read, and the references are known. None
-  of its tests solves a model, and none shows that what any of the three repositories computes is right.
+- **The rows of 2026-12-23 and 2026-12-27 show the same two things and no more:** the forms are read, and the
+  references are known. None of their tests solves a model, and none shows that what any of the three repositories
+  computes is right.
 
 ## Pending
 
 **As of 2026-12-23:** the first step below was taken on 2026-12-19, when #51 [model-side] brought the commits of #49
 [pd-more-spellings] and #50 [pd-equiprobable] to main, with the core's 0.4.2. The new direction of that day then took the
-place of the plan that S0 began. The next step waits for the owner's word on what each repository is to have ready.
+place of the plan that S0 began. **As of 2026-12-27:** the next step is Bellman's part merged, and then the fork's, on
+the owner's word.
 
 
 - The first step from S0:

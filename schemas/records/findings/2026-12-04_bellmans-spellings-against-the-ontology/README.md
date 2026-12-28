@@ -141,6 +141,19 @@ are the ones the eighth reading searched.
 **The line put to the owner:** unchanged from the eighth reading. Bellman reads 12 of the ontology's 21 spellings, and 5
 of its 17 heads have a spelling of the ontology's to migrate to.
 
+## The tenth reading, at the seventeenth memorial, 2026-12-27
+
+Bellman's public repository has been exported twice since the ninth reading: 722c199 on 2026-12-24 and a05e7bd on
+2026-12-25. Read at 22:40 at a05e7bd, on the fork's main, still 1844486, from a copy made by `git archive`: the output is
+byte for byte the eighth reading's file. The package's table of distributions has not changed since b8aef36.
+
+The six public stage files that the eighth reading found with an older spelling still write it. So do two in the tests
+of Bellman's workbench package, the shock stages of its two pension fixtures, which wrote it at b8aef36 too; that reading
+left the packages' tests out.
+
+**The line put to the owner:** unchanged. Bellman reads 12 of the ontology's 21 spellings, and 5 of its 17 heads have a
+spelling of the ontology's to migrate to.
+
 ## What it does not show
 
 - Which spellings Bellman's own files write, or how often: the script reads its table only. The eighth reading searched

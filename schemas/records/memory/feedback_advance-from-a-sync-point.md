@@ -1,6 +1,6 @@
 ---
 name: feedback_advance-from-a-sync-point
-description: "Before the next shared work advances, Bellman, the fork and the buffer-stock repository reach a recorded sync point, and each step moves it to the next the same way (the owner's words of 2026-12-10 at 21:09:23 in the buffer-stock repository's session, checked); the fork's row at the first, S0, is b9f577d; since 2026-12-23 each repository is prepared before the work goes on, and its results are merged jointly"
+description: "Before the next shared work advances, Bellman, the fork and the buffer-stock repository reach a recorded sync point, and each step moves it to the next the same way (the owner's words of 2026-12-10 at 21:09:23 in the buffer-stock repository's session, checked); the fork's row at the first, S0, is b9f577d; since 2026-12-23 each repository is prepared before the work goes on, and its results are merged together, Bellman's part first"
 metadata:
   type: feedback
 ---
@@ -29,6 +29,11 @@ A step had been taken in two repositories within hours of his yes to its plan, a
 soon. A sync point shows that the three agree on one state. It does not show that they are ready for a step, nor that
 anything in them is right. So a yes to a plan starts nothing here by itself: ask first what each repository is to have
 ready, this one included.
+
+**The hold ended at 01:20:01 that night,** on his word in Bellman's session (checked here): the work was to be built, as
+local commits, once the three sessions had agreed its order. At 09:30:18 he chose the order of the merges, Bellman's part
+first and the other two after it
+([the rulings](../rulings/2026-12-27_the-next-shared-work-goes-on-and-the-techniques-database.md)).
 
 **Why:** the work spans three repositories with pins between them. A step taken by one against another's moving
 branch leaves the pins and the checks naming different states.

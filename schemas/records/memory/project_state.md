@@ -1,9 +1,28 @@
 ---
 name: project_state
-description: "What the schema project holds, what is settled and what is open, as of the sixteenth memorial, 2026-12-23: the fork's main unmoved at 1844486 and checked as a start for the next shared work; that work held until the three repositories are prepared for it together, its results to be merged jointly once there is confidence in what they rest on; the 19 finished branches deleted; as of the fifteenth memorial, 2026-12-21: the coordinated reference merged in the three repositories, the fork's part by #53 [coordinated-reference] and tagged; the fork's main at 1844486 by #54 [bellman-pin], which pins Bellman's export of that day; nothing open in the fork; whether the reference settles the consolidation his to say; as of the fourteenth memorial, 2026-12-20: the fork's main at 00afd03, the core's 0.8.0, by #51 [model-side] and #52 [core-on-main]; #49 and #50 closed; the owner's new direction for the next shared work held until the three repositories work together at the heads of their main branches; the working group's repository reorganized by project; a block for each earlier memorial below"
+description: "What the schema project holds, what is settled and what is open, as of the seventeenth memorial, 2026-12-27: the fork's main unmoved at 1844486, the core's 0.8.0; the next shared work built since 2026-12-23 and local in the fork, to be published once Bellman's part is merged and on his word; the next draft of the database of numerical techniques approved and local; three faults of the published core known; a block for each earlier memorial below"
 metadata:
   type: project
 ---
+
+**As of the seventeenth memorial, 2026-12-27, 22:50**, what has changed since the blocks below
+([the journal](../journal/2026-12-27_session-record.md),
+[the rulings](../rulings/2026-12-27_the-next-shared-work-goes-on-and-the-techniques-database.md)):
+- **The fork's main has not moved:** 1844486, the core's 0.8.0, no pull request open.
+- **The next shared work of the three repositories goes on,** since 2026-12-23 at 01:20:01, on the owner's word in
+  Bellman's session. The fork's part is built on a local branch and passes its checks. Bellman's part is merged first;
+  the fork's is then published on his word for the named commit. Its design is kept outside these records.
+- **The database of numerical techniques:** the wording of its next draft, the sixth, was approved on 2026-12-27 at
+  22:31:45 and is committed on a second local branch, for a pull request of its own.
+- **Three faults of the published core** are known and still on main; their repairs are on the local branch
+  ([defects](../defects.md)).
+- **Bellman's public repository** has two newer exports than the fork's pin, b8aef36. The newest, a05e7bd, reads the
+  ontology's forms the same.
+- **A new rule:** [one home for a fact](feedback_one-home-for-a-fact.md).
+- **Open:** publishing the fork's part, and then the database; and, as before, the comparator's pairs, the runner's
+  image identity, the paper's two changed statements, the next drafts of the two other ontologies, and the rulings of 9
+  to 15 December, kept outside.
+- **The nudge's tenth reading:** unchanged, 12 of 21 spellings read and 5 of 17 heads to migrate.
 
 **As of the sixteenth memorial, 2026-12-23, 00:39**, what has changed since the blocks below
 ([the journal](../journal/2026-12-23_session-record.md),

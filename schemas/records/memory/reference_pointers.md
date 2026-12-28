@@ -8,7 +8,7 @@ metadata:
 - The fork's branches on GitHub since 2026-12-23: `main`, `records`, `ontology-pointers` and
   `cdc/source-of-the-ontology-copies`. Any other branch of the fork named below is gone from GitHub; the 19 deleted that
   day are listed with their tips in [the rulings](../rulings/2026-12-23_the-finished-branches-deleted-and-the-next-shared-work-held.md).
-- The fork's pull requests as of the sixteenth memorial, 2026-12-23, none open and none merged since the fifteenth:
+- The fork's pull requests as of the seventeenth memorial, 2026-12-27, none open and none merged since the fifteenth:
   - #54 [bellman-pin], merged at 21:40:15 on 2026-12-21 (main at 1844486): the test of Bellman's reads pinned to
     Bellman's export of that day, b8aef36, and its passage on unknown families corrected;
   - #53 [coordinated-reference], merged at 21:32:50 on 2026-12-21 (25f96bf) at 7fe8e0c, where the annotated tag
@@ -18,14 +18,15 @@ metadata:
   - #51 [model-side], merged at 17:33:37 on 2026-12-19 (766fb9b): drafts 10 to 13 of the ontology of probability
     distributions, the Tractable model, the paper's rebuilt page.
 - In the working group's repository since 2026-12-20: https://github.com/econ-ark/sce-wg-1/pull/38, #38
-  [ontology-pointers], from the fork's `ontology-pointers` (c82e200), open.
+  [ontology-pointers], from the fork's `ontology-pointers` (c82e200), open on 2026-12-27.
 - The source of the buffer-stock repository's copies of the ontologies: the fork's branch
   `cdc/source-of-the-ontology-copies`, at 93a5399 since 2026-12-20, not in main; it must stay.
 - HARK's pull requests that bear on this work: #1954 [truncated-gauss], https://github.com/econ-ark/HARK/pull/1954,
   merged 2026-12-22 (75d74b5), a Gauss rule for the truncated lognormals; #1953 [parameter-grid],
-  https://github.com/econ-ark/HARK/pull/1953, open, the asset grid from the model's parameters.
-- Bellman's public exports: b8aef36 (2026-12-21, 04:46), the fork's pin, still the newest on 2026-12-23; 9b88a21
-  (04:23); 47d8201 (2026-12-20), the coordinated reference's; a513b3b (2026-12-10); d0aef6b (2026-11-18).
+  https://github.com/econ-ark/HARK/pull/1953, open on 2026-12-27, the asset grid from the model's parameters.
+- Bellman's public exports: a05e7bd (2026-12-25, 18:06), the newest on 2026-12-27; 722c199 (2026-12-24, 09:09);
+  b8aef36 (2026-12-21, 04:46), the fork's pin; 9b88a21 (04:23); 47d8201 (2026-12-20), the coordinated reference's;
+  a513b3b (2026-12-10); d0aef6b (2026-11-18).
 - The fork's pull requests as of the tenth memorial, 2026-12-10, two open then, both closed on 2026-12-19 with their
   commits in main by #51 [model-side]:
   - #50 [pd-equiprobable], a draft into `pd-draft-10` at 6f39a7e, opened 2026-12-08: draft 11, the equiprobable
