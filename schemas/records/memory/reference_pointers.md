@@ -6,12 +6,16 @@ metadata:
 ---
 
 - The fork's branches on GitHub since 2026-12-23: `main`, `records`, `ontology-pointers` and
-  `cdc/source-of-the-ontology-copies`; and since 2026-12-28 the two merged that day, `cdc/trellis-prompts-and-adapters`
-  (c280979) and `cdc/numerical-techniques` (2f67435). Any other branch of the fork named below is gone from GitHub; the 19
-  deleted on 2026-12-23 are listed with their tips in [the rulings](../rulings/2026-12-23_the-finished-branches-deleted-and-the-next-shared-work-held.md).
-- The fork's pull requests as of the eighteenth memorial, 2026-12-28, none open:
-  - #56 [numerical-techniques], https://github.com/llorracc/sce-wg-1-dev/pull/56, merged at 14:30:07 on 2026-12-28 (main
-    at b4f4a52): the database of numerical techniques, draft 6, and a GitHub job for its tests; the core's 0.21.0;
+  `cdc/source-of-the-ontology-copies`; and since 2026-12-28 the three merged that day,
+  `cdc/trellis-prompts-and-adapters` (c280979), `cdc/numerical-techniques` (2f67435) and `cdc/unreleased-bellman`
+  (ea1598c). Any other branch of the fork named below is gone from GitHub; the 19 deleted on 2026-12-23 are listed
+  with their tips in [the rulings](../rulings/2026-12-23_the-finished-branches-deleted-and-the-next-shared-work-held.md).
+- The fork's pull requests as of the nineteenth memorial, 2026-12-28, none open:
+  - #57 [unreleased-bellman], https://github.com/llorracc/sce-wg-1-dev/pull/57, merged at 15:16:13 on 2026-12-28 (main
+    at a6f037b): a sentence in the core's README, that three of its commands need a version of Bellman that is not
+    public yet;
+  - #56 [numerical-techniques], https://github.com/llorracc/sce-wg-1-dev/pull/56, merged at 14:30:07 on 2026-12-28
+    (b4f4a52): the database of numerical techniques, draft 6, and a GitHub job for its tests; the core's 0.21.0;
   - #55 [adapters-executors], https://github.com/llorracc/sce-wg-1-dev/pull/55, merged at 14:24:47 on 2026-12-28
     (b013ce1): runs of trellis folders, a check of them against the theory, three repairs; the core's 0.20.4;
   - #54 [bellman-pin], merged at 21:40:15 on 2026-12-21 (main at 1844486): the test of Bellman's reads pinned to

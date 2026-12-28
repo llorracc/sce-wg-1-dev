@@ -1,9 +1,20 @@
 ---
 name: project_state
-description: "What the schema project holds, what is settled and what is open, as of the eighteenth memorial, 2026-12-28: the fork's part of the next shared work merged on the owner's word, main at b4f4a52, the core's 0.21.0, with runs of trellis folders, a check of them against the theory and the database of numerical techniques at draft 6; its design public in main's documents; the buffer-stock repository's part to be merged last; a block for each earlier memorial below"
+description: "What the schema project holds, what is settled and what is open, as of the nineteenth memorial, 2026-12-28: the fork's part of the next shared work merged on the owner's word, main at a6f037b, the core's 0.21.0, with runs of trellis folders, a check of them against the theory and the database of numerical techniques at draft 6; its design public in main's documents; the buffer-stock repository's part to be merged last; Bellman's next public export put off, and its unpublished version used until then; a block for each earlier memorial below"
 metadata:
   type: project
 ---
+
+**As of the nineteenth memorial, 2026-12-28, 15:16**, what has changed since the blocks below
+([the journal](../journal/2026-12-28_session-record.md), "After the eighteenth memorial";
+[the rulings](../rulings/2026-12-28_the-next-shared-work-merged-in-the-fork.md)):
+- **Main is at a6f037b,** by #57 [unreleased-bellman], on the owner's word of 15:05:20: one sentence in the core's
+  README, that three of its commands need a version of Bellman that is not public yet. The core is still 0.21.0, and no
+  pull request is open.
+- **Bellman's next public export is put off** until all the work is ready to go upstream. Until then these commands are
+  given Bellman's unpublished version, and GitHub's check stays at the public pin, b8aef36. The rows that wait for the
+  export are in [the deferred list](../deferred.md).
+- **The nudge's twelfth reading:** unchanged, 12 of 21 spellings read and 5 of 17 heads to migrate.
 
 **As of the eighteenth memorial, 2026-12-28, 14:37**, what has changed since the blocks below
 ([the journal](../journal/2026-12-28_session-record.md),

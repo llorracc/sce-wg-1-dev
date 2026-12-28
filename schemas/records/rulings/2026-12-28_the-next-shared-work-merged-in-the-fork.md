@@ -1,7 +1,7 @@
 # Rulings of 2026-12-28: the next shared work merged in the fork
 
-The owner's decision, in substance and by time (EST), typed in this session. His words are kept outside this public
-repository.
+The owner's decisions, in substance and by time (EST), typed in this session unless it says otherwise. His words are
+kept outside this public repository.
 
 ## Both pull requests merged
 
@@ -36,6 +36,22 @@ records point there and do not repeat it:
   the answer is kept in the run's record. The distance from the true solution is reported and not judged.
 
 The form of a run's record is provisional, as its document says.
+
+## Bellman's unpublished version for now
+
+**14:42:48, typed in Bellman's session and checked here.** He asked whether the fork and the buffer-stock repository can
+use Bellman's unpublished version in place of its public one for now, and go back to the public one when all the work is
+ready to go upstream. Bellman's session puts its next public export off until then, and what the fork was to do after
+that export waits with it ([the deferred list](../deferred.md)).
+
+He asked a question, and approved no change here. The fork needs none
+([the journal](../journal/2026-12-28_session-record.md), "After the eighteenth memorial").
+
+## A sentence in the core's README
+
+**15:05:20.** He approved adding one sentence to `core/README.md` on main, by a small pull request to be merged once its
+checks passed: `trellis-solve`, `trellis-simulate` and `trellis-status` need a version of Bellman that is not public
+yet. Done by [#57 [unreleased-bellman]](https://github.com/llorracc/sce-wg-1-dev/pull/57), merged at 15:16:13.
 
 ## What stays outside, and what is open
 

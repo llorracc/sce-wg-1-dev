@@ -52,3 +52,29 @@ Continues [2026-12-27](2026-12-27_session-record.md). Times are EST. The owner's
 - **The working group's repository:** its main unmoved since 2026-12-16 (662c661); #38 [ontology-pointers] open.
 - **HARK:** #1953 [parameter-grid] open, unchanged since 2026-12-22.
 - **Open:** what [the deferred list](../deferred.md) holds.
+
+## After the eighteenth memorial
+
+- **14:42:48, in Bellman's session, checked here.** The owner asked whether the fork and the buffer-stock repository can
+  use Bellman's unpublished version for now
+  ([the rulings](../rulings/2026-12-28_the-next-shared-work-merged-in-the-fork.md)).
+- **14:46.** The fork's answer: it already does, and nothing in it has to change. The commands that need Bellman take
+  the checkout they are given. The test of the ontology's forms can read one too, and did that day: 6 passed, and the
+  pin's own check was skipped. GitHub's check stays at the public pin, b8aef36, since a public repository must not hold
+  a key to a private one.
+- **15:05:20.** His yes to one sentence in the core's README. Before it was written, all three of the commands it names
+  were tried with Bellman's newest public version, a05e7bd: each refuses it, names the files it lacks, and writes
+  nothing.
+- **#57 [unreleased-bellman]** was opened at 15:12:30 and merged at 15:16:13: main at a6f037b, the
+  core still 0.21.0. The fork's own checks and GitHub's passed on it before the merge.
+
+## The nineteenth memorial
+
+- **15:05:31.** The owner asked for a memorial and its push. #57 [unreleased-bellman] was finished first.
+- **The nudge's twelfth reading:** unchanged
+  ([the finding](../findings/2026-12-04_bellmans-spellings-against-the-ontology/README.md)).
+
+**State at the nineteenth memorial, 15:16:** as at the eighteenth, above, but for two things.
+- **The fork:** main at a6f037b, no pull request open. The branch merged since, `cdc/unreleased-bellman`, is on GitHub
+  too.
+- **Bellman:** its next public export waits.
