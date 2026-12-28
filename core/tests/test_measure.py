@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import sys
 import textwrap
 from pathlib import Path
@@ -23,9 +24,9 @@ from wg1core import canonical, experiment, records, runner, status
 
 # A stand-in toolkit on contract 2: it reads the level's suggestions, takes the tolerance where one is suggested and
 # uses its own default otherwise, and writes a solution file, its methods and its settings with its answer to each
-# suggestion. STUB_DROP names a key to leave out of the solution file.
+# suggestion. STUB_DROP names a key to leave out of the solution file, and STUB_STOP_AT a member's β at which it fails.
 STUB_SOLVER = textwrap.dedent('''
-    import argparse, json, os
+    import argparse, json, os, sys
     from pathlib import Path
     import yaml
     from wg1core import canonical
@@ -34,6 +35,8 @@ STUB_SOLVER = textwrap.dedent('''
     ap.add_argument("--request", required=True)
     a = ap.parse_args()
     member, request = canonical.load_strict(Path(a.member).read_text()), canonical.load_strict(Path(a.request).read_text())
+    if str(member["beta"]) == os.environ.get("STUB_STOP_AT"):
+        sys.exit("the toolkit does not start")
     suggested = yaml.safe_load(Path(a.suggest).read_text())["suggested"]
     tolerance = suggested.get("tolerance", 0.01)
     out = Path(a.out)
@@ -213,6 +216,34 @@ def test_a_solution_the_model_s_schema_refuses_fails_the_solve_and_is_not_measur
     assert "'types' is a required property" in job["solve"]["problems"][0]
     assert not (d / "results.json").exists() and not (d / "measure.json").exists()
     records.validate(read(d / "record.json"))
+
+
+def test_a_solve_that_failed_keeps_no_other_job_from_its_verdict(measured, monkeypatch):
+    """It left nothing to measure. A verdict is a results file's, so its own record holds none, and `verify` gives it one in
+    its answer and goes on."""
+    monkeypatch.setenv("STUB_STOP_AT", "0.9")
+    assert run(measured, "--levels", "low") == 1
+    assert [j["steps"] for j in manifest(measured)["jobs"]] == [{"solve": "failed", "measure": "not run"},
+                                                                {"solve": "ok", "measure": "ok"}]
+    failed = (folder(measured, "m1") / "record.json").read_bytes()
+    assert command(measured, "verify") == 1
+    assert [v["status"] for v in read(measured["out"] / "verification.json")] == ["no results file", "ok"]
+    assert (folder(measured, "m1") / "record.json").read_bytes() == failed
+    assert read(folder(measured, "m2") / "measure.json")["extensions"]["sce-wg-1"]["verification"] == {"verdict": "verified"}
+    command(measured, "compare")
+    assert command(measured, "register") == 0
+    (registered,) = (measured["root"] / "harness" / "runs.registry").iterdir()
+    assert sorted(p.name for p in registered.iterdir()) == ["stub_m1_low.json", "stub_m2_low.json", "stub_m2_low_measure.json"]
+
+
+def test_a_copied_run_registers_its_own_records(measured, tmp_path):
+    """Not those of the folder it was made in, which its manifest names."""
+    assert run(measured, "--levels", "low") == 0
+    copy = shutil.copytree(measured["out"], tmp_path / "copy")
+    assert runner.main(["--registry", str(measured["registry"]), "verify", str(copy)]) == 0
+    assert runner.main(["--registry", str(measured["registry"]), "register", str(copy)]) == 0
+    (registered,) = (measured["root"] / "harness" / "runs.registry").iterdir()
+    assert read(registered / "stub_m1_low_measure.json")["extensions"]["sce-wg-1"]["verification"] == {"verdict": "verified"}
 
 
 def test_a_failing_bench_fails_the_measure_and_records_it(measured, monkeypatch):

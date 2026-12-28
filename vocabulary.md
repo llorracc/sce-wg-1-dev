@@ -50,8 +50,11 @@ registered in [the conventions](conventions.md).
   **Settings file:** plain values for the [settings](https://bellman.io/wiki/settings/) those methods read. **Method registry:** the definitions of the
   methods, each with its contract and the settings it reads; for a method word, Bellman's table of
   [method types](https://bellman.io/Bellman-Sym/reference/methods/).
-- **Handler:** the routine a place's entry names ([Bellman's handler](https://bellman.io/wiki/handler/)), which carries out what the method word leaves open, or stands alone
-  where Bellman has no word for the method.
+- **Handler:** the routine named at a place of the model to compute what stands there ([Bellman's
+  handler](https://bellman.io/wiki/handler/)). On a trellis it is the toolkit's own routine, under the toolkit's name
+  for it, and its **settings** are the arguments it is given, under the toolkit's names, whole arrays and the model in
+  the toolkit's own language included; Bellman gives neither a meaning. In a method file it carries out what the
+  method word leaves open, or stands alone where Bellman has no word for the method.
 - **Ladder:** the same methods run under many settings, so that results show how each quantity converges. **Level:** a
   rung of the ladder, named by the experiment. To an adapter on the contract's first form it is the one input the
   harness passes that is not a parameter, and the toolkit's ladder says what it means. To one on the second the harness
@@ -86,18 +89,32 @@ registered in [the conventions](conventions.md).
 ## The apparatus
 
 - **Toolkit:** a solution library that a stone and an adapter serve.
-- **Rosetta Stone,** or **stone:** the document, one per toolkit, that says how the toolkit solves a family's members
-  as the stage file states them: its lexicon, its handlers, its adapter's two legs, its departures. Its **cards** are
-  the lexicon's rows in a file beside it. The family's statement is the **hub** and each toolkit a **spoke** mapped to
-  the hub alone; no stone translates one toolkit into another. Its first section is the **card** an author writes
-  before any code.
-- **Adapter:** the program, one per toolkit, started by its **command**, that takes a parameter file, a request file,
-  a folder and a level or the level's suggestions, and writes a results file, on the **contract**'s first form, or the
-  toolkit's solution, on its second, with its method and settings files: the stone's mapping as code and the harness's
-  plug-in for the toolkit. Its **encode** leg turns the member into the toolkit's arguments and its **decode** leg
-  turns the toolkit's output into the results file or the solution file. It supplies none of the toolkit's numerical
-  choices. A **reading** is where it reads the toolkit's internals rather than the object the toolkit returns; the
-  solution file declares each and the stone says why.
+- **Rosetta Stone,** or **stone:** the document, one per toolkit, that says what the toolkit offers for solving and
+  simulating a family's members as the stage file states them: the toolkit's name for each of the model's objects, and
+  what it can do at each **task,** a part of a solution or a simulation where the model's mathematics leaves something
+  to choose. It describes, and never prescribes which method, technique or setting a run uses. It begins as the
+  **card** an author writes before any code, and is filled out over time. Its **cards,** which are optional, are its
+  rows in a file beside it, for programs to read. The family's statement is the **hub** and each toolkit a **spoke**
+  mapped to the hub alone; no stone translates one toolkit into another.
+- **Adapter:** the program that translates a model for one toolkit. It attaches to the model's
+  [trellis](https://bellman.io/wiki/trellis/) everything the toolkit is given: the toolkit's routines, as handlers at
+  the operators, at the stages or at the trellis itself, and their settings, the model in the toolkit's own language
+  among them. It says which of a routine's results is which function of the model, and the reasons for which its
+  translation is right stand beside it in writing. A person writes it, or an AI from a prompt, and it does not run the
+  toolkit. In an experiment there is no trellis: one program per toolkit both sets the toolkit up and runs it, and the
+  contract, the toolkit registry and the stored records call that program the adapter. It is started by its
+  **command**, takes a parameter file, a request file, a folder and a level or the level's suggestions, and writes a
+  results file, on the **contract**'s first form, or the toolkit's solution, on its second, with its method and
+  settings files: the stone's mapping as code and the harness's plug-in for the toolkit. Its **encode** leg turns the
+  member into the toolkit's arguments and its **decode** leg turns the toolkit's output into the results file or the
+  solution file. It supplies none of the toolkit's numerical choices. A **reading** is where it reads the toolkit's
+  internals rather than the object the toolkit returns; the solution file declares each and the stone says why.
+- **Executor:** the program that solves or simulates the model as an adapter set it up on the trellis, and stores the
+  result in Bellman's form. It has a toolkit do the computing or does it itself: one's own solution code can be an
+  executor, and its own name and commit then stand where a toolkit's name and version would. It may serve every model
+  that its routine can solve, or one model alone. It makes no choice of its own: every setting it uses has to stand on
+  the trellis, at the place it belongs to, and it refuses to run where one is missing. It needs neither the adapter nor
+  the adapter's prompt.
 - **Solution file:** what an adapter on the contract's second form writes: the toolkit's rules as the toolkit holds
   them, in a form the bench can read exactly, the representation of the laws it solved on, what the toolkit computes
   for itself, and the toolkit's own evaluations at stated points, by which the bench checks its reading. Its schema is

@@ -142,7 +142,10 @@ def test_a_record_of_an_earlier_draft_is_checked_against_that_draft(registered):
 
 def test_the_earlier_drafts_are_held_under_their_own_identifiers():
     schemas = records.held()
-    assert records.MODEL_SCHEMA_ID in schemas and len(schemas) == 2 + len(list(records.EARLIER.glob("*.json")))
+    # the core's own drafts, its model repository's, and the record of a run of a trellis folder, then the earlier ones
+    own = {json.loads(p.read_text(encoding="utf-8"))["$id"] for p in (records.CORE_SCHEMA, records.MODEL_SCHEMA,
+                                                                       records.TRELLIS_SCHEMA)}
+    assert own <= set(schemas) and len(schemas) == len(own) + len(list(records.EARLIER.glob("*.json")))
     for path in records.EARLIER.glob("*.json"):
         identifier = json.loads(path.read_text(encoding="utf-8"))["$id"]
         assert path.name.removeprefix("fork-") == "-".join(identifier.removesuffix(".json").split("/")[-2:]) + ".json"

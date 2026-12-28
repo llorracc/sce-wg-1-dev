@@ -1,0 +1,635 @@
+"""A stored solution held to the theory, `wg1core trellis-theory` (trellis_theory.py), and the arithmetic it rests on
+(buffer_stock.py).
+
+The arguments of schemas/theory-check.md are tried on models and rules drawn at random. The command is tried on a trellis
+folder made here, whose solutions come from an endogenous grid method written for these tests alone: a right solution, and
+wrong ones, each of which must fail where its mistake is. The numbers and the entries cited are held to the ontology of
+buffer-stock models where this repository holds it beside the package."""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+import pytest
+import yaml
+from scipy.special import ndtr, ndtri
+
+from wg1core import canonical, laws, runner, trellis, trellis_theory
+from wg1core.buffer_stock import Distribution, Problem, Rule, Unread, farthest, moves, solve, step
+
+ONTOLOGIES = Path(__file__).parents[2] / "ontologies"
+beside_the_ontology = pytest.mark.skipif(not ONTOLOGIES.is_dir(), reason="the package's tests run outside the repository")
+SPREAD = 0.1                                                      # of each shock's logarithm, once its tails are cut off at
+CUT = 3.0                                                         # this many standard deviations of the normal before that
+S = SPREAD / math.sqrt(1 - 2 * CUT * math.exp(-CUT**2 / 2) / math.sqrt(2 * math.pi) / (ndtr(CUT) - ndtr(-CUT)))
+LOW, HIGH = -CUT * S, CUT * S
+MU = -math.log(math.exp(S * S / 2) * (ndtr(CUT - S) - ndtr(-CUT - S)) / (ndtr(CUT) - ndtr(-CUT)))  # so that the mean is one
+LOGNORMAL = {"family": "Truncated", "arguments": [{"family": "LogNormal", "arguments": [MU, S]}, math.exp(MU + LOW), math.exp(MU + HIGH)]}
+P_ZERO = 0.02
+EMPLOYED = {"family": "Truncated", "arguments": [{"family": "LogNormal", "arguments": [MU - math.log(1 - P_ZERO), S]},
+                                                 math.exp(MU + LOW) / (1 - P_ZERO), math.exp(MU + HIGH) / (1 - P_ZERO)]}
+WITH_ZERO_INCOME = {"family": "Mixture", "arguments": [[P_ZERO, {"family": "PointMass", "arguments": [0.0]}], [1 - P_ZERO, EMPLOYED]]}
+VALUES = {"β": 0.96, "ℒ": 1.0, "ϱ": 2.0, "R": 1.04, "𝒢": 1.03}
+STAGES = {"restrained": {**VALUES, "a_Art": 0.0}, "natural": VALUES}
+INCOMES = {"restrained": LOGNORMAL, "natural": WITH_ZERO_INCOME}
+
+
+def a_problem(which="restrained", **other):
+    v = {**STAGES[which], **other}
+    return Problem(*(v[k] for k in ("β", "ℒ", "ϱ", "R", "𝒢")), Distribution(LOGNORMAL), Distribution(INCOMES[which]), v.get("a_Art"))
+
+
+def bins(tree, n=5):
+    """(values, weights): n bins of equal probability of the lognormal part, each at its mean, and the point as it is."""
+    if tree["family"] == "Mixture":
+        (p, point), (q, part) = tree["arguments"]
+        x, w = bins(part, n)
+        return np.concatenate([point["arguments"], x]), np.concatenate([[p], q * w])
+    (mu, s), low, high = tree["arguments"][0]["arguments"], *tree["arguments"][1:]
+    ends = ndtr((np.log([low, high]) - mu) / s)
+    z = ndtri(np.linspace(*ends, n + 1))
+    return math.exp(mu + s * s / 2) * np.diff(ndtr(z - s)) / np.diff(ndtr(z)), np.full(n, 1 / n)
+
+
+def pairs_of(which, n=5):
+    (psi, p), (xi, q) = bins(LOGNORMAL, n), bins(INCOMES[which], n)
+    return np.repeat(psi, len(xi)), np.tile(xi, len(psi)), np.outer(p, q).ravel()
+
+
+def egm(p, pairs, count=120, top=30.0, rounds=900):
+    """The endogenous grid method, from the last period's rule: the rule's points, and the marginal values at the assets a."""
+    psi, xi, w = pairs
+    a = p.a_min + np.concatenate([[0.0] if p.binds else [], np.geomspace(1e-5, top, count)])
+    m, c = np.array([p.a_min, top]), np.array([0.0, top - p.a_min])
+    ahead = a[:, None] * p.R / (p.G * psi) + xi
+
+    def value():
+        follows = np.where(ahead > m[-1], c[-1] + (c[-1] - c[-2]) / (m[-1] - m[-2]) * (ahead - m[-1]), np.interp(ahead, m, c))
+        return p.R * ((p.G * psi * follows) ** -p.rho) @ w
+
+    for _ in range(rounds):
+        ending = value()
+        c = np.concatenate([[0.0], (p.discount * ending) ** (-1 / p.rho)])
+        m = np.concatenate([[p.a_min], a + c[1:]])
+    return {"c[~]": (m, c), "D_{a}V[>]": (a, ending), "D_{k}V[<]": (a, value())}
+
+
+# The arithmetic ----------------------------------------------------------------------------------------------------------
+
+def test_the_distributions_have_the_moments_their_closed_forms_give():
+    closed = laws.LogNormalTruncatedMeanOne({"sd_log": SPREAD, "bot": -CUT, "top": CUT})
+    for tree in (LOGNORMAL, {"family": "TruncatedLogNormal", "arguments": [MU, S, *LOGNORMAL["arguments"][1:]]}):
+        d = Distribution(tree)
+        for k in (-4.0, -2.0, -1.0, 0.5, 2.0):
+            assert d.expectation(lambda x, k=k: x**k) == pytest.approx(closed.moment(k), rel=1e-12)
+    free = Distribution({"family": "LogNormal", "arguments": [-S * S / 2, S]})
+    assert free.expectation(lambda x: x**-3) == pytest.approx(math.exp(6 * S * S), rel=1e-12) and not free.bounded
+    mixed = Distribution(WITH_ZERO_INCOME)
+    assert mixed.points == [(P_ZERO, 0.0)] and mixed.lowest == 0 and mixed.expectation(np.ones_like) == pytest.approx(1)
+
+
+@pytest.mark.parametrize("tree, says", [
+    ({"family": "Uniform", "arguments": [0.5, 1.5]}, "family 'Uniform'"),
+    ({"family": "LogNormal", "arguments": [0.0, S]}, "mean one")])
+def test_a_distribution_the_check_does_not_know(tree, says):
+    with pytest.raises(Unread, match=says):
+        Distribution(tree)
+
+
+def test_a_limit_the_check_does_not_know():
+    with pytest.raises(Unread, match="above zero"):
+        a_problem(a_Art=0.1)
+    with pytest.raises(Unread, match="no zero-income event sets"):
+        a_problem(a_Art=None)
+    assert a_problem(a_Art=-0.5).a_min == -0.5 and a_problem("natural").a_min == 0
+
+
+@beside_the_ontology
+@pytest.mark.parametrize("which", STAGES)
+def test_the_numbers_are_the_ontology_s_formulas(which):
+    spec = importlib.util.spec_from_file_location("formulas", ONTOLOGIES / "probability-distributions" / "formulas.py")
+    formulas = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(formulas)
+    source = yaml.safe_load((ONTOLOGIES / "buffer-stock-models" / "source.yaml").read_text(encoding="utf-8"))
+    p = a_problem(which)
+    env = {"beta": p.discount, "L": 1.0, "rho": p.rho, "R": p.R, "G": p.G, "p_worst": p.p_worst, "a_Art": -math.inf,
+           "psi_min": p.psi.lowest, "xi_min": p.xi.lowest}
+    for m in source["moments"]:
+        env[m["symbol"]] = formulas.evaluate(m["formula"], {**env, "E": p.psi.expectation})
+    for q in source["quantities"]:
+        try:
+            env[q["symbol"]] = formulas.evaluate(q["formula"], env)
+        except ZeroDivisionError:
+            env[q["symbol"]] = math.inf
+    ours = {name: name for name in ("thorn", "thorn_R", "thorn_G_mod", "wrp", "fhw", "h", "vaf", "g_beta_R", "mpc_min", "mpc_max")}
+    assert {k: getattr(p, k) for k in ours} == pytest.approx({k: env[k] for k in ours}, rel=1e-12)
+
+    held = {e["id"]: e for part in source.values() if isinstance(part, list) for e in part if isinstance(e, dict) and "id" in e}
+    short = {e["name"]: e["short"] for e in source["conditions"]}
+    for entry, (name, within, assumed) in trellis_theory.ENTRIES.items():
+        assert (held[entry]["name"], held[entry].get("within")) == (name, within)
+        assert tuple(short[a] for a in held[entry].get("assumes", [])) == assumed
+    for name, (entry, called, _, place) in trellis_theory.CONDITIONS.items():
+        assert (held[entry]["short"], held[entry]["holds"]) == (name, f"{place} < 1"), called
+
+
+def test_an_entry_is_cited_only_for_a_model_it_covers():
+    given, entries = {name: {"holds": True} for name in trellis_theory.CONDITIONS}, ["BSM_0000202", "BSM_0000108"]
+    assert trellis_theory.covering(entries, {"liquidity-constrained"}, given) == "BSM_0000202"
+    assert trellis_theory.covering(entries, {"bst-model"}, given) == "BSM_0000108"
+    assert trellis_theory.covering(entries, {"natural-with-point-mass"}, given) is None
+    assert trellis_theory.covering(entries, {"bst-model"}, {**given, "RIC": {"holds": False}}) is None
+
+
+class Straight:
+    """A rule that is straight between its points, and past the last goes on with the slope given."""
+
+    corner = -math.inf
+
+    def __init__(self, x, y, last):
+        self.x, self.y, self.slopes = np.asarray(x, dtype=float), np.asarray(y, dtype=float), np.append(np.diff(y) / np.diff(x), last)
+
+    def read(self, m):
+        i = np.maximum(np.searchsorted(self.x, m, side="right") - 1, 0)
+        return self.y[i] + self.slopes[i] * (m - self.x[i]), self.slopes[i], None, None
+
+    def __call__(self, m):
+        return self.read(m)[0]
+
+
+def a_model(rng, most=0.99):
+    """A model with return impatience, drawn at random, and pairs of shocks for it."""
+    while True:
+        other = {"β": rng.uniform(0.85, 0.99), "ϱ": rng.uniform(1.2, 6), "R": rng.uniform(1.0, 1.1), "𝒢": rng.uniform(0.95, 1.08)}
+        which = rng.choice(list(STAGES))
+        p = a_problem(which, **other)
+        if p.thorn_R < most:
+            return p.on(*pairs_of(which))
+
+
+def a_rule(p, rng, least, concave=False):
+    """An increasing rule drawn at random that starts from nothing, its slopes between `least` and one."""
+    x = np.concatenate([[p.a_min], p.a_min + np.sort(10 ** rng.uniform(-4, 3, 40))])
+    slopes = np.concatenate([[1.0], rng.uniform(least, 1, 39)])
+    slopes = np.sort(slopes)[::-1] if concave else slopes
+    return Straight(x, np.concatenate([[0.0], np.cumsum(slopes * np.diff(x))]), slopes[-1] if concave else max(least, 1e-3))
+
+
+def moved(p, rule, m):
+    """What one step makes of a rule at the resources m: the lower of what may be spent and what the Euler equation asks for."""
+    low, high = np.zeros(len(m)), m - p.a_min
+    for _ in range(80):
+        c = (low + high) / 2
+        enough = step(p, rule, np.maximum(m - c, p.a_min), 8)[0] >= c
+        low, high = np.where(enough, c, low), np.where(enough, high, c)
+    return (low + high) / 2
+
+
+def test_one_step_from_a_line_without_income_is_a_line():
+    p, slope, a = a_problem(), 0.3, np.geomspace(1e-3, 1e3, 20)
+    psi, _, w = pairs_of("restrained")
+    c, change, _ = step(p.on(psi, 0 * psi, w), Straight([0, 1], [0, slope], slope), a, 8)
+    assert c == pytest.approx(slope / p.thorn_R * a, rel=1e-12) and change == pytest.approx(slope / p.thorn_R, rel=1e-12)
+
+
+def test_one_step_keeps_what_the_check_asks_for():
+    """The least slope, the greatest, concavity and the bound of perfect foresight, over random models and rules."""
+    rng, grid = np.random.default_rng(20261223), np.geomspace(1e-3, 200, 160)
+    for _ in range(25):
+        p = a_model(rng)
+        m = p.a_min + grid
+        slopes = np.diff(moved(p, a_rule(p, rng, p.mpc_min), m)) / np.diff(m)
+        assert slopes.min() >= p.mpc_min - 1e-9 and slopes.max() <= 1 + 1e-9
+        slopes = np.diff(moved(p, a_rule(p, rng, p.mpc_min, concave=True), m)) / np.diff(m)
+        assert np.diff(slopes).max() <= 1e-9
+        if p.h < math.inf:
+            kappa, h = rng.uniform(p.mpc_min, 1), rng.uniform(1, p.h)
+            after, ahead = 1 / (1 + p.thorn_R / kappa), 1 + p.fhw * h
+            made = moved(p, Straight([1 - h, 1], [0, kappa * h], kappa), m)
+            assert np.all(made <= after * (m - 1 + ahead) * (1 + 1e-9))
+
+
+def test_one_step_brings_rules_nearer_by_the_return_patience_factor():
+    """sup c/d − 1 where c has slopes of at least the limiting MPC, and sup 1 − d/c where d has, over random models and
+    pairs of rules."""
+    rng, largest = np.random.default_rng(7), 0.0
+    for _ in range(60):
+        p = a_model(rng)
+        steep, other = a_rule(p, rng, p.mpc_min), a_rule(p, rng, 0.02 * p.mpc_min)
+        m = p.a_min + np.geomspace(1e-5, 1e4, 140)
+        at = np.unique(np.concatenate([m, steep.x[1:], other.x[1:], [1e9]]))
+        before, after = steep(at) / other(at), moved(p, steep, m) / moved(p, other, m)
+        for apart, still in ((before.max() - 1, after.max() - 1), (1 - before.min(), 1 - after.min())):
+            largest = max(largest, still / apart / p.thorn_R if apart > 0 else 0)
+    assert 0.5 < largest <= 1 + 1e-7
+
+
+def test_an_endogenous_grid_step_brings_rules_nearer_by_the_same_factor():
+    """Its rule goes through the exact step's points at given assets, in straight lines, and past the last with a given
+    slope. The ratio of two such rules is largest and smallest at a point of one of them. Read past the last point along
+    its last segment, the rules can move apart, but not up to the last point of the one that is the lower."""
+    rng, largest, up_to_there = np.random.default_rng(1), {"given": 0.0, "last segment": 0.0}, 0.0
+    for _ in range(150):
+        p = a_model(rng)
+        steep, other = a_rule(p, rng, p.mpc_min), a_rule(p, rng, 0.02 * p.mpc_min)
+        a = p.a_min + np.append([0.0] if p.binds else [], np.sort(10 ** rng.uniform(-3, rng.uniform(0, 2.5), rng.integers(3, 40))))
+        ends = np.append(p.a_min + np.geomspace(1e-9, 1e-4, 5), 1e9)
+
+        def apart(c, d, d_lower=math.inf, c_lower=math.inf):
+            ratio = c(at := np.unique(np.concatenate([c.x[1:], d.x[1:], ends]))) / d(at)
+            return ratio[at <= d_lower].max() - 1, 1 - ratio[at <= c_lower].min()
+
+        for past in largest:
+            made = []
+            for rule in (steep, other):
+                y = step(p, rule, a, 8)[0]
+                last = p.mpc_min if past == "given" else (y[-1] - y[-2]) / (a[-1] + y[-1] - a[-2] - y[-2])
+                made.append(Straight(np.append(p.a_min, a + y), np.append(0.0, y), last))
+            assert made[0].slopes.min() >= p.mpc_min * (1 - 1e-9)
+            before = apart(steep, other)
+            largest[past] = max([largest[past]] + [now / then / p.thorn_R for then, now in zip(before, apart(*made)) if then > 0])
+        up_to_there = max([up_to_there] + [now / then / p.thorn_R for then, now in
+                                           zip(before, apart(*made, made[1].x[-1], made[0].x[-1])) if then > 0])
+    assert 0.5 < largest["given"] <= 1 + 1e-7 and largest["last segment"] > 1 and 0.5 < up_to_there <= 1 + 1e-7
+
+
+def test_the_steps_from_the_last_period_s_rule_lead_to_one_rule():
+    """The n-th step lowers it by no more than the return patience factor to the power n, over random models, a limit
+    below zero among them; and it stays above the limiting MPC's line."""
+    rng, below = np.random.default_rng(11), 0
+    for i in range(12):
+        p = a_model(rng, most=0.97)
+        if p.binds and i % 2:
+            p.a_min, below = -0.2, below + 1
+        m = p.a_min + np.geomspace(1e-4, 1e4, 300)
+        rule = Straight([p.a_min, p.a_min + 1], [0, 1], 1.0)
+        for n in range(1, 7):
+            c = moved(p, rule, m)
+            share = c / rule(m) - 1
+            assert -share.min() <= p.thorn_R ** n * (1 + 1e-6) and share.max() <= 1e-9
+            assert np.all(c >= p.mpc_min * (m - p.a_min) * (1 - 1e-9))
+            rule = Straight(np.append(p.a_min, m), np.append(0.0, c), (c[-1] - c[-2]) / (m[-1] - m[-2]))
+    assert below
+
+
+def test_a_rule_that_falls_or_spends_more_than_there_is_is_not_proper():
+    p = a_problem("natural")
+    a = np.array([0.1, 0.5, 2.0, 10.0])
+    c, change, _ = step(p, Straight([0, 1], [0, 0.5], p.mpc_min), a, 24)
+    assert Rule(p, a, c, change).is_proper()
+    assert not Rule(p, a, np.array([1.0, 1.2, 0.6, 3.0]), change).is_proper()                 # it falls between two points
+    assert not Rule(p, a, c, np.append(-0.5, change[1:])).is_proper()                         # and here at one
+    assert not Rule(p, np.array([-0.1, 0.5, 2.0, 10.0]), c, change).is_proper()               # a dollar gives more than a dollar
+
+
+@pytest.mark.parametrize("which", STAGES)
+def test_what_a_step_moves_is_no_more_where_no_point_is_taken(which):
+    """Between the rule's corner and the step's, and above the last of the assets: over rules that are off, what the step
+    moves them by there, at many points, is no more than `moves` says from its few."""
+    p, rng = a_problem(which), np.random.default_rng(5)
+    for _ in range(12):
+        a = p.a_min + np.append([0.0] if p.binds else [], np.geomspace(0.01, 50, 12))
+        c, change, _ = step(p, Straight([p.a_min, p.a_min + 1], [0, 0.6], p.mpc_min), a, 24)
+        rule = Rule(p, a, np.maximum.accumulate(c * rng.uniform(0.85, 1.15, len(a))), change)
+        at = np.append(a, [1e4, 1e6])
+        made = step(p, rule, at, 48)[0]
+        share, beyond = moves(p, rule, at, made)
+        far = np.geomspace(1e6, 1e13, 60)
+        assert np.abs(step(p, rule, far, 48)[0] / rule(far + step(p, rule, far, 48)[0]) - 1).max() <= beyond * (1 + 1e-6)
+        if p.binds:
+            corners = np.sort([rule.x[0], p.a_min + made[0]])
+            m = np.linspace(*corners, 50)
+            off = moved(p, rule, m) / rule(m) - 1
+            assert np.abs(off).max() <= abs(share[0]) * (1 + 1e-6)
+
+
+@pytest.mark.parametrize("which", STAGES)
+def test_the_bound_holds_for_a_rule_that_is_off(which):
+    """What one step moves a rule by bounds how far the rule is from the true one, known here to 1e-7."""
+    p = a_problem(which)
+    true, within = solve(p, 1e-7)
+    assert within <= 1e-7
+    for size, wave in ((0.01, 1.0), (-0.004, 3.0)):
+        x = np.geomspace(true.x[0], 1e4, 2000)
+        rule = Straight(np.append(p.a_min, x), np.append(0.0, true(x) * (1 + size * np.sin(wave * np.log(x)) ** 2)), p.mpc_min)
+        m = np.geomspace(1.2, 500, 200)
+        share = moved(p, rule, m) / rule(m) - 1
+        bound = farthest(p, max(-share.min(), 0), max(share.max(), 0))
+        assert np.abs(true(m) / rule(m) - 1).max() < bound < math.inf
+    assert farthest(p, 0, 1 / p.thorn_R - 1) == math.inf
+
+
+def test_the_solution_is_found_for_other_models():
+    rng, infinite = np.random.default_rng(3), 0
+    for _ in range(8):
+        p = a_model(rng, most=0.97)
+        p.pairs, infinite = None, infinite + (p.h == math.inf)
+        rule, within = solve(p, 1e-5)
+        slopes = rule.read(np.geomspace(1e-9, 1e9, 20000) + p.a_min)[1]
+        assert within <= 1e-5 and slopes.min() >= p.mpc_min * (1 - 1e-6) and slopes.max() <= p.mpc_max * (1 + 1e-6)
+    assert infinite                                               # human wealth, in at least one
+
+
+# The command -------------------------------------------------------------------------------------------------------------
+
+def stage_text(which):
+    lines = [*trellis_theory.EQUATIONS.values(), *trellis_theory.CONSTRAINT[which == "restrained"].values()]
+    return "# a stage\n@stage: x\n" + "".join(f"    {line}    :: [id=x]\n" for line in lines)
+
+
+def a_run(folder, which="restrained", functions=None, nodes=True, name="first", swapped=False, pairs=None):
+    """A trellis folder with one run, in the forms the package and an executor write."""
+    pairs = pairs or pairs_of(which)
+    functions = functions or egm(a_problem(which), pairs)
+    (folder / "stages").mkdir(parents=True, exist_ok=True)
+    (folder / "stages" / "x.bl").write_text(stage_text(which), encoding="utf-8")
+    run = folder / "solutions" / name
+    run.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256((folder / "stages" / "x.bl").read_bytes()).hexdigest()
+    psi, xi, w = pairs
+    held = [[x, p] if swapped else [p, x] for p, x in zip(psi.tolist(), xi.tolist())]
+    problem = {"form": trellis_theory.PROBLEM_FORMS[1], "parameterization": "p", "digests": {"files": {"stages/x.bl": digest}},
+               "periods": [{"stages": {"x": {"parameters": STAGES[which], "distributions": {"ψ": LOGNORMAL, "ξ": INCOMES[which]}}},
+                            "stationary": {"a": "k"}}],
+               "attached": [{"handler": "a.routine", "settings": {"tolerance": 1e-8, **({"dp": {"nodes": held, "weights": w.tolist()}} if nodes else {})}}]}
+    stored = {f: {"form": "linear-interpolation", "x": x.tolist(), "y": y.tolist(), "below": "extend", "above": "extend"}
+              for f, (x, y) in functions.items()}
+    (run / "problem.json").write_text(json.dumps(problem, ensure_ascii=False), encoding="utf-8")
+    (run / "solution.json").write_text(json.dumps({"form": trellis_theory.SOLUTION_FORM, "parameterization": "p",
+                                                   "periods": [{"stages": {"x": {"functions": stored}}}]}), encoding="utf-8")
+    return run
+
+
+@pytest.fixture(scope="module")
+def right():
+    """What the method gives for each case, and nobody changes it."""
+    return {which: egm(a_problem(which), pairs_of(which)) for which in STAGES}
+
+
+def failing(answer):
+    return [s["statement"] for s in answer["statements"] if s["holds"] is False]
+
+
+def missed(answer):
+    """By its entry, how much each equation that could be asked is missed by."""
+    return {e["entry"]: e["missed_by"] for e in answer["equations"] if "not_asked" not in e}
+
+
+@pytest.mark.parametrize("which", STAGES)
+def test_a_right_solution_has_every_property_and_misses_no_equation(tmp_path, right, which):
+    run = a_run(tmp_path, which, right[which])
+    answer = trellis_theory.hold(run)
+    assert failing(answer) == [] and all(s["holds"] for s in answer["statements"])
+    assert set(missed(answer)) == {"BSM_0000054", "BSM_0000168", "BSM_0000169"} and max(missed(answer).values()) < 1e-10
+    assert answer["own_nodes"]["pairs"] == len(pairs_of(which)[0]) and all(e["holds"] is None for e in answer["equations"])
+    for shock in answer["own_nodes"]["shocks"].values():                       # five nodes at the means of their bins
+        on, own = shock["on_the_nodes"], shock["of_the_distribution"]
+        assert on["mean"] == pytest.approx(1) == own["mean"] and 0.9 < on["standard_deviation"] / own["standard_deviation"] < 1
+    true, own = (answer["distances"][k] for k in ("from_the_true_solution", "from_the_solution_on_its_own_nodes"))
+    assert true["known_within"] <= 1e-6 and own["known_within"] <= 1e-5
+    off = {k: v["functions"]["c[~]"]["above"]["share"] for k, v in (("true", true), ("own", own))}
+    assert 0.002 < off["true"] < 0.03 and off["own"] < off["true"] / 5       # the nodes cost more than the grid
+    assert own["target"] == pytest.approx(answer["distances"]["stored"]["target"], rel=5e-3)
+    entries = {s["statement"]: s["entry"] for s in answer["statements"]}
+    assert entries["there is one target"] == (None if which == "restrained" else "BSM_0000109")
+
+
+def changed(functions, name, change):
+    x, y = functions[name]
+    return {**functions, name: change(x.copy(), y.copy())}
+
+
+def flat_at_the_end(x, y):
+    y[-20:] = y[-20]
+    return x, y + 1e-9 * np.arange(len(y))
+
+
+def one_point_lower(x, y):
+    y[60] -= 1e-4
+    return x, y
+
+
+@pytest.mark.parametrize("name, change, fails", [
+    ("c[~]", lambda x, y: (x, 1.01 * y), ["consumption leaves the least assets allowed, or more", "the constraint binds", "the MPC is at most one"]),
+    ("c[~]", flat_at_the_end, ["the MPC is at least its limit"]),
+    ("c[~]", one_point_lower, ["the MPC falls as resources grow"]),
+    ("c[~]", lambda x, y: (x, np.where(x > 1, x - 0.01, y)), ["the MPC falls as resources grow", "consumption is at most what it would be"]),
+    ("D_{a}V[>]", lambda x, y: (x, y[::-1]), ["D_{a}V[>] is positive and falls"])])
+def test_a_wrong_solution_fails_where_it_is_wrong(tmp_path, right, name, change, fails):
+    answer = trellis_theory.hold(a_run(tmp_path, functions=changed(right["restrained"], name, change)))
+    assert all(any(f.startswith(said) for f in failing(answer)) for said in fails), failing(answer)
+    assert all("missed_by" in s for s in answer["statements"] if s["holds"] is False)
+
+
+@pytest.mark.parametrize("mistake, entry, least", [
+    ({"β": 0.955}, "BSM_0000054", 0.0025),                        # the translation's discount factor
+    ({"𝒢": 1.02}, "BSM_0000168", 0.005)])                         # its growth of permanent income
+def test_a_wrong_translation_can_have_every_property_and_misses_an_equation(tmp_path, mistake, entry, least):
+    """What the command says of itself: a solution inside every bound need not be the right one."""
+    pairs = pairs_of("restrained")
+    answer = trellis_theory.hold(a_run(tmp_path, functions=egm(a_problem(**mistake), pairs)))
+    assert failing(answer) == [] and missed(answer)[entry] > least and missed(answer)["BSM_0000169"] < 1e-10
+    own = answer["distances"]["from_the_solution_on_its_own_nodes"]["functions"]["c[~]"]
+    assert max(own["above"]["share"], own["below"]["share"]) > least
+
+
+def test_a_marginal_value_of_another_step_is_seen(tmp_path, right):
+    scaled = changed(right["restrained"], "D_{a}V[>]", lambda x, y: (x, 0.96 * y))
+    found = missed(trellis_theory.hold(a_run(tmp_path, functions=scaled)))
+    assert found["BSM_0000054"] == pytest.approx(1 - 0.96**0.5) and found["BSM_0000169"] == pytest.approx(0.96**-0.5 - 1)
+    assert found["BSM_0000168"] < 1e-10
+
+
+def test_the_nodes_are_read_in_either_order_and_missed_where_there_are_none(tmp_path, right):
+    swapped = trellis_theory.hold(a_run(tmp_path / "a", "natural", right["natural"], swapped=True))
+    assert missed(swapped)["BSM_0000168"] < 1e-10
+    without = trellis_theory.hold(a_run(tmp_path / "b", "natural", right["natural"], nodes=False))
+    assert without["own_nodes"] is None and set(missed(without)) == {"BSM_0000054", "BSM_0000169"}
+    assert without["distances"]["from_the_solution_on_its_own_nodes"] is None
+    assert any("not asked" in line and "no nodes that this check recognizes" in line for line in trellis_theory.table(without))
+
+
+def test_nodes_of_another_distribution_miss_no_equation_and_show_their_spread(tmp_path):
+    psi, xi, w = pairs_of("restrained")
+    wide = 1 + 1.8 * (psi - 1), xi, w
+    answer = trellis_theory.hold(a_run(tmp_path, functions=egm(a_problem(), wide), pairs=wide))
+    assert failing(answer) == [] and len(missed(answer)) == 3 and max(missed(answer).values()) < 1e-10
+    of = {name: s["on_the_nodes"]["standard_deviation"] / s["of_the_distribution"]["standard_deviation"]
+          for name, s in answer["own_nodes"]["shocks"].items()}
+    assert of["ψ"] == pytest.approx(1.8 * of["ξ"]) and 0.9 < of["ξ"] < 1
+
+
+def test_the_asker_sets_how_much_an_equation_may_be_missed_by(tmp_path, right, capsys):
+    ask = ["trellis-theory", "--equations-within", "1e-6"]
+    run = a_run(tmp_path, functions=right["restrained"])
+    assert runner.main([*ask, str(run)]) == 0
+    said = capsys.readouterr().out
+    assert said.count("at most 1e-06 asked") == 3 and "FAILS" not in said
+
+    moved = changed(right["restrained"], "D_{a}V[>]", lambda x, y: (x, 0.96 * y))         # the discount factor in it
+    run = a_run(tmp_path, functions=moved, name="moved")
+    assert runner.main(["trellis-theory", str(run)]) == 0 and "FAILS" not in capsys.readouterr().out
+    assert runner.main([*ask, str(run)]) == 1 and "FAILS  2.0e-02  u′(c) = β̊ D_{a}V[>]" in capsys.readouterr().out
+    answer = canonical.load_strict((run / trellis.THEORY).read_text(encoding="utf-8"), booleans=True)
+    assert answer["equations_asked_within"] == 1e-6 and [e["holds"] for e in answer["equations"]] == [False, True, False]
+
+    run = a_run(tmp_path, functions=right["restrained"], nodes=False, name="without")
+    assert runner.main(["trellis-theory", str(run)]) == 0
+    assert runner.main([*ask, str(run)]) == 1                      # what cannot be asked is not taken for a yes
+    assert "The solution is not judged as a whole" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="above zero"):
+        runner.main(["trellis-theory", "--equations-within", "0", str(run)])
+
+
+def test_the_trellis_folder_s_own_file_is_asked_where_the_asker_names_no_other(tmp_path, right, capsys):
+    run = a_run(tmp_path, functions=changed(right["restrained"], "D_{a}V[>]", lambda x, y: (x, (1 + 1e-4) * y)))
+    (tmp_path / trellis.THEORY_TEST).write_text("equations_within: 1.0e-06\n", encoding="utf-8")
+    assert runner.main(["trellis-theory", str(run)]) == 1 and "The solution FAILS" in capsys.readouterr().out
+    assert runner.main(["trellis-theory", "--equations-within", "1e-3", str(run)]) == 0
+    assert "The solution holds" in capsys.readouterr().out
+    (tmp_path / trellis.THEORY_TEST).write_text("[1]", encoding="utf-8")
+    with pytest.raises(SystemExit, match="holds one entry"):
+        runner.main(["trellis-theory", str(run)])
+
+
+def test_a_solution_holds_only_where_every_line_that_applies_was_judged_and_holds(tmp_path, right):
+    """A line whose condition fails does not apply, and one that could not be judged keeps the solution from holding."""
+    run = a_run(tmp_path, functions=right["restrained"])
+    assert [trellis_theory.hold(run, most)["verdict"] for most in (1e-6, None)] == ["holds", "not judged"]
+    assert trellis_theory.hold(a_run(tmp_path, functions=changed(right["restrained"], "c[~]", one_point_lower)))["verdict"] == "fails"
+
+    m, c = right["restrained"]["c[~]"]                             # its points end below the target, and nothing else is amiss
+    functions = {**right["restrained"], "c[~]": (m[m < 1], c[m < 1])}
+    answer = trellis_theory.hold(a_run(tmp_path, functions=functions), 1.0)
+    assert failing(answer) == [] and answer["verdict"] == "not judged" and not trellis_theory.passes(answer)
+    assert [s["not_judged"] for s in answer["statements"] if "not_judged" in s] == ["the stored points end below it"]
+    assert "not judged, since the stored points end below it" in "\n".join(trellis_theory.table(answer))
+
+    growing = {"β": 0.97, "ϱ": 2.0, "R": 1.04, "𝒢": 1.0}            # return impatience holds, and strong growth impatience fails
+    run = a_run(tmp_path, functions=egm(a_problem(**growing), pairs_of("restrained")), name="growing")
+    edited(run, "problem.json", lambda p: p["periods"][0]["stages"]["x"]["parameters"].update(growing))
+    answer = trellis_theory.hold(run, 1e-6)
+    beside = {s["statement"]: s for s in answer["statements"] if not s.get("applies", True)}
+    assert list(beside) == ["there is one target"] and beside["there is one target"]["holds"] is None and answer["verdict"] == "holds"
+    assert "there is one target: 0, exactly 1; not asked, since it assumes the GIC-Mod" in "\n".join(trellis_theory.table(answer))
+
+
+def test_a_record_s_words_for_a_solution(tmp_path, right):
+    """What a run's record says of it, `recorded`: every line that fails or could not be judged, and how far it is."""
+    ask = {"equations_within": 1e-6}
+    run = a_run(tmp_path, functions=changed(right["restrained"], "c[~]", one_point_lower), nodes=False)
+    said = trellis_theory.recorded(run, trellis.SOLUTION, ask, tmp_path)
+    assert (said["verdict"], said["fails"]) == ("fails", ["the MPC falls as resources grow: consumption is concave"])
+    assert said["not_judged"] == ["D_{k}V[<] = E[R(𝒢ψ)^(−ϱ) u′(c)], on the run's own nodes: the run's settings hold no nodes that this "
+                                  "check recognizes"]
+    assert [e["missed_by"] is None for e in said["equations"]] == [False, True, False]
+    assert said["distance"]["known_within"] <= 1e-6 and 0.002 < said["distance"]["above"] < 0.03
+
+    edited(run, "problem.json", lambda p: p["periods"][0]["stages"]["x"]["parameters"].update({"β": 1.05}))
+    assert trellis_theory.recorded(run, trellis.SOLUTION, ask, tmp_path)["distance"] is None         # no return impatience
+    (tmp_path / "stages/x.bl").unlink()
+    refused = trellis_theory.recorded(run, trellis.SOLUTION, ask, tmp_path)
+    assert refused == {"test": ask, "checked_by": refused["checked_by"], "verdict": None,
+                       "refused": "the trellis folder no longer holds the stage file the problem was stated from"}
+
+
+def test_a_rule_that_spends_everything_near_zero_breaks_the_natural_limit(tmp_path, right):
+    def kinked(x, y):
+        return np.concatenate([[0, 1e-6], x[1:] + 1e-6]), np.concatenate([[0, 1e-6], y[1:] + 1e-6])
+    answer = trellis_theory.hold(a_run(tmp_path, "natural", changed(right["natural"], "c[~]", kinked)))
+    assert failing(answer) == ["no period ends at the natural limit; the stored rule ends one there up to m",
+                               "the MPC is at most its limit as resources fall"]
+
+
+def test_a_rule_whose_points_end_below_the_target_is_not_judged_on_it(tmp_path, right):
+    m, c = right["restrained"]["c[~]"]
+    answer = trellis_theory.hold(a_run(tmp_path, functions={"c[~]": (m[m < 1], c[m < 1])}))
+    (target,) = [s for s in answer["statements"] if s["statement"] == "there is one target"]
+    assert target["holds"] is None and failing(answer) == [] and missed(answer) == {} and len(answer["equations"]) == 3
+
+
+def test_a_function_is_read_beyond_its_points_as_its_file_says():
+    held = {"form": "point-slope", "x": [0.0, 1.0, 2.0], "y": [0.0, 1.0, 1.5], "below": "undefined", "above": "extend"}
+    f = trellis_theory.Stored("c", held)
+    assert f(np.array([0.5, 3.0])).tolist() == [0.5, 2.0] and np.isnan(f(-1.0)) and f.limit == 0.5
+    f = trellis_theory.Stored("c", {**held, "below": "extend", "above": "undefined"})
+    assert np.isnan(f(3.0)) and f(-1.0) == -1.0 and f.limit is None
+    line = {"intercept": 1.0, "slope": 0.25, "gap": 0.0, "decay": 1.0}
+    assert trellis_theory.Stored("c", {**held, "above": line})(4.0) == 2.0
+    for wrong, says in (({"form": "cubic-spline"}, "cubic-spline"), ({"x": [0.0, 1.0, 1.0]}, "two values at one point")):
+        with pytest.raises(Unread, match=says):
+            trellis_theory.Stored("c", {**held, **wrong})
+
+
+def edited(run, name, change):
+    data = json.loads((run / name).read_text(encoding="utf-8"))
+    change(data)
+    (run / name).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+
+def test_the_command_writes_its_answer_beside_the_run_and_exits_by_it(tmp_path, right, capsys):
+    run = a_run(tmp_path, functions=right["restrained"])
+    assert runner.main(["trellis-theory", str(run)]) == 0
+    answer = canonical.load_strict((run / trellis.THEORY).read_text(encoding="utf-8"), booleans=True)
+    assert answer["form"] == trellis_theory.FORM and answer["conditions"]["RIC"]["holds"] is True
+    assert answer["digests"]["solution.json"] == trellis.sha256_file(run / "solution.json")
+    said = capsys.readouterr().out
+    assert trellis_theory.SAYS in said and "[BSM_0000054]" in said and "FAILS" not in said
+
+    wrong = a_run(tmp_path, functions=changed(right["restrained"], "c[~]", one_point_lower), name="wrong")
+    assert runner.main(["trellis-theory", str(run), str(wrong)]) == 1
+    assert "FAILS  the MPC falls as resources grow" in capsys.readouterr().out
+    assert trellis.THEORY in trellis.OWN                           # so no record takes it for a result of the run
+
+
+@pytest.mark.parametrize("change, says", [
+    (lambda run: (run.parents[1] / "stages/x.bl").write_text(stage_text("restrained") + "\n", encoding="utf-8"), "has changed since the run"),
+    (lambda run: (run.parents[1] / "stages/x.bl").unlink(), "no longer holds the stage file"),
+    (lambda run: (run / "solution.json").unlink(), "no run of a solution"),
+    (lambda run: edited(run, "problem.json", lambda p: p.update(form="another")), "does not read"),
+    (lambda run: edited(run, "solution.json", lambda s: s.update(parameterization="q")), "two parameterizations"),
+    (lambda run: edited(run, "problem.json", lambda p: p["periods"].append({})), "not one stationary period"),
+    (lambda run: edited(run, "solution.json", lambda s: s["periods"][0]["stages"]["x"]["functions"].pop("c[~]")), "holds no c")])
+def test_a_run_the_check_does_not_read(tmp_path, right, change, says):
+    run = a_run(tmp_path, functions=right["restrained"])
+    change(run)
+    with pytest.raises(SystemExit, match=says):
+        runner.main(["trellis-theory", str(run)])
+    assert not (run / trellis.THEORY).exists()
+
+
+@pytest.mark.parametrize("line, other", [("V = 𝑢(c) + β*ℒ*V[>]", "V = 𝑢(c) + β*V[>]"), ("m = R*k/(𝒢*ψ) + ξ", "m = R*k/𝒢 + ξ")])
+def test_a_stage_with_another_equation_is_refused(tmp_path, right, line, other):
+    run = a_run(tmp_path, functions=right["restrained"])
+    stage = tmp_path / "stages" / "x.bl"
+    stage.write_text(stage.read_text(encoding="utf-8").replace(line + " ", other + " "), encoding="utf-8")
+    edited(run, "problem.json", lambda p: p["digests"]["files"].update({"stages/x.bl": trellis.sha256_file(stage)}))
+    with pytest.raises(Unread, match="is not the one this check knows"):
+        trellis_theory.hold(run)
+
+
+def test_a_grid_that_ends_too_low_passes_what_is_judged_and_is_far_off(tmp_path):
+    """For a household whose resources are expected to grow however large they are. The equations are asked at the points, with
+    the rule's own reading above the last, so only the distance shows it, and none is judged."""
+    growing = {"β": 0.9738, "ϱ": 10.0, "R": 1.0, "𝒢": 0.9976}
+    run = a_run(tmp_path, functions=egm(a_problem(**growing), pairs_of("restrained")))
+    edited(run, "problem.json", lambda p: p["periods"][0]["stages"]["x"]["parameters"].update(growing))
+    answer = trellis_theory.hold(run, 1e-6)
+    assert answer["conditions"]["RIC"]["holds"] and not answer["conditions"]["GIC-Mod"]["holds"]
+    assert trellis_theory.passes(answer) and max(missed(answer).values()) < 1e-6
+    for held in (answer["distances"]["from_the_true_solution"], answer["distances"]["from_the_solution_on_its_own_nodes"]):
+        assert held["known_within"] < 1e-4 and held["functions"]["c[~]"]["above"]["share"] > 1.5
+
+
+def test_without_return_impatience_there_is_no_distance(tmp_path, right):
+    run = a_run(tmp_path, functions=right["restrained"])
+    edited(run, "problem.json", lambda p: p["periods"][0]["stages"]["x"]["parameters"].update({"β": 1.05}))
+    answer = trellis_theory.hold(run)
+    assert answer["distances"] is None and answer["conditions"]["RIC"]["holds"] is False
+    assert {s["holds"] for s in answer["statements"] if "RIC" in s.get("assumes", ())} <= {None}
+    assert "return impatience fails" in "\n".join(trellis_theory.table(answer))

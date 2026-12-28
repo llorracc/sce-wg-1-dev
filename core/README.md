@@ -30,6 +30,203 @@ was synchronized.
 
 ## Versions
 
+- **0.20.4**, 2026-12-27: `trellis-theory` asks of a simulation that nobody spends more than the borrowing constraint allows.
+  Where the stored rule has households spend a little too much, the agents who followed it had passed every line, though the
+  check of the solution fails such a rule. The line stands among the equations, in the answer and in a run's record. No
+  record's form, no verdict on a solution and no run's key changes.
+- **0.20.3**, 2026-12-23: two repairs of what reads a run's folder. `verify` stopped at the first job of the second contract
+  whose solve had failed, and the jobs after it got no verdict. It now gives each job one, and leaves the record of a failed
+  solve as it is. `register` took the records from the folder in which the run was made. It now takes them from the folder it
+  is given, which matters where a run was copied or moved. No record's form and no run's key changes.
+- **0.20.2**, 2026-12-23: a record made on a Mac gives the machine's memory and the name of its processor. The core read both
+  from files that only Linux has, and such a record said that the machine had no memory. A record made on Linux is unchanged,
+  and so is every run's key.
+- **0.20.1**, 2026-12-23: the entry `theory` of a run's record names the program that answered, with its version, under
+  `checked_by`, in place of `core_version`. So whatever reads the entry need not know which program the core is. Draft 5 of
+  the record's schema is changed in this, since no record was kept in its first form.
+- **0.20.0**, 2026-12-23: a trellis folder can ask that each of its runs be held to the theory, as `trellis-theory` does.
+  - The folder's file `theory-check.yml` holds one number, `equations_within`, the most that a run's numbers may miss an
+    equation of the stage by. Without the file nothing is asked. `trellis-solve` and `trellis-simulate` ask it once Bellman's
+    package has read the run back and counts it, and exit nonzero only where the check refuses the run.
+  - The record of a run has the entry `theory`, with the verdict and what it rests on, and its schema is at draft 5. Draft 4
+    is kept, and a record in it is read as before. Neither a run's key nor its identifier covers the question.
+  - `trellis-status` says of each stored run what came of the check, or that none was asked. No status changes by it.
+  - `trellis-theory` gives a solution, as it did a simulation, one of three verdicts: `holds`, `fails` or `not judged`. A
+    solution whose points end below its target, so that the line on the target cannot be judged, no longer passes where the
+    asker says within what an equation should hold. Where the asker does not, the folder's own file is taken.
+  - A container's name begins with the number of the process that starts it. Two runs of one name that started in the same
+    second, from two trellis folders, had one name between them, and the run that could not start removed the other's.
+  - [The check's document](../schemas/theory-check.md) says what the literature has and has not on how far a rule can be from
+    the true one.
+- **0.19.1**, 2026-12-23: three small corrections of `trellis-theory` on a simulation. For a consumer so impatient that
+  nobody saves it ended in Python's own message, and now it answers. Where everyone keeps the same debt, assets that change
+  by rounding alone no longer fail. And whether an agent's pair of shocks can be told now depends on the assets it entered
+  with alone, as the document says; it had also depended on the largest consumption in the sample. The document now warns
+  that a solution can pass every line that is judged and be far from the true one, where only the distance shows it. No
+  other command, no schema and no run's key changes.
+- **0.19.0**, 2026-12-23: `trellis-theory` on a simulation, corrected after a second independent reading.
+  - Each line now gives a bound on chance that holds for any number of agents who draw independently, where it gave the chance
+    of a large sample. Far out that chance was less than the true one, so that some right samples failed more often than it
+    said, and always one in which nobody was left with the least assets. A number of agents is held to its binomial
+    distribution, and a sum to Chernoff's bound. A sample must be a little farther off to fail than before.
+  - How often each pair of shocks was drawn is asked of a sample of any size. Below about a thousand agents it was not, and
+    such a sample could never hold.
+  - A new line asks whether the shocks drawn are correlated with k or with each other. Shocks that lean on k had passed. It
+    takes the place of the line on average resources, which follows from it and from the pairs.
+  - How the assets are spread is asked of each cell and of all that is up to each edge, and the share of agents near an edge
+    is part of the error.
+  - Where the nodes are not known, nothing at all is judged by chance. Whether the cross-section stands still had been.
+  - The document ([the check's](../schemas/theory-check.md)) says what the lines do not see. Its argument on how far a rule can
+    be from the true one stands after a second reading, with one sentence corrected and the conditions it needs stated.
+  - The answer on a simulation has a new form. The check of a solution, every other command and every run's key are unchanged.
+- **0.18.0**, 2026-12-23: `trellis-theory` on a simulation, corrected after an independent reading that found nine faults.
+  - The stage's equations are now judged with nothing asked for, within 1e-6 of consumption. Without `--equations-within` a
+    simulation with another transition had passed, since its agents are on none of the nodes' pairs and the lines that need
+    the pairs were left out.
+  - A sample holds only where every line that applies was judged and holds, and only then is the exit status zero. The answer
+    gives the verdict: `holds`, `fails` or `not judged`.
+  - The pairs of shocks are tested as pairs, the mean of the ψ drawn has a line of its own, and how the assets are spread is
+    held to the computed distribution cell by cell, where only its means were.
+  - Agents with weights of their own are no longer judged by any chance.
+  - The check's document states what each line can and cannot find ([the document](../schemas/theory-check.md), "A stored
+    cross-section"). The answer has a new form. The check of a solution, every other command and every run's key are unchanged.
+- **0.17.3**, 2026-12-23: words only. `trellis-status` says of a run whose record holds no executor's step that the executor
+  was not started or the run was interrupted in it, where it said only the first. This page says how to make runs that are
+  to be kept, when several are started together. No schema and no run's key changes.
+- **0.17.2**, 2026-12-23: `trellis-theory` on a simulation, after a second reading of it. A stored rule that ends above
+  everyone's resources is now enough for the stationary distribution. A simulation of more than one stage, one with a weight
+  below zero, and one with an agent who consumes nothing are refused in words. The tests hold the chances to what they say,
+  and the check's document says where a small one is less than it seems. No schema and no run's key changes.
+- **0.17.1**, 2026-12-23: two corrections of `trellis-theory` on a simulation, found on one made before its solution's nodes
+  stood among the run's settings. Its means were judged by a stationary distribution under the shocks' own distributions,
+  while its agents had drawn from nodes; now nothing is judged by that where the nodes are not known. And a list of weights
+  that are all the same is taken for equal weights. No schema and no run's key changes.
+- **0.17.0**, 2026-12-23: `trellis-theory` also takes a stored simulation. It asks whether each agent's numbers satisfy the
+  stage's equations, with the stored rule and at the nodes of the solution's run; whether the shocks were drawn as often as
+  the measure says; whether the cross-section stands still; and whether its means are those of the stationary distribution of
+  the stored rule, which the command computes itself. What is asked of a random sample is given with its chance, and fails
+  below one in a million ([the check's document](../schemas/theory-check.md), "A stored cross-section"). The means of the
+  true rule's population stand beside them. For a solution, a marginal value's distance from the true one is now also given
+  between its points, where a straight line can be far too high. The module `trellis_sample` is new. A run in a repository
+  without a remote `origin`, or without a commit, is refused in words, where it ended in Python's own message. No schema and
+  no run's key changes.
+- **0.16.0**, 2026-12-23: `trellis-theory` can be asked for a verdict on the stage's equations. `--equations-within` gives the
+  most that one may be missed by, and the exit status is then 1 where one is missed by more or cannot be asked. Until now a
+  run whose marginal values were wrong, and whose consumption was right, had the exit status 0 with the miss printed. An
+  equation that cannot be asked is now named, with the reason, and each says at how many points it was asked. The mean and
+  the standard deviation of each shock on the run's own nodes are printed beside its distribution's, since the equations are
+  asked on those nodes and cannot tell that they stand for another. The form of `theory.yml` is still provisional. No other
+  command, no schema and no run's key changes.
+- **0.15.2**, 2026-12-23: `trellis-theory` after a critical reading of its document's argument on how far a rule can be from
+  the true one. The argument stands. The document now names the measure and the assumptions, says why there is one true rule,
+  puts what an endogenous grid method's own step needs before what follows from it, and says what in the bound is an
+  estimate. The command says that the distances are measured against a solution of its own, and how well it knows the
+  target. It asks of its own rule what the argument asks of a rule, and bounds the step's move between the rule's corner
+  and the step's and above all points, where it took a few points for all. No distance found before is another now.
+- **0.15.1**, 2026-12-23: an image is built from the files git records of its folder, in the tree its build record names,
+  and from no file git ignores. Before, two checkouts of one commit, one of them with an old build in it, gave one tag
+  two images by turns, and the image of a run in progress was gone when the other was built. Each image also has a name
+  of its own ID, which no other build moves; the record gives it by that name, and an adapter's image is built on the
+  package's by that name. No schema changes. An image's ID is of its files' modes too, which are now the ones git
+  records, so an unchanged executor's image has another ID than before, and its next run another key.
+- **0.15.0**, 2026-12-23: a trellis folder's own test of its stationary period, `stationary-period.yml`, where Bellman's
+  working proposal now says a folder may keep it, is the one `trellis-solve` and `trellis-status` ask where `--convergence`
+  names no other. So a run made without the option now has the test and its answer in its record. No schema changes, and a
+  run's key is the same.
+- **0.14.1**, 2026-12-23: a run reads the working tree's state again, up to four times in all, where a file goes while git
+  reads it. Runs started together in one working tree met this: one stopped where another emptied its folder at that
+  moment. No schema changes, and a run's key is the same.
+- **0.14.0**, on the owner's word of 2026-12-23: a stored solution of a buffer-stock model held to the theory, by the
+  command `wg1core trellis-theory`, with nothing of a toolkit's and no other solution beside it. It asks whether the
+  solution has what every correct one has, whether the stage's equations hold among the stored functions, and how far
+  the solution is from the true one. That is measured against a solution the command computes from the problem alone, with
+  a bound on that one's own distance ([the check's document](../schemas/theory-check.md)). The answer is printed and written into `theory.yml` beside the run, a file no record names and
+  a run may hold. Its form is provisional and has no schema. The modules `trellis_theory` and `buffer_stock` are new. No
+  other command, no schema and no run's key changes.
+- **0.13.1**, 2026-12-23: two faults of 0.13.0, found by the first simulations run in its form. A simulation was asked
+  about on a view of the folder in which its stored solution stood as a link, and Bellman's package refuses a path
+  that leaves the folder, so no simulation counted; the view now holds copies. And of two runs started together, which
+  built one image at the same time, docker failed one; a build now waits for another of the same image on the machine,
+  so both also take one image, with one ID. No schema changes, and a run's key is the same.
+- **0.13.0**, on the owner's word of 2026-12-23: a run of a trellis folder has the three steps of Bellman's working
+  proposal of 22 December 2026, where it had two. An adapter now translates the model for a toolkit's routine and
+  attaches to the trellis everything the routine is given, and runs no toolkit; Bellman's package checks that it
+  changed nothing else; and an executor, a second program, written for the routine and for no one model, has the
+  toolkit compute what the file says. So `trellis-solve` and `trellis-simulate` take no arguments file: every setting
+  stands in what the adapter attached, and a run with another value is a run of a copy of the adapter. They take
+  `--executor`, where another than the one the adapter names is to run; `--parameterization`, where the trellis file
+  holds more than one; `--solution`, the stored solution a simulation starts from; and `--bellman` for the checkout of
+  Bellman, which was `--package-step`. The record's schema is at draft 4. It gains the toolkit, the identifier of what
+  the adapter made, the executor and its files, what the check answered, and the test of a stationary period with its
+  answer, and it loses the arguments. That test, given by `--convergence`, is a question asked of the stored solution
+  and no setting. A run's key is now of the identifier, the executor's folder, its image and a simulation's stored
+  solution, so it is another key than the same run's in an earlier form. After the executor the commands ask Bellman's
+  package to read the run back, and exit nonzero where it does not count it. A record is written without YAML's
+  anchors, which the strict subset refuses. `trellis-status` shows the executor and the identifier, knows the status
+  `settingized`, takes the same `--convergence`, and still reads a run in the form of 19 December, which no command
+  makes any longer. The record's earlier drafts were never published, and no copy of them is kept.
+- **0.12.0**, on the owner's word of 2026-12-22: a run that simulates a trellis from a stored solution, by the command
+  `wg1core trellis-simulate`, the third contract's second. It is `trellis-solve` with a simulation adapter in place of
+  a solution adapter: the same package's step, the same containers and options, and the same form of record, in
+  `simulations/<simulation>/` unless `--out` names another folder. The run's arguments name the stored solution under
+  `solution`, and the adapter is started with one argument more, `--solution`, that solution's folder, in the form of
+  Bellman's working proposal. The run's key has one more entry, the hash of the stored solution's `solution.json`. A
+  simulation starts only from a stored solution of the problem it simulates: where the folder holds no solution of
+  that name nothing is run, and where the solution's record gives another problem's hash than the package's step
+  wrote, or none, the adapter's step is not run and the command exits nonzero. Both commands now refuse an adapter
+  whose `adapter.yml` does not state their `kind`. A command that is refused now leaves the run's folder as it was:
+  new arguments given for a folder that held a run replaced that run's own even where the command was then refused for
+  want of `--replace`, and `--replace` emptied the folder before the arguments were read. And `--replace` empties a
+  run's own folder only, where it emptied any folder `--out` named. No schema changes, and a solution's run has the
+  same key.
+- **0.11.0**, on the owner's word of 2026-12-22: the form of the record of a run of a trellis folder, its schema's
+  draft 3. The hashes of a run's files stand in one block at the record's top, beside the problem's hash and the
+  parameterization, as `digests` under `extensions.trellis`, in the layout Bellman's working proposal reads: the
+  trellis file, the stage files, the prompt, the adapter's files, the arguments, the stated problem and each file the
+  adapter's step wrote. The steps repeat none of them; draft 2 held them step by step. The files the run is given are
+  now hashed before anything is built, and no longer after a step has run. The form has room for a simulation: its
+  adapter's step is `simulate` in place of `solve`, and its record names the file of the stored solution it started
+  from. No command of the core makes one yet. `trellis-status` holds a run's files to that block, whoever wrote the
+  record, where it held only a record in the core's own form to its files; and a simulation whose stored solution is
+  no longer the file its record names is a problem. A report that is no mapping, as of an adapter stopped while it
+  wrote, is recorded as null, where the command stopped on an error. Draft 2 was never published and no copy of it is
+  kept, so a record in it is reported as unchecked. A run's key is the same.
+- **0.10.0**, 2026-12-21: the statuses of trellis folders, by the command `wg1core trellis-status`
+  (`trellis_status.py`). It prints a row for each trellis under each of its parameterizations: its status (`solvable`,
+  `solved`, `simulable` or `simulated`), the stored run the status rests on, whether the earliest period is converged,
+  and why the trellis is no further. A second table has a row for each stored run, with whether the trellis is solved,
+  or simulated, by that run taken alone. All of these are the answers of Bellman's own function,
+  `bellman.trellis.trellis_status`, asked in the image of the package's step with no network and the folders read-only;
+  nobody sets a status, and the core applies no part of the rule. What the core adds is what each run's record says, and
+  whether the folder still holds the files the record names, which that function does not check: a results file or a run's
+  arguments changed after the run is a problem, on which the command exits nonzero. Two corrections to `trellis-solve`:
+  a run whose package's step was stopped while it wrote the stated problem, as by the wall-time cap, now ends as failed,
+  with its record, where the command itself stopped on an error; and its last line says that the run `ran`, no longer
+  that it `solved`, which is a status and is read from the folder. No schema changes, and a run's key is the same.
+- **0.9.1**, 2026-12-19: the record of a run of a trellis folder names Bellman's code by its content, never by the
+  remote of the checkout of Bellman the command was given, so that a record can be kept where Bellman's development
+  repository must not be named. The package's step's `package_step` holds the tree of `packages/bellman` that was
+  built, the tree and the hash of the step's folder, the package's version in the image, the image's ID and the
+  checkout's commit and state; and a public repository only where `--package-remote` names one, marked unchecked,
+  since whether those trees are in its history is not looked up. The build of that step's image is recorded without
+  a repository, as the record schema's `BuildByContent`. The record's schema is at its draft 2; draft 1, which named
+  the checkout's remote, was never published. Nothing else changes, and the run's key is the same.
+- **0.9.0**, on the owner's word of 2026-12-19: the third contract, a run of a trellis folder, by the command
+  `wg1core trellis-solve` (`trellis.py`). A trellis folder holds a model's trellis file, its stage files, its prompts and
+  a copy of each adapter, in the form of Bellman's working proposal of the same day. One run has two steps, each in a
+  container of its own that the command builds: the package's step, Bellman's package built from a checkout of
+  Bellman given to the command, which writes the stated problem, `problem.json`, with the problem's hash; and the
+  adapter's step, the adapter's copy built from its own Dockerfile and started by the command its `adapter.yml`
+  states, which reads the stated problem and the run's arguments and writes the results and its report. Neither the
+  core nor Bellman need be installed in the adapter's container. Both containers run under the container contract
+  the runner already uses: no network, the calling user, the thread variables, the CPU, memory and wall-time caps, the
+  trellis folder read-only and only the run's folder writable. The command writes `record.yml` in the run's folder,
+  under a new schema, `schemas/trellis-record.schema.json`: the problem's hash and the parameterization once at the
+  top, the run's key, the build record of each image and the execution record of each step, each in the form of the
+  core's execution record, with the trellis's own entries under `extensions.trellis`. The run's key is the canonical
+  hash of the problem's hash, the adapter folder's hash, the adapter's image ID and the arguments' canonical hash. The
+  run's folder is `solutions/<solution>/` in the trellis folder unless `--out` names another. Nothing of the first
+  two contracts changes.
 - **0.8.0**, on the owner's word of 2026-12-19: 0.6.0, published on its own branch on 2026-12-13, merged with
   0.4.2, so that one core holds both. From 0.5.0 and 0.6.0 come the suggestions in the names of the database of
   numerical techniques, assigned to entries and answered in one set of outcomes, and the package's copy of the
@@ -209,6 +406,13 @@ wg1core plan <study.yaml> [--toolkits hark,quantecon-egm] [--members <id>,...]
 wg1core solve <study.yaml> [--toolkits hark,quantecon-egm] [--members <id>,...] [--jobs 8] [--out <run folder>] \
     [--replace] [--runtime uv|docker] [--cpus 2] [--memory 8g] [--wall-seconds 3600]
 wg1core find <digest's first 8 or more hex digits | toolkit/member/level> [--in <folder>] ...
+wg1core trellis-solve <trellis folder> <solution> --adapter <name> --bellman <checkout of Bellman> \
+    [--executor <name>] [--parameterization <name>] [--convergence <file>] [--out <run folder>] [--replace] \
+    [--cpus 2] [--memory 4g] [--threads 2] [--wall-seconds 3600]
+wg1core trellis-simulate <trellis folder> <simulation> --solution <stored solution> --adapter <name> \
+    --bellman <checkout of Bellman> [...]
+wg1core trellis-status <trellis folder> ... --bellman <checkout of Bellman> [--convergence <file>] [--json]
+wg1core trellis-theory <trellis folder>/{solutions,simulations}/<run> ... [--equations-within 1e-6]
 ```
 
 - **`run`** checks the experiment with the model's results schema and anchors and refuses one with problems, then runs
@@ -276,6 +480,36 @@ wg1core find <digest's first 8 or more hex digits | toolkit/member/level> [--in 
   `toolkit/member/level` name, picks out, read from the manifests under each `--in` folder (by default `runs` beside
   the registry file): both digests, the names, the job's status and its folder. It runs nothing, and its exit status
   is 1 when nothing matches.
+- **`trellis-solve`** makes one run of a trellis folder, the third contract: an adapter, the check of what it attached,
+  and an executor, each in a container of its own, with the run's record beside its results
+  ([the records' document](../schemas/execution-record.md), "The record of a run of a trellis folder"). It reads no
+  registry file. It asks Bellman's package the test of a stationary period that the folder keeps in
+  `stationary-period.yml`, or the one `--convergence` names. Where the folder keeps `theory-check.yml`, it then holds the
+  run's numbers to the theory, as `trellis-theory` does, and the record says what came of it. Its exit status is nonzero
+  where a step failed, where the package refuses that test, where it does not count the run, and where the check against
+  the theory refuses the run.
+- **`trellis-simulate`** makes one run that simulates the trellis from the stored solution `--solution` names, in the
+  same three steps and with the same options and form of record.
+
+  Runs started together in one working tree each see the others' new files, and their records then say that the tree had
+  uncommitted changes. So a run that is to be kept is made in a worktree of its own, or once the run before it is committed.
+- **`trellis-status`** prints the statuses of trellis folders, each path a trellis folder or a folder of them, as
+  Bellman's package reads them from what the folders hold, and what the records of their stored runs say, what came of the
+  check against the theory among it ([the records' document](../schemas/execution-record.md), "The statuses of a trellis
+  folder"). It runs no adapter and reads no registry file. Its exit status is nonzero on a problem: a trellis file the package does not read, results
+  without a record, a record that does not validate, or a file that is not the one its record names.
+- **`trellis-theory`** holds stored solutions of a buffer-stock model to the theory, from the two files of a run,
+  `problem.json` and `solution.json` ([the check's document](../schemas/theory-check.md)). For each condition it prints
+  the number found, the bound it is held to and the ontology's entry the bound comes from; then by how much the stored
+  functions miss the stage's equations, and how far they are from the true solution. It writes the same into
+  `theory.yml` beside the run. It needs no container and no checkout of Bellman, and refuses a model it does not know the
+  theory of. Its exit status is 1 where a statement about every correct solution fails. A solution inside every bound
+  need not be the right one, which is what the equations and the distances are for. Where `--equations-within`, or without
+  it the trellis folder's own `theory-check.yml`, gives the most that an equation may be missed by, the exit status is zero
+  only where every line that applies was judged and holds.
+  Of a stored simulation it asks whether each agent's numbers satisfy the stage's equations, and whether the sample is one
+  that chance allows a population that follows the stored rule. There the exit status is zero only where every line that
+  applies was judged and holds.
 
 ## The runs of record and the status table
 
@@ -330,7 +564,11 @@ and this package offers the reader for that kind, `wg1core.status:read`, as an e
 | `metrics` | the distance between two files' numbers: the core's three metrics, and those an experiment defines |
 | `comparator` | the experiment's checks evaluated on a run, and every job's distance from its member's reference |
 | `status` | what a repository holds, its runs of record with what their records say; REMARK's reader for the kind `canonical-model` |
-| `schemas/` | `experiment.schema.json`, `execution-record.schema.json`, `runs.registry.schema.json` |
+| `trellis` | one run of a trellis folder, which solves it or simulates it from a stored solution: an adapter, the check of what it attached, and an executor, each in a container, and the run's record |
+| `trellis_status` | the statuses of trellis folders, as Bellman's package answers them, beside what the stored runs' records say; `trellis_questions` is the script that asks, here and after a run, in Bellman's image |
+| `trellis_theory` | a stored solution of a buffer-stock model held to what the theory says of every correct one, to the stage's equations, and to the true solution |
+| `buffer_stock` | a stationary buffer-stock problem: the quantities the theory builds from its parameters and distributions, one step back of its period, and a computed solution with a proved bound on its distance from the true one |
+| `schemas/` | `experiment.schema.json`, `execution-record.schema.json`, `runs.registry.schema.json`, `study.schema.json`, `trellis-record.schema.json` |
 
 The tests, `tests/test_core.py` and `tests/test_status.py`, build a tiny model repository of their own and run
 everything on it:

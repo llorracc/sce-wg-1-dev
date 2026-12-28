@@ -36,7 +36,7 @@ Three rules:
   toolkit returns, its solution file says so and the stone says why.
 - **The stated model's laws are the parameter file's, and each toolkit represents them as it likes:** by discretizing, by a
   continuous representation, or otherwise. No experiment prescribes nodes, grids or a population method, though it
-  may suggest them, and no code the adapters share imposes them. What a toolkit chose is read from its method file, its stone and its reported effective member.
+  may suggest them, and no code the adapters share imposes them. What a toolkit chose is read from its method and settings files and its reported effective member.
 - **It asks every toolkit for,** through the family's results schema: the rule and its
   special points, the buffer-stock target among them; the stationary distributions of m, a and c under both measures,
   which carry the population's means of m, a and c, and marginal welfare, E[u′(c)]; the stationary distribution of

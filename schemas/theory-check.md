@@ -1,0 +1,505 @@
+# A stored solution held to the theory
+
+    wg1core trellis-theory <trellis folder>/solutions/<solution> ... [--equations-within 1e-6]
+
+The command holds a stored solution of a buffer-stock model to what the theory says of every correct solution of that
+model, and says how far it is from the true one. It needs no other solution beside it, and nothing of the toolkit's. This
+page gives the reason for each line it prints. The arithmetic is in `core/wg1core/buffer_stock.py`, and the command in
+`core/wg1core/trellis_theory.py`. It also takes a stored simulation, `<trellis folder>/simulations/<simulation>`, which the
+section "A stored cross-section" is about (`core/wg1core/trellis_sample.py`). A trellis folder can ask that each of its runs
+be held to the theory when it is made ("A trellis folder that asks for it").
+
+**What it holds, and what it cannot.** It asks three questions, each sharper than the one before.
+
+1. Has the solution the properties every correct one has? A solution inside every bound need not be the right one: a model
+   solved with a slightly wrong discount factor passes them all.
+2. Do the stage's equations hold among the stored functions, at their own points? This finds that discount factor. A right
+   translation misses them by rounding and by what is left of the iteration.
+3. How far is the solution from the true one? It is measured against a solution the check computes itself, from the
+   parameters and the distributions, and the true one is within a bound of that. So any mistake shows, beside the cost of
+   the nodes that stand for the shocks and of the grid.
+
+None of them says that the stage file states the model its author meant. The check reads the model from that file, whose
+equations it knows word for word, and it refuses a file that has others.
+
+## The problem
+
+One stationary period of one stage, normalized by permanent income. A household with the resources m consumes c and ends
+the period with a = m − c, at least a_min. It enters the next one with m′ = ℛa/ψ + ξ, where ℛ = R/𝒢. Utility is
+u(c) = c^(1−ϱ)/(1−ϱ) with ϱ > 1, and the future is discounted at β̊ = βℒ. The shocks ψ and ξ are independent of each other
+and over time, and each has mean one. Two constraints are known here:
+
+- an **artificial** one, a ≥ a_Art, at or below zero and above the natural limit;
+- the **natural** one where income is zero with a positive probability p, so that a_min = 0.
+
+The patience factors are the ontology's: the absolute one Þ̊ = (β̊R)^(1/ϱ), the return patience factor Þ̊_R = Þ̊/R, and the
+growth patience factor Þ̊_𝒢 = Þ̊/𝒢. The limiting MPC as resources grow is κ_min = 1 − Þ̊_R under return impatience (the RIC,
+Þ̊_R < 1), and zero without it.
+
+## One step back of the period
+
+Let next period's rule be c, continuous, positive and increasing. For a household that ends this period with a, write
+
+- X_c(a) = 𝒢ψ c(ℛa/ψ + ξ) for next period's consumption, in units of this period's permanent income;
+- N(X) = (E[X^(−ϱ)])^(−1/ϱ) for its certainty equivalent under u′;
+- Φ_c(a) = N(X_c(a))/Þ̊.
+
+The Euler equation, u′(y) = β̊R E[(𝒢ψ)^(−ϱ) u′(c(m′))], then reads y = Φ_c(a). So one step back turns the rule c into the
+rule Kc, where y = Kc(m) is the one number with
+
+    y = min{ m − a_min, Φ_c(m − y) }.
+
+There is one, since the right side is continuous and does not rise with y. **The true solution is the rule that K leaves as
+it is,** and the limit of the rules that K makes, one after another, of the last period's rule, c = m − a_min.
+
+N has these properties, for every distribution, and so for nodes that stand for one:
+
+- it is increasing, and N(λX) = λN(X) for a number λ > 0;
+- N(X + Y) ≥ N(X) + N(Y), Minkowski's inequality for the negative exponent −ϱ; so N is concave;
+- N(X + t) ≥ N(X) + t for a constant t ≥ 0, by the line before;
+- N(X) ≤ E[X], by Jensen's inequality.
+
+**Why a property below is one of every correct solution.** The last period's rule has it, K keeps it, and a limit of rules
+that have it has it. **Why an endogenous grid method has it too, at any settings.** Its points lie on Kc for a rule c that
+has the property, with nodes in place of the distribution. Straight lines through points of a concave rule whose slopes lie
+between two bounds make a concave rule whose slopes lie between them, nowhere above the first. Reading that rule along its
+last segment, for the resources above its last point, keeps these properties too. So a stored rule of that method breaks a
+property only by a mistake, but for two readings outside its points:
+
+- *Above the last one,* the bound of perfect foresight. A straight line with a slope above the limiting MPC passes it at
+  some m, and where next period's resources reach that m, the bound can fail. The answer says where that m is.
+- *Below the first one,* where the rule has no point at a_min. At the natural limit the Euler equation has none to give,
+  and a routine that reads its rule there along the first segment, held to what may be spent, spends everything near a_min.
+  A straight line from (a_min, 0) to the first point would not.
+
+A method that approximates otherwise can break any property by its own approximation. The answer says where, and by how
+much. The check allows for the rounding of the stored points and for nothing more.
+
+### What a household may spend
+
+c ≤ m − a_min is the stage's feasible set.
+
+### Where the constraint binds
+
+Above the natural limit, resources next period are above a_min even in the worst case, so the marginal value of ending the
+period at a_min is finite. As m falls to a_min, u′(m − a_min) grows without bound. So up to some m the household spends all
+it may. With a zero-income event and no other constraint it never does: a period that ends with nothing leaves nothing to
+consume when income is zero.
+
+### The least slope
+
+*If c(m + h) ≥ c(m) + κh for every h ≥ 0, with κ ≤ 1 − Þ̊_R, then Kc has the same property.* Let y = Kc(m) and a = m − y. Try
+y + κh at m + h, which leaves a + (1 − κ)h. Resources next period are higher by ℛ(1 − κ)h/ψ, so X_c is higher by at least
+𝒢ψ κℛ(1 − κ)h/ψ = κR(1 − κ)h, a constant, and N by at least as much. Since R/Þ̊ = 1/Þ̊_R,
+
+    Φ_c(a + (1 − κ)h) ≥ Φ_c(a) + κh (1 − κ)/Þ̊_R ≥ y + κh.
+
+So y + κh is no more than the right side of the step at m + h allows, and Kc(m + h) is at least that. The last period's
+slope is one. Hence every slope is at least κ_min, and c(m) ≥ κ_min (m − a_min).
+
+### The greatest slope
+
+*Savings never fall as resources rise.* Suppose m₂ > m₁ and a₂ < a₁. Then the second household consumes more, y₂ > y₁. But
+a₁ > a₂ ≥ a_min, so the first is unconstrained, and y₁ = Φ_c(a₁) ≥ Φ_c(a₂) ≥ y₂, a contradiction. So the slope is at most one.
+
+*With a zero-income event it is at most κ_max = 1 − p^(1/ϱ)Þ̊_R.* If c(m) ≤ κm, then in that event X_c(a) ≤ κRa, so
+E[X^(−ϱ)] ≥ p (κRa)^(−ϱ) and Φ_c(a) ≤ κa/w, where w = p^(1/ϱ)Þ̊_R is the weak return patience factor. From y ≤ κ(m − y)/w it
+follows that y ≤ κ̂m with 1/κ̂ = 1 + w/κ. From κ = 1 in the last period, and with w < 1 (the WRIC), these κ̂ fall to 1 − w. So
+c(m) ≤ κ_max m, and a concave rule that starts from nothing has no slope above c(m)/m.
+
+### Concavity
+
+*If c is concave, so is Kc.* For each pair of shocks X_c is concave in a, and N is increasing and concave, so Φ_c is concave.
+Take a weighted average of two households, in m, y and a at once. Its y is at most its m − a_min, and at most the average of
+the two Φ_c, which is at most Φ_c at the average a. So Kc at the average m is at least the average y.
+
+### Perfect foresight is the most
+
+*If c(m) ≤ κ(m − 1 + h), then Kc(m) ≤ κ̂(m − 1 + ĥ), with 1/κ̂ = 1 + Þ̊_R/κ and ĥ = 1 + (𝒢/R)h.* Since N(X) ≤ E[X], and
+E[ψξ] = 1 for independent shocks of mean one,
+
+    Φ_c(a) ≤ E[𝒢ψ κ(ℛa/ψ + ξ − 1 + h)]/Þ̊ = κ(Ra + 𝒢h)/Þ̊ = (κ/Þ̊_R)(a + ĥ − 1).
+
+Put a = m − y and solve for y. The last period's rule is c = m − 1 + (1 − a_min). Under the RIC and with finite human wealth
+(the FHWC, 𝒢 < R) the two recursions go to κ_min and to h = 1/(1 − 𝒢/R), human wealth with this period's income in it. So
+c(m) ≤ κ_min (m − 1 + h), the rule of a household that faces no risk and no constraint.
+
+### One target
+
+The expected change of resources is f(m) = ℛE[ψ⁻¹](m − c(m)) + 1 − m. It is positive at a_min: every m′ that can follow is at least
+a_min, and their mean is above it. By the least slope, savings rise by at most Þ̊_R h when m rises by h, so f changes by at most
+(ℛE[ψ⁻¹]Þ̊_R − 1)h, and ℛE[ψ⁻¹]Þ̊_R = Þ̊_𝒢 E[ψ⁻¹] is the risk-modified growth patience factor. Under strong growth impatience (the
+GIC-Mod) that factor is below one. So f falls everywhere, without bound, and is zero once.
+
+A stored rule whose points end below its target is not judged on this line.
+
+### Marginal values
+
+D_{k}V[<] = E[R(𝒢ψ)^(−ϱ) u′(c(m))], and u′ is positive and falls as consumption rises, which it does with k. In the stationary
+problem D_{a}V[>] is the same function.
+
+## The stage's equations among the stored functions
+
+Three equations tie the stored functions together, and each is asked at the stored points:
+
+- the Euler equation, u′(c) = β̊ D_{a}V[>] at a = m − c; where the constraint binds, u′(c) is at least that;
+- the marginal value on arrival, D_{k}V[<] = E[R(𝒢ψ)^(−ϱ) u′(c(m))] with m = ℛk/ψ + ξ, on the nodes the run gave the shocks;
+- the connector, D_{a}V[>] = D_{k}V[<] at k = a.
+
+The numbers are shares of consumption: a marginal value v of assets is worth the consumption (β̊v)^(−1/ϱ). An endogenous grid
+method imposes the first two at its own points, so there a right translation misses them by rounding. It misses the third
+by what is left of the iteration. **A miss that is neither says that the toolkit solved another problem than the stage's,**
+or that a result of its was taken for another function than it is. The rule can then be right and every statement above can
+hold: with the discount factor in the marginal value, where the stage has it before the marginal value, an endogenous grid
+method finds the same consumption.
+
+Another method misses the equations by its own approximation, so the check sets no tolerance of its own. The asker can set
+one, with `--equations-within` or for every run of a trellis folder. Then an equation missed by more fails, and one that
+cannot be asked keeps the solution from holding. For an endogenous grid method 1e-6 is far above rounding, and every mistake
+in the check's tests is missed by a thousand times that or more.
+
+The nodes are read from the one setting of the run that holds `nodes`, pairs (ψ, ξ), with their `weights`. A run whose settings
+hold none is not asked the second equation. As the equations are asked on the run's own nodes, they say nothing of nodes that
+stand for another distribution than the stage's. So the mean and the standard deviation of each shock on the nodes are given
+beside its distribution's.
+
+## How far a rule can be from the true one
+
+The distance of two rules is measured here in shares of consumption: it is how much c/d or d/c exceeds one, at the resources
+where it exceeds it most. Let the RIC hold, and let next period's rule be continuous, never fall as resources rise and be
+positive above a_min, so that K is defined.
+
+*If at least one of two rules has slopes of at least κ_min, one step makes their distance at most Þ̊_R times what it was.*
+
+- *From above.* Let c have slopes of at least κ_min, and let δ ≥ 0 be the most by which c/d exceeds one. Then
+  Kc ≤ (1 + Þ̊_Rδ)Kd. Let y = Kc(m) and a = m − y, so that y ≤ Φ_c(a), and let z = 1/(1 + Þ̊_Rδ), which is at most one. Try
+  zy at m under d, which leaves a + (1 − z)y. By the argument on the least slope, with (1 − z)y in the place of (1 − κ)h,
+  N(X_c) is higher there by at least κ_min R(1 − z)y. Since d ≥ c/(1 + δ),
+
+      Φ_d(a + (1 − z)y) ≥ y (1 + (1 − z)κ_min/Þ̊_R)/(1 + δ),
+
+  which is at least zy if (1 − z)(1 + κ_min/Þ̊_R) ≥ zδ. As 1 + κ_min/Þ̊_R = 1/Þ̊_R, that is (1 − z)/z ≥ Þ̊_Rδ, which holds with
+  equality. So at zy the right side of the step is at least zy, and it does not rise with y. Hence Kd(m), where the two
+  are equal, is at least zy.
+- *From below.* Let d have slopes of at least κ_min, and let ε ≥ 0 be the most by which d/c falls short of one. Then
+  Kd ≥ (1 − Þ̊_Rε)Kc. The same, with z = 1 − Þ̊_Rε and with the slopes of d: Φ_d(a + (1 − z)y) ≥ (1 − ε)y + (1 − z)y κ_min/Þ̊_R,
+  which is zy.
+
+Where one rule alone has such slopes, call it c. The first part then bounds how far Kc is above Kd. The second bounds how
+far it is below, with the two names exchanged: if d/c exceeds one by at most δ′, then c/d falls short of one by at most
+ε = δ′/(1 + δ′), and Kd/Kc exceeds one by at most Þ̊_Rε/(1 − Þ̊_Rε), which is no more than Þ̊_Rδ′. Where neither rule has them, a step
+can leave more of the distance than that.
+
+The factor cannot be made smaller. As resources grow, one step turns a rule's slope κ into κ/(κ + Þ̊_R). So where c comes to have
+the slope κ_min and d the slope κ_min/(1 + δ), the step leaves Kc/Kd at exactly 1 + Þ̊_Rδ in that limit.
+
+*So there is one true rule, and the steps lead to it.* Start from the last period's rule, c₀ = m − a_min. Its slope is one, so
+every rule that K makes of it has slopes of at least κ_min. The first step lowers it, to no less than c₀/(1 + Þ̊_R): every m′
+that can follow is at least a_min, so X(a) ≥ R(a − a_min) and Φ(a) ≥ (a − a_min)/Þ̊_R, and y ≥ (m − a_min − y)/Þ̊_R gives it. So the
+n-th step lowers the rule by no more than the share Þ̊_Rⁿ, and the rules converge, to a rule c\* with slopes of at least κ_min that K
+leaves as it is. No other rule at a bounded distance from c\* is left as it is, since a step would bring it nearer. This rests
+on the RIC, and on what is said here of rules and of the resources that can follow. It gives one solution of the Euler
+equation with its constraint, and it does not show that this rule is the one of greatest value. The ontology's entries on
+existence, `BSM_0000105` and `BSM_0000202`, assume other conditions and not the RIC, and it has none for a limit below zero.
+
+*So one step from any rule bounds how far that rule is from the true one.* Let ĉ be a rule that never falls and consumes at
+most m − a_min and at least some fixed share of it. Let one step raise it by at most the share u of itself and lower it by at
+most the share v, at every m, the resources above its last point included. The ratio of c\* to ĉ is bounded. If c\* ≤ (1 + δ)ĉ
+with the smallest such δ, then c\* ≤ (1 + Þ̊_Rδ)Kĉ ≤ (1 + Þ̊_Rδ)(1 + u)ĉ, so 1 + δ ≤ (1 + Þ̊_Rδ)(1 + u), and in the same way from
+below. Hence, while Þ̊_R(1 + u) < 1,
+
+    −v/(1 − Þ̊_R(1 − v)) ≤ c*(m)/ĉ(m) − 1 ≤ u/(1 − Þ̊_R(1 + u))      at every m.
+
+Beyond that ĉ needs no property of the true rule, so the bound holds of a rule however it was found. It is some 1/(1 − Þ̊_R)
+times the step's move, which is 25 times where Þ̊_R is 0.96. And it is not local. What the rule does above its last point
+counts: where it goes on with a slope κ̄ other than κ_min, the step changes it by the share 1/(κ̄ + Þ̊_R) − 1 as resources grow,
+however good it is at its points.
+
+*An endogenous grid method's own step does the same, if it always goes on above its last point with one slope.* Write K̂ for
+that step. Let its grid of assets be the same each time, and let κ̄ be that slope, with κ_min ≤ κ̄ ≤ 1. Its rule goes in straight
+lines through (a_min, 0) and the points (a_i + Φ_c(a_i), Φ_c(a_i)), and from the last of them with the slope κ̄. Since m = a + y,
+that is the rule K would make with Φ_c replaced by a function Φ̂_c of a. This has the same values at the grid's points, and is
+zero at a_min if the grid begins above it. It is linear between these, and above the last it rises with the slope κ̄/(1 − κ̄),
+or is infinite if κ̄ is one. The argument uses two facts of Φ_c, and Φ̂_c has both.
+
+- Φ_c rises by at least κ_min t/Þ̊_R when a rises by t. So do its chords, and κ̄/(1 − κ̄) ≥ κ_min/Þ̊_R.
+- Where one such function is at least the share z ≤ 1 of another at the grid's points, it is so on the lines between them, and
+  above the last point, where both rise with one slope.
+
+Another reading above the last point serves as well if it adds the same to both rules at the same distance from their last
+points, with slopes from κ_min to one.
+
+So the method's steps have one limit. The first leaves at least the share min{κ̄, 1/(1 + Þ̊_R)} of the last period's rule. So it
+moves the rule by a finite distance, and each later one by at most Þ̊_R times the distance before. One more step from the
+stored rule bounds how far it is from the limit, by the formula above. The move of the step that made the stored rule bounds it too,
+by Þ̊_R times that formula. This limit is the solution with the run's nodes and grid, and not the true one.
+
+*Where it reads its rule above the last point along the last segment, the argument covers less.* That reading gives the
+point before the last a negative weight. At every m at or below the last point of K̂d it still holds that K̂c ≤ (1 + Þ̊_Rδ)K̂d:
+if K̂d(m) were less than zy, the assets m − zy that the argument tries would be less than m − K̂d(m), and so within the grid.
+Above that point one step can move two rules apart, even two that are close. Whether the method as a whole then has one
+limit is not shown here. Nor is it for a reading that goes toward a given line, since what that adds depends on how far
+from the line the rule is at its last point.
+
+*What the literature says.* The linear case is the paper's, whose lemma on the limiting MPCs has 1/κ turn into 1 + Þ̊_R/κ
+(`BSM_0000107`). Other statements are of other measures. The paper shows that the Bellman operator, with bounds on the MPC,
+contracts value functions in a weighted norm (`BSM_0000106`). The step K is what the literature calls time iteration, or
+Coleman's operator. It is known to bring rules nearer in the distance of their marginal utilities, sup|u′(c) − u′(d)|:
+
+- by the factor βR in one step, for a constant return R > 1, βR < 1 and no debt (Li and Stachurski, 2014, Proposition 4.1);
+- in some number of steps, where the discount factor and the return are random (Ma, Stachurski and Toda, 2020, Theorem 2.2;
+  `BSM_0000202` is their result for the liquidity-constrained model, under the MST-βR and the FVAC).
+
+Both need expected marginal utility to be finite when a household has its income alone, so neither covers a zero-income
+event. And that distance and the one used here do not bound each other. Where resources are large, rules that are far apart
+have marginal utilities that are both near zero. Where they are small, rules that are close can have marginal utilities far
+apart. So those results neither give the claims above nor follow from them.
+
+Nearest to the argument here is Coleman's proof that a production economy with an income tax has one equilibrium (1991; read in
+the working paper of 1989). Under constant relative risk aversion, and where the return on capital falls as capital rises, a
+step from t times a rule, with 0 < t < 1, gives more than t times what a step from the rule gives (its Theorem 11). So two
+positive rules that a step leaves as they are cannot differ (its Theorem 8). For rules that are at most 1 + δ times one
+another it says that at each level of capital a step leaves less than δ, and not how much less. The factor here comes from
+the slopes, and it needs no return that falls.
+
+The distance here is a form of a known one. Where δ is the most by which c/d or d/c exceeds one, log(1 + δ) is 1/ϱ times
+Thompson's distance between the marginal utilities, sup|log u′(c) − log u′(d)|. But in Thompson's the step's factor is not
+Þ̊_R: in the limit of large resources above, where the factor is reached, a step leaves log(1 + Þ̊_Rδ), and that is more than
+Þ̊_R log(1 + δ).
+
+The factor Þ̊_R for shares of consumption was found nowhere: not in the ontology, the paper or that of the endogenous grid
+method, nor in the papers on time iteration that were searched for it on 23 December 2026. Some older papers on time iteration,
+and the general theory of such distances, were not opened. So the argument has no source, and it is written out because the
+check rests on it. Two AI agents that had no part in it read it critically, one after the other, and tried to break it by
+experiment. The second also wrote out a proof of each step. It found both claims right, and one sentence wrong, on what the
+argument covers of a reading along the last segment. And it found conditions that were not stated: which rule needs the
+slopes, that rules are continuous, and how far the method's first step goes. All of this is corrected above. On its
+thousands of pairs of rules the factor was reached and never exceeded.
+
+| paper | where it was read |
+|---|---|
+| Coleman, "Equilibrium in a production economy with an income tax", Econometrica, 1991 | [the working paper of 1989](https://www.federalreserve.gov/pubs/ifdp/1989/366/ifdp366.pdf) |
+| Li and Stachurski, "Solving the income fluctuation problem with unbounded rewards", Journal of Economic Dynamics and Control, 2014 | [the authors' version](https://julia.quantecon.org/_static/pdfs/pi2.pdf) |
+| Ma, Stachurski and Toda, "The income fluctuation problem and the evolution of wealth", Journal of Economic Theory, 2020 | [arXiv:1905.13045](https://arxiv.org/abs/1905.13045) |
+
+**The check's own solution.** It solves the problem from the parameters and the distributions, with expectations by
+Gauss–Legendre quadrature under the distributions, split where next period's rule has its corner. Then it takes one step
+from its rule and states the bound. The rule is a cubic between its points. That it never falls and never spends more than
+there is, is asked of each piece, and without that no bound is given. Two parts of the move are bounded without sampling:
+
+- *between the rule's corner and the step's,* where one of the two spends all it may, by how far apart the corners are;
+- *above all points,* where the rule is a line with the limiting slope. By the properties of N, what the step adds to such a
+  line only rises with m, toward a limit that is known. So it is no larger there than at one of its two ends, and as a share
+  it falls to zero.
+
+Three things are estimates and not proofs. The largest move is taken over some hundreds of points: those the rule was found
+at, those between them, and more far beyond them, at the natural limit down to assets of 1e-18. The error of the quadrature
+is the difference that half again as many nodes make at every fifth of these, which is added to the move. And each
+distribution is normalized by that quadrature, and a lognormal without bounds is cut at nine standard deviations.
+
+The bound is one of the rule. Where it is the share b, a marginal value is known to the share (1 − b)^(−ϱ) − 1, about ϱb where b
+is small. The target is known to the bound times ℛE[ψ⁻¹]c/(1 − Þ̊_𝒢E[ψ⁻¹]), by the argument on it above, and that is printed
+beside it.
+
+**The distances.** Each stored function is set beside that solution between its first and last points: consumption at its own
+points, at the solution's and between them, and a marginal value at its own points. So its distance is measured, and not
+bounded: at each of these points the true rule is within the bound of the solution the stored one is set beside, and the two
+numbers together say how far the stored rule is from the true one there. Nothing of the run enters that solution. The theory
+gives no tolerance for a distance, so none is judged.
+
+It has to be read, above all where the GIC-Mod fails, so that the household's resources are expected to grow however large they
+are. A grid that ends too low then gives a rule that has every property and misses no equation, since the equations are asked
+at its points, with its own reading above the last. With β = 0.9738, ϱ = 10, R = 1 and 𝒢 = 0.9976, an endogenous grid that
+ends at assets of 30 makes the household of the check's tests spend 2.8 times what the true rule has it spend near m = 30.
+
+What a marginal value is between its points is given apart from that. Near the least assets of a household whose income can
+be zero it falls so steeply that a straight line between two right values is far too high.
+
+**What the nodes cost, and what the grid costs.** The stored solution is approximate in two ways, by the nodes that stand for
+the shocks and by the lines between its points. Where the run's nodes are known, the check also solves the problem of a
+household that faces those nodes, with a bound found in the same way. The distance from that solution holds the grid's
+cost and any mistake; what the distance from the true solution has beyond it is the cost of the nodes.
+
+## Above the last point
+
+What a stored function is there is what its reading makes it. The command says what that comes to, and judges none of it: the
+limiting MPC beside the true one, from where the rule exceeds that of perfect foresight, and from where a marginal value
+read along its last segment turns negative.
+
+## A stored cross-section
+
+A simulation stores what each of its agents had in the last period it ran: the assets k it entered with, its resources m, its
+consumption c and the assets a it was left with. All follow the rule ĉ of a stored solution. The sample is under one of two
+measures. Under the ordinary one a pair of shocks (ψ, ξ) has its own probability. Under the permanent-income-neutral one it
+has that times ψ, divided by the nodes' mean of ψ, which is one to rounding.
+
+A sample **holds** where every line below that applies was judged and holds. It **fails** where one fails. Where none fails and
+one could not be judged, the check neither passes the sample nor fails it, and says so.
+
+**Each agent's numbers.** c = ĉ(m), a = m − c, c ≤ m − a_min, and m = ℛk/ψ + ξ at one of the pairs of nodes that the solution's
+run gave the shocks. A right simulation misses each by rounding. So each is judged, within a millionth of the agent's
+consumption where the asker names no other share. The constraint is asked although the agents follow ĉ, whose own check asks
+it too. Where ĉ has households spend a little more than they may, every other line can hold: the agents do as ĉ says, and
+the population they are held to, which has nobody below a_min, differs from theirs by that little. Where an agent's resources are on none of the pairs, the sample fails. The check cannot tell
+another transition from draws on other nodes, so it can pass neither. A simulation that draws from the shocks' own
+distributions therefore fails, however good it is: its agents are another population than those who live with the nodes.
+
+**Which pair an agent drew.** It is the pair whose resources are nearest to its own. That is certain only where no two pairs
+make nearly the same resources at the agent's k: where they are further apart than twice what the check lets an equation be
+missed by. Agents with another k are left out. They are those who entered with nothing, whose resources show no trace of ψ,
+and the few at whose k two pairs coincide. The shocks of a right simulation are independent of k, so leaving agents out by
+their k favors no pair.
+
+**What chance allows.** All that follows is asked of a random sample. Each line gives a bound on chance: a right sample is as
+far off, or farther, at most that often. Below one in a million the line fails. So with ten lines at most ten right samples
+in a million fail, whatever the number of agents. One thing is assumed of the simulator, that in every period its agents draw
+their shocks independently of each other. There are two bounds.
+
+- *For the number of agents in a class.* Where each of n agents is in it with the probability q, their number is binomial. The
+  bound is twice the smaller of its two tails from the number found on. Where several classes are asked together, the
+  smallest of their bounds, times the number of classes, is a bound for all of them.
+- *For a sum over the agents,* of independent terms with known distributions and the mean zero. For every t > 0 the sum S is
+  at least s > 0 with at most the probability E[exp(tS)]/exp(ts), Chernoff's bound. The check looks for the t that makes this
+  the least, and doubles it for the two sides. The price is that a sample must be a little farther off to fail. With many
+  agents the bound is one in a million at 5.4 standard errors, and the chance itself is at 4.9.
+
+An earlier form gave the chances of large samples, which so far out are not true of every sample. Where one agent in a hundred is
+left with the least assets, some seven right samples of 2,000 agents in ten thousand would have failed by them, and every one
+in which nobody was. What is due is computed, and only what a sample is off by beyond the error of that counts. Agents whose
+draws were spread evenly are not independent. They come nearer than chance would bring them, and do not fail by it.
+
+**The shocks.** Four lines ask whether they were drawn as they should be.
+
+- *How often each pair was drawn,* and each node of ψ, is held to its probability under the measure.
+- *How often each node of ξ was drawn* is asked of all agents whose ξ can be told, among them those who entered with nothing.
+- *The mean of the ψ drawn* is one under the ordinary measure, and E[ψ²] = 1 + var ψ under the permanent-income-neutral one.
+- *The shocks are correlated neither with k nor with each other.* The sums over the agents of (k − k̄)(ψ⁻¹ − E[ψ⁻¹]), of
+  (k − k̄)(ξ − E[ξ]) and of (ψ⁻¹ − E[ψ⁻¹])(ξ − E[ξ]) have the mean zero, the first two at any k that these agents have.
+
+The last line is there because each pair can be drawn as often as it should be while those who enter with more draw a high ψ
+more often. Then no agent's numbers are off, and average assets are. In every period, stationary or not, resources are on
+average ℛE[ψ⁻¹]k̄ + E[ξ]. That follows from the transition and these lines, and has no line of its own. Where the consumer is so
+impatient that everyone enters with nothing, no resources show ψ, and the lines that need it do not apply.
+
+*Telling the two measures apart.* The mean of ψ is the strongest of these lines for that. With n agents whose pair can be
+told, the two means are σ√n standard errors from each other, where σ is the standard deviation of ψ. With σ = 0.1 that is 3.2
+for a thousand agents, which chance can bridge. Of the samples named for the wrong measure half fail at 2,900 agents, and 99 in
+a hundred at 6,000. So a small sample can be named for the wrong measure and still hold.
+
+**Whether it stands still.** In a stationary cross-section k and a have one distribution, so a − k has the mean zero. A
+population that started elsewhere and has had too few periods still moves. The reverse is not so: a population can keep its
+mean while it changes.
+
+**Whether it stands where it should.** The check computes the stationary distribution of ĉ on the run's nodes. Assets stand
+on 20,000 points, most of them where the population is. What falls between two goes to both, in the shares that keep its mean,
+and periods pass until one moves less than 1e-13 of the population. The sample's means of m, c and a are held to that
+distribution's, and so is the number of agents left with the least assets where the constraint is artificial.
+
+Means can be right where the distribution is not. So the assets a are also held to it in classes. Those who are left with more
+than the least are parted into ten cells of about equal shares, and the classes are these cells and what is up to each edge
+between two. On nodes some values of the assets hold a share of the agents each, and an edge near one of them can count
+these agents on the wrong side. So an edge is put where few agents are within three of the distribution's points and the
+cells are still near to equal shares, and the share of those few is added to the error of the classes beside it. The edges
+come from that distribution and not from the sample.
+
+*What these lines do not see.* They find a distance from the stationary distribution only where it is larger than chance.
+Take 10,000 agents whose assets vary as much as their mean, as those of the restrained consumer in the core's tests do. Their
+mean of a is known to one percent, and its line fails at 5.4 times that. So an error of five percent in it can pass. Two such
+populations held in every experiment: one that had had only eight periods, and one in which one agent in a hundred lost all
+its assets in every period. A larger sample shows less of an error. And no line sees what is inside a cell, how the assets
+beyond the last edge are spread, or how resources are among those who spend all they may.
+
+The error of each computed number is taken to be what it moves by with half as many points. That is an estimate and not a
+bound. For the means it is printed. Where the nodes are not known, the distribution is computed under the shocks' own
+distributions, on 2,000 points with ten nodes of ψ and about 50 of ξ, and nothing is judged by it: agents who draw from a few
+nodes are another population, and a large enough sample of them shows it. Where the population comes to the last points, at
+assets in the thousands, no distribution is taken, and its lines are not judged.
+
+Where households die, the stage does not say who takes their place. Then these lines and the one before do not apply.
+
+**Agents with weights of their own.** Permanent incomes spread further with each period where nobody dies, until a few agents
+hold most of the weight. The bounds are for agents who count the same, so nothing is judged by chance for such a sample, and
+no bound is given. Its weighted means are printed, with how many standard errors √(Σw²(x − x̄)²) they are off, where the weights
+w sum to one, and with the number of agents of equal weight that it is worth, 1/Σw².
+
+**The three means.** Beside the sample's stand those of the stationary distribution of the stored rule, and of the true rule
+under the shocks' own distributions, where the RIC holds, on which the check's own solution rests. The first two differ by
+chance, by the error of the computed one, and by what the population still lacks of being stationary. The last two differ by
+the cost of the solution, its nodes and its grid, and by any mistake. A small error in consumption can be a large one in
+assets, which are the little that a household near its target leaves. No tolerance is set for it.
+
+**What this section rests on.** The arguments above, and experiments. Two AI agents that had no part in it read it with the
+code, one after the other, and held both to simulations of their own. The first found nine faults in the first form, among
+them that a wrong transition passed and that a population with the right means and another spread did. The second found nine
+in the next: among them that the chances of large samples failed right ones more often than they said, that a sample of a
+thousand agents could never hold, and that shocks that lean on k passed. The bounds and the line on correlation answer
+these, and nobody else has read them yet. The line on the constraint came later, from a trial on stored runs: a sample in
+which a quarter of the agents spent more than they may had passed.
+
+The core's tests add up exactly how often a right sample's bound is below each level, down to one in ten billion, for numbers
+of agents and for sums, and find it no more often than the bound says. They ask the same of every line, for levels of one in
+a hundred and more, over right samples of a simulation of their own. They hold each of these mistakes to failing: another
+transition, another rule, a rule that spends more than there is, another measure, too few periods, other probabilities, shocks that hang together, shocks that lean
+on k, and the right means with another spread. They also hold the change of measure to numbers: agents who live under the
+ordinary measure and are weighted by their permanent income have the means of the permanent-income-neutral one, and with
+equal weights they fail.
+
+## Which lines the ontology states
+
+Each line names the entry of the ontology of buffer-stock models it rests on, where the entry covers the model at hand: the
+model is in the class the entry is stated within, and the conditions the entry assumes hold. Otherwise it names this page. The
+last two columns say which it is where those conditions hold, for a model with an artificial limit and for one with a
+zero-income event alone, infinite lives and bounded shocks, which is the paper's.
+
+| line | the entry, and the class it is stated within | an artificial limit | the paper's model |
+|---|---|---|---|
+| what a household may spend | `BSM_0000014`, every buffer-stock model | the entry | the entry |
+| where the constraint binds | `BSM_0000193`, with an artificial constraint; `BSM_0000192`, the natural scenario with a point mass | the entry | the entry |
+| c(m) ≥ κ_min (m − a_min) | `BSM_0000202`, the liquidity-constrained model; `BSM_0000108`, the paper's model | the entry at a_Art = 0 | the entry |
+| the least and the greatest slope | `BSM_0000108`, the paper's model | this page | the entry |
+| one target | `BSM_0000109`, the paper's model | this page | the entry |
+| concavity, perfect foresight, marginal values | none | this page | this page |
+| the three equations | `BSM_0000054`, `BSM_0000168`, `BSM_0000169`, every buffer-stock model | the entry | the entry |
+
+The lines on a cross-section name the entries that define what is asked: the consumption function `BSM_0000052`, the budget
+constraint `BSM_0000059`, the borrowing constraint `BSM_0000014`, the two measures `BSM_0000060` and `BSM_0000061`, and the invariant distributions `BSM_0000100` and
+`BSM_0000101`. What chance allows is this page's.
+
+## The answer
+
+The answer is printed, and written into `theory.yml` beside the run: the hashes of the files read, the verdict, the
+conditions, each statement with the number found, where, the bound and the entry, the equations, the distances, and what the
+check cannot say. For a simulation it holds the verdict, the sample's size and measure, the equations, each statement with its
+bound on chance, and the means. The file is the command's own. No digest covers it, and it is written again whenever the
+command is run. Its form is provisional and has no schema yet.
+
+**The verdict** is one of three, for a solution as for a simulation. A run `holds` where every line that applies was judged and
+holds, and `fails` where one fails. Where none fails and one could not be judged, it is `not judged`. A line whose condition
+fails does not apply. A solution's equations are judged only where the asker says within what, so without that no solution
+holds. No verdict rests on a distance.
+
+For a solution the exit status is one where a line fails, and, where the asker says within what an equation should hold, also
+where a line could not be judged; it is zero otherwise. For a simulation it is zero only where the sample holds. A run the
+check does not read, or a stage it does not know the theory of, is refused with the reason, and nothing is written.
+
+## A trellis folder that asks for it
+
+A trellis folder asks that each of its runs be held to the theory by a file `theory-check.yml` beside its trellis file:
+
+    # Far above what rounding leaves of an equation, and far below what a mistake does.
+    equations_within: 1.0e-06
+
+The file holds this one number, for solutions and simulations alike, and comments. It is the most that a run's numbers may miss
+an equation of the stage by, as a share of consumption. (YAML reads 1e-06 as text, and 1.0e-06 as a number.)
+
+`trellis-solve` and `trellis-simulate` then ask it of the run they have made, once Bellman's package has read it back and
+counts it. They write into the run's record what came of it ([the records' document](execution-record.md), `theory`): the
+number asked, the program that answered with its version, the verdict, by how much each equation is missed, the lines that
+fail or could not be judged, and for a solution how far its consumption is from the true one. `trellis-status` prints this for every stored run,
+and says so where none was asked.
+
+It is a question asked of stored numbers and no setting. So it changes neither a run's identifier nor its key, and it changes
+no status: a trellis can be solved by a run that fails it. That a run fails is an answer, and the command that made it exits
+with zero. Where the check refuses the run the command exits nonzero, so a folder whose model the check does not know should
+not ask. `trellis-theory` asks the same of any stored run at any time, and takes the folder's number where the asker names
+no other.

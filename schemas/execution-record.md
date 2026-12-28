@@ -97,3 +97,109 @@ reports no duration, and nothing that scores or ranks.
 REMARK's catalog shows the same report. Its status table has a row for every cataloged repository, read at its tag
 by a reader chosen by the kind of unit the repository declares in its `REMARK.md`; a canonical model's repository
 declares `kind: canonical-model`, and the core's reader is the one REMARK finds for that kind.
+
+## The record of a run of a trellis folder
+
+A run of a trellis folder is the core's third contract. `wg1core trellis-solve` (since the core's 0.9.0) solves the
+trellis, and `wg1core trellis-simulate` (since 0.12.0) simulates it from a stored solution. Since 0.13.0 a run has the
+three steps of Bellman's working proposal of 22 December 2026, each in a container of its own:
+
+- an **adapter,** a program kept in the folder, translates the model for a routine of one toolkit. It attaches to the
+  trellis everything the routine is given, the model in the toolkit's own language among it, and writes the result,
+  `problem.json`;
+- the **check:** Bellman's package reads the trellis folder again and holds that file to its own statement of it, byte
+  for byte, so that an adapter attaches what it sees fit and changes nothing else;
+- an **executor,** a program kept in the folder, computes what the file says, by the toolkit's routine or by numerical
+  code of its own, and writes the results and its report.
+
+A step that fails is the last. Each command writes one file, `record.yml`, in the run's folder, under one schema for
+both, [`trellis-record.schema.json`](../core/wg1core/schemas/trellis-record.schema.json). The form is provisional, with
+the working proposal it serves.
+
+At the record's top, under `extensions.trellis`, stands what Bellman's reader holds a run by:
+
+- what the run is: its `kind`, `solution` or `simulation`, its `name`, the `parameterization`, the `toolkit`, the names
+  of the copies of the `adapter` and of the `executor`, and in a simulation the name of the stored `solution` it started
+  from;
+- two identities, which the package computed and the command copies from `problem.json`: `problem_sha256`, the model's
+  under the parameterization, and `settingized_sha256`, the run's **identifier,** which covers the model, everything the
+  adapter attached, the adapter's files and its prompt;
+- `check`, the parts of `problem.json` that differ from the package's own statement: none, or the executor is not
+  started;
+- `convergence`, in a solution's record and only where a test of a stationary period was asked: the test and the package's
+  answer. The command asks the test that the trellis folder keeps, `stationary-period.yml`, or the one `--convergence`
+  names. A test is a question asked of a stored solution and no setting, so neither the identifier nor
+  the run's key covers it. Where the package refuses the test its words stand in the answer's place, and the command
+  exits nonzero; a stored solution that is not converged by the test is an answer, and no failure of the run;
+- `theory`, since the schema's draft 5 and only where the trellis folder asks, by its file `theory-check.yml`, that its runs
+  be held to the theory ([the check's document](theory-check.md)). It is asked once the package has read the run back and
+  counts it. The entry holds what the file asks, the program that answered with its version, the verdict (`holds`, `fails` or
+  `not judged`), by how much each equation of the stage is missed, the lines that fail or could not be judged, and in a
+  solution's record how far its consumption is from the true one, on which no verdict rests. It too is a question and no setting, which neither the
+  identifier nor the run's key covers. A run that fails is an answer, and no failure of the run. Where the check refuses the
+  run its reason stands in the verdict's place, and the command exits nonzero. The whole answer is beside the record in
+  `theory.yml`, which no digest covers, since the check can be asked again at any time;
+- `digests`, the SHA-256 of each file of the run, in one block: each file of the two programs, as it stood before
+  anything was built; `problem.json`; under `results`, each file the executor wrote; and in a simulation the
+  `solution.json` of the stored solution it started from. The trellis file and the stage files have no entry, since the
+  problem's hash covers them, so a parameterization added to the trellis file ends the count of no run. Nor has the
+  prompt, which stands in the adapter's own `adapter.yml`.
+
+No step repeats these hashes, except that its outcome lists its outputs, as every execution record does. Beside the block
+stand the run's key, the build record of each image, and the execution record of each step, `adapter`, `check` and
+`executor`. Each is an execution record of the core's form above, valid under the core's schema taken alone. The two
+programs' steps say under their own `extensions.trellis` which program it was: its folder with its hash, its command, its
+toolkit and its method in words. The adapter's adds the executor it was made for, and the executor's its routine, its
+report whole and, in a simulation, the run's key in the stored solution's own record.
+
+Each image is built from what git records of its folder in the tree its build record names, so that what was built is what
+the record names, and no file git ignores is in it. Its name in the record is of its own ID, and no later build moves it.
+
+Bellman's code is named by its content, in the build record of its package's image, and never by the remote of the
+checkout the command was given: the tree of the package that was built, its version, the checkout's commit and state, and
+a public repository only where the command was told one, unchecked.
+
+The run's key is the canonical hash of the identifier, the hash of the executor's folder, the executor's image ID and,
+for a simulation, the hash of the stored solution's file. So two runs with one key were given the same model, the same
+settings and the same programs. A run whose executor was not started has no key: the adapter failed or changed what it
+may not, or the stored solution's record gave another problem's hash than the package had just stated, or none.
+
+A run with another value of a setting is a run of a copy of the adapter, under a name of its own, in which that value is
+changed. No prompt and no AI is needed for it, and it has an identifier of its own.
+
+After the executor the command asks Bellman's package to read the run back, as a status does, and exits nonzero where
+the package does not count it.
+
+## The statuses of a trellis folder
+
+A status is read from what a trellis folder holds, and nobody sets one: not a run's record, an executor's report or a
+person. The rule is Bellman's, in the working proposal's section on statuses. `solvable`, `settingized`, `solved`,
+`simulable` and `simulated` are said of a trellis under one of its parameterizations, the furthest it has reached, and
+`converged` is said of a period.
+
+`wg1core trellis-status` (since the core's 0.10.0) prints them for the trellis folders it is given. It applies no part of
+the rule. It asks Bellman's own function, `bellman.trellis.trellis_status`, in the image of its package: once for
+each parameterization the trellis file holds, and once for each stored run, on a view of the folder that holds that run
+alone, under the parameterization its record names. So the table gives a status for each trellis under each
+parameterization, with the stored run it rests on, and says of each stored run whether the trellis is solved, or
+simulated, by it. A simulation is asked about beside every stored solution, since it starts from one. Whether a period is
+converged is answered by the test the trellis folder keeps, `stationary-period.yml`, or by the one `--convergence` gives for
+all of them, and where there is neither, by the test each run's record holds. The table names the package that answered by
+its version, its tree and the checkout's commit.
+
+Beside these answers stands what each run's record says: the adapter, the executor, the toolkit, the identifier, the
+repository's commit, when the run started and whether the record is valid under the draft of the schema it names. A record
+in another form is reported as unchecked, never as invalid. It says too what came of the check against the theory, or that
+none was asked. "Solved" does not mean right, and that check is where a reader can look for more; its verdict changes no
+status.
+
+A run in the form above counts only where its files are the ones its record names and the package, reading the folder
+again, gets its `problem.json` byte for byte. That is Bellman's rule, and what differs is among the reasons it gives. A
+run in the proposal's earlier form, of 19 December 2026, it holds against the trellis by the problem's hash and the
+parameterization's name alone, so there a results file changed after the run would pass. The command therefore holds a
+run's files against its record's `digests` itself, in either form and whoever wrote the record. As in the status table
+above, a problem is kept apart from a note. A trellis file the package does not read, results without a record, a record
+that does not validate and a file that is not the one its record names, the stored solution a simulation started from
+among them, are problems, and the command exits nonzero on them. Why the trellis is not solved by a run, a step that did
+not end cleanly, a run from a tree with uncommitted changes, and an adapter or an executor changed since the run are
+notes. Nothing in the table is a score, a rank or a duration.

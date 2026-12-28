@@ -24,11 +24,13 @@ import platform
 import re
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 SCHEMAS = Path(__file__).resolve().parent / "schemas"
 CORE_SCHEMA = SCHEMAS / "execution-record.schema.json"
 MODEL_SCHEMA = SCHEMAS / "runs.registry.schema.json"
+TRELLIS_SCHEMA = SCHEMAS / "trellis-record.schema.json"  # the record of a run of a trellis folder (trellis.py)
 RECORD_VERSION = "0.1.0-draft.4"
 MODEL_SCHEMA_ID = json.loads(MODEL_SCHEMA.read_text(encoding="utf-8"))["$id"]
 EARLIER = SCHEMAS / "earlier"
@@ -59,14 +61,20 @@ def https_remote(url: str) -> str:
     return u[:-4] if u.endswith(".git") else u
 
 
-def worktree_tree(root: Path) -> str:
+def worktree_tree(root: Path, tries: int = 4) -> str:
     """The tree of the working tree as it is, tracked changes and untracked unignored files included, written
-    through a temporary index that both commands read, so that the real index is neither read nor changed."""
+    through a temporary index that both commands read, so that the real index is neither read nor changed.
+
+    git fails where a file it has listed is gone when it reads it, as when another run in the same working tree empties
+    or writes its folder at that moment. The tree is then read again from the start, up to `tries` times in all."""
     index = tempfile.mktemp(prefix="wg1-index-")
     env = {**os.environ, "GIT_INDEX_FILE": index}
     try:
         for args in (["add", "-A"], ["write-tree"]):
             done = subprocess.run(["git", *args], cwd=root, env=env, capture_output=True, text=True)
+            if done.returncode and tries > 1:
+                time.sleep(0.5)
+                return worktree_tree(root, tries - 1)
             if done.returncode:
                 raise RuntimeError(f"git {' '.join(args)} on a temporary index: {done.stderr.strip()}")
         return done.stdout.strip()
@@ -87,33 +95,62 @@ def tree_that_ran(repo: dict) -> str:
     return repo["worktree_tree"] if repo["dirty"] else repo["commit"]
 
 
-def environment_hash(root: Path, tree: str, path: str) -> tuple[str, str | None]:
-    """The schema's hash of an environment directory in a tree, and git's own name for that directory's tree.
+def tree_files(root: Path, tree: str, path: str) -> list[tuple[str, bytes, bytes]]:
+    """The files git records under a directory in a tree: each one's mode, its path from the directory, and its bytes, or
+    a symbolic link's text.
 
     `git ls-tree -r -z <tree> -- <path>` lists what git records there, never the index or the files on disk; `-z` gives
     each name as it is, where without it git quotes a name with a byte outside ASCII, a quote, a backslash or a control
-    character, as `core.quotePath` says, so two machines could hash one tree differently. Each blob's bytes, or a
-    symbolic link's text, are hashed alone; then the listing `<type> <mode> <sha256> <path>` with the path relative to
-    the directory, sorted bytewise on the path, is hashed."""
+    character, as `core.quotePath` says, so two machines could read one tree differently."""
     done = subprocess.run(["git", "ls-tree", "-r", "-z", tree, "--", path], cwd=root, capture_output=True)
     if done.returncode:
         raise RuntimeError(f"git ls-tree -r -z {tree} -- {path}: {done.stderr.decode('utf-8', 'replace').strip()}")
     prefix = path.encode("utf-8")
-    lines = []
+    entries = []
     for entry in done.stdout.split(b"\0"):
         if not entry:
             continue
         meta, _, name = entry.partition(b"\t")
         mode, kind, obj = meta.decode("ascii").split()
-        if kind != "blob":
-            continue
-        blob = subprocess.run(["git", "cat-file", "blob", obj], cwd=root, capture_output=True).stdout
-        relname = name[len(prefix):].lstrip(b"/") if name.startswith(prefix) else name
-        lines.append((relname, f"{'link' if mode == '120000' else 'blob'} {mode} "
-                      f"{hashlib.sha256(blob).hexdigest()} ".encode("ascii") + relname + b"\n"))
-    if not lines:
+        if kind == "blob":
+            entries.append((mode, name[len(prefix):].lstrip(b"/") if name.startswith(prefix) else name, obj))
+    if not entries:
         raise RuntimeError(f"nothing tracked under {path} in {tree[:12]}")
-    lines.sort(key=lambda p: p[0])
+    held = subprocess.run(["git", "cat-file", "--batch"], cwd=root, capture_output=True,
+                          input="".join(f"{obj}\n" for _, _, obj in entries).encode("ascii")).stdout
+    files, at = [], 0
+    for mode, name, obj in entries:                 # each answer is `<name> blob <size>`, a line, the bytes, a line's end
+        end = held.find(b"\n", at)
+        said = held[at:end].split()
+        if end < 0 or len(said) != 3:
+            raise RuntimeError(f"git cat-file: {obj}, which {tree[:12]} records under {path}, is not read")
+        files.append((mode, name, held[end + 1:end + 1 + int(said[2])]))
+        at = end + 2 + int(said[2])
+    return files
+
+
+def write_tree(root: Path, tree: str, path: str, into: Path) -> Path:
+    """Writes the files git records under a directory in a tree into a new folder, and nothing else: no file git ignores,
+    and each with the mode git records, so that every checkout of a tree gives the same folder."""
+    for mode, name, held in tree_files(root, tree, path):
+        file = into / os.fsdecode(name)
+        file.parent.mkdir(parents=True, exist_ok=True)
+        if mode == "120000":
+            file.symlink_to(os.fsdecode(held))
+        else:
+            file.write_bytes(held)
+            file.chmod(0o755 if mode == "100755" else 0o644)
+    for folder in [into, *(p for p in into.rglob("*") if p.is_dir() and not p.is_symlink())]:
+        folder.chmod(0o755)
+    return into
+
+
+def environment_hash(root: Path, tree: str, path: str) -> tuple[str, str | None]:
+    """The schema's hash of an environment directory in a tree, and git's own name for that directory's tree. Each file's
+    bytes, or a symbolic link's text, are hashed alone; then the listing `<type> <mode> <sha256> <path>` with the path
+    relative to the directory, sorted bytewise on the path, is hashed."""
+    lines = sorted((name, f"{'link' if mode == '120000' else 'blob'} {mode} {hashlib.sha256(held).hexdigest()} ".encode("ascii")
+                    + name + b"\n") for mode, name, held in tree_files(root, tree, path))
     digest = hashlib.sha256(b"".join(text for _, text in lines)).hexdigest()
     done = subprocess.run(["git", "rev-parse", f"{tree}:{path}"], cwd=root, capture_output=True, text=True)
     return digest, (done.stdout.strip() if done.returncode == 0 else None)
@@ -156,13 +193,21 @@ def remote_is_named(remote: str) -> bool:
     return re.fullmatch(pattern, remote) is not None
 
 
+def _mac(name: str) -> str:
+    """What a Mac says of itself under a name, where Linux has a file; empty elsewhere."""
+    try:
+        return subprocess.run(["/usr/sbin/sysctl", "-n", name], capture_output=True, text=True).stdout.strip()
+    except OSError:
+        return ""
+
+
 def machine(runtime: str) -> dict:
     """The `where` block: the machine's facts, the runtime, and the continuous-integration run when there is one;
     nothing of the run's settings."""
     cpu = next((ln.split(":", 1)[1].strip() for ln in _read("/proc/cpuinfo").splitlines()
-                if ln.startswith("model name")), platform.processor() or platform.machine())
-    mem = next((int(ln.split()[1]) * 1024 for ln in _read("/proc/meminfo").splitlines()
-                if ln.startswith("MemTotal:")), 0)
+                if ln.startswith("model name")), "")
+    cpu = cpu or _mac("machdep.cpu.brand_string") or platform.processor() or platform.machine()
+    mem = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") if hasattr(os, "sysconf") else 0  # none on Windows
     pretty = next((ln.split("=", 1)[1].strip().strip('"') for ln in _read("/etc/os-release").splitlines()
                    if ln.startswith("PRETTY_NAME=")), platform.platform())
     out = {"host": platform.node(), "cpu": cpu, "cores": os.cpu_count() or 1, "memory_bytes": mem, "os": pretty,
@@ -202,7 +247,7 @@ def results_record(job_dir: Path) -> Path:
 def held() -> dict[str, dict]:
     """Every schema this core holds, by its identifier: its own drafts, and the earlier ones in `schemas/earlier/`."""
     out = {}
-    for path in [CORE_SCHEMA, MODEL_SCHEMA, *sorted(EARLIER.glob("*.json"))]:
+    for path in [CORE_SCHEMA, MODEL_SCHEMA, TRELLIS_SCHEMA, *sorted(EARLIER.glob("*.json"))]:
         schema = json.loads(path.read_text(encoding="utf-8"))
         if schema["$id"] in out:
             raise ValueError(f"two schemas held under one identifier: {schema['$id']}")

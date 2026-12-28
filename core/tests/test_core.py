@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -176,6 +177,26 @@ def test_a_rerun_skips_what_is_done_and_redoes_what_changed(model):
     assert r["repository"]["dirty"] is True and len(r["repository"]["worktree_tree"]) in (40, 64)
 
 
+def test_a_file_that_goes_while_git_reads_the_tree_has_it_read_again(tmp_path, monkeypatch):
+    """As when another run in the same working tree empties its folder at that moment."""
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    (tmp_path / "a.txt").write_text("a", encoding="utf-8")
+    tree, real, failures = records.worktree_tree(tmp_path), subprocess.run, [2]
+
+    def git_that_misses_a_file(words, **kwargs):
+        if words[:2] == ["git", "add"] and failures[0]:
+            failures[0] -= 1
+            return subprocess.CompletedProcess(words, 128, "", "fatal: unable to stat 'b.txt': No such file or directory")
+        return real(words, **kwargs)
+
+    monkeypatch.setattr(records.subprocess, "run", git_that_misses_a_file)
+    monkeypatch.setattr(records.time, "sleep", lambda seconds: None)
+    assert records.worktree_tree(tmp_path) == tree and failures == [0]
+    failures[0] = 99
+    with pytest.raises(RuntimeError, match="unable to stat 'b.txt'"):
+        records.worktree_tree(tmp_path)
+
+
 def test_verification_fills_the_verdicts_and_catches_a_missing_quantity(model, monkeypatch):
     assert run(model, "--levels", "low") == 0
     assert command(model, "verify") == 0
@@ -307,6 +328,7 @@ def test_the_container_command_follows_the_contract(model):
            "dir": model["out"] / "stub" / "m1" / "low"}
     cmd = runner.container_command(job, tk, {"model": m, "run_id": "run", "caps": {"cpus": 2.0, "memory": "8g"}})
     assert cmd[:2] == ["docker", "run"] and cmd[cmd.index("--network") + 1] == "none"
+    assert cmd[cmd.index("--name") + 1] == f"wg1-{os.getpid()}-run-stub-m1-low"  # no other process's, which it would remove
     assert cmd[cmd.index("--cpus") + 1] == "2.0" and cmd[cmd.index("--memory") + 1] == "8g"
     assert "--tmpfs" in cmd and "NUMBA_CACHE_DIR=/tmp/numba" in cmd and "HOME=/tmp" in cmd
     assert f"type=bind,source={m.root},target=/src,readonly" in cmd and cmd[cmd.index("--workdir") + 1] == "/src"
@@ -367,6 +389,29 @@ def test_the_environment_hash_sees_only_what_git_records(model):
     assert again == clean and tree and len(tree) in (40, 64)
 
 
+def test_a_directory_is_written_as_git_records_it(model):
+    """The files of a tree and no others, each with git's mode, whatever stands beside them or has become of them since."""
+    m = runner.Model(model["registry"])
+    folder = m.root / "harness" / "parts"
+    folder.mkdir()
+    (folder / "données.txt").write_text("é\n", encoding="utf-8")
+    (folder / "run.sh").write_text("x")
+    (folder / "run.sh").chmod(0o775)
+    (folder / "empty").write_bytes(b"")
+    (folder / "link").symlink_to("run.sh")
+    (m.root / ".gitignore").write_text("*.pyc\n")
+    (folder / "x.pyc").write_text("x")
+    tree = records.worktree_tree(m.root)                      # untracked files that git does not ignore stand in it
+    (folder / "run.sh").write_text("changed since")
+    into = records.write_tree(m.root, tree, "harness/parts", m.root.parent / "written")
+    assert sorted(p.name for p in into.iterdir()) == ["données.txt", "empty", "link", "run.sh"]
+    assert (into / "run.sh").read_text() == "x" and (into / "empty").read_bytes() == b"" and (into / "link").is_symlink()
+    assert (into / "données.txt").read_text(encoding="utf-8") == "é\n"
+    assert [(into / n).stat().st_mode & 0o777 for n in ("run.sh", "données.txt", ".")] == [0o755, 0o644, 0o755]
+    with pytest.raises(RuntimeError, match="nothing tracked under nowhere"):
+        records.write_tree(m.root, tree, "nowhere", m.root.parent / "none")
+
+
 def test_the_verifier_runs_from_the_root_with_absolute_paths(model):
     """The verifier's command runs from the repository's root, its own paths written from there, and `{member}` and
     `{results}` are replaced by absolute paths."""
@@ -411,6 +456,17 @@ def test_the_record_names_the_continuous_integration_run(model, monkeypatch):
     assert r["where"]["ci"] == {"provider": "github-actions", "run_id": "123456",
                                 "url": "https://github.com/example/model/actions/runs/123456/attempts/2"}
     records.validate(r)
+
+
+def test_a_mac_s_record_gives_its_memory_and_its_processor(monkeypatch):
+    """A Mac has none of the files that Linux keeps of its processor, its memory and its name. A record made there said
+    that the machine had no memory."""
+    here = records.machine("none")
+    monkeypatch.setattr(records, "_read", lambda path: "")
+    monkeypatch.setattr(records, "_mac", {"machdep.cpu.brand_string": "a Mac's processor"}.get)
+    there = records.machine("none")
+    assert there["memory_bytes"] == here["memory_bytes"] > 0
+    assert there["cpu"] == "a Mac's processor" and there["os"]
 
 
 def test_a_clone_whose_origin_is_a_local_path_is_refused_before_anything_runs(model):

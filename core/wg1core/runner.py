@@ -12,6 +12,11 @@ registry's records. The `wg1core` command.
     wg1core solve <study.yaml> [--toolkits hark,dolo] [--members <id>,...] [--jobs 8] [--out <run folder>] \\
         [--runtime uv|docker] [--cpus 2] [--memory 8g] [--wall-seconds 3600]
     wg1core find <case or run digest, its first 8 or more hexadecimal digits | toolkit/member/level> [--in <folder>] ...
+    wg1core trellis-solve <trellis folder> <solution> --adapter <name> --bellman <checkout of Bellman> ...
+    wg1core trellis-simulate <trellis folder> <simulation> --solution <stored solution> --adapter <name> \\
+        --bellman <checkout of Bellman> ...
+    wg1core trellis-status <trellis folder> ... --bellman <checkout of Bellman> [--convergence <file>] [--json]
+    wg1core trellis-theory <trellis folder>/{solutions,simulations}/<run> ... [--equations-within 1e-6]
 
 Every command reads a model repository's registry file, `--registry`, `harness/toolkits.yaml` under the current
 directory by default. The file names the toolkits, each with its adapter, the command that starts it where that is
@@ -61,6 +66,14 @@ refused unless `--replace` is given. The run's manifest names the study and each
 canonical hash of its fingerprint, and keeps the earlier manifest's jobs that the solve did not run; `verify` and
 `compare` take a study run's jobs from it. `find` reads the manifests of study runs and prints the jobs a digest's first digits or a
 toolkit/member/level name, running nothing.
+
+`trellis-solve` and `trellis-simulate` are the third contract: one run of a trellis folder, which solves the trellis or
+simulates it from a stored solution: an adapter, the check of what it attached, and an executor, each in a container of
+its own, with the run's record, record.yml, beside the results (trellis.py). `trellis-status` prints the statuses of trellis folders, as Bellman's
+package reads them from what the folders hold, and what the records of their stored runs say (trellis_status.py).
+`trellis-theory` holds a stored solution to what the theory says of every correct solution of its model, and says how far
+it is from the true one (trellis_theory.py); and a stored simulation to what it says of a sample of agents who follow that
+solution (trellis_sample.py). None of them needs a registry file.
 """
 
 from __future__ import annotations
@@ -85,6 +98,7 @@ import jsonschema
 import yaml
 
 from . import VERSION, canonical, cases, distributions, identity, records, techniques
+from . import trellis
 from . import experiment as experiments
 
 THREAD_VARIABLES = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")
@@ -566,15 +580,22 @@ def command(job: dict, tk: dict, model: Model) -> list[str]:
     return ["uv", "run", "--quiet", "--project", str(tk["environment"]), "--frozen"] + words
 
 
-def container_name(job: dict, run_id: str) -> str:
-    return re.sub(r"[^A-Za-z0-9_.-]", "-", f"wg1-{run_id}-{job['toolkit']}-{job['member']}-{job['level']}")[:120]
+def container_name(*of: str) -> str:
+    """The name of a container of this process, which begins with the process's own number. A container is stopped, asked how
+    it ended and removed by its name (`execute`), so no two runs may share one, whatever they are called and whenever they
+    start."""
+    return re.sub(r"[^A-Za-z0-9_.-]", "-", "-".join(["wg1", str(os.getpid()), *of]))[:120]
+
+
+def job_container(job: dict, run_id: str) -> str:
+    return container_name(run_id, job["toolkit"], job["member"], job["level"])
 
 
 def container_command(job: dict, tk: dict, ctx: dict) -> list[str]:
     """One job under the container contract: the repository read-only at /src, the job's folder at /out, no network,
     the thread cap, a scratch /tmp for what the toolkit caches, and the caps given."""
     caps, model = ctx["caps"], ctx["model"]
-    cmd = ["docker", "run", "--init", "--name", container_name(job, ctx["run_id"]),
+    cmd = ["docker", "run", "--init", "--name", job_container(job, ctx["run_id"]),
            "--user", f"{os.getuid()}:{os.getgid()}", "--network", "none", "--cpus", str(caps["cpus"])]
     if caps.get("memory"):
         cmd += ["--memory", caps["memory"]]
@@ -806,7 +827,7 @@ def run_job(job: dict, tk: dict, ctx: dict) -> dict:
     in_container = ctx["runtime"] == "docker"
     cmd = container_command(job, tk, ctx) if in_container else command(job, tk, model)
     code, termination, signal, when = execute(cmd, tk["threads"], ctx, d / "adapter.log",
-                                              container_name(job, ctx["run_id"]) if in_container else None)
+                                              job_container(job, ctx["run_id"]) if in_container else None)
     ok = code == 0 and (d / "results.json").is_file()
     shown = shown_command(cmd, in_container, model)
     out = {"status": "ok" if ok else "failed", "exit_code": code, "command": shown, "fingerprint": fp}
@@ -868,7 +889,7 @@ def run_steps(job: dict, tk: dict, ctx: dict) -> dict:
         in_container = ctx["runtime"] == "docker"
         cmd = container_command(job, tk, ctx) if in_container else command(job, tk, model)
         code, termination, signal, when = execute(cmd, tk["threads"], ctx, d / "adapter.log",
-                                                  container_name(job, ctx["run_id"]) if in_container else None)
+                                                  job_container(job, ctx["run_id"]) if in_container else None)
         problems = solution_problems(d, model) if code == 0 else []
         ok = code == 0 and (d / "solution.json").is_file() and not problems
         shown = shown_command(cmd, in_container, model)
@@ -1345,6 +1366,8 @@ def cmd_verify(args) -> int:
         record = records.results_record(j["dir"])
         if record.is_file():
             data = json.loads(record.read_text(encoding="utf-8"))
+            if data["extensions"]["sce-wg-1"].get("step") == "solve":
+                continue  # a solve that failed: nothing was measured, and a verdict is a results file's, not a solve's
             verdict = {"verdict": "verified" if v["status"] == "ok" else "failed"}
             problems = [v["checker"]] if v.get("checker") and v["status"] != "ok" else []
             problems += [f"missing report {q}" for q in v.get("missing_reports", [])]
@@ -1362,15 +1385,16 @@ def cmd_register(args) -> int:
     """Copies a run's records into the registry: <registry>/<stamp>_<experiment>/<toolkit>_<member>_<level>.json
     for each job, or for its solve under contract 2 with <toolkit>_<member>_<level>_measure.json for its measure, and
     <toolkit>_build.json for each build, each validated; and for a case job its case file, as
-    cases/<toolkit>_<member>_<level>.json, checked against its record (`case_bytes`). A record's relative paths
-    refer to the run folder it came from, named in its `run.id`."""
+    cases/<toolkit>_<member>_<level>.json, checked against its record (`case_bytes`). The records are those of the
+    folder given, as `verify` and `compare` read them, also where the run was copied or moved. A record's relative
+    paths refer to the run folder it came from, named in its `run.id`."""
     model = Model(Path(args.registry))
     run = Path(args.run).resolve()
     manifest = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
     stamp = manifest["started"].replace(":", "-")[:16]
     name = manifest["experiment"]["name"].replace("/", "-")
     folder = (Path(args.registry_dir).resolve() if args.registry_dir else model.registry_dir) / f"{stamp}_{name}"
-    job_dirs = [Path(j["dir"]) if Path(j["dir"]).is_absolute() else model.root / j["dir"] for j in manifest["jobs"]]
+    job_dirs = [run / j["toolkit"] / j["member"] / j["level"] for j in manifest["jobs"]]
     # every case file is checked before anything is copied, so that a changed one leaves the registry as it was
     held_cases = {}
     for j, job_dir in zip(manifest["jobs"], job_dirs):
@@ -1480,6 +1504,20 @@ def cmd_status(args) -> int:
     return 1 if found["data"]["problems"] else 0
 
 
+def cmd_trellis_status(args) -> int:
+    """The statuses of trellis folders, read by Bellman's package, and what the records of their stored runs say."""
+    from . import trellis_status
+
+    return trellis_status.command(args)
+
+
+def cmd_trellis_theory(args) -> int:
+    """A stored solution or simulation held to what the theory says of every right one, with nothing of the toolkit's."""
+    from . import trellis_theory
+
+    return trellis_theory.command(args)
+
+
 def default_registry() -> str:
     for candidate in REGISTRY_FILES:
         if Path(candidate).is_file():
@@ -1536,9 +1574,12 @@ def main(argv=None) -> int:
     f.add_argument("--in", dest="within", action="append",
                    help="a folder whose study runs to read, given once for each (default: runs beside the "
                         "registry file)")
+    trellis.add_parser(sub)
     args = ap.parse_args(argv)
     return {"list": cmd_list, "run": cmd_run, "verify": cmd_verify, "compare": cmd_compare, "register": cmd_register,
-            "status": cmd_status, "plan": cmd_plan, "solve": cmd_solve, "find": cmd_find}[args.command](args)
+            "status": cmd_status, "plan": cmd_plan, "solve": cmd_solve, "find": cmd_find,
+            "trellis-solve": trellis.cmd_trellis_solve, "trellis-simulate": trellis.cmd_trellis_simulate,
+            "trellis-status": cmd_trellis_status, "trellis-theory": cmd_trellis_theory}[args.command](args)
 
 
 if __name__ == "__main__":
