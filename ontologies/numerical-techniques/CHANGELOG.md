@@ -1,0 +1,118 @@
+# Changelog
+
+Each entry says what a draft adds or changes: a row's definition, its arguments or limit, or only labels and text.
+
+## 0.1.0-draft.6 (unreleased)
+
+On the owner's decisions of 23 and 27 December 2026. Only text changes: no identifier, name, argument or limit does.
+
+- **A vocabulary.** The reasons an adapter gives and the record of a run may cite the database's names, and nothing that
+  runs a trellis folder needs it. The word "suggestion", for a request that a run carried and an adapter should honor, is
+  gone: an adapter makes every choice and holds it in its own code.
+- **No file of settings or techniques.** A model has neither; both belong to the adapter.
+- **The checks of the three shared names** say that the constructions agree, without the numbers of one run.
+
+## 0.1.0-draft.5 (unreleased)
+
+On the owner's decisions of 2026-12-15, with the ontology of probability distributions' draft 13, which it imports.
+No identifier changes and no row is added; one row imports, three rows gain an argument's value or two arguments, and
+three rows' definitions change in text.
+
+- **A stand-in at an expectation.** Gauss–Legendre quadrature in pieces (NT_0000013) imports the stand-in
+  `Jumpless(D)` (PD_0000064) and takes it as a value of its argument `representation`, which is still `D` where a
+  suggestion writes none. Its limit has two cases: against D, the expectation under the stated distribution; against
+  the stand-in, the expectation under the stand-in, which is not the stated one. A solution that integrates against it
+  solves the parameterized model whose distribution the stand-in is. The generator admits an import that is a
+  stand-in as well as one that is an approximation.
+- **Above the last point.** Linear interpolation (NT_0000015) and cubic Hermite interpolation (NT_0000016) take a
+  fourth value of `above`, `limiting-line`, with two new arguments, `intercept` and `slope`, in a new domain, `real`:
+  f(x) = b + m·x − g·exp(k·(x − xₙ)), g = b + m·xₙ − yₙ, and k = (m − sₙ)/g where that is negative, k = 0 otherwise.
+  It is the rule of HARK's cubic classes at the buffer-stock comparison's pin of HARK, c9f3988, and of the
+  comparison's reference entry; HARK's linear class applies the exponential whatever the sign of k. `definitions.py`
+  computes it, and a test holds it to passing through the last point, keeping its slope where it decays, and tending
+  to the line.
+- **The three rows deferred on 2026-12-14.** The maximization (NT_0000005) says that a methods file names the method in
+  Bellman's name where Bellman names it, and that a method Bellman does not name is admitted. The stationary
+  population (NT_0000006) and a simulation's sample (NT_0000007) are each a task of the simulation layer, which a
+  simulation method carries out, and no longer a comparison's instrument.
+
+## 0.1.0-draft.4 (unreleased)
+
+Three techniques become shared names, each with the check that makes it one, which the buffer-stock comparison
+recorded on 14 December 2026 in its three stones: the weighted sum (NT_0000012) against `Equiprobable(D, n)`, the
+multi-exponential grid (NT_0000014), and linear interpolation (NT_0000015) between the points. No definition,
+argument or limit changes, and no row is added. The other rows stay proposed, and the README says what each lacks.
+The tests now check that a shared row carries its check and is a technique, and that removing a shared row's check
+is caught.
+The README says why a ladder may hold an argument that the technique's limit moves, as the buffer-stock comparison
+holds the grid's `least`: only where the error it leaves lies below what the comparison resolves.
+The README takes a simulation as a layer of its own after the solution, which names its simulation method and whose
+techniques' settings the program that simulates chooses, on the owner's decisions of 14 December 2026; a record
+names the method that was run, a solution method or a simulation method. The rows of the stationary population and
+a simulation's sample (NT_0000006, NT_0000007) are unchanged in this draft and follow in the next.
+
+## 0.1.0-draft.3 (unreleased)
+
+On the owner's decisions of 13 December 2026: a technique at an expectation is a method of integration, and each
+applies to one nature of the distribution integrated against, its representation, which every technique of an
+expectation names in one argument, `representation`. One row is renamed, two rows say what they apply to, and the
+argument that holds the representation is named alike in both; no identifier changes, and no row is added or split.
+
+- **The weighted sum.** NT_0000012 is renamed from `integration-against-an-approximation` to `weighted-sum`, its label
+  "weighted sum". Its definition says that it is the method of integration that applies where the distribution
+  integrated against is a discretization, a distribution on finitely many points, each with its probability. Its
+  argument `approximation` is renamed `representation`, its meaning unchanged: the discretization, such as
+  `Equiprobable(D, 7)`. Its limit is unchanged but for the argument's name. In definitions.py its function is
+  `weighted_sum`.
+- **Gauss–Legendre quadrature in pieces** (NT_0000013) applies where the distribution integrated against is
+  continuous: the stated distribution or a continuous one that approximates it. It gains the argument
+  `representation`, the continuous distribution integrated against, written with D for the stated one: `D` itself,
+  which it is where a suggestion writes none, or a continuous approximation of the ontology of probability
+  distributions, of which this draft imports none. Its limit now names the distribution integrated against, which is
+  the stated one where it is integrated against itself.
+- **Domains:** `pd-approximation` is renamed `pd-discretization`, a discretization written with D, which a technique
+  takes only with the approximations it imports; `pd-continuous` is new, a continuous distribution written with D.
+- **Words:** a representation is the distribution a run uses in place of a stated one, for one use of it, and is
+  continuous, discrete or mixed; a discretization is a discrete representation and a distribution, its weights
+  nonnegative and summing to one; a method of integration applies to one nature of representation. A numerical rule
+  whose points and weights form a distribution is a discretization, integrated by the weighted sum; any other rule is
+  a method of continuous integration. The two roles of a distribution at a draw are each a representation, stated
+  for its use, and may differ.
+
+## 0.1.0-draft.2 (unreleased)
+
+Only labels, names and text, on the owner's decisions of 13 December 2026. No row's identifier, name, definition,
+arguments or limit changes.
+
+- **"Task"** replaces "computation" as the database's central term, in the prose, in the keys and in the class: the
+  source writes `tasks:` and each technique's `task:`, the table's rows are of kind `task` and each technique names its
+  `task`, and the Turtle's class is `nt:Task`. A task's kinds keep their names. Where the README describes Bellman's
+  own listing, `stage.places()`, it keeps Bellman's word.
+- **An adapter should read and honor a suggestion,** which Bellman does not read; it still answers each taken,
+  adapted, declined with its reason, or not applicable (the fourth rule).
+- **A task's written address** is exemplified as the buffer-stock comparison writes it, `E_ψ_ξ`, with Bellman's form
+  for its occurrences in one block, `dcsn_to_arvl.E_ψ_ξ`.
+- The database imports the ontology of probability distributions at its draft 12, whose one change of text is the
+  same word in the definition of the equiprobable discretization.
+
+## 0.1.0-draft.1 (unreleased)
+
+The first draft, on the owner's decisions of 12 December 2026: a database of numerical techniques in the fork, in the
+form of the working group's other two ontologies, with "computation" as its central term and every row proposed.
+
+- **Seven kinds of computation,** each defined by its exact object: the expectation, the points at which a function is
+  computed, the rule between the points, the stationary rule, the maximization, the stationary population and a
+  simulation's sample. Three name the Bellman kind they correspond to (`operator E`, `operator evaluate`,
+  `operator argmax`), as published at the export of 2026-11-18; the last three are held by no stage file.
+- **Two roles** of a distribution at a draw, the distribution integrated against and the distribution drawn from, and
+  **two finished objects,** an approximating distribution's points and probabilities, written as the ontology of
+  probability distributions writes a finite distribution, and the points at which a function is computed.
+- **Six techniques,** those the buffer-stock comparison sets at its levels: integration against an approximating
+  distribution, which imports the equiprobable discretization (PD_0000093) of the ontology of probability
+  distributions at its draft 11; Gauss–Legendre quadrature in pieces; the multi-exponential grid; linear and cubic
+  Hermite interpolation, whose behavior beyond the points is an argument, since the packages surveyed differ there;
+  and iteration to a tolerance, whose distance is each toolkit's own.
+- **The rule of a shared name:** a row is shared only with a recorded check, which the schema requires.
+- **A survey of practice,** `practice.md`, read in the comparison's packages as it installs them.
+- **definitions.py** writes each technique's definition as code; the tests check it against what the definitions imply,
+  and catch sixteen deliberate errors in copies of the source.

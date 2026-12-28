@@ -30,6 +30,12 @@ was synchronized.
 
 ## Versions
 
+- **0.21.0**, 2026-12-27: the package's copy of the database of numerical techniques moves from its draft 3 to its draft 6,
+  whose folder, `ontologies/numerical-techniques`, is now in this tree, so the tests that compare the two no longer skip. The
+  check of a level's list of techniques takes what the database gained: at Gauss–Legendre quadrature in pieces, the stand-in
+  `Jumpless(D)` for the stated distribution, written without numbers; above an interpolation's last point, a limiting line,
+  whose `intercept` and `slope` are any finite numbers. Every list valid under 0.20 stays valid. Nothing that runs a trellis
+  folder reads the database, and no record's form and no run's key changes.
 - **0.20.4**, 2026-12-27: `trellis-theory` asks of a simulation that nobody spends more than the borrowing constraint allows.
   Where the stored rule has households spend a little too much, the agents who followed it had passed every line, though the
   check of the solution fails such a rule. The line stands among the equations, in the answer and in a run's record. No
