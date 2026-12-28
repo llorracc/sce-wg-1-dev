@@ -22,6 +22,10 @@ On 2026-10-22 the schemas' method targets were found partly unusable by a method
 - **One target, one method.** The Markov family's chains and shocks therefore cannot carry two tags on its one
   expectation operator; that is deferred.
 
+**These rules are about a methods file, as an experiment's run leaves one.** For a run of a trellis folder no file of the
+model names a routine or an interpolation: the adapter attaches them
+([the adapter makes the choices](feedback_the-adapter-makes-the-choices.md), 2026-12-28).
+
 **Why:** the stage file is the foundation, and Bellman reads a methods file against it; a target the stage does not give
 the computation is refused there. Keeping `bst/1` free of a method's steps keeps the model's statement method-free, as
 the schemas promise.

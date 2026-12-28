@@ -154,6 +154,16 @@ left the packages' tests out.
 **The line put to the owner:** unchanged. Bellman reads 12 of the ontology's 21 spellings, and 5 of its 17 heads have a
 spelling of the ontology's to migrate to.
 
+## The eleventh reading, at the eighteenth memorial, 2026-12-28
+
+Bellman's newest public commit is still a05e7bd. Read at 14:30 on the fork's main, now b4f4a52, from a copy made by
+`git archive`: the output is byte for byte the eighth reading's file. The two merges into main that day changed no
+spelling of the ontology's, and Bellman's public stage files, being at the same commit, are the ones the tenth reading
+searched.
+
+**The line put to the owner:** unchanged. Bellman reads 12 of the ontology's 21 spellings, and 5 of its 17 heads have a
+spelling of the ontology's to migrate to.
+
 ## What it does not show
 
 - Which spellings Bellman's own files write, or how often: the script reads its table only. The eighth reading searched

@@ -491,9 +491,8 @@ Faults found in this project's own work, with their status.
   of the ontology on main, three of them by their notes, and two lines of its README follow the old statements. **Status:** corrections
   proposed to the owner on 2026-12-15; waiting for his word.
 - **The core's README on main asks for a tag no model repository pins.** It tells model repositories to pin the core at
-  `v0.2.0`; they pin the fork by commit. **Status:** corrected on the second local branch, to reach main with it. Still
-  on main at 1844486 (2026-12-21): the new direction of 2026-12-19 sets that branch's method side aside, and the
-  correction waits with it.
+  `v0.2.0`; they pin the fork by commit. **Status:** corrected on the second local branch, whose method side
+  the new direction of 2026-12-19 set aside. Neither merge of 2026-12-28 carried the correction: still on main at b4f4a52.
 - **Two records disagreed on the comparator survey's recommendations.** The deferred list's row waited on the owner's
   decisions on eight of them; the plan of 2026-11-29 says he took them that day. He did, at 13:24:25 on 2026-11-29,
   taking the recommendations given at 12:41: the comparator's fixes, a command for the run of record and the cheap parts
@@ -512,13 +511,13 @@ Faults found in this project's own work, with their status.
   names the image can't show that two runs used the same one. Measured on 2026-12-19 on the session's machine: two
   builds of one unchanged image gave two identifiers with the attestation, and one without it (`--provenance=false`).
   The core's runner on main builds each toolkit's image with `docker build` and records the identifier.
-  **Status:** the new direction's command builds without the attestation, on a local branch; the runner on main is
-  unchanged until the owner decides.
+  **Status:** the commands for trellis folders build without the attestation, on main since 2026-12-28; the experiments'
+  runner is unchanged until the owner decides.
 - **A link into the working group's old layout.** The fork's `tools/build-project-a.mjs` links to Project A's
   special-issue proposal at `project-a/special-issue-proposal.md` on the working group's main, which answers 404 since
   that repository was reorganized by project on 2026-12-16; the file is now
-  `project-a/special-issue/special-issue-proposal.md`. **Status:** open, a one-line fix, still on main at 1844486
-  (2026-12-21). Two of Bellman's pages link to the old paths of the ontologies' READMEs; econ-ark/sce-wg-1#38
+  `project-a/special-issue/special-issue-proposal.md`. **Status:** open, a one-line fix, still on main at b4f4a52
+  (2026-12-28). Two of Bellman's pages link to the old paths of the ontologies' READMEs; econ-ark/sce-wg-1#38
   [ontology-pointers], open since 2026-12-20, puts a pointer file at each.
 - **A false contrast in a tagged commit.** 7fe8e0c, in its message and in the passage it gave the fork's test of
   Bellman's reads, says of a family that Bellman does not know that Bellman's commit of 2026-11-18 calibrated it, as
@@ -531,13 +530,17 @@ Faults found in this project's own work, with their status.
 - **A record made on a Mac says that the machine has no memory.** The core reads the memory and the processor's name from
   files that only Linux has (`machine` in `core/wg1core/records.py`). On a Mac a record gives 0 bytes of memory and
   names the processor by its kind alone (`arm`). Main's code gave both on 2026-12-27, run as on a Mac, without those
-  files. **Status:** repaired on a local branch on 2026-12-23 at 12:39:31; open on main at 1844486, the core's 0.8.0.
+  files. **Status:** repaired on 2026-12-23 at 12:39:31; on main since
+  2026-12-28 by #55 [adapters-executors] (b013ce1).
 - **`wg1core verify` stops at a solve that failed.** Under contract 2, where a job has a solve and a measure, it writes
   its verdict into the record of a solve that failed. The record's schema refuses it there, the command ends in an
   error, and the jobs after it get no verdict. Reported by the buffer-stock repository's session. **Status:** repaired
-  on the local branch on 2026-12-23 at 13:01:40; open on main at 1844486, where the repair's test fails (run on
-  2026-12-27).
+  on 2026-12-23 at 13:01:40; on main since 2026-12-28 by #55 [adapters-executors] (b013ce1).
 - **`wg1core register` takes a copied run's records from the original.** It reads the folder that the run's manifest
   names, where `verify` and `compare` read the folder they are given. For a run that was copied or moved, it registers
-  the original's records or finds none. Reported and repaired with the fault above. **Status:** open on main at 1844486,
-  where the repair's test fails (run on 2026-12-27).
+  the original's records or finds none. Reported and repaired with the fault above. **Status:** on main since
+  2026-12-28 by #55 [adapters-executors] (b013ce1).
+- **A command stopped by hand leaves its container behind.** `execute` in `core/wg1core/runner.py`, which the commands for
+  trellis folders use too, removes a step's container after the step has ended or passed its time. An interruption leaves
+  the function before that line, so the container stays until it is removed by hand. Nothing in a record is wrong for it.
+  Stated in the description of #55 [adapters-executors]. **Status:** open on main at b4f4a52.

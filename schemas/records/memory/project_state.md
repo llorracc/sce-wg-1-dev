@@ -1,9 +1,29 @@
 ---
 name: project_state
-description: "What the schema project holds, what is settled and what is open, as of the seventeenth memorial, 2026-12-27: the fork's main unmoved at 1844486, the core's 0.8.0; the next shared work built since 2026-12-23 and local in the fork, to be published once Bellman's part is merged and on his word; the next draft of the database of numerical techniques approved and local; three faults of the published core known; a block for each earlier memorial below"
+description: "What the schema project holds, what is settled and what is open, as of the eighteenth memorial, 2026-12-28: the fork's part of the next shared work merged on the owner's word, main at b4f4a52, the core's 0.21.0, with runs of trellis folders, a check of them against the theory and the database of numerical techniques at draft 6; its design public in main's documents; the buffer-stock repository's part to be merged last; a block for each earlier memorial below"
 metadata:
   type: project
 ---
+
+**As of the eighteenth memorial, 2026-12-28, 14:37**, what has changed since the blocks below
+([the journal](../journal/2026-12-28_session-record.md),
+[the rulings](../rulings/2026-12-28_the-next-shared-work-merged-in-the-fork.md)):
+- **The fork's part of the next shared work is merged,** on the owner's word of 14:20:48, after Bellman's part that day:
+  main at b4f4a52, the core's 0.21.0, by #55 [adapters-executors] and #56 [numerical-techniques]. No pull request is
+  open.
+- **Its design is public with it.** Read `vocabulary.md` on the adapter and the executor, then
+  `schemas/execution-record.md` on a run of a trellis folder, then `schemas/theory-check.md`; and, for who makes which
+  choice, [the rule](feedback_the-adapter-makes-the-choices.md), which says where it stands on main.
+- **What comes next is not the fork's:** the buffer-stock repository's part, merged last, and its full test; and
+  Bellman's next public export, after which the fork's pin of Bellman moves by a pull request of its own.
+- **The three faults of the core found on 2026-12-23 are repaired on main** ([defects](../defects.md)).
+- **Not established by any of this:** that a toolkit's solution is right. The check against the theory asks what can be
+  asked of a stored solution, within limits its document states, and its argument on the distance from the true solution
+  still needs a person's reading.
+- **Open:** the rows this merge opened or changed in [the deferred list](../deferred.md); and, as before, the
+  comparator's pairs, the image identity of the experiments' runner, the paper's two changed statements, and the next
+  drafts of the two other ontologies.
+- **The nudge's eleventh reading:** unchanged, 12 of 21 spellings read and 5 of 17 heads to migrate.
 
 **As of the seventeenth memorial, 2026-12-27, 22:50**, what has changed since the blocks below
 ([the journal](../journal/2026-12-27_session-record.md),

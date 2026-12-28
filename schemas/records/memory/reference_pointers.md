@@ -6,9 +6,14 @@ metadata:
 ---
 
 - The fork's branches on GitHub since 2026-12-23: `main`, `records`, `ontology-pointers` and
-  `cdc/source-of-the-ontology-copies`. Any other branch of the fork named below is gone from GitHub; the 19 deleted that
-  day are listed with their tips in [the rulings](../rulings/2026-12-23_the-finished-branches-deleted-and-the-next-shared-work-held.md).
-- The fork's pull requests as of the seventeenth memorial, 2026-12-27, none open and none merged since the fifteenth:
+  `cdc/source-of-the-ontology-copies`; and since 2026-12-28 the two merged that day, `cdc/trellis-prompts-and-adapters`
+  (c280979) and `cdc/numerical-techniques` (2f67435). Any other branch of the fork named below is gone from GitHub; the 19
+  deleted on 2026-12-23 are listed with their tips in [the rulings](../rulings/2026-12-23_the-finished-branches-deleted-and-the-next-shared-work-held.md).
+- The fork's pull requests as of the eighteenth memorial, 2026-12-28, none open:
+  - #56 [numerical-techniques], https://github.com/llorracc/sce-wg-1-dev/pull/56, merged at 14:30:07 on 2026-12-28 (main
+    at b4f4a52): the database of numerical techniques, draft 6, and a GitHub job for its tests; the core's 0.21.0;
+  - #55 [adapters-executors], https://github.com/llorracc/sce-wg-1-dev/pull/55, merged at 14:24:47 on 2026-12-28
+    (b013ce1): runs of trellis folders, a check of them against the theory, three repairs; the core's 0.20.4;
   - #54 [bellman-pin], merged at 21:40:15 on 2026-12-21 (main at 1844486): the test of Bellman's reads pinned to
     Bellman's export of that day, b8aef36, and its passage on unknown families corrected;
   - #53 [coordinated-reference], merged at 21:32:50 on 2026-12-21 (25f96bf) at 7fe8e0c, where the annotated tag
@@ -18,13 +23,13 @@ metadata:
   - #51 [model-side], merged at 17:33:37 on 2026-12-19 (766fb9b): drafts 10 to 13 of the ontology of probability
     distributions, the Tractable model, the paper's rebuilt page.
 - In the working group's repository since 2026-12-20: https://github.com/econ-ark/sce-wg-1/pull/38, #38
-  [ontology-pointers], from the fork's `ontology-pointers` (c82e200), open on 2026-12-27.
+  [ontology-pointers], from the fork's `ontology-pointers` (c82e200), open on 2026-12-28.
 - The source of the buffer-stock repository's copies of the ontologies: the fork's branch
   `cdc/source-of-the-ontology-copies`, at 93a5399 since 2026-12-20, not in main; it must stay.
 - HARK's pull requests that bear on this work: #1954 [truncated-gauss], https://github.com/econ-ark/HARK/pull/1954,
   merged 2026-12-22 (75d74b5), a Gauss rule for the truncated lognormals; #1953 [parameter-grid],
-  https://github.com/econ-ark/HARK/pull/1953, open on 2026-12-27, the asset grid from the model's parameters.
-- Bellman's public exports: a05e7bd (2026-12-25, 18:06), the newest on 2026-12-27; 722c199 (2026-12-24, 09:09);
+  https://github.com/econ-ark/HARK/pull/1953, open on 2026-12-28, the asset grid from the model's parameters.
+- Bellman's public exports: a05e7bd (2026-12-25, 18:06), the newest on 2026-12-28; 722c199 (2026-12-24, 09:09);
   b8aef36 (2026-12-21, 04:46), the fork's pin; 9b88a21 (04:23); 47d8201 (2026-12-20), the coordinated reference's;
   a513b3b (2026-12-10); d0aef6b (2026-11-18).
 - The fork's pull requests as of the tenth memorial, 2026-12-10, two open then, both closed on 2026-12-19 with their

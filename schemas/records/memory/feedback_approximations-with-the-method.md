@@ -23,8 +23,8 @@ The owner's rulings of 2026-12-06 here, and of 2026-12-07 in Bellman's session (
 **How to apply:**
 - In the ontology, an approximation is an operation on a distribution, with its limit recorded and its identity naming
   the distribution approximated (draft 11, #50 [pd-equiprobable]).
-- Where an approximation is named, in a methods file or a settings file, is not settled in these records: the route
-  he took on 2026-12-06 (the adapter chooses and declares the choice in its toolkit's methods file) is touched by his
-  rulings of 9 and 10 December, which are kept outside these records until he says.
+- Where an approximation is named, for a run of a trellis folder: in what the adapter attaches, and in no file of the
+  model ([the adapter makes the choices](feedback_the-adapter-makes-the-choices.md), on main since 2026-12-28). In an
+  experiment, a level's suggestion may name it, and the files a run leaves say what was used.
 - Say whether a statement holds for a stated truncated distribution or for an untruncated one; a sentence that held
   only for the first was put to him as general on 2026-12-06 ([defects](../defects.md)).

@@ -127,6 +127,20 @@ local branches ([the rulings](../../rulings/2026-12-27_the-next-shared-work-goes
 - **The buffer-stock repository's references to the fork,** on its main and on its working branch: unchanged, the core
   at 7fe8e0c and the ontologies copied from 93a5399, whose three folders its copies equal.
 
+## The row read again, 2026-12-28
+
+Read from 14:30 to 14:31, at the eighteenth memorial, after the fork's part of the next shared work was merged
+([the rulings](../../rulings/2026-12-28_the-next-shared-work-merged-in-the-fork.md)).
+
+- **The commit: b4f4a52,** the fork's main, the same here and on GitHub, with no pull request open. GitHub ran its tests
+  there: the core's on Python 3.11 and 3.13, the three ontologies' and Bellman's reads at the pin all passed.
+- **Bellman reads its forms.** Bellman's newest public export, a05e7bd, and its main after the merge of its part that day:
+  6 passed with each. The seventh test asks that the package come from the pinned commit. It failed with the export,
+  which is newer than the pin, and was skipped with the other, which was installed from a folder.
+- **The buffer-stock repository's references to the fork,** on its main and on its working branch: unchanged, the core at
+  7fe8e0c and the ontologies copied from 93a5399, whose three folders its copies equal. They move when its own part is
+  merged.
+
 ## What it establishes, and what it does not
 
 - **Established:** at S0, Bellman's public package at its pin and its development main at its row's commit both read
@@ -136,7 +150,7 @@ local branches ([the rulings](../../rulings/2026-12-27_the-next-shared-work-goes
   session records; and that the buffer-stock repository's runs give their old results at S0. Its session reports that
   they do: every suite at its count, and all 57,879 leaves identical at every level.
 
-- **The rows of 2026-12-23 and 2026-12-27 show the same two things and no more:** the forms are read, and the
+- **The rows of 2026-12-23, 2026-12-27 and 2026-12-28 show the same two things and no more:** the forms are read, and the
   references are known. None of their tests solves a model, and none shows that what any of the three repositories
   computes is right.
 
@@ -145,7 +159,8 @@ local branches ([the rulings](../../rulings/2026-12-27_the-next-shared-work-goes
 **As of 2026-12-23:** the first step below was taken on 2026-12-19, when #51 [model-side] brought the commits of #49
 [pd-more-spellings] and #50 [pd-equiprobable] to main, with the core's 0.4.2. The new direction of that day then took the
 place of the plan that S0 began. **As of 2026-12-27:** the next step is Bellman's part merged, and then the fork's, on
-the owner's word.
+the owner's word. **As of 2026-12-28:** both are merged; what remains is the buffer-stock repository's part, and the
+fork's pin of Bellman after its next public export.
 
 
 - The first step from S0:

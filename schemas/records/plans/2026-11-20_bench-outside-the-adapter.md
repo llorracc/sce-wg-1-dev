@@ -1,6 +1,10 @@
 # Plan: the bench outside the adapter, with settings as suggestions
 
-**Status: ACTIVE**, as of 2026-11-29: the agreement check at rounding built as `within_own_convergence` and merged on
+**Status: ACTIVE,** for experiments. As of 2026-12-28 the core also makes runs of trellis folders, in which the adapter
+makes every choice and nothing is suggested to it; this plan's principle is not theirs
+([the rule](../memory/feedback_the-adapter-makes-the-choices.md)).
+
+As of 2026-11-29: the agreement check at rounding built as `within_own_convergence` and merged on
 the fork (#36, 2026-11-28); the perfect-foresight repository on the working group's `v0.2.0` with a new run of record;
 the buffer-stock repository's HARK adapters on `BufferStockConsumerType`; the interpreter still waiting on the owner.
 As of 2026-11-27: Adopted 2026-11-20 at 18:19:48 and agreed in substance at 18:36:08 ([the rulings](../rulings/2026-11-20_the-bench-outside-the-adapter.md)).
