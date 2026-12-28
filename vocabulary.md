@@ -109,9 +109,12 @@ registered in [the conventions](conventions.md).
   member into the toolkit's arguments and its **decode** leg turns the toolkit's output into the results file or the
   solution file. It supplies none of the toolkit's numerical choices. A **reading** is where it reads the toolkit's
   internals rather than the object the toolkit returns; the solution file declares each and the stone says why.
-- **Executor:** the program that gives a toolkit what an adapter attached to a trellis, has it solve or simulate the
-  model, and stores the result in Bellman's form. It is written for a routine of the toolkit and for no one model, and
-  it makes no choice of its own: everything it gives the toolkit stands on the trellis.
+- **Executor:** the program that solves or simulates the model as an adapter set it up on the trellis, and stores the
+  result in Bellman's form. It has a toolkit do the computing or does it itself: one's own solution code can be an
+  executor, and its own name and commit then stand where a toolkit's name and version would. It may serve every model
+  that its routine can solve, or one model alone. It makes no choice of its own: every setting it uses has to stand on
+  the trellis, at the place it belongs to, and it refuses to run where one is missing. It needs neither the adapter nor
+  the adapter's prompt.
 - **Solution file:** what an adapter on the contract's second form writes: the toolkit's rules as the toolkit holds
   them, in a form the bench can read exactly, the representation of the laws it solved on, what the toolkit computes
   for itself, and the toolkit's own evaluations at stated points, by which the bench checks its reading. Its schema is

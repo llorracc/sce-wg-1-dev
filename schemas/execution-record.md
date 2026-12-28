@@ -109,8 +109,8 @@ three steps of Bellman's working proposal of 22 December 2026, each in a contain
   `problem.json`;
 - the **check:** Bellman's package reads the trellis folder again and holds that file to its own statement of it, byte
   for byte, so that an adapter attaches what it sees fit and changes nothing else;
-- an **executor,** a program kept in the folder and written for the routine and for no one model, has the toolkit
-  compute what the file says, and writes the results and its report.
+- an **executor,** a program kept in the folder, computes what the file says, by the toolkit's routine or by numerical
+  code of its own, and writes the results and its report.
 
 A step that fails is the last. Each command writes one file, `record.yml`, in the run's folder, under one schema for
 both, [`trellis-record.schema.json`](../core/wg1core/schemas/trellis-record.schema.json). The form is provisional, with
