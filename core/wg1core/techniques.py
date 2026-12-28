@@ -15,7 +15,8 @@ name that replaced it: `RENAMED` holds the technique's name of the core's 0.5.0 
 `RENAMED_ARGUMENTS` its argument's. A technique of an expectation names the distribution it integrates against in its
 argument `representation`: a discretization written with D for the stated distribution, such as Equiprobable(D, 7), at
 the weighted sum; a continuous distribution, D itself where a suggestion writes none, at a method of continuous
-integration.
+integration, or from the core's 0.21.0 a stand-in for D that the technique imports, such as Jumpless(D), which is not
+the stated distribution.
 
 The adapter answers each suggestion in its settings file. The outcomes are one set for every suggestion:
 
@@ -31,9 +32,9 @@ list under `answers`, each `{at, technique, outcome}` with `reason` or `used` wh
 under the solve step; an unsound answer is reported there, and fails no job.
 
 The database is copied into the package as `schemas/numerical-techniques.json`, pinned with it, in the form this module
-reads: the kinds of task, and each technique's kind, arguments and domains, with the heads of the
-approximations of the ontology of probability distributions that an argument may name. `main` rewrites the copy from
-the two ontologies' tables.
+reads: the kinds of task, and each technique's kind, arguments and domains, with the heads of the approximations, and
+of the stand-ins, of the ontology of probability distributions that an argument may name. `main` rewrites the copy
+from the two ontologies' tables.
 """
 
 from __future__ import annotations
@@ -66,11 +67,15 @@ def techniques_from(techniques_table: Path, distributions_table: Path) -> dict:
                         "source_sha256": nt["ontology"]["source_sha256"]},
            "tasks": sorted(kinds.values()), "techniques": {}}
     for row in sorted((r for r in rows if r["kind"] == "technique"), key=lambda r: r["name"]):
-        heads = sorted({w["head"] for pid in row.get("imports", []) for w in pd[pid]["written_as"]["ontology"]})
+        def heads(of_kind: str) -> list[str]:
+            return sorted({w["head"] for pid in row.get("imports", []) if of_kind in pd[pid]
+                           for w in pd[pid]["written_as"]["ontology"]})
         entry = {"id": row["id"], "task": kinds[row["task"]], "status": row["status"],
                  "arguments": {a["name"]: a["domain"] for a in row["arguments"]}}
-        if heads:
-            entry["approximations"] = heads
+        if heads("limit"):
+            entry["approximations"] = heads("limit")
+        if heads("stands_in"):
+            entry["stand_ins"] = heads("stands_in")
         out["techniques"][row["name"]] = entry
     return out
 
@@ -85,8 +90,10 @@ def database() -> dict:
 _APPROXIMATION = re.compile(r"^\s*([A-Za-z][A-Za-z0-9]*)\(\s*D\s*((?:,\s*[-+0-9.eE]+\s*)*)\)\s*$")
 
 
-def value_problems(domain, value, approximations=()) -> list[str]:
-    """What is wrong with a value for an argument of the domain given; empty when it is in the domain."""
+def value_problems(domain, value, approximations=(), stand_ins=()) -> list[str]:
+    """What is wrong with a value for an argument of the domain given; empty when it is in the domain. A continuous
+    distribution may be D, an approximation of it, or, from the core's 0.21.0, a stand-in for it such as Jumpless(D):
+    a distribution used in place of the stated one, its departure fixed."""
     number = isinstance(value, (int, float)) and not isinstance(value, bool)
     if isinstance(domain, list):
         return [] if value in domain else [f"{value!r} is none of {domain}"]
@@ -96,6 +103,8 @@ def value_problems(domain, value, approximations=()) -> list[str]:
         return [] if number and float(value).is_integer() and value >= -1 else [f"{value!r} is no whole number from -1"]
     if domain == "positive-real":
         return [] if number and math.isfinite(value) and value > 0 else [f"{value!r} is no positive number"]
+    if domain == "real":
+        return [] if number and math.isfinite(value) else [f"{value!r} is no finite number"]
     if domain == "pd-discretization":
         m = _APPROXIMATION.match(value) if isinstance(value, str) else None
         if m is None:
@@ -107,10 +116,11 @@ def value_problems(domain, value, approximations=()) -> list[str]:
         if isinstance(value, str) and value.strip() == "D":
             return []
         m = _APPROXIMATION.match(value) if isinstance(value, str) else None
-        if m is not None and m.group(1) in approximations:
+        if m is not None and (m.group(1) in approximations or m.group(1) in stand_ins and not m.group(2).strip()):
             return []
         return [f"{value!r} is no continuous distribution the technique takes: D, the stated distribution"
-                + (f", or one of the approximations {list(approximations)}" if approximations else "")]
+                + (f", or one of the approximations {list(approximations)}" if approximations else "")
+                + (f", or one of the stand-ins {[f'{h}(D)' for h in stand_ins]}" if stand_ins else "")]
     return [f"the database states an unknown domain {domain!r}"]
 
 
@@ -151,7 +161,7 @@ def suggestion_problems(suggested, db: dict | None = None) -> list[str]:
                 out.append(f"{where}: {arg} is none of its arguments, {sorted(t['arguments'])}{hint}")
             else:
                 out += [f"{where}: {arg}: {p}" for p in
-                        value_problems(t["arguments"][arg], value, t.get("approximations", ()))]
+                        value_problems(t["arguments"][arg], value, t.get("approximations", ()), t.get("stand_ins", ()))]
     return out
 
 

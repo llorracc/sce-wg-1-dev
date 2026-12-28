@@ -1,9 +1,9 @@
 # The ontologies' tests, on every pull request and every push to main that touches an ontology or the core's reader of
-# a distribution. Three jobs: the ontology of probability distributions, the ontology of buffer-stock models, and the
-# test that Bellman's public package reads every stage-file form the first one records, parses every text of its
-# file of sample points to the tree recorded there, and agrees with the core's own reader on every text a parameter
-# file writes. That test installs econ-ark/bellman at the commit it pins (PIN in test_bellman_reads.py, the same hash
-# as below) and the core beside it, and may not skip here.
+# a distribution. Four jobs: the ontology of probability distributions, the ontology of buffer-stock models, the
+# database of numerical techniques, and the test that Bellman's public package reads every stage-file form the first
+# one records, parses every text of its file of sample points to the tree recorded there, and agrees with the core's
+# own reader on every text a parameter file writes. That test installs econ-ark/bellman at the commit it pins (PIN in
+# test_bellman_reads.py, the same hash as below) and the core beside it, and may not skip here.
 name: Ontology tests
 
 on:
@@ -40,6 +40,18 @@ jobs:
         run: >-
           uv run --no-project --python 3.12 --with pyyaml --with jsonschema --with referencing --with numpy
           --with scipy --with rdflib --with pytest pytest -q
+
+  numerical-techniques:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Run the tests of the database of numerical techniques
+        working-directory: ontologies/numerical-techniques
+        run: >-
+          uv run --no-project --python 3.12 --with pyyaml --with jsonschema --with numpy --with rdflib --with pytest
+          pytest -q
 
   bellman-reads-the-forms:
     runs-on: ubuntu-latest

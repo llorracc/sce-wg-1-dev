@@ -214,3 +214,38 @@ def test_an_experiment_whose_suggestion_the_database_refuses_is_refused(tmp_path
     model["experiment"].write_text(yaml.safe_dump(exp, sort_keys=False, allow_unicode=True))
     with pytest.raises(SystemExit, match="the suggestions at low: techniques\\[0\\]"):
         run(model, "--levels", "low")
+
+
+def test_a_stand_in_is_a_continuous_representation_where_the_technique_imports_it():
+    """From the core's 0.21.0, Gauss-Legendre quadrature in pieces takes the stand-in Jumpless(D), a distribution used
+    in place of the stated one, as its representation; the weighted sum, which takes a discretization, does not; and
+    a stand-in takes no numbers."""
+    db = techniques.database()
+    assert db["techniques"]["gauss-legendre-in-pieces"]["stand_ins"] == ["Jumpless"]
+    assert techniques.suggestion_problems([{"at": "E_ψ_ξ", "technique": "gauss-legendre-in-pieces",
+                                            "arguments": {"representation": "Jumpless(D)", "n": 8}}]) == []
+    refused = techniques.suggestion_problems([{"at": "E_ψ_ξ", "technique": "weighted-sum",
+                                               "arguments": {"representation": "Jumpless(D)"}}])
+    assert len(refused) == 1 and "Jumpless" in refused[0]
+    refused = techniques.suggestion_problems([{"at": "E_ψ_ξ", "technique": "gauss-legendre-in-pieces",
+                                               "arguments": {"representation": "Jumpless(D, 3)"}}])
+    assert len(refused) == 1 and "Jumpless(D)" in refused[0]
+
+
+def test_an_interpolation_may_approach_a_limiting_line_above_its_last_point():
+    """From the core's 0.21.0, `above` takes limiting-line, with the line's intercept and slope, real numbers."""
+    for name in ("linear-interpolation", "cubic-hermite-interpolation"):
+        line = {"above": "limiting-line", "intercept": -0.4, "slope": 0.04}
+        assert techniques.suggestion_problems([{"at": "policy", "technique": name, "arguments": line}]) == []
+        refused = techniques.suggestion_problems([{"at": "policy", "technique": name,
+                                                   "arguments": {**line, "intercept": "b"}}])
+        assert len(refused) == 1 and "finite number" in refused[0]
+
+
+def test_the_check_knows_every_domain_of_the_database():
+    """The check refuses every value of a domain it does not know, and says that the domain is unknown. The database's
+    draft 5 added a domain, the real numbers, so each new draft is asked for this."""
+    for name, technique in techniques.database()["techniques"].items():
+        for argument, domain in technique["arguments"].items():
+            said = techniques.value_problems(domain, object())
+            assert said and not any("unknown domain" in p for p in said), (name, argument, domain)
