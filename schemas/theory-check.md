@@ -27,7 +27,9 @@ equations it knows word for word, and it refuses a file that has others.
 One stationary period of one stage, normalized by permanent income. A household with the resources m consumes c and ends
 the period with a = m − c, at least a_min. It enters the next one with m′ = ℛa/ψ + ξ, where ℛ = R/𝒢. Utility is
 u(c) = c^(1−ϱ)/(1−ϱ) with ϱ > 1, and the future is discounted at β̊ = βℒ. The shocks ψ and ξ are independent of each other
-and over time, and each has mean one. Two constraints are known here:
+and over time, and each has mean one. A stage says that they are independent by giving each a distribution of its own, with
+numbers for its arguments. The check refuses a stage that draws the two together, or one of them given the other or given
+the household's state. Two constraints are known here:
 
 - an **artificial** one, a ≥ a_Art, at or below zero and above the natural limit;
 - the **natural** one where income is zero with a positive probability p, so that a_min = 0.
@@ -158,10 +160,19 @@ one, with `--equations-within` or for every run of a trellis folder. Then an equ
 cannot be asked keeps the solution from holding. For an endogenous grid method 1e-6 is far above rounding, and every mistake
 in the check's tests is missed by a thousand times that or more.
 
-The nodes are read from the one setting of the run that holds `nodes`, pairs (ψ, ξ), with their `weights`. A run whose settings
-hold none is not asked the second equation. As the equations are asked on the run's own nodes, they say nothing of nodes that
-stand for another distribution than the stage's. So the mean and the standard deviation of each shock on the nodes are given
-beside its distribution's.
+The nodes are read from the one setting of the run that holds them, in either of two forms:
+
+- *as pairs:* `nodes`, pairs (ψ, ξ), with their `weights`;
+- *as a list for each shock,* where no setting holds pairs: two lists under `nodes`, each with its `values` and their
+  `probabilities`. The pairs are then every value of one shock with every value of the other, with the product of their
+  probabilities, since the two shocks are independent.
+
+The first of a pair is read as ψ. So is the first of two lists, or the one named ψ where they are named ψ and ξ. Where only
+the other way round fits the distributions, it is read so. The answer says which list was taken for which shock.
+
+A run whose settings hold neither form is not asked the second equation. As the equations are asked on the run's own nodes,
+they say nothing of nodes that stand for another distribution than the stage's. So the mean and the standard deviation of
+each shock on the nodes are given beside its distribution's.
 
 ## How far a rule can be from the true one
 

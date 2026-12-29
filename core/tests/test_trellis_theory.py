@@ -61,16 +61,18 @@ def pairs_of(which, n=5):
     return np.repeat(psi, len(xi)), np.tile(xi, len(psi)), np.outer(p, q).ravel()
 
 
-def egm(p, pairs, count=120, top=30.0, rounds=900):
-    """The endogenous grid method, from the last period's rule: the rule's points, and the marginal values at the assets a."""
+def egm(p, pairs, count=120, top=30.0, rounds=900, growth=True):
+    """The endogenous grid method, from the last period's rule: the rule's points, and the marginal values at the assets a.
+    Without `growth` it makes a translator's mistake, and leaves (𝒢ψ)^(−ϱ) out of the marginal value on arrival."""
     psi, xi, w = pairs
+    grown = p.G * psi if growth else 1.0
     a = p.a_min + np.concatenate([[0.0] if p.binds else [], np.geomspace(1e-5, top, count)])
     m, c = np.array([p.a_min, top]), np.array([0.0, top - p.a_min])
     ahead = a[:, None] * p.R / (p.G * psi) + xi
 
     def value():
         follows = np.where(ahead > m[-1], c[-1] + (c[-1] - c[-2]) / (m[-1] - m[-2]) * (ahead - m[-1]), np.interp(ahead, m, c))
-        return p.R * ((p.G * psi * follows) ** -p.rho) @ w
+        return p.R * ((grown * follows) ** -p.rho) @ w
 
     for _ in range(rounds):
         ending = value()
@@ -343,7 +345,8 @@ def stage_text(which):
 
 
 def a_run(folder, which="restrained", functions=None, nodes=True, name="first", swapped=False, pairs=None):
-    """A trellis folder with one run, in the forms the package and an executor write."""
+    """A trellis folder with one run, in the forms the package and an executor write. Its settings hold the nodes as pairs, or
+    not at all where `nodes` is false, or as the settings that `nodes` is."""
     pairs = pairs or pairs_of(which)
     functions = functions or egm(a_problem(which), pairs)
     (folder / "stages").mkdir(parents=True, exist_ok=True)
@@ -353,16 +356,24 @@ def a_run(folder, which="restrained", functions=None, nodes=True, name="first", 
     digest = hashlib.sha256((folder / "stages" / "x.bl").read_bytes()).hexdigest()
     psi, xi, w = pairs
     held = [[x, p] if swapped else [p, x] for p, x in zip(psi.tolist(), xi.tolist())]
+    settings = {"tolerance": 1e-8, **({"dp": {"nodes": held, "weights": w.tolist()}} if nodes is True else nodes or {})}
     problem = {"form": trellis_theory.PROBLEM_FORMS[1], "parameterization": "p", "digests": {"files": {"stages/x.bl": digest}},
                "periods": [{"stages": {"x": {"parameters": STAGES[which], "distributions": {"ψ": LOGNORMAL, "ξ": INCOMES[which]}}},
                             "stationary": {"a": "k"}}],
-               "attached": [{"handler": "a.routine", "settings": {"tolerance": 1e-8, **({"dp": {"nodes": held, "weights": w.tolist()}} if nodes else {})}}]}
+               "attached": [{"handler": "a.routine", "settings": settings}]}
     stored = {f: {"form": "linear-interpolation", "x": x.tolist(), "y": y.tolist(), "below": "extend", "above": "extend"}
               for f, (x, y) in functions.items()}
     (run / "problem.json").write_text(json.dumps(problem, ensure_ascii=False), encoding="utf-8")
     (run / "solution.json").write_text(json.dumps({"form": trellis_theory.SOLUTION_FORM, "parameterization": "p",
                                                    "periods": [{"stages": {"x": {"functions": stored}}}]}), encoding="utf-8")
     return run
+
+
+def lists_of(which="restrained", names=("permanent", "transitory"), n=(5, 5), swapped=False):
+    """The setting of a run that holds a list of nodes for each shock beside other things, under names of a toolkit's own."""
+    of = {name: {"values": x.tolist(), "probabilities": w.tolist()}
+          for name, (x, w) in zip(names, (bins(LOGNORMAL, n[0]), bins(INCOMES[which], n[1])))}
+    return {"own": {"results": {"c[~]": "a rule"}, "nodes": dict(reversed(of.items())) if swapped else of}}
 
 
 @pytest.fixture(scope="module")
@@ -452,6 +463,111 @@ def test_the_nodes_are_read_in_either_order_and_missed_where_there_are_none(tmp_
     assert without["own_nodes"] is None and set(missed(without)) == {"BSM_0000054", "BSM_0000169"}
     assert without["distances"]["from_the_solution_on_its_own_nodes"] is None
     assert any("not asked" in line and "no nodes that this check recognizes" in line for line in trellis_theory.table(without))
+
+
+@pytest.mark.parametrize("swapped", [False, True])
+@pytest.mark.parametrize("which", STAGES)
+def test_a_list_for_each_shock_is_read_as_the_pairs_it_stands_for(tmp_path, right, which, swapped):
+    """The stage draws the two shocks independently, so the pairs are every value of one with every value of the other. The
+    answer is the one the same nodes give as pairs. Where income can be zero the distributions tell whose a list is, and in the
+    other case the two lists are the same: so it does not matter here which stands first."""
+    pairs = trellis_theory.hold(a_run(tmp_path, which, right[which]), 1e-6)
+    lists = trellis_theory.hold(a_run(tmp_path, which, right[which], nodes=lists_of(which, swapped=swapped), name="lists"), 1e-6)
+    first, second = ("transitory", "permanent") if swapped and which == "restrained" else ("permanent", "transitory")
+    assert [a["own_nodes"].pop("setting") for a in (pairs, lists)] == ["a.routine: dp", f"a.routine: own.nodes ({first} for ψ, {second} for ξ)"]
+    assert lists["verdict"] == "holds" and max(missed(lists).values()) < 1e-10 and len(missed(lists)) == 3
+    said = [{k: trellis_theory.rounded(a[k]) for k in ("own_nodes", "statements", "distances")} for a in (pairs, lists)]
+    assert said[0] == said[1]
+
+
+@pytest.mark.parametrize("which", STAGES)
+def test_with_a_list_for_each_shock_a_mistake_fails_at_the_equation_on_the_nodes(tmp_path, right, which):
+    """Two mistakes. The run's settings hold another probability than the toolkit took; and the toolkit left the growth of
+    permanent income out of the marginal value. Every statement and every other equation holds of the first."""
+    lists = lists_of(which)
+    probabilities = lists["own"]["nodes"]["permanent"]["probabilities"]
+    probabilities[0], probabilities[-1] = probabilities[0] + 0.01, probabilities[-1] - 0.01                # their sum stays one
+    answer = trellis_theory.hold(a_run(tmp_path, which, right[which], nodes=lists), 1e-6)
+    assert answer["verdict"] == "fails" and failing(answer) == [] and 1e-4 < missed(answer)["BSM_0000168"] < 1e-2
+    assert max(missed(answer)[k] for k in ("BSM_0000054", "BSM_0000169")) < 1e-10
+
+    without = egm(a_problem(which), pairs_of(which), growth=False)
+    answer = trellis_theory.hold(a_run(tmp_path, which, without, nodes=lists_of(which), name="without"), 1e-6)
+    assert answer["verdict"] == "fails" and missed(answer)["BSM_0000168"] > 0.02
+    assert max(missed(answer)[k] for k in ("BSM_0000054", "BSM_0000169")) < 1e-10
+
+
+def test_whose_nodes_a_list_holds_is_told_by_its_name_or_by_its_place(tmp_path):
+    """Here both shocks have one distribution, and five nodes stand for ψ and seven for ξ. The first list is then ψ's, as the
+    first of a pair is, unless the two are named ψ and ξ. The answer says which was taken for which."""
+    (psi, u), (xi, v) = bins(LOGNORMAL, 5), bins(LOGNORMAL, 7)
+    functions = egm(a_problem(), (np.repeat(psi, 7), np.tile(xi, 5), np.outer(u, v).ravel()))
+
+    def answer(*names, swapped):
+        nodes = lists_of(names=names, n=(5, 7), swapped=swapped)
+        return trellis_theory.hold(a_run(tmp_path, functions=functions, nodes=nodes), 1e-6)
+    for names, swapped, verdict in ((("one", "other"), False, "holds"), (("one", "other"), True, "fails"),
+                                    (("ψ", "ξ"), False, "holds"), (("ψ", "ξ"), True, "holds"), (("ξ", "ψ"), False, "fails")):
+        held = answer(*names, swapped=swapped)
+        assert held["own_nodes"]["pairs"] == 35 and held["verdict"] == verdict, (names, swapped)
+        assert missed(held)["BSM_0000168"] < 1e-10 if verdict == "holds" else missed(held)["BSM_0000168"] > 1e-5
+    assert answer("one", "other", swapped=True)["own_nodes"]["setting"] == "a.routine: own.nodes (other for ψ, one for ξ)"
+
+
+def wider(one):
+    one["values"] = [1 + 3 * (x - 1) for x in one["values"]]
+
+
+def negative(one):
+    one["probabilities"] = [-0.2, 0.6, *one["probabilities"][2:]]
+
+
+@pytest.mark.parametrize("change", [
+    lambda own: own["nodes"]["permanent"]["probabilities"].append(0.0),                                   # no value for the last
+    lambda own: own["nodes"]["permanent"].update(probabilities=[0.2, 0.2, 0.2, 0.2, 0.1]),                # they sum to 0.9
+    lambda own: negative(own["nodes"]["permanent"]),
+    lambda own: wider(own["nodes"]["transitory"]),                                                        # outside the support
+    lambda own: own["nodes"]["permanent"].update(values=["low", "high"]),
+    lambda own: own["nodes"]["permanent"].update(rule="a third entry"),
+    lambda own: own["nodes"].update(another=own["nodes"]["permanent"]),                                   # a list too many
+    lambda own: own["nodes"].pop("transitory"),
+    lambda own: own.update(points=own.pop("nodes"))])                                                     # under no name for nodes
+def test_what_is_no_list_of_nodes_for_each_shock_is_not_read(tmp_path, right, change):
+    settings = lists_of()
+    change(settings["own"])
+    answer = trellis_theory.hold(a_run(tmp_path, functions=right["restrained"], nodes=settings), 1e-6)
+    assert answer["own_nodes"] is None and answer["verdict"] == "not judged" and set(missed(answer)) == {"BSM_0000054", "BSM_0000169"}
+
+
+def test_a_run_s_nodes_are_the_one_setting_s_that_holds_them(tmp_path, right):
+    """Pairs are the run's nodes wherever it has some, and what stands beside them changes nothing. Two settings with lists are
+    one too many."""
+    psi, xi, w = pairs_of("restrained")
+    pairs = {"dp": {"nodes": np.stack([psi, xi], axis=1).tolist(), "weights": w.tolist()}}
+    other = lists_of(n=(3, 3))
+    beside = trellis_theory.hold(a_run(tmp_path, functions=right["restrained"], nodes={**other, **pairs}), 1e-6)
+    assert beside["own_nodes"]["setting"] == "a.routine: dp" and beside["verdict"] == "holds"
+    pairs["dp"]["weights"][0] = 1.0                                # pairs that are no distribution, and lists beside them
+    assert trellis_theory.hold(a_run(tmp_path, functions=right["restrained"], nodes={**other, **pairs}))["own_nodes"] is None
+    top = trellis_theory.hold(a_run(tmp_path, functions=right["restrained"], nodes={"nodes": lists_of()["own"]["nodes"]}), 1e-6)
+    assert top["own_nodes"]["setting"] == "a.routine: nodes (permanent for ψ, transitory for ξ)" and top["verdict"] == "holds"
+    twice = {**lists_of(), "again": lists_of()["own"]}
+    assert trellis_theory.hold(a_run(tmp_path, functions=right["restrained"], nodes=twice))["own_nodes"] is None
+
+
+@pytest.mark.parametrize("shocks, says", [
+    ({"ψ": LOGNORMAL, "ξ": {"family": "LogNormal", "arguments": ["-ψ", S]}}, "'-ψ'"),
+    ({"ψ": LOGNORMAL, "ξ": {"family": "Mixture", "arguments": [["p_zero*ψ", {"family": "PointMass", "arguments": [0.0]}],
+                                                              ["1 - p_zero*ψ", LOGNORMAL]]}}, r"'p_zero\*ψ'"),
+    ({"ψ": LOGNORMAL, "ξ": {"family": "PointMass", "arguments": ["k"]}}, "'k'"),
+    ({"ψ_ξ": {"family": "LogNormal", "arguments": [[MU, MU], [[S * S, 0.005], [0.005, S * S]]]}}, "shocks are ψ_ξ, not ψ and ξ")])
+def test_shocks_that_are_not_drawn_independently_are_refused(tmp_path, right, shocks, says):
+    """As Bellman's package states them: an argument that names the other shock, or the household's state, stands as its text,
+    and shocks drawn together are one entry. So no run is asked about pairs that its stage does not draw."""
+    run = a_run(tmp_path, functions=right["restrained"], nodes=lists_of())
+    edited(run, "problem.json", lambda p: p["periods"][0]["stages"]["x"].update(distributions=shocks))
+    with pytest.raises(Unread, match=says):
+        trellis_theory.hold(run)
 
 
 def test_nodes_of_another_distribution_miss_no_equation_and_show_their_spread(tmp_path):

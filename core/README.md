@@ -30,6 +30,13 @@ was synchronized.
 
 ## Versions
 
+- **0.21.1**, 2026-12-28: `trellis-theory` also reads a run's nodes where its settings hold a list for each shock, its `values`
+  with their `probabilities`, and not the pairs of the two. The pairs are then the product of the lists, since the stage
+  draws the shocks independently. Until now such a run was not asked whether its marginal value on arrival is the
+  expectation that the stage states. So no such solution could hold, and a wrong probability in one went unseen. In a
+  simulation from such a solution the shocks that the agents drew can now be told. A stage whose shocks are not independent
+  is refused in words, where one that draws a shock given the other had ended in Python's own message. No answer on a run
+  with pairs, no record's form and no run's key changes.
 - **0.21.0**, 2026-12-27: the package's copy of the database of numerical techniques moves from its draft 3 to its draft 6,
   whose folder, `ontologies/numerical-techniques`, is now in this tree, so the tests that compare the two no longer skip. The
   check of a level's list of techniques takes what the database gained: at Gauss–Legendre quadrature in pieces, the stand-in
