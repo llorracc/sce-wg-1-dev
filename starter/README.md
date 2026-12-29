@@ -36,8 +36,10 @@ compares. So this starter has no runner, no program that measures and no report 
    [`trellis.py`](../core/wg1core/trellis.py) says what the folder holds, and
    [`theory-check.md`](../schemas/theory-check.md) what the theory is asked, and under which names a run stores what is asked
    about.
-3. **Find an executor for each toolkit, or write one.** It refuses every setting that it does not know and every stage that is
-   not of its class. Otherwise it solves another problem than the one it was given, and says nothing.
+3. **Find an executor for each toolkit, or write one.** It refuses every setting that it does not know, every stage that is not of
+   its class, and every value that an adapter calls the toolkit's default where the toolkit that runs has another. Otherwise it
+   solves another problem than the one it was given, and says nothing. Its `executor.yml` states these defaults, since an
+   adapter runs where no toolkit is installed.
 4. **Write a prompt for each toolkit, and have its adapter made from it,** the one with the fewest points first. The prompt stands
    in the adapter's `adapter.yml`. What it says is held fixed, such as the chain in the place of an AR(1), each adapter then holds
    in its own code.
