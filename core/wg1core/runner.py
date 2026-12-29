@@ -75,13 +75,14 @@ simulates it from a stored solution: an adapter, the check of what it attached, 
 its own, with the run's record, record.yml, beside the results (trellis.py). `trellis-status` prints the statuses of trellis folders, as Bellman's
 package reads them from what the folders hold, and what the records of their stored runs say (trellis_status.py).
 `trellis-theory` holds a stored solution to what the theory says of every correct solution of its model, and says how far
-it is from the true one (trellis_theory.py; trellis_persistent.py where income is persistent); and a stored simulation to what it
+it is from the true one (trellis_theory.py; trellis_persistent.py where income is persistent; trellis_perfect_foresight.py where
+nothing is random); and a stored simulation to what it
 says of a sample of agents who follow that solution (trellis_sample.py), or of the population that does, where income is persistent
 and the toolkit computed it (trellis_population.py). `trellis-accuracy`, a trial, sets stored solutions of one model side by side by their
 Euler-equation errors at the same points (trellis_accuracy.py). `trellis-experiment`, a trial, makes the runs that an experiment's
 table lists and that are missing, solutions and simulations, holds each to the theory, and says whether the toolkits give the same
-answer, among them the core's own solution where it can find one (trellis_experiment.py; trellis_answers.py). None of them needs a
-registry file.
+answer, among them the core's own solution where it can find one, or how far each run is from the truth where that is known exactly
+(trellis_experiment.py; trellis_answers.py). None of them needs a registry file.
 """
 
 from __future__ import annotations

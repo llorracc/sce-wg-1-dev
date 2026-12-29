@@ -79,7 +79,7 @@ class Run:
     state a household has at least the resources `least`; the consumption rule is taken from there on, and `whole` as it is stored."""
 
     def __init__(self, run: Path, folder: Path):
-        problem, solution = theory.documents(run)
+        problem, solution = theory.documents(run, folder)
         stages = problem["periods"][0]["stages"]
         if len(stages) != 1:
             raise Unread("the period has more than one stage")
@@ -288,7 +288,7 @@ def statements(run: Run, given: dict[str, dict]) -> list[dict]:
         if name in run.functions:
             parts = []
             for f, z in zip(run.functions[name], run.z):
-                change = np.diff(f.y) / np.abs(f.y[:-1])
+                change = f.changes()
                 parts.append(((change, np.maximum(change, -np.min(f.y)), -1e-300, f.x[:-1]), z))
             state(f"{name} is positive and falls", "Marginal values", "a change below 0 from each point to the next, as a share", parts,
                   (where, GIVEN[name]))
@@ -301,29 +301,18 @@ def equations(run: Run, most: float | None = None) -> list[dict]:
     """By how much the stored functions miss each of the stage's equations, at most over the states and their stored points, as a share of
     the consumption the equation asks for, with the run's chain in the place of the AR(1); or why it cannot be asked. Where
     the asker gives the most a miss may be, each says whether it holds by that."""
-    p, out = run.p, []
+    p = run.p
     c, v, w = (run.functions.get(name) for name in (CONSUMPTION, ENDING, ARRIVING))
     lacks = {name: f"the run stores no {name}" for name, f in ((ENDING, v), (ARRIVING, w)) if f is None}
     if not run.chain:
         lacks["chain"] = "the run's settings hold no chain that this check recognizes"
 
     def state(equation, needs, misses, called):
-        said = {"equation": equation, "entry": None}
-        why = [lacks[name] for name in needs if name in lacks]
-        if not why:
-            with np.errstate(divide="ignore", invalid="ignore"):
-                parts = [(*misses(i), z) for i, z in enumerate(run.z)]
-            miss, at, z = (np.concatenate([np.broadcast_to(part[k], np.shape(part[0])) for part in parts]) for k in range(3))
-            kept = np.isfinite(miss)
-            if kept.any():
-                i = np.argmax(np.abs(miss[kept]))
-                said.update(missed_by=float(np.abs(miss[kept])[i]), at=dict(zip(called, (float(at[kept][i]), float(z[kept][i])))),
-                            points=int(kept.sum()))
-            else:
-                why = ["its two sides can be read together at no stored point"]
-        if why:
-            said.update(missed_by=None, not_asked="; ".join(why))
-        out.append({**said, "holds": None if most is None or why else said["missed_by"] <= most})
+        def in_every_state():
+            parts = [(*misses(i), z) for i, z in enumerate(run.z)]
+            miss, *at = (np.concatenate([np.broadcast_to(part[k], np.shape(part[0])) for part in parts]) for k in range(3))
+            return miss, dict(zip(called, at))
+        return theory.an_equation(equation, None, [lacks[name] for name in needs if name in lacks], in_every_state, most)
 
     def euler(i):
         m, y, f = c[i].x, c[i].y, v[i]
@@ -342,10 +331,9 @@ def equations(run: Run, most: float | None = None) -> list[dict]:
         within = (v[i].x >= w[i].x[0]) & (v[i].x <= w[i].x[-1])
         return p.worth(v[i].y[within]) / p.worth(w[i](v[i].x[within])) - 1, v[i].x[within]
 
-    state("u′(c) = β D_{a}V[>], and at least that where the constraint binds", (ENDING,), euler, ("m", "z"))
-    state("D_{k}V[<] = E[(1 + r) u′(c)], with the run's chain in the place of the AR(1)", (ARRIVING, "chain"), arrival, ("k", "z_k"))
-    state("D_{a}V[>] = D_{k}V[<] at k = a and z_k = z_a", (ENDING, ARRIVING), connector, ("a", "z_a"))
-    return out
+    return [state("u′(c) = β D_{a}V[>], and at least that where the constraint binds", (ENDING,), euler, ("m", "z")),
+            state("D_{k}V[<] = E[(1 + r) u′(c)], with the run's chain in the place of the AR(1)", (ARRIVING, "chain"), arrival, ("k", "z_k")),
+            state("D_{a}V[>] = D_{k}V[<] at k = a and z_k = z_a", (ENDING, ARRIVING), connector, ("a", "z_a"))]
 
 
 # How far it is from a solution computed here -----------------------------------------------------------------------------
@@ -375,7 +363,7 @@ def apart(run: Run, household: Household, goal: float) -> dict | None:
         return c(m) / own.of(i, m) - 1, m, run.z[i]
 
     def marginal(i, f, between):
-        x = f.x[f.x >= run.p.a_min]
+        x = f.x[np.isfinite(f.y) & (f.x >= run.p.a_min)]
         x = (x[:-1, None] + np.diff(x)[:, None] * np.array([0.25, 0.5, 0.75])).ravel() if between else x
         return f(x) * run.p.discount * step(h, rules, x, moves[[i]])[0][0] ** run.p.mu - 1, x, run.z[i]
 

@@ -76,7 +76,7 @@ def few_points(monkeypatch):
     monkeypatch.setattr(trellis_answers, "GOALS", (1e-4, 1e-5))
 
 
-def a_run(folder, name, functions, problem=None, form=trellis_theory.SOLUTION_FORM):
+def a_run(folder, name, functions, problem=None, form=trellis_theory.SOLUTION_FORMS[0]):
     run = folder / "solutions" / name
     run.mkdir(parents=True)
     (run / "solution.json").write_text(json.dumps({"form": form, "periods": [{"stages": {"x": {"functions": functions}}}]}), encoding="utf-8")

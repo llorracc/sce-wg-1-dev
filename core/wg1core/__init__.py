@@ -22,9 +22,9 @@
   that asks the package, here and after a run, in its image.
 - `trellis_theory`: a stored solution of a buffer-stock model held to what the theory says of every correct one, to the
   stage's equations, and to the true solution; the `wg1core trellis-theory` command. `trellis_persistent` is the same for a
-  household with persistent income, whose run puts a chain in the place of an AR(1). Of a stored simulation, `trellis_sample`
-  asks whether its agents are a sample of those who follow the solution, and `trellis_population` whether a population that was
-  computed is theirs.
+  household with persistent income, whose run puts a chain in the place of an AR(1), and `trellis_perfect_foresight` for one with
+  perfect foresight, whose true solution is known exactly. Of a stored simulation, `trellis_sample` asks whether its agents are a
+  sample of those who follow the solution, and `trellis_population` whether a population that was computed is theirs.
 - `buffer_stock`: a stationary buffer-stock problem, what the theory computes from its parameters and distributions
   alone, and a computed solution with a proved bound on its distance from the true one; and `persistent_income`, the same
   for a household whose income follows a chain, or an AR(1) itself, with the two chains commonly used for one.
@@ -34,13 +34,14 @@
 - `trellis_experiment`: a trial: an experiment's table of runs, each with the adapters by which it solves and simulates, made where
   they are missing, held to the theory and set side by side, for any model; the `wg1core trellis-experiment` command. `trellis_answers`
   says whether two toolkits' runs give the same answer, by one number that the model gives a meaning: the assets that a household
-  expects to keep, or what its population holds on average, which `population` finds. `stage_lines` solves a household's
-  problem from the lines of its own stage, a reference that no toolkit made.
+  expects to keep, or what its population holds on average, which `population` finds. Where the true solution is known exactly it
+  sets each run beside that. `stage_lines` solves a household's problem from the lines of its own stage, a reference that no
+  toolkit made.
 - `schemas/`: the validators of an experiment file, of an execution record, of a model repository's registry entry,
   and of the record of a run of a trellis folder.
 """
 
-VERSION = "0.28.0"
+VERSION = "0.29.0"
 
 
 def identity() -> dict:

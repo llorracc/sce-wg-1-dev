@@ -5,11 +5,11 @@
 The command holds a stored solution of a buffer-stock model to what the theory says of every correct solution of that
 model, and says how far it is from the true one. It needs no other solution beside it, and nothing of the toolkit's. This
 page gives the reason for each line it prints. The arithmetic is in `core/wg1core/buffer_stock.py`, and the command in
-`core/wg1core/trellis_theory.py`. It also takes a solution of a household whose income is persistent ("A household with
-persistent income"), and a stored simulation, `<trellis folder>/simulations/<simulation>`: of a buffer-stock model, which the
-section "A stored cross-section" is about (`core/wg1core/trellis_sample.py`), and of a household whose income is persistent ("A
-population on a chain"). A trellis folder can ask that each of its runs be held to the theory when it is made ("A trellis
-folder that asks for it").
+`core/wg1core/trellis_theory.py`. It also takes a solution of two other households: one whose income is persistent ("A
+household with persistent income") and one with perfect foresight ("A household with perfect foresight"). And it takes a stored
+simulation, `<trellis folder>/simulations/<simulation>`: of a buffer-stock model, which the section "A stored cross-section" is
+about (`core/wg1core/trellis_sample.py`), and of a household whose income is persistent ("A population on a chain"). A trellis
+folder can ask that each of its runs be held to the theory when it is made ("A trellis folder that asks for it").
 
 **What it holds, and what it cannot.** It asks three questions, each sharper than the one before.
 
@@ -175,6 +175,13 @@ the other way round fits the distributions, it is read so. The answer says which
 A run whose settings hold neither form is not asked the second equation. As the equations are asked on the run's own nodes,
 they say nothing of nodes that stand for another distribution than the stage's. So the mean and the standard deviation of
 each shock on the nodes are given beside its distribution's.
+
+**A marginal value may be stored through marginal utility,** in the form of 29 December 2026. The file then holds the consumption
+whose marginal utility the value is, linear between its points, and names the function that turns one into the other: `through:
+𝑑𝑢`, where the stage's methods file has the line `𝑑𝑢(c : ℝ₊₊) := c^(-ϱ)`. That is how an endogenous grid method reads it, and
+between its points it is nearer the true one than a line through the marginal values themselves. Where that consumption is zero
+the value is infinite, and higher than any other. The check looks the name up in the files that the run was made from, and
+reads no function but a power of its argument. This holds for every household on this page.
 
 ## How far a rule can be from the true one
 
@@ -470,6 +477,69 @@ failing where it is: a wrong probability, another persistence, a matrix read by 
 discount factor, the return left out of the marginal value, two states mixed up, and rules that break one property. The
 ontology of buffer-stock models does not have this household, so no line names an entry of it.
 
+## A household with perfect foresight
+
+The command also takes a stored solution of a household whose income is certain
+(`core/wg1core/trellis_perfect_foresight.py`). It knows that stage's equations word for word too. The true solution of its problem
+is known exactly, so the check needs no computed one to measure from, and no bound.
+
+**The problem.** One stationary period of one stage, in which nothing is random. Income grows by the factor Γ, and every quantity
+is a ratio to it, so that income itself is one. A household that enters with the assets k has the resources m = Rk/Γ + 1. It
+consumes c and ends the period with a = m − c, with which it enters the next one. Its relative risk aversion is ρ, other than one,
+and it discounts at β. Nothing limits what it may owe but that it must be able to repay. Its human wealth is h = 1 + h′Γ/R: this
+period's income, and what next period's human wealth h′ is worth now. So it can spend less than m + h − 1, and ends the period
+with more than 1 − h. The return patience factor is Þ_R = (βR)^(1/ρ)/R.
+
+**One step back keeps a line a line.** Let next period's rule be c = κ′(m − 1 + h′). The Euler equation, u′(c) = βR(Γc′)^(−ρ) with
+c′ = κ′(Ra/Γ + h′), gives
+
+    c = (βR)^(−1/ρ) Γκ′(Ra/Γ + h′) = (κ′/Þ_R)(a + h − 1),
+
+and a = m − c does the rest: c = κ(m − 1 + h), with 1/κ = 1 + Þ_R/κ′. The last period's rule is c = m, so κ = 1 and h = 1. Hence
+after n steps back
+
+    1/κ_n = 1 + Þ_R + … + Þ_R^n,   h_n = 1 + Γ/R + … + (Γ/R)^n.
+
+Under return impatience (the RIC, Þ_R < 1) and with finite human wealth (the FHWC, Γ/R < 1), κ_n falls to 1 − Þ_R and h_n rises
+to 1/(1 − Γ/R). So the true solution is
+
+    c(m) = κ(m − 1 + h),   κ = 1 − Þ_R,   h = 1/(1 − Γ/R).
+
+Without the first κ_n goes to zero, and without the second h_n has no end. Neither leaves a rule that a run could be held to, so
+the check refuses a problem in which one fails.
+
+**What every correct solution has,** after any number of steps:
+
+- *what a household may spend:* since κ_n is at most one, a = m − κ_n(m − 1 + h_n) is at least 1 − h_n, and so at least 1 − h. No
+  household ends a period with more debt than can be repaid;
+- *the slope:* κ ≤ κ_n ≤ 1.
+
+**The stage's equations among the stored functions** are three, as above, and nothing in them is an expectation:
+
+    u′(c) = β D_{a}V[>] at a = m − c,   D_{k}V[<] = RΓ^(−ρ) u′(c) at m = Rk/Γ + 1,   D_{a}V[>] = D_{k}V[<] at k = a.
+
+Both sides are read as consumption, which for a marginal value v is (βv)^(−1/ρ). By how much they differ is a share of κh, *what a
+household without assets consumes,* and not of consumption where the equation is asked. Consumption goes to zero with what can
+still be borrowed. There a right solution of a method that has not finished is off by all of it, which says nothing. Each equation
+is asked at the stored points and at one place more, m = 1 + h, since the two ends of a line can be all the points that a rule has.
+That is where a household enters with as much as it could have owed at most.
+
+**How far it is from the closed form** is the largest difference in consumption, from the stored rule's first point to m = 1 + h. It
+is no share, for the reason just given: income is one, so it is in units of a period's income. Two lines that differ in slope part
+without end, so some end has to be chosen, and this one depends on the parameters alone. Both rules are straight between the stored
+points, so the largest difference is at one of these or at that end, and is found exactly. No verdict rests on it, since the theory
+sets no tolerance.
+
+*What a right one is off by.* An endogenous grid method that goes by marginal utility makes no error between its points here, since
+the rule is a line at every step. What is left is the steps that it did not take. After n of them it is off by κh(Γ/R)^(n+1) at its
+own least resources, and by 2κh − κ_n(h + h_n) at m = 1 + h.
+
+**What this section rests on.** The closed form is known, and the ontology names it, with its two conditions (`BSM_0000115`, the
+unconstrained perfect-foresight solution). Nobody but the author of the other arguments, an AI agent, has read them yet. The core's
+tests hold an endogenous grid method to passing after many steps, and after few to missing exactly what is left. They hold each of
+these mistakes to failing where it is: a slightly wrong value of each parameter, a marginal value of another step, a rule that owes
+more than can be repaid, and slopes outside the two bounds.
+
 ## A stored cross-section
 
 A simulation stores what each of its agents had in the last period it ran: the assets k it entered with, its resources m, its
@@ -669,6 +739,9 @@ zero-income event alone, infinite lives and bounded shocks, which is the paper's
 | concavity, perfect foresight, marginal values | none | this page | this page |
 | the three equations | `BSM_0000054`, `BSM_0000168`, `BSM_0000169`, every buffer-stock model | the entry | the entry |
 
+A household with perfect foresight is no buffer-stock model but the benchmark beside them. Its closed form is `BSM_0000115`, under
+the RIC and the FHWC, and its other lines are this page's.
+
 The lines on a cross-section name the entries that define what is asked: the consumption function `BSM_0000052`, the budget
 constraint `BSM_0000059`, the borrowing constraint `BSM_0000014`, the two measures `BSM_0000060` and `BSM_0000061`, and the invariant distributions `BSM_0000100` and
 `BSM_0000101`. What chance allows is this page's.
@@ -678,7 +751,8 @@ constraint `BSM_0000059`, the borrowing constraint `BSM_0000014`, the two measur
 The answer is printed, and written into `theory.yml` beside the run: the hashes of the files read, the verdict, the
 conditions, each statement with the number found, where, the bound and the entry, the equations, the distances, and what the
 check cannot say. For a household with persistent income it also says what was found of the run's chain (`own_chain`), and
-every place is a point and a state. For a simulation it holds the verdict, the sample's size and measure, the equations, each
+every place is a point and a state. For one with perfect foresight it has the closed form (`closed_form`), and the distance from
+that alone. For a simulation it holds the verdict, the sample's size and measure, the equations, each
 statement with its bound on chance, and the means; for a population on a chain, the numbers of its states and points, the
 equations, each statement with the number found and what it is held to, and the means. The file is the command's own. No digest
 covers it, and it is written again whenever the command is run. Its form is provisional and has no schema yet.
@@ -707,7 +781,8 @@ it holds may be off by. (YAML reads 1e-06 as text, and 1.0e-06 as a number.)
 counts it. They write into the run's record what came of it ([the records' document](execution-record.md), `theory`): the
 number asked, the program that answered with its version, the verdict, by how much each equation is missed, the lines that
 fail or could not be judged, and for a solution how far its consumption is from the true one. `trellis-status` prints this for every stored run,
-and says so where none was asked.
+and says so where none was asked. The record's distance is a share of consumption. So it gives none for a household with perfect
+foresight, whose distance is an absolute one and stands in `theory.yml`.
 
 It is a question asked of stored numbers and no setting. So it changes neither a run's identifier nor its key, and it changes
 no status: a trellis can be solved by a run that fails it. That a run fails is an answer, and the command that made it exits

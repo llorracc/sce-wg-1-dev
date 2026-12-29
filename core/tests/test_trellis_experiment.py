@@ -76,7 +76,7 @@ def recorded(folder, run, record, adapter, parameterization, results, **held):
 
 
 def a_run(folder, name, function=None, adapter=None, parameterization="p", out=None, converged=True, problem=None, failed=None,
-          form=trellis_theory.SOLUTION_FORM, **said):
+          form=trellis_theory.SOLUTION_FORMS[0], **said):
     """The solution of a run, stored. `said` is what the check against the theory is to say of it, its `verdict`, and the number that is to be
     `found` of it. Where it `failed` it holds its executor's report, with that reason, and no solution."""
     run, record, adapter = out or folder / "runs" / name / "solution", a_record(), adapter or ALL["runs"][name]["adapter_sol"]
@@ -200,7 +200,7 @@ def table_in(text, number=0):
 def test_two_toolkits_and_the_core_s_own_solution_side_by_side(stored, capsys):
     code, answer = asked(stored, capsys)
     assert code == 0 and not any(r["wrong"] or r["notes"] for r in answer["runs"])
-    assert answer["judged"] == {"p": {"by": "a mean", "own": "of the same household", "own_found": [1.001, 1.0]}}
+    assert answer["judged"] == {"p": {"by": "a mean", "own": "of the same household", "own_found": [1.001, 1.0], "exact": False}}
     assert [(x["ladder"], x["runs"], x["holds"]) for x in answer["ladders"]] == [("one", LADDERS["one"], True), ("other", LADDERS["other"], True)]
     assert [x["limit"] for x in answer["ladders"]] == pytest.approx([1.0, 1.0]) and [x["within"] for x in answer["ladders"]] == pytest.approx([0.03, 0.06])
     assert [(x["between"], x["holds"]) for x in answer["pairs"]] == [(["one", "other"], True), (["one", OWN], True), (["other", OWN], True)]

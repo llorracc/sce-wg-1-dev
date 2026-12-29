@@ -7,6 +7,11 @@
   module finds it for a household whose state moves along a finite chain: that of Aiyagari (1994), with the chain that the run put in
   the place of the AR(1), and any other whose stage's lines stage_lines.py reads.
 
+**Where the true solution is known exactly none of this is needed,** as with perfect foresight, which has a closed form
+(trellis_perfect_foresight.py). Then each run is set beside the true solution itself: by what a household without assets consumes, and by
+the largest difference in consumption. That is an absolute one, since consumption goes to zero with what can still be borrowed. It says
+how wrong a run is, so no verdict on two answers is asked, and none on the distance, for which the theory sets no tolerance.
+
 Every run's number is found by one program, on the same points or nodes for all, and once more on half as many, which says what these
 cost. They cost every run nearly the same, and leave the difference of two.
 
@@ -37,7 +42,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from . import buffer_stock, persistent_income, population, stage_lines, trellis_persistent, trellis_theory
+from . import buffer_stock, persistent_income, population, stage_lines, trellis_perfect_foresight, trellis_persistent, trellis_theory
 from .trellis_theory import CONSUMPTION, Stored, Unread
 
 OWN = "the core's own solution"                                   # as it is named among the toolkits
@@ -69,6 +74,7 @@ class Answers(NamedTuple):
     up_to: np.ndarray | None                                      # by state, the most resources that count when two rules are set side by side
     own: str                                                      # what the core's own solution is of, or why there is none
     kept: str | None = None                                       # the assets whose mean in the population judges, where that does
+    exact: bool = False                                           # whether the core's own is the true solution, and each run is set beside that alone
 
 
 # What a run chooses ------------------------------------------------------------------------------------------------------
@@ -200,12 +206,24 @@ def of_a_buffer_stock(runs: dict[str, Path]) -> Answers:
                    np.array([max(most)]) if most else None, own)
 
 
+def of_perfect_foresight(runs: dict[str, Path]) -> Answers:
+    """Of a household with perfect foresight, whose true solution is known exactly. It has no target, and no population of such households
+    keeps its shape. So each run is set beside the closed form, up to the resources of a household that owns as much as it could owe."""
+    held = {name: trellis_perfect_foresight.read(run, run.parents[1]) for name, run in runs.items()}
+    chosen, p = {name: choice_of([functions[CONSUMPTION]]) for name, (_, functions, _) in held.items()}, next(iter(held.values()))[0]
+    chosen |= dict.fromkeys(TWICE, Choice(np.array([math.nan]), [np.array([1 - p.h, p.top])], lambda _, m: p.consumes(m)))
+    found = {name: (float(one.of(0, np.array(1.0))),) * 2 for name, one in chosen.items()}
+    return Answers("what a household without assets consumes", CONSUMPTION, found,
+                   {name: "it stores nothing for a household without assets" for name, (n, _) in found.items() if math.isnan(n)}, chosen,
+                   np.array([p.top]), "the model's closed form", exact=True)
+
+
 def answers(runs: dict[str, Path], lines: Callable[[], dict]) -> Answers:
     """What judges some stored solutions of one model, each read in the trellis folder that it is stored in. `lines` gives those of the stage,
     and is asked where the core knows no more of the model than these say. `Unread` where nothing says how its households move."""
-    persistent = all(trellis_persistent.has_persistent_income(run) for run in runs.values())
+    known_as = ((trellis_persistent.has_persistent_income, of_persistent_income), (trellis_perfect_foresight.has_perfect_foresight, of_perfect_foresight))
     try:
-        return (of_persistent_income if persistent else of_a_buffer_stock)(runs)
+        return next((of for is_one, of in known_as if all(map(is_one, runs.values()))), of_a_buffer_stock)(runs)
     except Unread as e:
         why = str(e)
     try:
@@ -249,9 +267,11 @@ def same(one: tuple, other: tuple) -> dict:
     return {"apart": apart, "allowed": allowed, "holds": math.isfinite(apart) and apart <= allowed}
 
 
-def furthest(one: Choice, other: Choice, up_to: np.ndarray | None = None) -> dict | None:
-    """By how much two choices differ at most, as a share of the larger, and where: at the points of both and between them, as far as
-    both say something and, where `up_to` is given, no further than that in each state. None where they are never both asked."""
+def furthest(one: Choice, other: Choice, up_to: np.ndarray | None = None, absolute: bool = False) -> dict | None:
+    """By how much two choices differ at most, as a share of the larger or as an `absolute` difference, and where: at the points of both
+    and between them, as far as both say something and, where `up_to` is given, no further than that in each state. None where they
+    are never both asked."""
+    of = "difference" if absolute else "share"
     if not alike(one.states, other.states):
         return None
     largest = None
@@ -261,8 +281,8 @@ def furthest(one: Choice, other: Choice, up_to: np.ndarray | None = None) -> dic
         m = np.concatenate([m, (m[1:] + m[:-1]) / 2])
         x, y = one.of(j, m), other.of(j, m)
         with np.errstate(divide="ignore", invalid="ignore"):
-            share = np.where(x == y, 0.0, np.abs(x - y) / np.maximum(np.abs(x), np.abs(y)))
-        if np.any(np.isfinite(share)) and (largest is None or np.nanmax(share) > largest["share"]):
-            i = int(np.nanargmax(share))
-            largest = {"share": float(share[i]), "at": float(m[i]), **({} if math.isnan(state) else {"given": float(state)})}
+            off = np.where(x == y, 0.0, np.abs(x - y) / (1.0 if absolute else np.maximum(np.abs(x), np.abs(y))))
+        if np.any(np.isfinite(off)) and (largest is None or np.nanmax(off) > largest[of]):
+            i = int(np.nanargmax(off))
+            largest = {of: float(off[i]), "at": float(m[i]), **({} if math.isnan(state) else {"given": float(state)})}
     return largest

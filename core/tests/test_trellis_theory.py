@@ -364,7 +364,7 @@ def a_run(folder, which="restrained", functions=None, nodes=True, name="first", 
     stored = {f: {"form": "linear-interpolation", "x": x.tolist(), "y": y.tolist(), "below": "extend", "above": "extend"}
               for f, (x, y) in functions.items()}
     (run / "problem.json").write_text(json.dumps(problem, ensure_ascii=False), encoding="utf-8")
-    (run / "solution.json").write_text(json.dumps({"form": trellis_theory.SOLUTION_FORM, "parameterization": "p",
+    (run / "solution.json").write_text(json.dumps({"form": trellis_theory.SOLUTION_FORMS[0], "parameterization": "p",
                                                    "periods": [{"stages": {"x": {"functions": stored}}}]}), encoding="utf-8")
     return run
 
@@ -695,6 +695,44 @@ def edited(run, name, change):
     data = json.loads((run / name).read_text(encoding="utf-8"))
     change(data)
     (run / name).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+
+def through_marginal_utility(run, letter, power, first=None):
+    """The same run with its marginal values stored as the consumption whose marginal utility each is, in the form of 29 December 2026. A
+    methods file says what 𝑑𝑢 is, by the parameter's letter. A `first` point can be put before the others, at which nothing is consumed."""
+    file = run.parents[1] / "stages/egm.bl"
+    file.write_text(f"@methods: x\n    𝑑𝑢(c : ℝ₊₊) := c^(-{letter})    :: [id=du]\n", encoding="utf-8")
+
+    def change(solution):
+        solution["form"] = trellis_theory.SOLUTION_FORMS[1]
+        for name, held in solution["periods"][0]["stages"]["x"]["functions"].items():
+            for part in held.get("each", [held]) if name != "c[~]" else []:
+                part.update(through="𝑑𝑢", x=[*([] if first is None else [first]), *part["x"]],
+                            y=[*([] if first is None else [0.0]), *(np.array(part["y"]) ** (-1 / power)).tolist()])
+    edited(run, "solution.json", change)
+    edited(run, "problem.json", lambda p: p["digests"]["files"].update({"stages/egm.bl": trellis.sha256_file(file)}))
+    return run
+
+
+@pytest.mark.parametrize("which, first", [("restrained", None), ("natural", None), ("natural", 0.0)])
+def test_marginal_values_stored_through_marginal_utility_are_read_as_what_they_are(tmp_path, right, which, first):
+    """At the stored points they are the same numbers. Between them they are nearer the true ones, since consumption is nearer a line than
+    its marginal utility is. Where nothing is consumed one is infinite, and higher than any other."""
+    plain = trellis_theory.hold(a_run(tmp_path, which, right[which]), 1e-6)
+    held = trellis_theory.hold(through_marginal_utility(a_run(tmp_path, which, right[which], name="through"), "ϱ", 2.0, first), 1e-6)
+    assert plain["verdict"] == held["verdict"] == "holds" and max(missed(held).values()) < 1e-10
+    falls = [s for s in held["statements"] if s["statement"].endswith("is positive and falls")]
+    assert len(falls) == 2 and all(s["found"] < 0 for s in falls) and unlike(plain["statements"], held["statements"]) == []
+    for name in ("D_{a}V[>]", "D_{k}V[<]"):
+        own = [a["distances"]["from_the_solution_on_its_own_nodes"]["functions"][name] for a in (plain, held)]
+        at_its_points, between = ([max(f[way]["share"] for way in ("above", "below")) for f in places] for places in (own, [f["between_its_points"] for f in own]))
+        assert at_its_points[1] == pytest.approx(at_its_points[0], rel=1e-6) and between[1] < between[0]
+
+
+def test_a_marginal_value_through_another_power_is_seen(tmp_path, right):
+    """The methods file says 𝑑𝑢(c) = c^(-R), and the toolkit meant marginal utility."""
+    run = through_marginal_utility(a_run(tmp_path, functions=right["restrained"]), "R", 2.0)
+    assert min(missed(trellis_theory.hold(run)).values()) >= 0 and missed(trellis_theory.hold(run))["BSM_0000054"] > 0.1
 
 
 def test_the_command_writes_its_answer_beside_the_run_and_exits_by_it(tmp_path, right, capsys):

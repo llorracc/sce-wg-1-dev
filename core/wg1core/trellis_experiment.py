@@ -63,6 +63,9 @@ the command reads what is stored, and says that it did not ask. It writes report
 So give each toolkit three runs or more, each with twice the points of the one before it. With fewer, nothing shows how far they still
 have to go, and the answer is `?`, which is no fault and no agreement.
 
+**Where the core knows the true solution exactly,** as of a household with perfect foresight, each run is set beside that and beside no
+other run, and nothing is asked of the ladders. The report says how far each is from the truth, and that judges nothing.
+
 **Two things are printed and judge nothing:** by how much two solutions differ at most, which says where to look, and what the households of
 a run's own simulation hold on average, beside those of the core's own solution. The points of a computed population, or chance in a drawn
 one, move that mean too, and neither is a mistake.
@@ -514,16 +517,20 @@ def compared(asked: Experiment, rows: dict[str, dict], folder: Path, checkout: s
                         name: trellis_answers.furthest(one, functions[b][name]) for name, one in functions[a].items() if name in functions[b]}})
             continue
         own = got.chosen.get(TWICE[1])
-        judged[p] = {"by": got.by, "own": got.own, "own_found": [got.found[name][1] for name in TWICE] if own else None}
-        far = {name: own and trellis_answers.furthest(got.chosen[name], own, got.up_to) for name in of.values()}
+        judged[p] = {"by": got.by, "own": got.own, "own_found": [got.found[name][1] for name in TWICE] if own else None, "exact": got.exact,
+                     **({"up_to": float(got.up_to[0]), "ladders_not_asked": list(along)} if got.exact else {})}
+        far = {name: own and trellis_answers.furthest(got.chosen[name], own, got.up_to, got.exact) for name in of.values()}
         for name, row in its.items():
-            row["found"], row["off"] = got.found[under[name]][1], far[under[name]] and far[under[name]]["share"]
+            row["found"], row["off"] = got.found[under[name]][1], far[under[name]] and far[under[name]]["difference" if got.exact else "share"]
             if under[name] in got.why:                             # where households have no end, the answers beside it say whether that is so
-                row["wrong" if math.isnan(row["found"]) and name not in asked.coarser else "notes"].append(got.why[under[name]])
+                missing = math.isnan(row["found"]) and name not in asked.coarser and not got.exact
+                row["wrong" if missing else "notes"].append(got.why[under[name]])
             simulation = row["simulation"]
             if got.kept and simulation and simulation["whole"] and simulation["mean"] is None:
                 simulation["mean"] = mean_of(simulation["run"], got.kept)
                 simulation["own_mean"] = got.found[TWICE[1]][1] if own else None
+        if got.exact:                                              # nothing is to be learned from a run beside another
+            continue
         ends, last = {}, {}
         for ladder, names in along.items():
             ends[ladder], last[ladder] = trellis_answers.limit([got.found[under[name]] for name in names]), got.chosen[under[names[-1]]]
@@ -655,6 +662,14 @@ def text(answer: dict) -> str:
         out += [*lines, ""]
     for p, judged in answer["judged"].items():
         under = "" if "parameterization" in answer["fixed"] else f" under {p}"
+        if judged["by"] and judged["exact"]:
+            out += [f"The true solution{under} is known exactly: it is {judged['own']}, and each run is set beside it. The `number` of a run is "
+                    f"{judged['by']}, and in truth that is {number(judged['own_found'][1], 7)}. `differs` is the largest difference in consumption from the true "
+                    "solution, in the model's units and not as a share. It is taken from the least resources at which the run has a rule up to m = "
+                    f"{number(judged['up_to'], 4)}, where a household begins with as much as it could have owed at most. No verdict rests on it, since the theory "
+                    "sets no tolerance." + (
+                        f" So nothing is asked of the ladders: {', '.join(judged['ladders_not_asked'])}." if judged["ladders_not_asked"] else ""), ""]
+            continue
         out += [f"What judges{under}: {judged['by']}. That is the `number` of each run, found from its solution by one program. `differs` is by how much at most what "
                 f"it chooses is off {OWN}, as a share of it, where the households are.", ""] if judged["by"] else [
                 f"Nothing judges the runs{under} beside each other: {judged['why_not']}.", ""]

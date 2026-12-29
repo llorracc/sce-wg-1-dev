@@ -30,6 +30,15 @@ was synchronized.
 
 ## Versions
 
+- **0.29.0**, 2026-12-29: `trellis-theory` also takes a stored solution of a household with perfect foresight, which can borrow what it
+  can repay. Its true solution is known exactly. So the check says how far the stored rule is from that, in consumption, and it
+  finds a slightly wrong value of each parameter by the stage's equations ([the check's document](../schemas/theory-check.md), "A
+  household with perfect foresight"). The arguments are an AI agent's, and nobody else has read them yet. The module
+  `trellis_perfect_foresight` is new. `trellis-experiment` sets each run of such a model beside the true solution, and asks nothing of
+  its ladders. Both commands also read stored functions in the form of 29 December 2026, in which a marginal value is stored as the
+  consumption whose marginal utility it is, for every household that they know. The record of a run has no distance for this
+  household, since the record's is a share of consumption and this one is not. No form of a record changes, and no other
+  answer.
 - **0.28.0**, 2026-12-29: `trellis-experiment`, still a trial, takes an experiment that has a folder of its own, with its adapters and
   its stored runs in it. The model stands once, in a folder beside, and so does each executor, so a second experiment on a model
   states nothing of it again. The experiment's file is now a table of runs. Each has a name and five columns: the parameterization, the
@@ -610,8 +619,8 @@ commands refuse it, naming the files they need.
   check against the theory among it ([the records' document](../schemas/execution-record.md), "The statuses of a trellis
   folder"). It runs no adapter and reads no registry file. Its exit status is nonzero on a problem: a trellis file the package does not read, results
   without a record, a record that does not validate, or a file that is not the one its record names.
-- **`trellis-theory`** holds stored solutions of a buffer-stock model, or of a household with persistent income, to the
-  theory, from the two files of a run, `problem.json` and `solution.json` ([the check's
+- **`trellis-theory`** holds stored solutions of a buffer-stock model, or of a household with persistent income or with perfect
+  foresight, to the theory, from the two files of a run, `problem.json` and `solution.json` ([the check's
   document](../schemas/theory-check.md)). For each condition it prints the number found, the bound it is held to and the
   ontology's entry the bound comes from; then by how much the stored functions miss the stage's equations, and how far
   they are from the true solution. It writes the same into `theory.yml` beside the run. It needs no container and no
@@ -638,7 +647,9 @@ commands refuse it, naming the files they need.
   - in what a run differs from the one that it was made from, its settings among it;
   - whether each toolkit's runs, which the file lists as a ladder, go steadily to a limit, and whether the limits are the same.
 
-  What is compared is one number of each solution: the assets that a household expects to keep, or what its population holds on average.
+  Where the true solution is known exactly, as for a household with perfect foresight, it prints instead how far each run's
+  consumption is from that at most, and no ladder is asked. Otherwise what is compared is one number of each solution: the assets that
+  a household expects to keep, or what its population holds on average.
   The core's own solution stands beside the toolkits' where it can find one: of a buffer-stock household, of Aiyagari's, or of one that
   it knows only by the lines of its stage. These it asks of Bellman's package with `--bellman`, and keeps in the experiment's folder. By
   how much two rules differ at most, and what the households of a simulation hold on average, is printed and judges nothing. The same
@@ -703,12 +714,13 @@ and this package offers the reader for that kind, `wg1core.status:read`, as an e
 | `trellis_status` | the statuses of trellis folders, as Bellman's package answers them, beside what the stored runs' records say; `trellis_questions` is the script that asks, here and after a run, in Bellman's image |
 | `trellis_theory` | a stored solution of a buffer-stock model held to what the theory says of every correct one, to the stage's equations, and to the true solution |
 | `trellis_persistent` | the same for a household with persistent income, state by state, with the run's chain held to its method and its cost told apart from the grid's |
+| `trellis_perfect_foresight` | the same for a household with perfect foresight, whose true solution is known exactly |
 | `trellis_sample`, `trellis_population` | a stored simulation held to the theory: a sample of agents who follow a stored solution of a buffer-stock model, and a computed population of households with persistent income |
 | `buffer_stock` | a stationary buffer-stock problem: the quantities the theory builds from its parameters and distributions, one step back of its period, and a computed solution with a proved bound on its distance from the true one |
 | `persistent_income` | a household whose income follows a chain, or an AR(1) itself: Tauchen's and Rouwenhorst's chains, one step back of its period, and a computed solution with a bound on its distance from the true one |
 | `accuracy`, `trellis_accuracy` | a trial: the Euler-equation error of a consumption function at the same points for every toolkit, for any model; and stored solutions of a buffer-stock model side by side by it |
 | `trellis_experiment` | a trial: the table of runs of an experiment, solutions and simulations, made where they are missing, held to the theory and set side by side, for any model |
-| `trellis_answers` | a trial: the number of each stored solution that judges it, the limit to which a toolkit's runs go, and whether two toolkits give the same answer, with the core's own solution among them |
+| `trellis_answers` | a trial: the number of each stored solution that judges it, the limit to which a toolkit's runs go, and whether two toolkits give the same answer, with the core's own solution among them; and how far each is from a true solution that is known exactly |
 | `population` | a trial: the population of households that all follow one rule, their state moved by a finite chain, found by one program for every toolkit's rule, with what its points cost |
 | `stage_lines` | a trial: a household's problem solved from the lines of its own stage, a reference that no toolkit made, which `trellis_answers` sets beside theirs |
 | `schemas/` | `experiment.schema.json`, `execution-record.schema.json`, `runs.registry.schema.json`, `study.schema.json`, `trellis-record.schema.json` |

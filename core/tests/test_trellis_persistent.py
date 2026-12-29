@@ -13,7 +13,7 @@ import math
 import numpy as np
 import pytest
 
-from test_trellis_theory import edited, failing
+from test_trellis_theory import edited, failing, through_marginal_utility, unlike
 from wg1core import canonical, runner, trellis, trellis_persistent, trellis_theory
 from wg1core.buffer_stock import Unread
 from wg1core.persistent_income import CHAINS, stationary
@@ -83,7 +83,7 @@ def a_run(folder, functions=None, of=VALUES, chain=None, name="first", settings=
         {GIVEN[f][1]: z, "form": "linear-interpolation", "x": np.asarray(x).tolist(), "y": np.asarray(y).tolist(), "below": "undefined", "above": "extend"}
         for z, (x, y) in zip(chain["log_labor"], parts)]} for f, parts in functions.items()}
     (run / "problem.json").write_text(json.dumps(problem, ensure_ascii=False), encoding="utf-8")
-    (run / "solution.json").write_text(json.dumps({"form": trellis_theory.SOLUTION_FORM, "parameterization": "p",
+    (run / "solution.json").write_text(json.dumps({"form": trellis_theory.SOLUTION_FORMS[0], "parameterization": "p",
                                                    "periods": [{"stages": {"x": {"functions": stored}}}]}), encoding="utf-8")
     return run
 
@@ -140,6 +140,15 @@ def test_the_constraint_binds_where_it_does(tmp_path, right):
     binds = [m is not None for m in stored["constraint_binds_up_to"]]
     assert binds == [m is not None for m in own["constraint_binds_up_to"]] and binds == sorted(binds, reverse=True) and binds[0] and not binds[-1]
     assert stored["constraint_binds_up_to"][0] == pytest.approx(own["constraint_binds_up_to"][0], rel=2e-3)
+
+
+def test_marginal_values_stored_through_marginal_utility_are_read_in_every_state(tmp_path, right):
+    plain = trellis_persistent.hold(a_run(tmp_path, right), 1e-6)
+    held = trellis_persistent.hold(through_marginal_utility(a_run(tmp_path, right, name="through"), "μ", VALUES["μ"]), 1e-6)
+    assert plain["verdict"] == held["verdict"] == "holds" and max(missed(held).values()) < 1e-11 and off(plain) == pytest.approx(off(held))
+    assert unlike(plain["statements"], held["statements"]) == []
+    wrong = trellis_persistent.hold(through_marginal_utility(a_run(tmp_path, right, name="wrong"), "ρ", VALUES["μ"]), 1e-6)
+    assert wrong["verdict"] == "fails" and missed(wrong)[EQUATIONS[0]] > 0.1
 
 
 def test_a_limit_below_zero_has_no_distance_from_the_ar1(tmp_path):
