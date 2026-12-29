@@ -15,7 +15,6 @@ HERE = Path(__file__).resolve().parents[1]
 SAID, FOLDER = trellis_experiment.read(HERE / "experiment.yml")
 COPIES = ("translation.py", "shared.py")                    # files that several adapters, or several executors, hold as copies of one
 APART = {"executor"}                                       # a setting that each toolkit's adapters write for their own executor
-WORDS = 75                                                 # the most that a prompt has
 
 
 def asked(experiment, capsys):
@@ -63,7 +62,7 @@ def test_a_mistake_in_a_toolkit_s_translation_would_be_found(tmp_path, capsys, t
 @pytest.mark.parametrize("adapter", [*itertools.chain(*SAID["solutions"].values())])
 def test_an_adapter_has_the_prompt_that_it_was_made_from(adapter):
     said = yaml.safe_load((FOLDER / "adapters" / adapter / "adapter.yml").read_text(encoding="utf-8"))
-    assert 0 < len(str(said.get("prompt") or "").split()) <= WORDS
+    assert str(said.get("prompt") or "").strip()
 
 
 @pytest.mark.parametrize("parameterization", SAID["parameterizations"])

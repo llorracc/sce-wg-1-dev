@@ -59,8 +59,9 @@ To make a run takes a version of Bellman that is not public yet ([the core's pag
 
 ## What to insist on
 
-- **A prompt behind every adapter,** in at most 75 words. It says once, in words, what is held fixed for every toolkit: how the
-  chain is built, how the points are spaced, that a rule is read along straight lines. The tests ask that each adapter has one.
+- **A prompt behind every adapter,** as long as it has to be, and whole in itself. It says what is asked, and what is held fixed for
+  every toolkit: how the chain is built, how the points are spaced, that a rule is read along straight lines. It sends nobody to
+  another file for a setting, since another configuration needs other ones. The tests ask that each adapter has one.
 - **One chain, or one set of nodes, for every toolkit, number for number.** Otherwise the toolkits solve different problems, and
   what looks like a difference between them is one between their inputs. Each adapter holds its own, and the tests ask that they
   are the same.

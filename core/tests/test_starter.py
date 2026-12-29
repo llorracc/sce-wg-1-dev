@@ -22,7 +22,7 @@ ADAPTERS = {f"{toolkit}-{n}-points": (i, n) for i, toolkit in enumerate(("one", 
 STAGE = held(changed(("lines", "worth"), line(f"{UTILITY}    return u(c) + β*V\n", ("V", "m", "e_d", "c"), ("V",), β=0.9, σ=1.5), HUGGETT))
 
 
-def its_tests_say(here, off=0.0, chain=(0.5, 0.5), translation=("same", "same"), prompt="Make it."):
+def its_tests_say(here, off=0.0, chain=(0.5, 0.5), translation=("same", "same"), prompt="Make it. " * 100):
     """What the starter's tests say of two toolkits whose runs solve the household on 100, 200 and 400 points: those that fail, and how many
     pass. Each run chooses less than its solution by the share `off` and a half and a fourth of it, as a coarse one could."""
     stage = stage_lines.stage_of(STAGE)
@@ -46,6 +46,6 @@ def its_tests_say(here, off=0.0, chain=(0.5, 0.5), translation=("same", "same"),
 
 def test_the_starter_s_tests_pass_on_a_comparison_and_find_what_is_wrong_with_one(tmp_path):
     assert its_tests_say(tmp_path / "right", chain=(0.5, 0.5 + 1e-15)) == (set(), 12)      # a chain that each made is the same to rounding
-    assert its_tests_say(tmp_path / "too-coarse", 0.04, chain=(0.5, 0.5 + 1e-6), translation=("same", "other"), prompt=" ".join(["word"] * 76)) == (
+    assert its_tests_say(tmp_path / "too-coarse", 0.04, chain=(0.5, 0.5 + 1e-6), translation=("same", "other"), prompt=" ") == (
         {"a_mistake_in_a_toolkit_s_translation_would_be_found", "a_setting_that_every_toolkit_has_is_the_same_for_all",
          "the_copies_of_a_file_are_the_same", "an_adapter_has_the_prompt_that_it_was_made_from"}, 2)
