@@ -92,6 +92,32 @@ def stored(folder):
     return folder
 
 
+@pytest.fixture
+def stage(monkeypatch):
+    """A stand-in for Bellman's package and for what the core makes of the stage's lines: the solution on its points and on twice as many,
+    or why it is not read."""
+    from wg1core import stage_lines
+
+    held = SimpleNamespace(solutions=[rule(0.9996), rule(1.0)], refused=None, reach=None, questions=None)
+
+    def solution(lines, reach):
+        held.reach = reach
+        if held.refused:
+            raise trellis_theory.Unread(held.refused)
+        assert lines == "the lines under p"
+        return {"choice": "c[~]", "kept": "a", "least": -0.5, "points": [10, 20], "solutions": held.solutions}
+
+    def ask(folder, image, questions, caps):
+        assert image == "an image"
+        held.questions = questions
+        return {"lines": [f"the lines under {p}" for p in questions["lines"]]}
+    monkeypatch.setattr(trellis_status, "built", lambda checkout: {"image": {"id": "an image"}})
+    monkeypatch.setattr(trellis_status, "asked", lambda folders, checkout, convergence: {"runs": []})
+    monkeypatch.setattr(trellis, "ask", ask)
+    monkeypatch.setattr(stage_lines, "solution", solution)
+    return held
+
+
 def asked(folder, capsys, said=SAID, **given):
     """The exit status and the answer of the command, asked for data."""
     write(folder.parent / "experiment.yml", yaml.safe_dump(said, allow_unicode=True))
@@ -111,6 +137,9 @@ def test_four_runs_side_by_side(stored, capsys):
     text = asked(stored, capsys, json=False)[1]
     assert text.count("holds") == 7 and "FAILS" not in text and "apart by at most 0.001" in text
     assert {tuple(line.split()[1:4]) for line in text.splitlines()} >= {("one-many", "0.001", "0.07"), ("other-few", "0.03", "0.07")}
+
+    a_run(stored, "one-few", rule(0.9989), off=2e-2)                        # the check has points of its own, so the 0.001 that is left there
+    assert asked(stored, capsys)[0] == 0                                    # is not held to how far the run moved at the experiment's
 
 
 @pytest.mark.parametrize("change, said", [
@@ -183,6 +212,46 @@ def test_where_the_core_knows_no_true_solution_a_toolkit_s_finest_stands_in_its_
         assert ladder["off"] == pytest.approx([0.02, 1 - middle])
     two = asked(folder, capsys, {**said, "solutions": {"one": ["one-few", "one-many"]}})[1]["ladders"]
     assert two[0]["holds"] is None and two[0]["moved_last"] == pytest.approx(0.02)
+
+
+def test_where_there_is_no_check_against_the_theory_the_stage_s_own_solution_stands_beside_the_toolkits(stored, stage, capsys):
+    """It is one more of them, and what each run is said to be off by is the distance from it."""
+    (stored / "theory-check.yml").unlink()
+    code, answer = asked(stored, capsys, bellman="a checkout")
+    assert code == 0 and (stage.reach, stage.questions) == (4.0, {"lines": ["p"]})
+    assert answer["from_the_stage"] == {"p": {"choice": "c[~]", "kept": "a", "least": -0.5, "points": [10, 20], "moved_last": pytest.approx(4e-4)}}
+    assert [r["off"] for r in answer["runs"]] == pytest.approx([2e-2, 1e-3, 3e-2, 2e-3]) and answer["runs"][0]["known_within"] == pytest.approx(4e-4)
+    assert [x["from"] for x in answer["ladders"]] == 2 * [f"the solution of {experiment.STAGE}"]
+    assert [(x["toolkits"], x["holds"]) for x in answer["pairs"]] == [(["one", "other"], True), (["one", experiment.STAGE], True), (["other", experiment.STAGE], True)]
+    text = asked(stored, capsys, bellman="a checkout", json=False)[1]
+    assert "own equations, solved here: a is kept, at least -0.5; on twice the points" in text and "c[~] moves by 0.0004" in text
+    assert text.count("whole") == 4 and text.count("holds") == 5            # nothing was asked of a run; two errors fall and three pairs agree
+    assert asked(stored, capsys)[1]["from_the_stage"] == {}                 # it takes Bellman's package, and the runs do without
+
+
+def test_a_mistake_that_every_toolkit_makes_shows_beside_the_stage_s_own_solution(stored, stage, capsys):
+    (stored / "theory-check.yml").unlink()
+    for adapter, factor in (("one-few", 1.301), ("one-many", 1.2995), ("other-few", 1.302), ("other-many", 1.299)):
+        a_run(stored, adapter, rule(factor))
+    assert asked(stored, capsys)[0] == 0                                    # the toolkits agree, and each converges
+    code, answer = asked(stored, capsys, bellman="a checkout")
+    assert code == 1 and [x["holds"] for x in answer["pairs"]] == [True, False, False]
+    assert answer["pairs"][2]["share"] == pytest.approx(1 - 1 / 1.299)
+    for ladder in answer["ladders"]:                                        # nor do its errors count as falling, since they stay
+        assert ladder["off"][1] < ladder["off"][0] and ladder["holds"] is False
+
+
+def test_a_stage_that_is_not_read_is_no_fault_of_a_run(stored, stage, capsys):
+    (stored / "theory-check.yml").unlink()
+    stage.refused = "2 names for the shock"
+    code, answer = asked(stored, capsys, bellman="a checkout")
+    assert code == 0 and answer["from_the_stage"] == {"p": {"not_read": "2 names for the shock"}} and len(answer["pairs"]) == 1
+    assert "own equations are not solved here: 2 names for the shock" in asked(stored, capsys, bellman="a checkout", json=False)[1]
+
+
+def test_where_the_theory_is_asked_the_stage_is_not_solved(stored, stage, capsys):
+    code, answer = asked(stored, capsys, bellman="a checkout")
+    assert code == 0 and answer["from_the_stage"] == {} and stage.questions is None and len(answer["pairs"]) == 1
 
 
 def test_two_toolkits_that_solve_different_problems_do_not_agree(stored, capsys):

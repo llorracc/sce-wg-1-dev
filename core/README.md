@@ -30,6 +30,16 @@ was synchronized.
 
 ## Versions
 
+- **0.25.0**, 2026-12-29: `trellis-experiment`, still a trial, finds a reference of its own where a trellis folder asks for no
+  check against the theory. Given Bellman's package, it solves the household's problem from the lines of the stage itself, which
+  the package turns into functions, and sets that solution beside the toolkits' as one more of them. So a mistake that all
+  adapters make shows. In a trial two probabilities were exchanged in a file that every adapter shares: each toolkit converged,
+  all of them agreed, and the stage's own solution disagreed with each. The module `stage_lines` is new, and holds no line of any
+  model. It reads one period that follows itself, of one stage, with one choice, one asset, and at most one state beside it, which
+  a finite chain moves. Of any other it says why it is not read, which is no fault of a run. How nearly its solution is right is
+  measured, on twice as many points that reach twice as far, and has no proved bound. Nobody but its author, an AI agent, has read
+  its method yet. In the table a run that was held against no theory now reads `whole`, not `holds`. Where a folder has a check
+  against the theory nothing changes, nor does any other command's answer, a record's form or a run's key.
 - **0.24.0**, 2026-12-29: a trial, `trellis-experiment`, for a comparison of toolkits on a trellis folder. One file lists the
   adapters that are compared, each toolkit's from the coarsest to the finest, and never a setting. One command makes the runs that
   are missing, holds each toolkit's finest to the theory, and says whether each toolkit's error falls and whether the toolkits
@@ -567,8 +577,10 @@ commands refuse it, naming the files they need.
   coarsest to the finest, and the points at which stored functions are set side by side. With `--bellman` it makes each run that is
   not stored, and asks Bellman's package whether every run is of the trellis as it stands now. Then it prints whether each run
   converged, whether each toolkit's finest holds against the theory, whether each toolkit's error falls along its adapters, and how
-  far apart the toolkits are. With `--again` it makes every run anew in another folder and compares the numbers. Its exit status is
-  nonzero where any of these fails. The file's form and the rules are at the top of `wg1core/trellis_experiment.py`.
+  far apart the toolkits are. Where the folder asks for no check against the theory, `--bellman` also has the household's problem
+  solved from the lines of the stage itself, if they are of the kind that is read, and that solution stands beside the toolkits'.
+  With `--again` it makes every run anew in another folder and compares the numbers. Its exit status is nonzero where any of these
+  fails. The file's form and the rules are at the top of `wg1core/trellis_experiment.py`.
 
 ## The runs of record and the status table
 
@@ -631,6 +643,7 @@ and this package offers the reader for that kind, `wg1core.status:read`, as an e
 | `persistent_income` | a household whose income follows a chain, or an AR(1) itself: Tauchen's and Rouwenhorst's chains, one step back of its period, and a computed solution with a bound on its distance from the true one |
 | `accuracy`, `trellis_accuracy` | a trial: the Euler-equation error of a consumption function at the same points for every toolkit, for any model; and stored solutions of a buffer-stock model side by side by it |
 | `trellis_experiment` | a trial: the runs of a trellis folder that an experiment lists, made where they are missing, held to the theory and set side by side, for any model |
+| `stage_lines` | a trial: a household's problem solved from the lines of its own stage, a reference that no toolkit made, which `trellis_experiment` sets beside theirs |
 | `schemas/` | `experiment.schema.json`, `execution-record.schema.json`, `runs.registry.schema.json`, `study.schema.json`, `trellis-record.schema.json` |
 
 The tests, `tests/test_core.py` and `tests/test_status.py`, build a tiny model repository of their own and run

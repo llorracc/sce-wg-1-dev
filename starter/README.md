@@ -23,8 +23,8 @@ executor of the three did not do for the second model: its toolkit's own first g
 more than it earns. It refused the run and said so. Now it starts from a guess that the adapter gives.
 
 The rest is the core's ([`../core/README.md`](../core/README.md)). It makes each run in containers, has Bellman's package check
-what the adapter attached, records what ran, holds the solution to the model's theory, and compares. So this starter has no
-runner, no program that measures and no report of its own.
+what the adapter attached, records what ran, holds the solution to the model's theory or to its stage's own equations, and
+compares. So this starter has no runner, no program that measures and no report of its own.
 
 ## The steps
 
@@ -57,25 +57,32 @@ To make a run takes a version of Bellman that is not public yet ([the core's pag
 - **One chain, or one set of nodes, for every toolkit, number for number.** Otherwise the toolkits solve different problems, and
   what looks like a difference between them is one between their inputs. The tests ask it.
 - **At least two numbers of points for each toolkit, and nothing else changed between them.** One run says nothing of its own
-  error. The experiment asks that the error falls, and that two toolkits differ by no more than their last steps moved them.
+  error. The experiment asks that the error falls, and that two toolkits differ by no more than their last steps moved them. So let
+  each number be at least twice the one before: a short last step says too little of the error that is left.
 - **Points of comparison where the model's people are.** Beyond a run's last point each toolkit goes on in its own way. The
   experiment says where the largest difference is, and whether it is beyond a run's last point.
 - **A mistake made on purpose.** A solver solves a wrong problem as readily as the right one. In the trial an adapter left the
   wage out of income: the solution converged, Bellman's package accepted it, and only the theory found it. The tests make each
   toolkit's consumption one percent too high, and fail if nobody notices.
 - **A reference that no toolkit made.** Toolkits that agree can all be wrong. In the second model two probabilities were exchanged
-  on purpose, in the file that all adapters share: every toolkit's error fell, and all three agreed. Only the theory can find
-  that. The core has its own solution, with a bound on how far it can be from the true one, for two classes of model: a
-  buffer-stock household, and one whose income is Aiyagari's. For another model leave `theory-check.yml` out and give each toolkit
-  three numbers of points, whose finest then stands in the truth's place. The answer is then that each toolkit converges and that
-  they agree, not that they are right. So have someone who did not write the shared file read it beside the stage.
+  on purpose, in the file that all adapters share: every toolkit's error fell, and all three agreed. What finds that depends on
+  the model.
+  - *A buffer-stock household, or one whose income is Aiyagari's.* Keep `theory-check.yml`. The core has a solution of its own for
+    these, with a bound on how far it can be from the true one.
+  - *Another household with one choice, one asset, and at most one state beside it that a finite chain moves.* Leave
+    `theory-check.yml` out. The experiment then solves the problem from the lines of the stage itself, which no adapter touches,
+    and sets that beside the toolkits. It found the two exchanged probabilities: its solution disagreed with all three.
+  - *Any other.* The experiment says what it does not read. Give each toolkit three numbers of points, whose finest then stands in
+    the truth's place. The answer is that each toolkit converges and that they agree, not that they are right. So have someone who
+    did not write the shared file read it beside the stage.
 
 ## What is not settled
 
 - **The form of `experiment.yml`,** which the core reads as a trial, and of this folder.
 - **Where executors are kept,** so that the next model finds the one it needs. None is published yet.
-- **The theory of another model.** Someone has to write it for each class. A check that read the stage's own equations would serve
-  every model.
+- **The theory of another model.** Someone has to write it for each class. The solution from the stage's own lines serves more
+  models and shows less: how nearly it is right is measured on twice as many points, and not bounded. It reads no continuous shock,
+  since a solution then takes nodes that the stage does not state, and no second asset or choice.
 - **A price found in equilibrium.** A run is of one problem, at given prices, and an experiment does not search for them.
 - **Simulations.** The core makes and checks them one at a time (`trellis-simulate`), and an experiment does not list them yet.
 - **How a population is compared.** Each toolkit's own program for it has errors of its own, so one program should serve all. The

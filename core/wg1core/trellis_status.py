@@ -300,16 +300,22 @@ def as_markdown(data: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def asked(folders: list[Path], checkout: str, convergence: str | None) -> dict:
-    """What Bellman's package, in the image built from a checkout, and the records say of some trellis folders."""
-    bellman, tests = trellis.checkout_of_bellman(checkout), {folder: trellis.test_for(folder, convergence) for folder in folders}
-    runtime = records.docker_runtime()
+def built(checkout: str) -> dict:
+    """The build record of the image of Bellman's package, made from a checkout to be asked."""
+    bellman, runtime = trellis.checkout_of_bellman(checkout), records.docker_runtime()
     if runtime is None:
         raise SystemExit("docker does not answer: Bellman's package is asked in its image")
     root = trellis.git_root(bellman)
     logs = Path(tempfile.mkdtemp(prefix="wg1-status-"))  # kept where the build fails, whose message names its log
     package = trellis.build_package(bellman, root, trellis.checkout_state(root), logs, {"runtime": runtime})
     shutil.rmtree(logs)
+    return package
+
+
+def asked(folders: list[Path], checkout: str, convergence: str | None) -> dict:
+    """What Bellman's package, in the image built from a checkout, and the records say of some trellis folders."""
+    tests = {folder: trellis.test_for(folder, convergence) for folder in folders}
+    package = built(checkout)
     data = report(folders, lambda folder, questions: trellis.ask(folder, package["image"]["id"],
                                                                  {**questions, "convergence": tests[folder]}, CAPS))
     return {"read_by": {**package["source"], "package_version": data.pop("package_version"),

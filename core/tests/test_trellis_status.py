@@ -400,12 +400,48 @@ def period_converged(read, run, test):
 '''
 
 
-def questions(folder, tmp_path, asked, run=None):
+WITH_LINES = STAND_IN + '''
+from types import SimpleNamespace as S
+class Array(list):
+    def tolist(self):
+        return list(self)
+def piece(key, text=None, takes=(), gives=(), values=()):
+    return S(key=key, python=text, arguments=takes, outputs=gives, parameter_values=values)
+def perch(**ways):
+    return S(builder=S(**{way: S(kernels=lambda pieces=pieces: S(pieces=pieces)) for way, pieces in ways.items()}))
+def argmax(feasible):
+    return S(lhs="c", rhs=S(head="argmax", subs=(S(var="x", set=feasible),), args=("u(x) + V[>]",)))
+def interval(lower, upper):
+    return S(bounds=S(lower=lower, upper=upper))
+def line(*equations):
+    return S(record=S(kind="line", equations=equations))
+STAGE = S(
+    arvl=perch(fwd=[piece("ShockDraw:e"), piece("Pushforward", "a text", ["k", "e"], ["m", "e_d"], [1.03, Array([0.5, 2.0])])],
+               bwd=[piece("value:Expectation:1"), piece("Aggregation", "another", ["w", "k"], ["V\u227a"])]),
+    dcsn=perch(fwd=[piece("Pushforward", "a third", ["m", "c"], ["a"])], bwd=[piece("Aggregation", None, ["V\u227b", "c"], ["V\u223c"])]),
+    cntn={"a": S(math="a : A")},
+    definitions={"s:correspondence:C": S(record=S(kind="correspondence", equations=(S(name="C", params=(S(stem="y"),), body=interval(0, "y - b")),))),
+                 "s:function:u": S(record=S(kind="function", equations=(S(name="u", params=()),))),
+                 "policy.best": line(argmax(S(fun="C", args=("m",)))), "policy.again": line(argmax(interval(0, "m"))),
+                 "policy.other": line(argmax("a set of its own")), "cntn_to_dcsn.value": line(S(lhs="V", rhs="u(c) + V[>]"))})
+def stated_problem(read):
+    return {"periods": [{"stationary": {"a": "k"}, "stages": {"s": {"sets": 1, "parameters": 2, "distributions": 3, "methods": 4}}}]}
+def specify_trellis(syntactic):
+    return {"periods": [{"stages": {"s": STAGE}}]}
+def read_trellis_folder(folder, parameterization=None):
+    if parameterization == "refused":
+        raise ValueError(f"{folder}/trellis.yml: refused")
+    return S(syntactic=None)
+'''
+
+
+def questions(folder, tmp_path, asked, run=None, package=STAND_IN):
     """The answers of the script the container runs, given a stand-in for Bellman's package. The folder a run read back
     is mounted at, /run in the container, is `run` here."""
     there = tmp_path / "there"
     write(there / "bellman/__init__.py", "")
-    write(there / "bellman/trellis.py", STAND_IN)
+    write(there / "bellman/stage.py", "to_source = str\n")
+    write(there / "bellman/trellis.py", package)
     write(there / "bellman-9.9.dist-info/METADATA", "Metadata-Version: 2.1\nName: bellman\nVersion: 9.9\n")
     script = trellis.QUESTIONS.read_text(encoding="utf-8")
     assert 'RUN = Path("/run")\n' in script
@@ -451,6 +487,30 @@ def test_a_run_just_made_is_read_back_from_its_own_folder_wherever_it_is(folder,
     assert ask(test={"tolerance": 1})["convergence"] == {"refusal": "trellis.yml: no points"}
     assert ask(kind="simulations", test=None)["differences"] == ["again", "first"]  # beside every stored solution
     assert ask(kind="simulations", name="refused", test=None) == {"refusal": "simulations/refused: refused"}
+
+
+def test_the_lines_of_a_stage_come_as_the_package_compiles_them(folder, tmp_path):
+    """Each with the names it takes and gives, without the marks of their perches, and beside them what the stage writes of its choice."""
+    given, refused = questions(folder, tmp_path, {"lines": ["p", "refused"]}, package=WITH_LINES)[0]["lines"]
+    assert refused == {"refusal": "trellis.yml: refused"}
+    [period] = given["periods"]
+    stage = period["stages"]["s"]
+    assert period["stationary"] == {"a": "k"} and [stage[k] for k in ("sets", "parameters", "distributions")] == [1, 2, 3]
+    assert stage["lines"] == {
+        "arrive": {"python": "a text", "takes": ["k", "e"], "gives": ["m", "e_d"], "values": [1.03, [0.5, 2.0]]},
+        "leave": {"python": "a third", "takes": ["m", "c"], "gives": ["a"], "values": []},
+        "worth": {"python": None, "takes": ["V", "c"], "gives": ["V"], "values": []}, "inside": None,
+        "around": {"python": "another", "takes": ["w", "k"], "gives": ["V"], "values": []}}
+    assert stage["steps"] == ["value:Expectation:1", "Aggregation"] and stage["kept_in"] == {"a": "a : A"}
+    said = {"choice": "c", "called": "x", "of": "u(x) + V[>]"}
+    assert stage["written"] == {"worth": [["V", "u(c) + V[>]"]], "chosen": [
+        {**said, "lower": "0", "upper": "y - b", "at": {"y": "m"}}, {**said, "lower": "0", "upper": "m", "at": {}}, {**said, "at": {}}]}
+
+
+def test_a_version_of_the_package_that_lacks_what_one_question_needs_answers_the_others(folder, tmp_path):
+    answers = questions(folder, tmp_path, {"parameterizations": ["p"], "lines": ["p"]})[0]
+    assert answers["parameterizations"][0]["status"] == "solvable" and "cannot import name" in answers["lines"][0]["refusal"]
+    assert "lines" not in questions(folder, tmp_path, {"parameterizations": ["p"]})[0]
 
 
 def test_the_command_asks_in_the_package_s_container_and_exits_nonzero_on_a_problem(folder, tmp_path, monkeypatch, capsys):
