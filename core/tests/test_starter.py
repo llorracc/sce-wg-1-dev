@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 from test_stage_lines import HUGGETT, UTILITY, changed, held, line
-from test_trellis_experiment import TRELLIS, a_run, write
+from test_trellis_experiment import TRELLIS, a_run, an_executor, keeps, write
 
 from wg1core import stage_lines
 
@@ -29,7 +29,7 @@ def its_tests_say(here, off=0.0, chain=(0.5, 0.5), translation=("same", "same"),
     stage, folder = stage_lines.stage_of(STAGE), here / EXPERIMENT
     shutil.copytree(STARTER, here)
     write(here / "model/trellis.yml", TRELLIS.replace("  p:", "  baseline:"))
-    write(here / "executors/e/executor.py", "print()\n")
+    an_executor(here / "executors")
     write(folder / "stage-lines.json", json.dumps({"a problem": STAGE}))
     for run, (toolkit, count) in RUNS.items():
         adapter = f"{run}-points"
@@ -41,6 +41,7 @@ def its_tests_say(here, off=0.0, chain=(0.5, 0.5), translation=("same", "same"),
         a_run(folder, run, {"coordinate": "m", "given": "e_d", "each": parts}, adapter, "baseline", problem={
             "periods": [{"stages": {"x": {}}, "stationary": {"s": "k", "e_s": "e_k"}}],
             "attached": [{"handler": run, "settings": {"executor": adapter, "income_chain": [chain[toolkit], 1 - chain[toolkit]], "points": count}}]})
+    keeps(folder, "solution")
     said = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"], cwd=here, capture_output=True, text=True).stdout
     failed = {re.sub(r".*::test_|\[.*| - .*", "", line) for line in said.splitlines() if line.startswith("FAILED")}
     return failed, int(re.search(r"(\d+) passed", said)[1])

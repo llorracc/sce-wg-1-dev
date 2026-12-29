@@ -7,8 +7,9 @@ models by its author, an AI agent, and [what is not settled](#what-is-not-settle
 ## What you write
 
 The model stands once, in `model/`, and so does each program that runs a toolkit, in `executors/`. Each experiment has a folder of
-its own in `experiments/`, with its table of runs, its adapters, the runs themselves and a report. So a second question about the
-same model is a second folder there, and says nothing of the model again.
+its own in `experiments/`, with its table of runs, its adapters, the runs themselves, a report, and what brings the runs back: a
+copy of each executor as it ran, and a Dockerfile. So a second question about the same model is a second folder there, and says
+nothing of the model again. And a finished experiment stays as it was, whatever becomes of the executors.
 
 The numbers are the lines that the two models took, each solved by the same three toolkits: the household of Aiyagari (1994) at
 a given interest rate and wage, and then that of Huggett (1993) at a given price of a claim.
@@ -57,10 +58,12 @@ compares. So this starter has no runner, no program that measures and no report 
    uv run wg1core trellis-experiment experiments/<name> --bellman <a checkout of Bellman>
    ```
 
-6. **Commit what it wrote:** the runs, `report.md`, and `stage-lines.json` where the model has no theory in the core. Then
-   `uv run pytest` asks what [the next section](#what-to-insist-on) insists on, and
+6. **Commit what it wrote:** the runs, `report.md`, `executors/` and `Dockerfile`, and `stage-lines.json` where the model has no
+   theory in the core. Then `uv run pytest` asks what [the next section](#what-to-insist-on) insists on, and
    `./reproduce.sh experiments/<name> <a checkout of Bellman>` makes every run again and compares the numbers. `workflow.yml`, moved
-   to `.github/workflows/`, asks at every push what is stored, for which it needs no toolkit, no Docker and no Bellman.
+   to `.github/workflows/`, asks at every push what is stored, for which it needs no toolkit, no Docker and no Bellman. Whoever has
+   only Docker and the core brings the runs back with `uv run wg1core trellis-experiment experiments/<name> --bring-back`, and the top
+   of the `Dockerfile` says how Docker alone does it.
 
 To make a run takes a version of Bellman that is not public yet ([the core's page](../core/README.md#the-commands)).
 

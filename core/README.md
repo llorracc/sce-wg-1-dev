@@ -30,6 +30,14 @@ was synchronized.
 
 ## Versions
 
+- **0.30.0**, 2026-12-29: an experiment keeps what brings its runs back. Beside the runs that it has made, `trellis-experiment`, still a
+  trial, writes a copy of each executor as it ran, and a Dockerfile with a stage for each. With these alone a stored run comes back
+  from its `problem.json`: no prompt, no adapter, no file of the model and no package of Bellman's is needed. With `--bring-back` the
+  command does that for every stored run, and compares what comes back with what is stored. The runs are held to these copies, with
+  every file of them, whatever becomes of the repository's executors. A further run by an executor that has changed since is refused.
+  An experiment that lacks its copies or its Dockerfile fails, and one call with `--bellman` writes them for runs that were made
+  before. An executor whose Dockerfile can't be one stage of several is refused. Such a fault of any executor or adapter is now found
+  before the first run is made. The module `trellis_kept` is new. No record's form, no run's key and no other answer changes.
 - **0.29.0**, 2026-12-29: `trellis-theory` also takes a stored solution of a household with perfect foresight, which can borrow what it
   can repay. Its true solution is known exactly. So the check says how far the stored rule is from that, in consumption, and it
   finds a slightly wrong value of each parameter by the stage's equations ([the check's document](../schemas/theory-check.md), "A
@@ -530,6 +538,7 @@ wg1core trellis-theory experiments/<experiment>/runs/<run>/{solution,simulation}
 wg1core trellis-accuracy <trellis folder>/solutions/<solution> ... [--points 1000] [--lognormal MEAN DEVIATION TOP] [--json]
 wg1core trellis-experiment experiments/<experiment> [--bellman <checkout of Bellman>] [--again <folder>] [--json] \
     [--cpus 2] [--memory 4g] [--threads 2] [--wall-seconds 3600]
+wg1core trellis-experiment experiments/<experiment> --bring-back [--json]
 ```
 
 As of 28 December 2026, `trellis-solve`, `trellis-simulate` and `trellis-status`, and `trellis-experiment` with `--bellman`,
@@ -657,6 +666,12 @@ commands refuse it, naming the files they need.
   nonzero where anything fails, and zero where it only can't say. The file's form is at the top of `wg1core/trellis_experiment.py`, and
   the rule by which two answers are the same at the top of `wg1core/trellis_answers.py`.
 
+  Beside the runs the command writes a copy of each executor that made one, and a `Dockerfile` with a stage for each. From these and a
+  run's `problem.json` Docker alone brings the run back, as the top of that file says. With `--bring-back` the command does so for
+  every stored run. It then reads neither the table nor an adapter, and asks nothing of Bellman's package. A result whose bytes differ
+  is a fault where its numbers differ by more than the tolerance of the run's own test of convergence
+  (`wg1core/trellis_kept.py`).
+
 ## The runs of record and the status table
 
 A registry folder holds every run that was registered. Which of them is the measurement is the repository's to say,
@@ -720,6 +735,7 @@ and this package offers the reader for that kind, `wg1core.status:read`, as an e
 | `persistent_income` | a household whose income follows a chain, or an AR(1) itself: Tauchen's and Rouwenhorst's chains, one step back of its period, and a computed solution with a bound on its distance from the true one |
 | `accuracy`, `trellis_accuracy` | a trial: the Euler-equation error of a consumption function at the same points for every toolkit, for any model; and stored solutions of a buffer-stock model side by side by it |
 | `trellis_experiment` | a trial: the table of runs of an experiment, solutions and simulations, made where they are missing, held to the theory and set side by side, for any model |
+| `trellis_kept` | a trial: what an experiment keeps so that its runs come back from their `problem.json` alone, a copy of each executor and a Dockerfile, and what `--bring-back` does with it |
 | `trellis_answers` | a trial: the number of each stored solution that judges it, the limit to which a toolkit's runs go, and whether two toolkits give the same answer, with the core's own solution among them; and how far each is from a true solution that is known exactly |
 | `population` | a trial: the population of households that all follow one rule, their state moved by a finite chain, found by one program for every toolkit's rule, with what its points cost |
 | `stage_lines` | a trial: a household's problem solved from the lines of its own stage, a reference that no toolkit made, which `trellis_answers` sets beside theirs |

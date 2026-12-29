@@ -20,6 +20,7 @@ registry's records. The `wg1core` command.
     wg1core trellis-theory experiments/<experiment>/runs/<run>/{solution,simulation} ... [--equations-within 1e-6]
     wg1core trellis-accuracy <trellis folder>/solutions/<solution> ... [--points 1000] [--lognormal MEAN DEVIATION TOP] [--json]
     wg1core trellis-experiment experiments/<experiment> [--bellman <checkout of Bellman>] [--again <folder>] [--json]
+    wg1core trellis-experiment experiments/<experiment> --bring-back [--json]
 
 Every command reads a model repository's registry file, `--registry`, `harness/toolkits.yaml` under the current
 directory by default. The file names the toolkits, each with its adapter, the command that starts it where that is
@@ -82,7 +83,8 @@ and the toolkit computed it (trellis_population.py). `trellis-accuracy`, a trial
 Euler-equation errors at the same points (trellis_accuracy.py). `trellis-experiment`, a trial, makes the runs that an experiment's
 table lists and that are missing, solutions and simulations, holds each to the theory, and says whether the toolkits give the same
 answer, among them the core's own solution where it can find one, or how far each run is from the truth where that is known exactly
-(trellis_experiment.py; trellis_answers.py). None of them needs a registry file.
+(trellis_experiment.py; trellis_answers.py). With `--bring-back` it makes each stored run again from its problem.json alone, by the
+executor that the experiment keeps (trellis_kept.py). None of them needs a registry file.
 """
 
 from __future__ import annotations

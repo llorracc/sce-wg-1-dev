@@ -145,13 +145,31 @@ def write_tree(root: Path, tree: str, path: str, into: Path) -> Path:
     return into
 
 
-def environment_hash(root: Path, tree: str, path: str) -> tuple[str, str | None]:
-    """The schema's hash of an environment directory in a tree, and git's own name for that directory's tree. Each file's
-    bytes, or a symbolic link's text, are hashed alone; then the listing `<type> <mode> <sha256> <path>` with the path
-    relative to the directory, sorted bytewise on the path, is hashed."""
+def files_in(folder: Path) -> list[tuple[str, bytes, bytes]]:
+    """The files of a folder as it stands, each as `tree_files` lists one of a tree, whether git would record it or not. A
+    folder `__pycache__` is left out."""
+    files = []
+    for path in folder.rglob("*"):
+        name = path.relative_to(folder)
+        if path.is_symlink():
+            files.append(("120000", os.fsencode(name.as_posix()), os.fsencode(os.readlink(path))))
+        elif path.is_file() and "__pycache__" not in name.parts:
+            files.append(("100755" if path.stat().st_mode & 0o100 else "100644", os.fsencode(name.as_posix()), path.read_bytes()))
+    return files
+
+
+def listing_hash(files: list[tuple[str, bytes, bytes]]) -> str:
+    """The schema's hash of an environment directory, from its files as `tree_files` lists them. Each file's bytes, or a
+    symbolic link's text, are hashed alone; then the listing `<type> <mode> <sha256> <path>` with the path relative to the
+    directory, sorted bytewise on the path, is hashed."""
     lines = sorted((name, f"{'link' if mode == '120000' else 'blob'} {mode} {hashlib.sha256(held).hexdigest()} ".encode("ascii")
-                    + name + b"\n") for mode, name, held in tree_files(root, tree, path))
-    digest = hashlib.sha256(b"".join(text for _, text in lines)).hexdigest()
+                    + name + b"\n") for mode, name, held in files)
+    return hashlib.sha256(b"".join(text for _, text in lines)).hexdigest()
+
+
+def environment_hash(root: Path, tree: str, path: str) -> tuple[str, str | None]:
+    """The hash of an environment directory in a tree (`listing_hash`), and git's own name for that directory's tree."""
+    digest = listing_hash(tree_files(root, tree, path))
     done = subprocess.run(["git", "rev-parse", f"{tree}:{path}"], cwd=root, capture_output=True, text=True)
     return digest, (done.stdout.strip() if done.returncode == 0 else None)
 

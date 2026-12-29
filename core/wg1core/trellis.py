@@ -120,6 +120,7 @@ THEORY = "theory.yml"                      # what trellis-theory writes beside a
 STEPS = ("adapter", "check", "executor")
 LOGS = {step: f"{step}.log" for step in STEPS}
 BUILD_LOGS = {image: f"build-{image}.log" for image in ("package", "adapter", "executor")}
+EXECUTOR_THERE, SOLUTION_THERE = "/executor", "/solution"  # where a run's container has its executor, and what it starts from
 OWN = {RECORD, THEORY, *LOGS.values(), *BUILD_LOGS.values()}  # the commands' own files in a run's folder, never a result
 
 
@@ -167,9 +168,19 @@ def repository(root: Path) -> dict:
     return repo
 
 
+def placed(command: list[str], folder: Path, there: str) -> list[str]:
+    """The words of a program's command, each that names a file of its folder rewritten to that file's place in the container, `there`."""
+    return [f"{there}/{w}" if (folder / w).is_file() else w for w in command]
+
+
+def given_to_an_executor(kind: Kind) -> list[str]:
+    """The arguments with which an executor is started, after the words of its command."""
+    return ["--problem", f"/out/{PROBLEM}", "--out", "/out", *(["--solution", SOLUTION_THERE] if kind is SIMULATION else [])]
+
+
 def program(folder: Path, which: str, name: str, kind: Kind, there: str) -> Program:
-    """An adapter's or an executor's copy in a trellis folder, refused where it is none for a run of this kind. Each
-    word of its command that names a file of its folder is rewritten to that file's place in the container, `there`."""
+    """An adapter's or an executor's copy in a trellis folder, refused where it is none for a run of this kind. The words of
+    its command are those for its container, where its folder is `there`."""
     copy, file = folder / f"{which}s" / name, f"{which}s/{name}/{which}.yml"
     if Path(name).name != name or not (copy / f"{which}.yml").is_file():
         raise SystemExit(f"{folder}: it holds no {file}")
@@ -183,9 +194,22 @@ def program(folder: Path, which: str, name: str, kind: Kind, there: str) -> Prog
     command = said.get("command")
     if not (isinstance(command, list) and command and all(isinstance(w, str) for w in command)):
         raise SystemExit(f"{file}: `command` must be a list of words")
-    files = [w for w in command if (copy / w).is_file()]
-    return Program(which, name, copy, said, [f"{there}/{w}" if w in files else w for w in command],
-                   files[0] if files else None)
+    return Program(which, name, copy, said, placed(command, copy, there), next((w for w in command if (copy / w).is_file()), None))
+
+
+def executor_of(folder: Path, adapter: Program, kind: Kind, named: str | None = None) -> Program:
+    """The executor whose settings an adapter attaches, or the one named instead, refused where it can't take them."""
+    named = named or adapter.said.get("executor")
+    if not isinstance(named, str):
+        raise SystemExit(f"adapters/{adapter.name}/adapter.yml: it names no executor under `executor`, the one whose settings "
+                         "it attaches, and --executor names none")
+    executor = program(folder, "executor", named, kind, EXECUTOR_THERE)
+    if not (executor.folder / "Dockerfile").is_file():
+        raise SystemExit(f"executors/{executor.name}: it holds no Dockerfile, its container's")
+    if adapter.said.get("toolkit") != executor.said.get("toolkit"):
+        raise SystemExit(f"the adapter {adapter.name} is for the toolkit {adapter.said.get('toolkit')!r}, and the executor "
+                         f"{executor.name} for {executor.said.get('toolkit')!r}")
+    return executor
 
 
 class _AnyTag(yaml.SafeLoader):
@@ -473,14 +497,19 @@ def build_package(bellman: Path, root: Path, state: dict, out: Path, where: dict
             for k, v in {**record, "$schema": f"{SCHEMA_ID}#/$defs/BuildByContent"}.items()}
 
 
+def variables(threads: int | str | None) -> dict[str, str]:
+    """The environment variables of every container: the number of threads, where one is given, and folders that the calling user can write."""
+    return {**(dict.fromkeys(THREAD_VARIABLES, str(threads)) if threads else {}),
+            "HOME": "/tmp", "NUMBA_CACHE_DIR": "/tmp/numba", "MPLCONFIGDIR": "/tmp/mpl"}
+
+
 def container(name: str, image: str, mounts: list[tuple[Path, str, bool]], words: list[str], caps: dict) -> list[str]:
     cmd = ["docker", "run", "--init", "--name", name, "--user", f"{os.getuid()}:{os.getgid()}",
-           "--network", "none", "--cpus", str(caps["cpus"])]
+           "--network", "none", "--cpus", str(caps["cpus"]), "--tmpfs", "/tmp"]
     if caps.get("memory"):
         cmd += ["--memory", caps["memory"]]
-    for v in THREAD_VARIABLES:
-        cmd += ["--env", f"{v}={caps['threads']}"]
-    cmd += ["--tmpfs", "/tmp", "--env", "HOME=/tmp", "--env", "NUMBA_CACHE_DIR=/tmp/numba", "--env", "MPLCONFIGDIR=/tmp/mpl"]
+    for variable, value in variables(caps["threads"]).items():
+        cmd += ["--env", f"{variable}={value}"]
     for source, target, readonly in mounts:
         cmd += ["--mount", f"type=bind,source={source.resolve()},target={target}" + (",readonly" if readonly else "")]
     return cmd + [image] + words
@@ -593,16 +622,7 @@ def run(kind: Kind, args) -> int:
     if not (folder / TRELLIS).is_file():
         raise SystemExit(f"{folder}: no {TRELLIS}")
     adapter = program(folder, "adapter", args.adapter, kind, f"/trellis/adapters/{args.adapter}")
-    named = args.executor or adapter.said.get("executor")
-    if not isinstance(named, str):
-        raise SystemExit(f"adapters/{adapter.name}/adapter.yml: it names no executor under `executor`, the one whose settings "
-                         "it attaches, and --executor names none")
-    executor = program(folder, "executor", named, kind, "/executor")
-    if not (executor.folder / "Dockerfile").is_file():
-        raise SystemExit(f"executors/{executor.name}: it holds no Dockerfile, its container's")
-    if adapter.said.get("toolkit") != executor.said.get("toolkit"):
-        raise SystemExit(f"the adapter {adapter.name} is for the toolkit {adapter.said.get('toolkit')!r}, and the executor "
-                         f"{executor.name} for {executor.said.get('toolkit')!r}")
+    executor = executor_of(folder, adapter, kind, args.executor)
     parameterization = parameterization_of(folder, args.parameterization)
     start = stored_solution(folder, args.solution) if kind is SIMULATION else None
     methods = methods_of(folder, args, start)
@@ -724,9 +744,8 @@ def run(kind: Kind, args) -> int:
             return 1
 
     # The executor.
-    ran = step("executor", executor_image, executor_env, script_of(executor), executor.words,
-               ["--problem", f"/out/{PROBLEM}", "--out", "/out", *(["--solution", "/solution"] if start else [])],
-               [(executor.folder, "/executor", True), writable, *([(start, "/solution", True)] if start else [])],
+    ran = step("executor", executor_image, executor_env, script_of(executor), executor.words, given_to_an_executor(kind),
+               [(executor.folder, EXECUTOR_THERE, True), writable, *([(start, SOLUTION_THERE, True)] if start else [])],
                {**described(executor, executor_sha256, "toolkit", "routine", "method"), "report": None,
                 **({"solution_run_key": its_key} if start else {})})
     steps["executor"]["extensions"]["trellis"]["report"] = report_of(out)
@@ -819,6 +838,9 @@ def add_parser(sub) -> None:
     _package(e, required=False)
     e.add_argument("--again", metavar="FOLDER", help="make every stored run anew under this folder, and say how nearly its numbers "
                                                      "came out again")
+    e.add_argument("--bring-back", action="store_true", help="start each executor that the experiment keeps on each stored run's problem.json "
+                                                             "alone, with no adapter and no --bellman, and compare what it writes with "
+                                                             "what is stored")
     e.add_argument("--json", action="store_true", help="print the same as data")
     _caps(e)
 

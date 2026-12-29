@@ -32,7 +32,8 @@
   any model that says what can follow a choice; and `trellis_accuracy`, stored solutions side by side by it, the
   `wg1core trellis-accuracy` command.
 - `trellis_experiment`: a trial: an experiment's table of runs, each with the adapters by which it solves and simulates, made where
-  they are missing, held to the theory and set side by side, for any model; the `wg1core trellis-experiment` command. `trellis_answers`
+  they are missing, held to the theory and set side by side, for any model; the `wg1core trellis-experiment` command. `trellis_kept` is
+  what brings its runs back, a copy of each executor as it ran and a Dockerfile, which an experiment keeps beside them. `trellis_answers`
   says whether two toolkits' runs give the same answer, by one number that the model gives a meaning: the assets that a household
   expects to keep, or what its population holds on average, which `population` finds. Where the true solution is known exactly it
   sets each run beside that. `stage_lines` solves a household's problem from the lines of its own stage, a reference that no
@@ -41,7 +42,7 @@
   and of the record of a run of a trellis folder.
 """
 
-VERSION = "0.29.0"
+VERSION = "0.30.0"
 
 
 def identity() -> dict:

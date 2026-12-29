@@ -2,14 +2,15 @@
 trellis-experiment` command.
 
     wg1core trellis-experiment <the experiment's folder> [--bellman <checkout>] [--again <folder>] [--json]
+    wg1core trellis-experiment <the experiment's folder> --bring-back [--json]
 
 **What stands where.** A model is stated once, a toolkit's executor is kept once, and each experiment has a folder of its own:
 
     model/                      trellis.yml, with the stage files and the methods files that it names, and what is asked of every run:
                                 the test of a stationary period, and theory-check.yml
     executors/<name>/
-    experiments/<experiment>/   experiment.yml, which is its table, and adapters/<name>/; and what the command writes,
-                                runs/<run>/solution/, runs/<run>/simulation/ and report.md
+    experiments/<experiment>/   experiment.yml, which is its table, and adapters/<name>/; and what the command writes: runs/<run>/solution/,
+                                runs/<run>/simulation/, report.md, and what brings the runs back, executors/<name>/ and Dockerfile
 
 Bellman's package reads a trellis folder, which holds all of these in places of its own. The command shows it one that is made of links to
 them, for as long as it takes, so that nothing is copied and no file says the same twice.
@@ -43,12 +44,17 @@ when those were only the runs before it. Runs with the same first three columns 
 and each simulation starts from such a one: its record names it by its hash. A run that failed is kept, and is made again once its folder is
 moved away. With --again every stored run is made anew in another folder, and the command says how nearly the stored numbers came out again.
 
+**Each experiment keeps what brings its runs back** (trellis_kept.py): a copy of every executor that made one, as it ran, and a Dockerfile with a
+stage for each. The command writes them beside the runs when it has made these. From then on the runs are held to that copy, whatever becomes of
+the executor in the repository, and a run by one that is no longer the same is refused. With --bring-back the command starts each executor from
+there on each run's problem.json alone, with no adapter and no package of Bellman's, and says whether the stored files come out again.
+
 **Bellman's package is asked of each run** whether it is of the model as it stands now, and what status it gives the trellis. Without --bellman
 the command reads what is stored, and says that it did not ask. It writes report.md, which holds what it prints, only where it did.
 
 **What is judged;** the exit status says whether all of it holds:
 - a run is stored whole: its files are those that its record names, its programs are as they were, and it is what its columns say. Its
-  solution converged, by its record, where the model's folder asks for that;
+  solution converged, by its record, where the model's folder asks for that. And what brings it back is there;
 - what runs are said to have in common is the same, by the hashes of what they were made of: the model, the values of a parameterization, the
   methods files of a name, and an adapter with its executor. The report lists these hashes;
 - a run holds against the theory, asked again now, where the model's folder asks for that. Of a run from which a ladder goes on, what its
@@ -94,10 +100,11 @@ from typing import NamedTuple
 import numpy as np
 import yaml
 
-from . import VERSION, canonical, trellis, trellis_answers, trellis_sample, trellis_status, trellis_theory
+from . import VERSION, canonical, trellis, trellis_answers, trellis_kept, trellis_sample, trellis_status, trellis_theory
 from .status import counted
 from .trellis import SIMULATION, SOLUTION
 from .trellis_answers import OWN, TWICE
+from .trellis_kept import DOCKERFILE, EXECUTORS, RESULTS, difference
 from .trellis_theory import FAILS, HOLDS, OPEN, Unread
 
 FILE, RUNS, REPORT = "experiment.yml", "runs", "report.md"
@@ -106,9 +113,8 @@ ENTRIES = {"name": str, "asks": str, "model": str, "executors": str, "fixed": di
 MAY_LACK = {"fixed", "ladders"}
 COLUMNS = ("parameterization", "methods_sol", "adapter_sol", "methods_sim", "adapter_sim")
 PARTS = {SOLUTION: ("methods_sol", "adapter_sol", "executor_sol"), SIMULATION: ("methods_sim", "adapter_sim", "executor_sim")}
-RESULTS = {SOLUTION: trellis.SOLVED, SIMULATION: trellis_sample.SAMPLED}
-NO_MODEL = {"adapters", "executors", SOLUTION.runs, SIMULATION.runs}       # what a trellis folder holds beside its model
-LACKING = "not stored"
+NO_MODEL = {"adapters", EXECUTORS, SOLUTION.runs, SIMULATION.runs}       # what a trellis folder holds beside its model
+LACKING, CHANGED = "not stored", "its executor has changed since the run"
 
 
 class Refused(ValueError):
@@ -233,16 +239,19 @@ def look_at(ladder, names, runs: dict[str, Run]) -> None:
 # As one trellis folder -------------------------------------------------------------------------------------------------
 
 @contextlib.contextmanager
-def laid_out(asked: Experiment) -> Iterator[Path]:
+def laid_out(asked: Experiment, kept: bool = True) -> Iterator[Path]:
     """The model, the executors, and the experiment's adapters and stored runs as one trellis folder, made of links, for as long as it is
-    needed. Each run is in the folder of its kind, under its name."""
+    needed. Each run is in the folder of its kind, under its name. An executor that the experiment keeps is its own copy, unless `kept` is
+    false: a new run is made by the repository's, which its record then names."""
     with tempfile.TemporaryDirectory(prefix="wg1-experiment-") as at:
         folder = Path(at).resolve() / asked.folder.name
         links = {path.name: path for path in asked.model.iterdir() if path.name not in NO_MODEL and not path.name.startswith(".")}
-        links |= {"adapters": asked.folder / "adapters", "executors": asked.executors}
+        links |= {"adapters": asked.folder / "adapters"}
+        links |= {f"{EXECUTORS}/{path.name}": path for place in (asked.executors, *([asked.folder / EXECUTORS] if kept else [])) if place.is_dir()
+                  for path in place.iterdir() if path.is_dir()}
         links |= {f"{kind.runs}/{run.name}": asked.place(kind, run.name) for kind, run in asked.parts() if asked.place(kind, run.name).is_dir()}
-        for kind in PARTS:
-            (folder / kind.runs).mkdir(parents=True)
+        for name in (EXECUTORS, *(kind.runs for kind in PARTS)):
+            (folder / name).mkdir(parents=True)
         for name, path in links.items():
             (folder / name).symlink_to(path)
         yield folder
@@ -280,7 +289,9 @@ def make(args, asked: Experiment) -> None:
         raise SystemExit(f"{asked.folder}: its model, its executors and its own folder are not all in one git repository, and a run's record names one")
     apart, places = Path(tempfile.mkdtemp(prefix="wg1-experiment-")), []
     try:
-        with laid_out(asked) as folder:
+        with laid_out(asked, kept=False) as folder:
+            adapters = [(trellis.program(folder, "adapter", getattr(run, PARTS[kind][1]), kind, ""), kind) for kind, run in missing]
+            trellis_kept.refuse_another(asked.folder, [trellis.executor_of(folder, adapter, kind) for adapter, kind in adapters])
             for kind, run in missing:
                 start = asked.start(run)
                 if kind is SIMULATION and not (folder / SOLUTION.runs / start / trellis.SOLVED).is_file():
@@ -323,7 +334,8 @@ def standing(kind: trellis.Kind, run: Run, start: str, folder: Path, stages: set
             trellis_answers.functions_of(place)
         except Unread as e:
             return row | {"wrong": [str(e)]}
-    held = trellis.problem_in(yaml.safe_load((place / trellis.RECORD).read_text(encoding="utf-8")))
+    record = yaml.safe_load((place / trellis.RECORD).read_text(encoding="utf-8"))
+    held, ran = trellis.problem_in(record), record["steps"]["executor"]["environment"]
     digests, asked = json.loads((place / trellis.PROBLEM).read_text(encoding="utf-8"))["digests"], trellis.theory_test_for(folder)
     listed = {"parameterization": run.parameterization, "methods_sol": run.methods_sol, **({"solution": start} if kind is SIMULATION else {}),
               methods: getattr(run, methods), adapter: getattr(run, adapter)}
@@ -344,7 +356,7 @@ def standing(kind: trellis.Kind, run: Run, start: str, folder: Path, stages: set
             "problem": digests["problem_sha256"], "settings": digests.get("settings_sha256"),
             "items": {**(of_the_model if kind is SOLUTION else {methods: (run.methods_sim, digests.get("methods_sim_sha256"))}),
                       adapter: (getattr(run, adapter), digests.get("adapter_sha256")),
-                      executor: (said["executor"], canonical.model_hash(held["digests"].get("executor")))}}
+                      executor: (said["executor"], ran["sha256"])}}
 
 
 def reason(run: Path) -> list[str]:
@@ -399,9 +411,12 @@ def row_of(asked: Experiment, run: Run, parts: dict) -> dict:
            "solution": solution, "simulation": simulation, "whole": solution["whole"], "found": None, "off": None, "notes": [], "wrong": []}
     if start != run.name and asked.place(SOLUTION, run.name).is_dir():
         row["wrong"].append(f"its solution is stored in its own folder and in that of {start}, which has the same: move one away")
-    for held, of_it in ((solution, ""), (simulation, "its simulation")):
+    for (kind, held), of_it in zip(((SOLUTION, solution), (SIMULATION, simulation)), ("", "its simulation")):
         if held:
-            row["wrong"] += [f"{of_it}: {w}" if of_it else w for w in held["wrong"]]
+            name, ran = held["items"].get(PARTS[kind][2], (None, None))
+            copy = asked.folder / EXECUTORS / str(name)
+            changed = [CHANGED] if copy.is_dir() and CHANGED not in held["wrong"] and trellis_kept.hash_of(copy) != ran else []
+            row["wrong"] += [f"{of_it}: {w}" if of_it else w for w in held["wrong"] + changed]
             if held["says"]:
                 fault = run.name not in asked.coarser and (held is solution or held["theory"] != OPEN)
                 row["wrong" if fault else "notes"].append(f"{of_it}{', ' if of_it else ''}against the theory: {held['says']}")
@@ -545,18 +560,6 @@ def compared(asked: Experiment, rows: dict[str, dict], folder: Path, checkout: s
 
 # Again -----------------------------------------------------------------------------------------------------------------
 
-def difference(one, other) -> float:
-    """The largest difference between two files' numbers, each list's as a share of its largest; infinite where they differ in more."""
-    if isinstance(one, dict) and isinstance(other, dict) and one.keys() == other.keys():
-        return max((difference(one[k], other[k]) for k in one), default=0.0)
-    if isinstance(one, list) and isinstance(other, list) and len(one) == len(other):
-        if one and all(type(x) in (int, float) for x in [*one, *other]):
-            x, y = np.array(one, dtype=float), np.array(other, dtype=float)
-            return 0.0 if np.array_equal(x, y) else float(np.max(np.abs(x - y)) / max(np.max(np.abs(x)), np.max(np.abs(y))))
-        return max(map(difference, one, other), default=0.0)
-    return 0.0 if one == other else math.inf
-
-
 def again(args, asked: Experiment, parts: dict, folder: Path) -> None:
     """Makes every stored run anew, each in a folder of its name under the one given, and adds to its row how nearly its numbers came out
     again: a simulation from the stored solution. They are asked to within the tolerance of the test of convergence, where the model's folder
@@ -690,6 +693,9 @@ def text(answer: dict) -> str:
         out += ["Where a run simulates, `mean` is what its own households hold on average, and `the core's` what those of the core's own solution do. That judges "
                 "nothing.", ""]
     out += item_table(answer)
+    if answer["kept"] or answer["lacking"]:
+        out += [f"What brings a run back from its {trellis.PROBLEM} alone is kept beside it: {DOCKERFILE}, and in {EXECUTORS}/ each executor as it ran, "
+                f"{', '.join(answer['kept'])}. `--bring-back` tries it.", ""] if not answer["lacking"] else [*(f"- FAILS: {w}" for w in answer["lacking"]), ""]
     if answer["not_listed"]:
         out += [f"Stored, and not in the table: {', '.join(answer['not_listed'])}.", ""]
     by = answer["asked_of_bellman"]
@@ -701,13 +707,33 @@ def text(answer: dict) -> str:
 
 # The command -----------------------------------------------------------------------------------------------------------
 
+def stored(folder: Path) -> list[Path]:
+    """Every run that an experiment's folder holds, its solutions first, whether its table names it or not."""
+    return [run for kind in PARTS for run in sorted((folder / RUNS).glob(f"*/{kind.name}"))]
+
+
+def bring_back(args) -> int:
+    """The stored runs, each from its problem.json alone. The table is not read, nor any adapter, so none of them need be there."""
+    if args.bellman or args.again:
+        raise SystemExit("--bring-back takes neither --bellman nor --again: it needs no package of Bellman's, and starts from no adapter")
+    folder = Path(args.experiment).resolve()
+    rows = trellis_kept.bring_back(folder, stored(folder))
+    print(json.dumps(plain(rows), ensure_ascii=False, indent=1) if args.json else "\n".join(map(trellis_kept.in_words, rows)))
+    return int(any(row["wrong"] for row in rows))
+
+
 def command(args) -> int:
+    if args.bring_back:
+        return bring_back(args)
     asked = read(Path(args.experiment).resolve())
     if args.again and not args.bellman:
         raise SystemExit("--again makes runs, which takes --bellman, a checkout of Bellman")
     with contextlib.redirect_stdout(sys.stderr):                   # what the runs say of themselves is no part of the answer
         if args.bellman:
             make(args, asked)
+        held = stored(asked.folder)
+        if args.bellman and held:
+            trellis_kept.keep(asked.folder, asked.executors, held)
         with laid_out(asked) as folder:
             said = trellis_status.asked([folder], args.bellman, None) if args.bellman else {}
             counted_ = {(r["kind"], r["run"]): r for r in said.get("runs", [])}
@@ -725,8 +751,9 @@ def command(args) -> int:
             judged, ladders, pairs = compared(asked, rows, folder, args.bellman)
     answer = plain({**{k: asked.said.get(k, {}) for k in ("name", "asks", "model", "executors", "fixed")}, "core_version": VERSION,
                     "asked_of_bellman": said.get("read_by"), "judged": judged, "runs": list(rows.values()), "ladders": ladders, "pairs": pairs,
+                    "kept": sorted(p.name for p in (asked.folder / EXECUTORS).glob("*") if p.is_dir()), "lacking": trellis_kept.lacking(asked.folder, held),
                     "not_listed": sorted(p.name for p in (asked.folder / RUNS).glob("*") if p.is_dir() and p.name not in asked.runs)})
     if args.bellman and not args.again:
         (asked.folder / REPORT).write_text(text(answer), encoding="utf-8")
     print(json.dumps(answer, ensure_ascii=False, indent=1) if args.json else text(answer), end="")
-    return int(any(row["wrong"] for row in rows.values()) or any(x["holds"] is False for x in ladders + pairs))
+    return int(any(row["wrong"] for row in rows.values()) or any(x["holds"] is False for x in ladders + pairs) or bool(answer["lacking"]))

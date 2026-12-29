@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 import yaml
 from test_trellis import a_record
-from test_trellis_experiment import a_run as a_run_of_an_experiment, an_adapter, table_in, write
+from test_trellis_experiment import a_run as a_run_of_an_experiment, an_adapter, an_executor, keeps, table_in, write
 from test_trellis_theory import edited, failing
 
 from wg1core import canonical, records, runner, trellis, trellis_answers, trellis_perfect_foresight, trellis_theory
@@ -252,7 +252,7 @@ def test_an_experiment_says_how_far_each_run_is_from_the_truth(tmp_path, capsys)
     for file, text in FILES.items():
         write(tmp_path / "model" / file, text)
     write(tmp_path / "model/theory-check.yml", "equations_within: 1.0e-03\n")
-    write(tmp_path / "executors/e/executor.py", "print()\n")
+    an_executor(tmp_path / "executors")
     runs = {"few": ("p", "few", VALUES, 400), "many": ("p", "many", VALUES, 700), "slower-growth": ("slower", "many", slower, 700), "rich": ("p", "rich", VALUES, 700)}
     for name, (parameterization, adapter, of, steps) in runs.items():
         an_adapter(folder, adapter)
@@ -264,6 +264,7 @@ def test_an_experiment_says_how_far_each_run_is_from_the_truth(tmp_path, capsys)
             functions["c[~]"] = (m := np.array([20.0, 60.0]), np.interp(m, *functions["c[~]"]))
         edited(run, "solution.json", lambda s, functions=functions: functions_of(s).update(stored(functions)))
         edited_record(run)
+    keeps(folder, "solution")
     write(folder / "experiment.yml", yaml.safe_dump({
         "name": "how-far", "asks": "How far?", "model": "../../model", "executors": "../../executors", "fixed": {"methods_sol": "egm"},
         "runs": {name: {"parameterization": of[0], "adapter_sol": of[1]} for name, of in runs.items()}, "ladders": {"steps": ["few", "many"]}}, sort_keys=False))

@@ -17,7 +17,7 @@ import pytest
 import yaml
 from test_trellis import TEST, a_record
 
-from wg1core import trellis, trellis_answers, trellis_experiment as experiment, trellis_sample, trellis_status, trellis_theory
+from wg1core import trellis, trellis_answers, trellis_experiment as experiment, trellis_kept, trellis_sample, trellis_status, trellis_theory
 from wg1core.trellis_answers import OWN, TWICE, Answers, Choice
 
 STATES = (-0.1, 0.1)
@@ -30,6 +30,7 @@ SOLVING = {run: {"adapter_sol": f"{toolkit}-{points}"} for toolkit, runs in LADD
 SIMULATING = {f"by-{name}": {"adapter_sol": "one-many", "adapter_sim": name} for name in ("panel", "grid")}
 SAID = {"name": "two-ways", "asks": "Alike?", "model": "../../model", "executors": "../../executors", "fixed": FIXED, "runs": SOLVING, "ladders": LADDERS}
 ALL = {**SAID, "runs": {**SOLVING, **SIMULATING}}
+EXECUTOR = {"solution": "e", "simulation": "s"}                                                                             # which one makes each
 
 
 def write(path, text):
@@ -43,7 +44,21 @@ def alone(*names, **change):
 
 
 def an_adapter(folder, name, kind="solution"):
-    write(folder / f"adapters/{name}/adapter.yml", yaml.safe_dump({"name": name, "kind": kind, "command": ["python", "adapter.py"]}))
+    write(folder / f"adapters/{name}/adapter.yml", yaml.safe_dump(
+        {"name": name, "kind": kind, "command": ["python", "adapter.py"], "executor": EXECUTOR[kind]}))
+
+
+def an_executor(folder, kind="solution", dockerfile="FROM python:3.12\nCOPY executor.py .python-version ./\nCMD [\"python\"]\n"):
+    said = {"name": EXECUTOR[kind], "kind": kind, "command": ["python", "executor.py"]}
+    for name, text in {"executor.yml": yaml.safe_dump(said), "executor.py": "print()\n", "Dockerfile": dockerfile, ".python-version": "3.12\n"}.items():
+        write(folder / EXECUTOR[kind] / name, text)
+
+
+def keeps(folder, *kinds):
+    """Gives an experiment what the command would have written beside its runs: copies of the executors and the Dockerfile."""
+    for name in (EXECUTOR[kind] for kind in kinds):
+        shutil.copytree(folder.parents[1] / "executors" / name, folder / "executors" / name)
+    write(folder / "Dockerfile", trellis_kept.dockerfile(folder, sorted(folder.glob("runs/*/*"))))
 
 
 def rule(factor, points=(1.0, 2.0, 5.0), states=STATES):
@@ -64,11 +79,12 @@ def a_problem(adapter, parameterization, digests=None, **change):
 
 def recorded(folder, run, record, adapter, parameterization, results, **held):
     """Writes a run's record, which names the files of its folder as they stand."""
-    extension, root = record["extensions"]["trellis"], folder.parents[1]
-    extension.update({"name": run.parent.name, "adapter": adapter, "parameterization": parameterization, **held})
+    extension, root, executor = record["extensions"]["trellis"], folder.parents[1], EXECUTOR[run.name]
+    extension.update({"name": run.parent.name, "adapter": adapter, "executor": executor, "parameterization": parameterization, **held})
+    record["steps"]["executor"]["environment"].update(path=f"executors/{executor}", sha256=trellis_kept.hash_of(root / "executors" / executor))
     extension["digests"].update({"problem.json": trellis.sha256_file(run / "problem.json"),
                                  "adapter": trellis.files_under(folder / "adapters" / adapter, folder),
-                                 "executor": trellis.files_under(root / "executors/e", root),
+                                 "executor": trellis.files_under(root / "executors" / executor, root),
                                  "results": {results: trellis.sha256_file(run / results)}})
     record = json.loads(json.dumps(record))                                # so that no block stands in the file as an alias of another
     write(run / "record.yml", yaml.safe_dump(record, allow_unicode=True, sort_keys=False))
@@ -152,7 +168,8 @@ def folder(tmp_path):
     root = tmp_path / "repository"
     write(root / "model/trellis.yml", TRELLIS)
     write(root / "model/theory-check.yml", "equations_within: 1.0e-06\n")
-    write(root / "executors/e/executor.py", "print()\n")
+    for kind in EXECUTOR:
+        an_executor(root / "executors", kind)
     for columns in SOLVING.values():
         an_adapter(root / "experiments/two-ways", columns["adapter_sol"])
     for name in ("panel", "grid"):
@@ -167,6 +184,7 @@ def stored(folder):
         a_run(folder, name, rule(1 + (number - 1) / 10))
     for name, mean in (("by-panel", 2.1), ("by-grid", 2.2)):
         a_simulation(folder, name, mean=mean)
+    keeps(folder, *EXECUTOR)
     return folder
 
 
@@ -174,7 +192,7 @@ def asked(folder, capsys, said=SAID, **given):
     """The exit status and the answer of the command, asked for data."""
     said = json.loads(json.dumps(said))                                    # so that nothing stands in the file as an alias of another
     write(folder / "experiment.yml", yaml.safe_dump(said, allow_unicode=True, sort_keys=False))
-    args = {"experiment": folder, "bellman": None, "bellman_remote": None, "again": None, "json": True, "cpus": 1.0,
+    args = {"experiment": folder, "bellman": None, "bellman_remote": None, "again": None, "bring_back": False, "json": True, "cpus": 1.0,
             "memory": "1g", "threads": 1, "wall_seconds": None, **given}
     code = experiment.command(SimpleNamespace(**args))
     printed = capsys.readouterr().out
@@ -245,7 +263,8 @@ def test_a_run_says_in_what_it_differs_from_the_one_that_it_was_made_from(stored
 def test_the_report_gives_the_hashes_of_what_each_run_was_made_of(stored, capsys):
     head, *_, last = table_in(asked(stored, capsys, ALL, json=False)[1], 1)
     assert head == ["run", "model", "parameterization", "methods_sol", "adapter_sol", "executor_sol", "adapter_sim", "executor_sim", "solution", "simulation"]
-    assert last[2] == "p's valu" and last[4] == "one-many" and last[6] == "grid's f" and last[5] == last[7] and last[8] == last[9] == "7" * 12
+    executors = [trellis_kept.hash_of(stored / "executors" / name)[:8] for name in EXECUTOR.values()]
+    assert last[2] == "p's valu" and last[4] == "one-many" and last[6] == "grid's f" and [last[5], last[7]] == executors and last[8] == last[9] == "7" * 12
     assert table_in(asked(stored, capsys, json=False)[1], 1)[0][-2:] == ["executor_sol", "solution"]           # no run of these simulates
 
 
@@ -311,10 +330,10 @@ def test_an_experiment_is_laid_out_as_one_trellis_folder_of_links(stored, capsys
         write(root / "model" / path, "x")
     with experiment.laid_out(experiment.read(stored)) as folder:
         assert folder.name == "two-ways" and trellis_status.named(folder) == "two-ways"
-        links = {str(p.relative_to(folder)): p.resolve() for p in [*folder.iterdir(), *folder.glob("s*/*")] if p.is_symlink()}
+        links = {str(p.relative_to(folder)): p.resolve() for p in [*folder.iterdir(), *folder.glob("[es]*/*")] if p.is_symlink()}
         assert {there: source.resolve() for source, there, _ in trellis.shown(folder)} == {f"/trellis/{path}": leads for path, leads in links.items()}
     assert links == {**{path: root / "model" / path for path in ("trellis.yml", "theory-check.yml", "prompts")}, "adapters": stored / "adapters",
-                     "executors": root / "executors", **{f"solutions/{name}": stored / f"runs/{name}/solution" for name in FOUND},
+                     **{f"executors/{name}": stored / "executors" / name for name in EXECUTOR.values()}, **{f"solutions/{name}": stored / f"runs/{name}/solution" for name in FOUND},
                      **{f"simulations/{name}": stored / f"runs/{name}/simulation" for name in SIMULATING}}
     assert not folder.exists() and (stored / "runs/one-1/solution/solution.json").is_file() and (root / "model/trellis.yml").is_file()
 
@@ -379,8 +398,8 @@ def test_a_name_stands_for_the_same_adapter_and_executor_in_every_run(stored, ca
     assert of(answer, "at-q", "notes") == ["its parameterization q is the same as the p of at-p"]
     write(stored.parents[1] / "executors/e/executor.py", "print(2)\n")
     a_run(stored, "at-q", adapter="one-few", parameterization="q")
-    answer = asked(stored, capsys, said)[1]
-    assert of(answer, "at-q") == ["its executor_sol e is not that of at-p"] and of(answer, "at-p") == ["its executor has changed since the run"]
+    answer = asked(stored, capsys, said)[1]                                 # it is held to the executor that the experiment keeps
+    assert of(answer, "at-q") == ["its executor has changed since the run", "its executor_sol e is not that of at-p"] and of(answer, "at-p") == []
 
 
 def test_a_run_whose_functions_are_not_read_leaves_out_its_own_ladder_alone(stored, judge, capsys):
@@ -542,7 +561,8 @@ def solving(folder, monkeypatch):
     """Stand-ins for `trellis-solve` and `trellis-simulate`: each stores a run where it is told, and says what it was given. And one for
     Bellman's package, which counts every stored run but those named as uncounted, under the statuses that it would give them."""
     given, uncounted, factors = [], [], dict.fromkeys((columns["adapter_sol"] for columns in SOLVING.values()), 1.0)
-    subprocess.run(["git", "init", "-q"], cwd=folder.parents[1], check=True)
+    for words in ("init -q", "remote add origin https://example.org/x", "add -A", "-c user.name=t -c user.email=t@example.org commit -q -m t"):
+        subprocess.run(["git", *words.split()], cwd=folder.parents[1], check=True)
 
     def solve(args):
         given.append(args)
