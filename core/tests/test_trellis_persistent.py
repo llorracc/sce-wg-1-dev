@@ -291,14 +291,46 @@ def test_what_is_no_chain_is_not_taken_for_one(tmp_path, right, change):
     assert answer["own_chain"] is None and set(missed(answer)) == {EQUATIONS[0], EQUATIONS[2]}
 
 
-def test_a_chain_of_a_method_the_check_does_not_know_is_not_judged(tmp_path, right):
-    for other in ({"discretization": "my own"}, {"discretization": None}, {"bound": None}):
-        chain = {**the_chain(), **other}
-        answer = trellis_persistent.hold(a_run(tmp_path, right, chain=chain), 1e-6)
-        assert answer["verdict"] == "not judged" and amiss(answer) == []
-        (line,) = [s for s in answer["own_chain"]["statements"] if "not_judged" in s]
-        assert line["statement"] == "the chain is the one that its method gives" and "name no method" in line["not_judged"]
+def test_the_chain_may_be_all_that_a_routine_was_given(tmp_path, right):
     assert trellis_persistent.hold(a_run(tmp_path, right, settings=the_chain()), 1e-6)["own_chain"]["setting"] == "a.routine"
+
+
+NAMED = [{"discretization": "Tauchen (1986)"}, {"discretization": "my own"}, {"discretization": None}, {"bound": None},
+         {"discretization": "TAUCHEN", "bound": "three"}, {"discretization": "mine", "bound": None}]
+
+
+@pytest.mark.parametrize("says", NAMED)
+def test_a_right_chain_is_known_by_its_numbers_whatever_the_settings_call_it(tmp_path, right, says):
+    answer = trellis_persistent.hold(a_run(tmp_path, right, chain={**the_chain(), **says}), 1e-6)
+    line = answer["own_chain"]["statements"][0]
+    assert answer["verdict"] == "holds" and line["statement"] == THE_CHAIN and line["found"] < 1e-14
+    assert line["held_to"].endswith("out to 3 standard deviations of z, as far as its own do") == ("bound" in says)
+
+
+def test_rouwenhorst_s_chain_is_known_by_its_numbers_too(tmp_path):
+    chain = {**the_chain(method="rouwenhorst", bound=None), "discretization": None}
+    line = trellis_persistent.hold(a_run(tmp_path, egm(chain=chain), chain=chain), 1e-6)["own_chain"]["statements"][0]
+    assert line["statement"] == THE_CHAIN.replace("Tauchen", "Rouwenhorst") and line["holds"] is True and "standard deviations" not in line["held_to"]
+
+
+@pytest.mark.parametrize("says", NAMED)
+def test_a_wrong_chain_passes_under_no_name(tmp_path, says):
+    """One that the settings name fails. Of any other nothing says what it should be, but nor is it said to hold."""
+    chain = {**the_chain(divided=False), **says}
+    chain["transitions"] = one_probability(np.array(chain["transitions"])).tolist()
+    answer = trellis_persistent.hold(a_run(tmp_path, egm(chain=chain), chain=chain), 1e-6)
+    line, said = answer["own_chain"]["statements"][0], "\n".join(trellis_persistent.table(answer))
+    assert line["found"] == pytest.approx(1e-6) and max(missed(answer).values()) < 1e-11
+    if str(says.get("discretization", "tauchen")).lower() == "tauchen":
+        assert answer["verdict"] == "fails" and amiss(answer) == [THE_CHAIN] and f"FAILS  {THE_CHAIN}: 1e-06" in said
+    else:
+        assert answer["verdict"] == "not judged" and amiss(answer) == [] and line["not_judged"].endswith("Tauchen's comes nearest to it")
+        assert "  the chain is the one that its method gives: 1e-06, " in said and f"; not judged, since {line['not_judged']}" in said
+
+
+def test_a_chain_that_ends_elsewhere_than_the_settings_say_fails(tmp_path):
+    chain = {**the_chain(bound=2.0), "bound": 3.0}
+    assert amiss(trellis_persistent.hold(a_run(tmp_path, egm(chain=chain), chain=chain), 1e-6)) == [THE_CHAIN]
 
 
 # What the check does not read --------------------------------------------------------------------------------------------
@@ -309,7 +341,8 @@ def functions_of(solution):
 
 @pytest.mark.parametrize("file, change, says", [
     ("solution.json", lambda s: functions_of(s).pop("c[~]"), "holds no c"),
-    ("solution.json", lambda s: functions_of(s)["c[~]"].pop("given"), "not stored as a function of two arguments, the second being z"),
+    ("solution.json", lambda s: functions_of(s)["c[~]"].pop("given"), "not stored as a function of two arguments, the second being z, as the stage calls it there: it has no `given`"),
+    ("solution.json", lambda s: functions_of(s)["D_{k}V[<]"].update(given="z"), "the second being z_k, as the stage calls it there: its `given` is z"),
     ("solution.json", lambda s: functions_of(s)["c[~]"]["each"].reverse(), "twice or out of order"),
     ("solution.json", lambda s: functions_of(s)["D_{a}V[>]"]["each"].pop(), "at other values of z_a than"),
     ("solution.json", lambda s: functions_of(s)["c[~]"]["each"][6].update(x=[0.0, 1.0], y=[0.0, 1.0]), "ends below the least resources"),
@@ -371,9 +404,11 @@ def test_a_record_s_words_for_a_solution(tmp_path, right):
     said = trellis_theory.recorded(a_run(tmp_path, egm(chain=chain), chain=chain), trellis.SOLUTION, ask, tmp_path)
     assert (said["verdict"], said["fails"]) == ("fails", [THE_CHAIN]) and [e["missed_by"] < 1e-6 for e in said["equations"]] == [True] * 3
     assert said["distance"]["known_within"] <= 3e-5 and 2e-3 < said["distance"]["below"] < 0.02
-    unknown = trellis_theory.recorded(a_run(tmp_path, right, chain={**the_chain(), "discretization": "mine"}, name="b"), trellis.SOLUTION, ask, tmp_path)
+    chain.update(labor=the_chain(divided=False)["labor"], discretization="mine")
+    unknown = trellis_theory.recorded(a_run(tmp_path, egm(chain=chain), chain=chain, name="b"), trellis.SOLUTION, ask, tmp_path)
     assert unknown["verdict"] == "not judged" and unknown["not_judged"] == [
-        "the chain is the one that its method gives: the settings name no method, with what it needs, that this check knows"]
+        "the chain is the one that its method gives: the settings name neither Tauchen's method nor Rouwenhorst's, and neither gives this chain; "
+        "Tauchen's comes nearest to it"]
 
 
 def test_the_accuracy_command_says_that_it_does_not_know_this_household(tmp_path, right):

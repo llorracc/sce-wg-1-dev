@@ -13,7 +13,7 @@ translation for an endogenous grid method misses them by rounding and by what is
 
 **Is the chain the one that its method gives?** A solution on a chain with a wrong probability misses no equation, since it is a right
 solution of another household. So the probabilities, the values of z and the labor endowments are held to the method that the
-settings name, where this module knows it.
+settings name. Under a name that this module does not know, the chain's numbers can still show which method gave them.
 
 **What do the grid and the chain cost?** The module solves the household's problem twice, each time with a bound on how far its own answer
 can be off (persistent_income.py): with the run's chain, and with the AR(1) itself. The distance from the first has the grid's cost
@@ -119,7 +119,8 @@ class Run:
 def by_state(name: str, held: dict) -> tuple[np.ndarray, list[Stored]]:
     """A stored function's values of z, and its part at each."""
     if held.get("given") != GIVEN[name]:
-        raise Unread(f"{name} is not stored as a function of two arguments, the second being {GIVEN[name]}")
+        raise Unread(f"{name} is not stored as a function of two arguments, the second being {GIVEN[name]}, as the stage calls it there: "
+                     + (f"its `given` is {held['given']}" if held.get("given") else "it has no `given`"))
     z = np.array([float(part[GIVEN[name]]) for part in held["each"]])
     if np.any(np.diff(z) <= 0):
         raise Unread(f"{name} has its values of {GIVEN[name]} twice or out of order")
@@ -163,11 +164,26 @@ def own_chain(attached: list) -> dict | None:
 
 # The chain ---------------------------------------------------------------------------------------------------------------
 
-def line(statement: str, off: float | None, held_to: str, unjudged: str | None = None) -> dict:
+def line(statement: str, off: float, held_to: str, unjudged: str | None = None) -> dict:
     """What is said of the chain in one line, from how far off it is."""
     holds = None if unjudged else off <= SAME
     return {"statement": statement, "found": off, "held_to": held_to, **({"not_judged": unjudged} if unjudged else {}), "holds": holds,
             **({"missed_by": off} if holds is False else {}), "entry": None, "argument": "The chain in the place of the AR(1)"}
+
+
+def its_method(chain: dict, rho: float, sigma: float) -> tuple[str, bool, float, np.ndarray, str]:
+    """The method that the chain is held to, whether that is known to be its own, by how much the chain is off, the probabilities that
+    the method gives, and how far its values reach where the settings don't say. A method that the settings name is the one. Where they
+    name none of these, it is the one whose numbers are nearest to the chain's, and its own where they are the same."""
+    named, bound, tried = str(chain.get("discretization")).strip().lower(), chain.get("bound"), []
+    says = isinstance(bound, (int, float))
+    reach = bound if says else abs(float(chain["z"][-1])) / sigma
+    for method in [named] if named in CHAINS else CHAINS:
+        z, moves = CHAINS[method](rho, sigma, len(chain["z"]), reach)
+        tried.append((float(max(np.abs(chain["z"] - z).max(), np.abs(chain["moves"] - moves).max())), method, moves))
+    off, method, moves = min(tried, key=lambda one: one[0])
+    return (method, named in CHAINS or off <= SAME, off, moves,
+            "" if says or method != "tauchen" else f", out to {reach:.4g} standard deviations of z, as far as its own do")
 
 
 def of_the_chain(run: Run) -> dict | None:
@@ -177,17 +193,12 @@ def of_the_chain(run: Run) -> dict | None:
         return None
     chain, rho, sigma = run.chain, run.stated["ρ"], run.stated["σ"]
     z, moves, share = chain["z"], chain["moves"], stationary(chain["moves"])
-    own, method = np.exp(z - sigma**2 / 2), str(chain.get("discretization")).lower()
-    means, off = [1.0, float(share @ own)], None                  # what the labor endowments may have been divided by
-    try:
-        values, probabilities = CHAINS[method](rho, sigma, len(z), chain.get("bound"))
-        off = float(max(np.abs(z - values).max(), np.abs(moves - probabilities).max()))
-        means.append(float(stationary(probabilities) @ own))
-    except (KeyError, TypeError, ValueError):
-        pass
-    out = [line(f"the chain is the one that {method.capitalize()}'s method gives for its number of states" if off is not None else
-                "the chain is the one that its method gives", off, f"at most {SAME:g} off in any value of z and any probability",
-                None if off is not None else "the settings name no method, with what it needs, that this check knows")]
+    own, (method, known, off, theirs, reach) = np.exp(z - sigma**2 / 2), its_method(chain, rho, sigma)
+    means = [1.0, float(share @ own), *([float(stationary(theirs) @ own)] if known else [])]  # what the endowments may have been divided by
+    out = [line(f"the chain is the one that {method.capitalize()}'s method gives for its number of states" if known else
+                "the chain is the one that its method gives", off, f"at most {SAME:g} off in any value of z and any probability{reach}",
+                None if known else "the settings name neither Tauchen's method nor Rouwenhorst's, and neither gives this chain; "
+                f"{method.capitalize()}'s comes nearest to it")]
     off = min(float(np.abs(chain["labor"] * mean / own - 1).max()) for mean in means)
     out.append(line("the labor endowments are ℓ(z) at the chain's values of z, or these divided by their mean", off,
                     f"at most {SAME:g} off, as a share"))

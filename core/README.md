@@ -30,6 +30,13 @@ was synchronized.
 
 ## Versions
 
+- **0.27.1**, 2026-12-29: `trellis-theory` knows the chain of a household with persistent income by its numbers too. Until now the
+  settings had to name Tauchen's or Rouwenhorst's method by that one word, and Tauchen's `bound` as well. Under another name, such
+  as `Tauchen (1986)`, a right chain left its solution not judged, and the command ended in an error where it should have printed
+  that. A chain that one of the two methods gives now holds, whatever it is called. One that neither gives fails if the settings
+  name its method, and is not judged if they don't. [The check's document](../schemas/theory-check.md), "A household with
+  persistent income", now says under which names a run has to store its functions and its chain, and a refusal says which name it
+  found. No other answer, no record's form and no run's key changes.
 - **0.27.0**, 2026-12-29: `trellis-theory` also takes a stored population of a household with persistent income, where the toolkit
   computed it and drew nobody. It asks whether the stage's equations hold for the households at each pair of a state and a point
   of assets, whether they live on the chain that the solution was found on, whether the population stays as it is, whether it is

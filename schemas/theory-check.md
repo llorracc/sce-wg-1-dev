@@ -361,6 +361,15 @@ keeps three questions apart, and gives an answer to each:
 2. Is the chain the one its method gives?
 3. What do the grid and the chain cost?
 
+**What a run has to hold, and under which names.** The consumption rule c[~] by m, given `z`. For the equations also the
+marginal values: D_{a}V[>] by a, given `z_a`, and D_{k}V[<] by k, given `z_k`. All are stored at the chain's values of z, in
+rising order. These are the stage's own names, which the solution's file writes as `given`. Another name is refused, since the
+marginal value on arrival is a function of last period's z, and by this period's it would be another one. Then the chain, in
+one setting that holds `log_labor` (the z_i, in rising order), `labor` (the ℓ_i) and `transitions` (the P_ij, a row for each
+state i). That setting can also say which method gave the chain, in `discretization`, and how many standard deviations of z
+Tauchen's values reach either way, in `bound`. Where the run stores no marginal value, or no setting holds a chain, or more
+than one does, the equations that need it are not asked, and the run is not judged as a whole.
+
 **One step back.** Let c_j be next period's rule in the state j. One step turns these into Kc_i, one for each state i,
 where y = Kc_i(m) is the one number with
 
@@ -417,14 +426,15 @@ next period on is worth to a household in the state i, if it is what the chain e
 **The chain in the place of the AR(1).** The equation D_{k}V[<] = E[(1 + r)u′(c)] is asked with the run's chain. So a
 solution on a chain with a wrong probability misses no equation: it is the right solution of another household. In the
 check's tests a millionth of probability on the wrong state shows in no equation. So the chain itself is held to its
-method. The settings name the method (`discretization`), its number of `states` and its `bound`, and the check computes
-the chain that Tauchen's or Rouwenhorst's method gives for the stage's ρ and σ. No value of z and no probability may be
-off by more than 1e-9. The labor endowments have to be ℓ(z_i), or these divided by their mean on the chain, which makes
-the mean endowment one again. Where the settings name no method that the check knows, that line is not judged, and so
-neither is the solution as a whole.
+method: to the one that Tauchen's or Rouwenhorst's gives for the stage's ρ and σ and as many states. No value of z and no
+probability may be off by more than 1e-9. The labor endowments have to be ℓ(z_i), or these divided by their mean on the
+chain, which makes the mean endowment one again.
 
-The chain is read from the one setting that holds `log_labor`, `labor` and `transitions`, the last with a row for each
-state to come from. Where no setting does, or more than one, the equation that needs it is not asked.
+Which of the two methods it is, the settings say, by the name `tauchen` or `rouwenhorst`. Under any other name, or none, the
+numbers decide. A chain that one of the two gives is that method's, whatever it is called. Of any other nothing says what it
+should be: that line is not judged, and so neither is the solution as a whole. Where the settings give no `bound`, Tauchen's
+values are taken to reach as far as the chain's own, and the answer says how far that is. Whether that is as far as they
+were meant to reach, the check cannot know.
 
 How z varies on the chain is given beside how it does in the AR(1): its standard deviation, its correlation with last
 period's, and the standard deviation of ℓ(z). That is reported and not judged, since it is what the method gives.
