@@ -30,6 +30,7 @@ was synchronized.
 
 ## Versions
 
+- **0.25.1**, 2026-12-29: 0.25.0 with the repair of 0.21.2, below. Nothing else changes.
 - **0.25.0**, 2026-12-29: `trellis-experiment`, still a trial, finds a reference of its own where a trellis folder asks for no
   check against the theory. Given Bellman's package, it solves the household's problem from the lines of the stage itself, which
   the package turns into functions, and sets that solution beside the toolkits' as one more of them. So a mistake that all
@@ -68,6 +69,14 @@ was synchronized.
   [its page](../schemas/accuracy.md) says what was chosen, why, and what the numbers do not tell. The measure itself,
   `accuracy.euler_errors`, knows no model: it is given marginal utility, and what can follow a choice. The command writes
   nothing. No other command's answer, no record's form and no run's key changes.
+- **0.21.2**, 2026-12-29: with `--runtime docker` a run keeps its images whatever another run builds. Each image of a toolkit now
+  has a second name, of its own ID, as the images of the commands for trellis folders have had since 0.15.1. Before, a second
+  run of the same toolkit on one machine could take the only name an image had, docker dropped it, and the first run's
+  remaining jobs failed. The images are also built without a provenance attestation, which carries the build's times. So an
+  unchanged image keeps its ID, and a run that is started again skips the jobs that are done, as it already does without
+  containers. A job made before has the old ID in its fingerprint and is made once more. The commands for trellis folders
+  asked for the same by an option that docker's older builder refuses, the one it uses where its buildx plugin is missing.
+  Both now ask by a variable that every builder accepts, and the images keep their IDs. No record's form changes.
 - **0.21.1**, 2026-12-28: `trellis-theory` also reads a run's nodes where its settings hold a list for each shock, its `values`
   with their `probabilities`, and not the pairs of the two. The pairs are then the product of the lists, since the stage
   draws the shocks independently. Until now such a run was not asked whether its marginal value on arrival is the

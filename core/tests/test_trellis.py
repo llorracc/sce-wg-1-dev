@@ -524,6 +524,7 @@ def test_an_image_is_built_from_what_git_records_and_is_named_by_its_own_id(tmp_
         if command[0] != "docker":
             return inherited(command, **kwargs)
         if command[1] == "build":
+            assert kwargs["env"]["BUILDX_NO_DEFAULT_ATTESTATIONS"] == "1"
             context, file = Path(command[-1]), Path(command[command.index("--file") + 1])
             given.append((file.read_text(), {str(p.relative_to(context)): (p.stat().st_mode & 0o777, p.is_file() and p.read_text())
                                              for p in context.rglob("*")}))

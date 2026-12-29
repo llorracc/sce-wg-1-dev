@@ -622,7 +622,9 @@ def docker(*args: str, check: bool = True) -> subprocess.CompletedProcess:
 
 def build_image(tk: dict, out: Path, ctx: dict) -> str:
     """Builds a toolkit's image from its environment directory, writes the build record, and returns the image ID.
-    The image is named for the environment's hash, so that an unchanged specification keeps its name."""
+    The image is named for the environment's hash, so that an unchanged specification keeps its name, and a second time
+    for its own ID (trellis.named_by_its_id), so that a run keeps its image whatever another run builds. An unchanged
+    image keeps its ID (trellis.docker_build), and with it every job its fingerprint."""
     model, env = ctx["model"], tk["environment"]
     if env is None or not (env / "Dockerfile").is_file():
         raise SystemExit(f"{tk['name']}: --runtime docker needs a Dockerfile in {model.rel(env) if env else 'an environment'}")
@@ -630,14 +632,13 @@ def build_image(tk: dict, out: Path, ctx: dict) -> str:
     tag = f"{IMAGE_PREFIX}/{tk['name']}:{environment['sha256'][:12]}"
     folder = out / tk["name"]
     folder.mkdir(parents=True, exist_ok=True)
-    started, clock = records.now(), time.perf_counter()
-    with open(folder / "build.log", "w", encoding="utf-8") as log:
-        code = subprocess.run(["docker", "build", "--file", str(env / "Dockerfile"), "--tag", tag, str(env)],
-                              cwd=model.root, stdout=log, stderr=subprocess.STDOUT).returncode
-    duration, ended = time.perf_counter() - clock, records.now()
-    if code:
-        raise SystemExit(f"{tk['name']}: the image build failed; see {model.rel(folder / 'build.log')}")
-    image_id = docker("image", "inspect", "--format", "{{.Id}}", tag).stdout.strip()
+    with trellis.alone(tag), open(folder / "build.log", "w", encoding="utf-8") as log:
+        started, clock = records.now(), time.perf_counter()
+        code = trellis.docker_build(["--file", str(env / "Dockerfile"), "--tag", tag, str(env)], log, model.root)
+        duration, ended = time.perf_counter() - clock, records.now()
+        if code:
+            raise SystemExit(f"{tk['name']}: the image build failed; see {model.rel(folder / 'build.log')}")
+        image_id, _ = trellis.named_by_its_id(tag)
     record = {"$schema": records.MODEL_SCHEMA_ID, "record_version": records.RECORD_VERSION, "kind": "build",
               "recorder": ctx["recorder"], "repository": ctx["repo"], "environment": environment,
               "image": {"name": tag, "id": image_id}, "where": ctx["where"], "conditions": {"network": True},
