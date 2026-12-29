@@ -624,7 +624,7 @@ wheels = [
 
 [[package]]
 name = "wg1-core"
-version = "0.31.0"
+version = "0.31.1"
 source = { editable = "." }
 dependencies = [
     { name = "jsonschema" },

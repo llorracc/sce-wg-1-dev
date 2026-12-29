@@ -36,7 +36,8 @@ stands once, under `fixed`, so that the runs show what is tried:
 
 Every column that a run has is stated, so what an experiment holds fixed can be read in its file. **It names programs and never a
 setting:** an adapter holds its settings in its own code, and another setting is another adapter. A run may say too which one it was
-`made_from`. No run's identifier covers that. Where it is a run of this experiment, the command says in what the two differ.
+`made_from`. No run's identifier covers that. Where it is a run of this experiment, the command says in what the two differ: in their
+programs, in their routines, and, of a routine that both used, in the settings.
 
 **The runs that are missing are made** where --bellman is given, as `trellis-solve` and `trellis-simulate` make them: first the solutions,
 and then the simulations, all outside the repository, and moved into it at the end. So no record says that the tree held uncommitted changes
@@ -469,31 +470,44 @@ def with_the_same_settings(ladders: dict[str, list[str]], rows: dict[str, dict])
                 row["whole"] = False
 
 
-def settings_of(run: Path) -> dict[str, object]:
-    """The settings that a run was given, each by its name, and by its stage where the run was given some at more than one."""
-    attached, out = json.loads((run / trellis.PROBLEM).read_text(encoding="utf-8")).get("attached", []), {}
+def attached_in(run: Path) -> dict[str, dict[str, object]]:
+    """What a run was given at each place of the trellis: the routine, and each setting by its name."""
+    out: dict[str, dict[str, object]] = {}
 
-    def walk(name, held):
+    def walk(given, name, held):
         if isinstance(held, dict) and held:
             for k, v in held.items():
-                walk(f"{name}.{k}" if name else k, v)
+                walk(given, f"{name}.{k}" if name else k, v)
         else:
-            out[name] = held
-    for each in attached:
-        walk(f"{each['at'].get('period')}.{each['at'].get('stage')}" if len(attached) > 1 else "", {"routine": each.get("handler"), **each.get("settings", {})})
+            given[name] = held
+    for each in json.loads((run / trellis.PROBLEM).read_text(encoding="utf-8")).get("attached", []):
+        place = ".".join(map(str, (each.get("at") or {}).values())) or "the trellis"                  # whose address is empty
+        walk(out.setdefault(place, {}), "", {"routine": each.get("handler"), **each.get("settings", {})})
     return out
 
 
+def settings_of(run: Path) -> dict[str, object]:
+    """The routine and the settings that a run was given, each by its name, and by its place too where the run was given some at more than one."""
+    places = attached_in(run)
+    return {f"{place}.{name}" if len(places) > 1 else name: held for place, given in places.items() for name, held in given.items()}
+
+
 def from_it(row: dict, before: dict) -> dict:
-    """In what a run differs from the one that it was made from, where both are stored: what they were made of, by its hash, and the settings that
-    they were given, each with its value there and here."""
-    its, here, settings = items(before), items(row), {}
+    """In what a run differs from the one that it was made from, where both are stored: what they were made of, by its hash; the routines, each as it
+    was there and is here; and the settings of a routine that both used. Two routines name their settings each in its own way, so none are compared."""
+    its, here, routines, settings = items(before), items(row), {}, {}
     for kind in PARTS:
         one, other = ((r[kind.name] or {}).get("run") for r in (before, row))
         if one and other and (one / trellis.PROBLEM).is_file() and (other / trellis.PROBLEM).is_file():
-            there, now = settings_of(one), settings_of(other)
-            settings |= {name: [there.get(name), now.get(name)] for name in {**there, **now} if there.get(name) != now.get(name)}
-    return {"in": [item for item in {**its, **here} if its.get(item, (None, None))[1] != here.get(item, (None, None))[1]], "settings": settings}
+            there, now = attached_in(one), attached_in(other)
+            for place in (both := {**there, **now}):
+                part, was, given = kind.name if len(both) == 1 else f"{kind.name} at {place}", there.get(place, {}), now.get(place, {})
+                if was.get("routine") != given.get("routine"):
+                    routines[part] = [was.get("routine"), given.get("routine")]
+                else:
+                    settings[part] = {name: [was.get(name), given.get(name)] for name in {**was, **given} if was.get(name) != given.get(name)}
+    return {"in": [item for item in {**its, **here} if its.get(item, (None, None))[1] != here.get(item, (None, None))[1]],
+            "routines": routines, "settings": settings}
 
 
 # Side by side ----------------------------------------------------------------------------------------------------------
@@ -660,14 +674,22 @@ def run_lines(row: dict) -> list[str]:
     out = [f"- {row['name']} FAILS: {w}" for w in row["wrong"]] + [f"- {row['name']}: {n}" for n in row["notes"]]
     out += [f"- {row['name']}, {what} again: its numbers came out within {number(held['again'])}" for what, held in (
         ("solved", row["solution"]), ("simulated", row["simulation"] or {})) if "again" in held]
-    if row["made_from"]:
-        from_ = row["differs_from_it"]
-        changed = [f"{name} is {value(now)}, and was {value(there)}" for name, (there, now) in (from_["settings"] if from_ else {}).items()]
-        out.append(f"- {row['name']} was made from {row['made_from']}" + (
-            "" if not from_ else f", and differs from it in {', '.join(from_['in']) or 'nothing that a hash shows'}" + (
-                f". Of the settings that they were given, {counted(len(changed), 'differs', 'differ')}: {'; '.join(changed)}" if changed else
-                ". The settings that both were given are the same")) + ".")
-    return out
+    return out + ([made_from(row)] if row["made_from"] else [])
+
+
+def made_from(row: dict) -> str:
+    said, from_ = f"- {row['name']} was made from {row['made_from']}", row["differs_from_it"]
+    if not from_:
+        return f"{said}."
+    said += f", and differs from it in {', '.join(from_['in']) or 'nothing that a hash shows'}."
+    said += "".join(f" Its {part} is by {now or 'no routine'}, and was by {there or 'none'}." for part, (there, now) in from_["routines"].items())
+    for part, changed in from_["settings"].items():
+        if changed:
+            said += f" Of the settings of its {part}, {counted(len(changed), 'differs', 'differ')}: " + "; ".join(
+                f"{name} is {value(now)}, and was {value(there)}" for name, (there, now) in changed.items()) + "."
+    if same := [part for part, changed in from_["settings"].items() if not changed]:
+        said += f" The settings of its {' and of its '.join(same)} are the same."
+    return said
 
 
 def text(answer: dict) -> str:

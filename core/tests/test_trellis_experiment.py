@@ -279,11 +279,34 @@ def test_a_run_says_in_what_it_differs_from_the_one_that_it_was_made_from(stored
         said["runs"][name]["made_from"] = before
     code, answer = asked(stored, capsys, said)
     assert code == 0 and [of(answer, name, "differs_from_it") for name in ("one-2", "one-3", "by-panel")] == [
-        {"in": ["adapter_sol"], "settings": {"points": [100, 200]}}, None, {"in": ["adapter_sim", "executor_sim"], "settings": {}}]
+        {"in": ["adapter_sol"], "routines": {}, "settings": {"solution": {"points": [100, 200]}}}, None,
+        {"in": ["adapter_sim", "executor_sim"], "routines": {}, "settings": {"solution": {}}}]
     text = asked(stored, capsys, said, json=False)[1]
-    assert ("\n- one-2 was made from one-1, and differs from it in adapter_sol. Of the settings that they were given, 1 differs: "
+    assert ("\n- one-2 was made from one-1, and differs from it in adapter_sol. Of the settings of its solution, 1 differs: "
             "points is 200, and was 100.\n") in text and "\n- one-3 was made from a run of another.\n" in text
-    assert "differs from it in adapter_sim, executor_sim. The settings that both were given are the same.\n" in text
+    assert "differs from it in adapter_sim, executor_sim. The settings of its solution are the same.\n" in text
+
+
+def test_settings_are_compared_where_two_runs_used_the_same_routine_and_part_by_part(stored, capsys):
+    """Two routines name their settings each in its own way. And one name can stand in a solution and in the simulation from it."""
+    def given(routine, stages=("x",), **settings):
+        return {"attached": [{"at": {"period": 0, "stage": stage}, "handler": routine, "settings": settings} for stage in stages]}
+    said = json.loads(json.dumps(ALL))
+    said["runs"] |= {"by-both": {"adapter_sol": "one-few", "adapter_sim": "panel", "made_from": "by-panel"}}
+    a_simulation(stored, "by-both", start="one-1", adapter="panel", problem=given("a.routine", points=9, tolerance=1.0e-06), mean=2.1)
+    said["runs"]["by-grid"]["made_from"] = "by-panel"
+    a_simulation(stored, "by-grid", problem=given("a.grid", nodes=30), mean=2.2)
+    said["runs"]["other-1"]["made_from"] = "one-1"
+    a_run(stored, "other-1", problem=given("another.routine", ("x", "y"), nodes=7), found=FOUND["other-1"])
+    code, answer = asked(stored, capsys, said)
+    both, grid, other = (of(answer, name, "differs_from_it") for name in ("by-both", "by-grid", "other-1"))
+    assert both["routines"] == {} and both["settings"] == {"solution": {"points": [400, 100]}, "simulation": {"points": [None, 9]}}
+    assert grid["routines"] == {"simulation": ["a.routine", "a.grid"]} and grid["settings"] == {"solution": {}}
+    assert other["routines"] == {"solution at 0.x": ["a.routine", "another.routine"], "solution at 0.y": [None, "another.routine"]} and other["settings"] == {}
+    text = asked(stored, capsys, said, json=False)[1]
+    assert "Of the settings of its solution, 1 differs: points is 100, and was 400. Of the settings of its simulation, 1 differs: points is 9, and was null.\n" in text
+    assert "differs from it in adapter_sim. Its simulation is by a.grid, and was by a.routine. The settings of its solution are the same.\n" in text
+    assert "Its solution at 0.y is by another.routine, and was by none.\n" in text and "nodes" not in text
 
 
 def test_the_report_gives_the_hashes_of_what_each_run_was_made_of(stored, capsys):

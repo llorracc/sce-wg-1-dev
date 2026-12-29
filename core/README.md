@@ -30,6 +30,10 @@ was synchronized.
 
 ## Versions
 
+- **0.31.1**, 2026-12-29: of a run and the one that it was made from, `trellis-experiment` compares the settings only where both used the
+  same routine, and says of each whether it is the solution's or the simulation's. Where the routines differ it names both. Until now it
+  set the settings of two toolkits beside each other by their names, though each toolkit has names of its own. And of a setting that
+  differed in the solution and also in the simulation it told only the second. No verdict rested on either.
 - **0.31.0**, 2026-12-29: the report of `trellis-experiment`, still a trial, shows how many periods each run's routine solved until it
   stopped, where the executor's report says that. An executor says it in `report.yml`, under `run`: `periods_solved`, and
   `periods_beyond` where it then solved more and stored the last of them. No verdict rests on the number. No other answer, no
@@ -657,7 +661,7 @@ commands refuse it, naming the files they need.
   Bellman's package whether every run is of the model as it stands now. Then it prints:
   - whether each run converged and holds against the theory;
   - whether what the runs are said to have in common is the same, by the hashes of what each was made of;
-  - in what a run differs from the one that it was made from, its settings among it;
+  - in what a run differs from the one that it was made from, its routines and their settings among it;
   - whether each toolkit's runs, which the file lists as a ladder, go steadily to a limit, and whether the limits are the same.
 
   Where the true solution is known exactly, as for a household with perfect foresight, it prints instead how far each run's
