@@ -3,8 +3,9 @@
     wg1core trellis-theory <trellis folder>/solutions/<solution> ... [--equations-within 1e-6]
 
 It also takes a run of `trellis-simulate`, <trellis folder>/simulations/<simulation>: trellis_sample.py says what it asks of
-one. And it takes a solution of a household with persistent income: trellis_persistent.py says what it asks of that. What follows is
-of a solution of a buffer-stock model.
+one. It takes a run of an experiment too, <experiment>/runs/<run>/solution or .../simulation (trellis_experiment.py). And it takes a
+solution of a household with persistent income: trellis_persistent.py says what it asks of that. What follows is of a solution of a
+buffer-stock model.
 
 The command reads a run of `trellis-solve`: the problem it solved, problem.json, and the functions it stored,
 solution.json. It asks three things, with nothing of the toolkit's and no other solution beside it.
@@ -615,19 +616,20 @@ def answered(run: Path, kind: trellis.Kind, most: float | None, folder: Path) ->
 
 
 def command(args) -> int:
+    from . import trellis_experiment
+
     failed = False
     if args.equations_within is not None and not 0 < args.equations_within < math.inf:
         raise SystemExit("--equations-within is a share of consumption above zero, such as 1e-6")
     for path in args.runs:
-        run = Path(path).resolve()
-        kind, folder = trellis.SIMULATION if run.parent.name == trellis.SIMULATION.runs else trellis.SOLUTION, run.parents[1]
-        most = args.equations_within or (trellis.theory_test_for(folder) or {}).get("equations_within")
-        try:
-            answer = answered(run, kind, most, folder)
-        except Unread as e:
-            raise SystemExit(f"{path}: {e}") from None
-        print(path, *asked_of(kind, run).table(answer), f"  {answer['says']}", f"  Written into {trellis.THEORY} beside the run.", sep="\n")
-        failed = failed or not asked_of(kind, run).passes(answer)
+        with trellis_experiment.around(Path(path).resolve()) as (kind, run, folder):
+            most = args.equations_within or (trellis.theory_test_for(folder) or {}).get("equations_within")
+            try:
+                answer = answered(run, kind, most, folder)
+            except Unread as e:
+                raise SystemExit(f"{path}: {e}") from None
+            print(path, *asked_of(kind, run).table(answer), f"  {answer['says']}", f"  Written into {trellis.THEORY} beside the run.", sep="\n")
+            failed = failed or not asked_of(kind, run).passes(answer)
     return int(failed)
 
 

@@ -6,17 +6,21 @@ models by its author, an AI agent, and [what is not settled](#what-is-not-settle
 
 ## What you write
 
+The model stands once, in `model/`, and so does each program that runs a toolkit, in `executors/`. Each experiment has a folder of
+its own in `experiments/`, with its table of runs, its adapters, the runs themselves and a report. So a second question about the
+same model is a second folder there, and says nothing of the model again.
+
 The numbers are the lines that the two models took, each solved by the same three toolkits: the household of Aiyagari (1994) at
 a given interest rate and wage, and then that of Huggett (1993) at a given price of a claim.
 
 | what | where | first model | second |
 |---|---|---|---|
-| the model: its stage files, and the values of its parameters | `trellis/stages/`, `trellis/trellis.yml` | 82 | 74 |
-| what is asked of every run: when it has converged, and how nearly it must meet the model's equations | `trellis/stationary-period.yml`, `trellis/theory-check.yml` | 10 | 6, the first alone |
-| an adapter for each toolkit, made from a prompt in words, which attaches a routine and its settings to the model, and holds every choice in its own code | `trellis/adapters/` | 34 to 57 each, and 51 that all share | 35 to 56 each, and 44 that all share |
-| an adapter with more points: a copy with another number, and another name | `trellis/adapters/` | 4 changed | 4 changed |
-| what is compared | `experiment.yml` | 9 | 10 |
-| an executor for each toolkit, which runs the routine in a container and holds nothing of any model | `trellis/executors/` | 93 to 136 each, and 115 that all share | none new, and one of the three changed |
+| the model: its stage files, and the values of its parameters | `model/stages/`, `model/trellis.yml` | 82 | 74 |
+| what is asked of every run: when it has converged, and how nearly it must meet the model's equations | `model/stationary-period.yml`, `model/theory-check.yml` | 10 | 6, the first alone |
+| an adapter for each toolkit, made from a prompt in words, which attaches a routine and its settings to the model, and holds every choice in its own code | `experiments/<name>/adapters/` | 34 to 57 each, and 51 that all share | 35 to 56 each, and 44 that all share |
+| an adapter with more points: a copy with another number, and another name | `experiments/<name>/adapters/` | 4 changed | 4 changed |
+| the runs, each with its name and with what it is made | `experiments/<name>/experiment.yml` | 30, at two sets of parameter values | 19, at one |
+| an executor for each toolkit, which runs the routine in a container and holds nothing of any model | `executors/` | 93 to 136 each, and 115 that all share | none new, and one of the three changed |
 
 An executor is written for a class of models, so the next model of that class should need the other rows alone. In the trial one
 executor of the three did not do for the second model: its toolkit's own first guess is not defined for a household that owes
@@ -32,28 +36,31 @@ compares. So this starter has no runner, no program that measures and no report 
    the core's commit into `pyproject.toml`, and run `uv lock`. Give the repository a remote named `origin` with an https
    address: every record names the repository and the commit that a run was made from, and a run is refused where there is
    none.
-2. **Write the model** and its two questions in `trellis/`. The top of
+2. **Write the model** and its two questions in `model/`. The top of
    [`trellis.py`](../core/wg1core/trellis.py) says what the folder holds, and
    [`theory-check.md`](../schemas/theory-check.md) what the theory is asked, and under which names a run stores what is asked
-   about.
+   about. Give the methods files a name in `trellis.yml`, such as `egm`: the table of runs then says by which of them each run is
+   solved.
 3. **Find an executor for each toolkit, or write one.** It refuses every setting that it does not know, every stage that is not of
    its class, and every value that an adapter calls the toolkit's default where the toolkit that runs has another. Otherwise it
    solves another problem than the one it was given, and says nothing. Its `executor.yml` states these defaults, since an
    adapter runs where no toolkit is installed.
-4. **Write a prompt for each toolkit, and have its adapter made from it,** the one with the fewest points first. The prompt stands
-   in the adapter's `adapter.yml`. What it says is held fixed, such as the chain in the place of an AR(1), each adapter then holds
-   in its own code.
-5. **List them in `experiment.yml`,** commit everything, and make the runs:
+4. **Name the experiment, write a prompt for each toolkit, and have its adapter made from it,** the one with the fewest points first.
+   The experiment's folder has its name, and the prompt stands in the adapter's `adapter.yml`. What it says is held fixed, such as
+   the chain in the place of an AR(1), each adapter then holds in its own code.
+5. **List the runs in `experiment.yml`:** for each its name, and the adapter that solves. What every run has in common stands once,
+   under `fixed`, and the runs of a toolkit stand under `ladders`, from the fewest points to the most. A run can simulate too, by
+   another adapter, and that can be another toolkit's. Then commit everything, and make the runs:
 
    ```sh
    export OPENBLAS_NUM_THREADS=1      # the core's own solutions take as long on one thread as on many
-   uv run wg1core trellis-experiment experiment.yml --bellman <a checkout of Bellman>
+   uv run wg1core trellis-experiment experiments/<name> --bellman <a checkout of Bellman>
    ```
 
-6. **Commit the runs,** and `trellis/stage-lines.json` where the experiment wrote it. Then `uv run pytest` asks what
-   [the next section](#what-to-insist-on) insists on, and `./reproduce.sh <a checkout of Bellman>` makes every run again and
-   compares the numbers. `workflow.yml`, moved to `.github/workflows/`, asks at every push what is stored, for which it needs
-   no toolkit, no Docker and no Bellman.
+6. **Commit what it wrote:** the runs, `report.md`, and `stage-lines.json` where the model has no theory in the core. Then
+   `uv run pytest` asks what [the next section](#what-to-insist-on) insists on, and
+   `./reproduce.sh experiments/<name> <a checkout of Bellman>` makes every run again and compares the numbers. `workflow.yml`, moved
+   to `.github/workflows/`, asks at every push what is stored, for which it needs no toolkit, no Docker and no Bellman.
 
 To make a run takes a version of Bellman that is not public yet ([the core's page](../core/README.md#the-commands)).
 
@@ -90,16 +97,17 @@ To make a run takes a version of Bellman that is not public yet ([the core's pag
 
 ## What is not settled
 
-- **The form of `experiment.yml`,** which the core reads as a trial, of `trellis/stage-lines.json`, which it writes, and of this
-  folder.
+- **The form of `experiment.yml`,** which the core reads as a trial, of `stage-lines.json`, which it writes, and of this folder.
 - **Where executors are kept,** so that the next model finds the one it needs. None is published yet.
 - **The theory of another model.** Someone has to write it for each class. The solution from the stage's own lines serves more
   models and shows less: how nearly it is right is measured on twice as many points, and not bounded. It reads no continuous shock,
   since a solution then takes nodes that the stage does not state, and no second asset or choice.
 - **A price found in equilibrium.** A run is of one problem, at given prices, and an experiment does not search for them. Where the
   model has an equilibrium, its price is a second number to compare.
-- **Simulations.** The core makes and checks them one at a time (`trellis-simulate`), and an experiment does not list them yet. So
-  what is compared here is what one program makes of each toolkit's rule, and no toolkit's own population.
+- **How two simulations are compared.** An experiment holds each to the theory. It prints what the households of a simulation hold on
+  average, beside the same of the core's own solution, and judges by neither: how much of a difference comes from the points of a
+  computed population, or from chance in a drawn one, nobody has settled. What it compares is what one program makes of each toolkit's
+  rule.
 - **How far a limit is trusted.** It is taken to be known within the last step of the toolkit's runs, or within what was added to
   the last of them where that is more. That is cautious where the error falls to a fourth with every step, and nobody has tried it
   on many models.

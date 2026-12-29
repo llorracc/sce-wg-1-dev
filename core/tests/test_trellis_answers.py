@@ -99,7 +99,7 @@ def solved():
 
 
 def asked(folder, runs, lines=lambda: held(HUGGETT)):
-    return trellis_answers.answers({name: folder / "solutions" / name for name in runs}, folder, lines)
+    return trellis_answers.answers({name: folder / "solutions" / name for name in runs}, lines)
 
 
 def test_two_toolkits_that_solve_a_stage_known_by_its_lines_give_the_same_answer(tmp_path, solved):

@@ -5,17 +5,20 @@ the package's image. It imports nothing of the core, which that image does not h
 
 It asks the package's own functions and applies no part of their rules. The questions are one JSON object, with any of:
 
-- `parameterizations`, the names under which the status of the trellis is asked, and `runs`, each stored run by its `kind`
+- `parameterizations`, those under which the status of the trellis is asked, and `runs`, each stored run by its `kind`
   (`solutions` or `simulations`), its `name` and the `parameterization` its record names. Both are asked of
-  `bellman.trellis.trellis_status`, with `convergence`, the test of a stationary period the question asks, or none, and
-  then each run answers by the test it holds. A run is asked about on a view of the folder that holds that run alone, a
-  simulation beside every stored solution, since it starts from one: so whether the trellis is solved by one run, and
-  why it is not, is the package's answer too;
-- `read_back`, one run just made, in the same terms, with its folder at /run and the `test` to ask of it, or none: what
-  the package names as keeping the run from counting, and its answer to the test;
+  `bellman.trellis.trellis_status`. A run is asked about on a view of the folder that holds that run alone, a simulation
+  beside every stored solution, since it starts from one: so whether the trellis is solved by one run, and why it is not,
+  is the package's answer too;
+- `read_back`, one run just made, in the same terms, with its folder at /run: what the package names as keeping the run
+  from counting, and its answer to the test;
 - `lines`, parameterizations under which each stage's lines are given as the package compiles them, functions with the names
   they take and give (stage_lines.py says which line is which), beside what it states of the stage's sets, parameters and
   shocks, and what the stage writes of its choice.
+
+Each is asked under a `parameterization` and, where the trellis file gives names to methods files, under one of the solution's,
+`methods_sol`, and one of a simulation's, `methods_sim`; and, but for the lines, with a `test` of a stationary period, or with
+none, and then a run answers by the test it holds.
 """
 
 import json
@@ -39,11 +42,16 @@ def plain(folder, text):
     return str(text).replace(f"{folder}/", "")
 
 
-def status(folder, parameterization, test):
-    """What the package says of a folder under a parameterization: its status, or its refusal where it does not read the
-    trellis file."""
+def under(asked):
+    """What the package is to read a trellis folder under. The names of methods files are words that not every version of it knows,
+    and each is left out where there is none."""
+    return {k: asked[k] for k in ("parameterization", "methods_sol", "methods_sim") if k == "parameterization" or asked.get(k)}
+
+
+def status(folder, asked):
+    """What the package says of a folder: its status, or its refusal where it does not read the trellis file."""
     try:
-        found = trellis_status(folder, parameterization, test)
+        found = trellis_status(folder, convergence=asked.get("test"), **under(asked))
     except Exception as refusal:  # the package's refusals are of several classes
         return {"refusal": plain(folder, refusal)}
     return {"status": found.status, "solution": found.solution, "simulation": found.simulation,
@@ -51,11 +59,12 @@ def status(folder, parameterization, test):
             "reasons": [plain(folder, r) for r in found.reasons]}
 
 
-def read_back(folder, kind, name, parameterization, test):
+def read_back(folder, asked):
     """What the package says of one run: what keeps it from counting, and its answer to the test, or its refusals."""
+    test = asked.get("test")
     try:
-        read = read_trellis_folder(folder, parameterization)
-        run = (stored_solution if kind == SOLUTIONS else stored_simulation)(read, name)
+        read = read_trellis_folder(folder, **under(asked))
+        run = (stored_solution if asked["kind"] == SOLUTIONS else stored_simulation)(read, asked["name"])
     except Exception as refusal:
         return {"refusal": plain(folder, refusal)}
     out = {"differences": [plain(folder, d) for d in run.differences]}
@@ -97,12 +106,12 @@ def written(stage):
                                         if name.startswith("cntn_to_dcsn.") and kind == "line"]}
 
 
-def lines(folder, parameterization):
+def lines(folder, asked):
     """Each stage's lines as functions, and what the package states beside them, or its refusal."""
     try:
         from bellman.trellis import specify_trellis, stated_problem  # here, so that only this question needs them
 
-        read = read_trellis_folder(folder, parameterization)
+        read = read_trellis_folder(folder, **under(asked))
         stated, periods = stated_problem(read)["periods"], specify_trellis(read.syntactic)["periods"]
         out = []
         for said, period in zip(stated, periods):
@@ -134,18 +143,16 @@ def view(folder, kind, name, at, run=None):
 def main():
     folder, questions = Path(sys.argv[1]), json.load(sys.stdin)
     out, sys.stdout = sys.stdout, sys.stderr  # what the package prints is no part of the answers
-    test = questions.get("convergence")
     with tempfile.TemporaryDirectory() as scratch:
         answers = {
             "package_version": version("bellman"),
-            "parameterizations": [status(folder, p, test) for p in questions.get("parameterizations", [])],
-            "runs": [status(view(folder, r["kind"], r["name"], Path(scratch) / str(i)), r["parameterization"], test)
-                     for i, r in enumerate(questions.get("runs", []))],
+            "parameterizations": [status(folder, p) for p in questions.get("parameterizations", [])],
+            "runs": [status(view(folder, r["kind"], r["name"], Path(scratch) / str(i)), r) for i, r in enumerate(questions.get("runs", []))],
             **({"lines": [lines(folder, p) for p in questions["lines"]]} if "lines" in questions else {})}
         one = questions.get("read_back")
         if one:
             there = view(folder, one["kind"], one["name"], Path(scratch) / "run", RUN)
-            answers["read_back"] = read_back(there, one["kind"], one["name"], one["parameterization"], one["test"])
+            answers["read_back"] = read_back(there, one)
     json.dump(answers, out, ensure_ascii=False)
 
 

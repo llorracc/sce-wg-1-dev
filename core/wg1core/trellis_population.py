@@ -74,7 +74,7 @@ def hold(run: Path, most: float | None = None, folder: Path | None = None) -> di
     return {"form": FORM, "core_version": VERSION, "simulation": run.name, **trellis_sample.what_was_read(run, solution, solved.what["digests"]),
             "verdict": found, "population": {"states": len(solved.z), "points": len(points), "period": first["time"], "measure": first["measure"]},
             "equations_asked_within": most, "equations": asked, "statements": said,
-            "mean_assets": {"in_the_run": float(share.sum(0) @ points), "on_its_own_points": own and own.mean, **on_many_points(solution, folder)},
+            "mean_assets": {"in_the_run": float(share.sum(0) @ points), "on_its_own_points": own and own.mean, **on_many_points(solution)},
             "says": SAYS[found]}
 
 
@@ -169,10 +169,10 @@ def reaches(way: population.Way, stored: trellis_answers.Choice, points: np.ndar
     return line(says, abs(whole.mean - own.mean) / spent, most, "of mean consumption off in the mean of the assets, beside points that go as far as they do")
 
 
-def on_many_points(solution: Path, folder: Path) -> dict:
+def on_many_points(solution: Path) -> dict:
     """The mean of the assets on many points for all, under the stored rule and under the core's own: what the run's points cost, and what
     the solution does besides. Nothing is judged by them."""
-    found, out = trellis_answers.of_persistent_income({None: solution}, folder).found, {}
+    found, out = trellis_answers.of_persistent_income({None: solution}).found, {}
     for name, runs in (("under_the_stored_rule", (None,)), ("under_the_core_s_own", trellis_answers.TWICE)):
         if all(run in found and math.isfinite(found[run][1]) for run in runs):
             half, on_all = found[runs[-1]]

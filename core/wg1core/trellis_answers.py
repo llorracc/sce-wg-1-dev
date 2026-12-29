@@ -68,6 +68,7 @@ class Answers(NamedTuple):
     chosen: dict[Hashable, Choice]
     up_to: np.ndarray | None                                      # by state, the most resources that count when two rules are set side by side
     own: str                                                      # what the core's own solution is of, or why there is none
+    kept: str | None = None                                       # the assets whose mean in the population judges, where that does
 
 
 # What a run chooses ------------------------------------------------------------------------------------------------------
@@ -125,12 +126,12 @@ def of_populations(kept: str, choice: str, ways: dict[Hashable, population.Way],
     if ends:                                                       # where the households are, by the core's own solution if there is one
         top = max(float(s.assets[np.argmax(np.cumsum(s.share.sum(0)) > 1 - RARE)]) for s in (ends[-1:] if rules else ends))
         up_to = np.max(way.resources(np.array([top])), axis=(0, 2))
-    return Answers(f"the mean of {kept} in the population", choice, found, why, chosen, up_to, own)
+    return Answers(f"the mean of {kept} in the population", choice, found, why, chosen, up_to, own, kept)
 
 
-def of_persistent_income(runs: dict[str, Path], folder: Path) -> Answers:
+def of_persistent_income(runs: dict[str, Path]) -> Answers:
     """Of Aiyagari's household, whose log labor endowment is an AR(1) in the stage and a chain in each run."""
-    held = {name: trellis_persistent.Run(run, folder) for name, run in runs.items()}
+    held = {name: trellis_persistent.Run(run, run.parents[1]) for name, run in runs.items()}
     ways, first = {name: run.way() for name, run in held.items()}, next(iter(held.values()))
 
     def solved(_):
@@ -166,9 +167,9 @@ def of_the_stage(runs: dict[str, Path], lines: dict) -> Answers:
     return of_populations(stage.end, name, {run: stage.way() for run in runs}, chosen, solved)
 
 
-def of_a_buffer_stock(runs: dict[str, Path], folder: Path) -> Answers:
+def of_a_buffer_stock(runs: dict[str, Path]) -> Answers:
     """Of a buffer-stock household, which has a target."""
-    held = {name: trellis_theory.read(run, folder) for name, run in runs.items()}
+    held = {name: trellis_theory.read(run, run.parents[1]) for name, run in runs.items()}
     chosen = {name: choice_of([functions[CONSUMPTION]]) for name, (_, functions, *_) in held.items()}
     found, why, most = {}, {}, []
 
@@ -199,12 +200,12 @@ def of_a_buffer_stock(runs: dict[str, Path], folder: Path) -> Answers:
                    np.array([max(most)]) if most else None, own)
 
 
-def answers(runs: dict[str, Path], folder: Path, lines: Callable[[], dict]) -> Answers:
-    """What judges some runs of one problem. `lines` gives those of the stage, and is asked where the core knows no more of the model than
-    these say. `Unread` where nothing says how its households move."""
+def answers(runs: dict[str, Path], lines: Callable[[], dict]) -> Answers:
+    """What judges some stored solutions of one model, each read in the trellis folder that it is stored in. `lines` gives those of the stage,
+    and is asked where the core knows no more of the model than these say. `Unread` where nothing says how its households move."""
     persistent = all(trellis_persistent.has_persistent_income(run) for run in runs.values())
     try:
-        return (of_persistent_income if persistent else of_a_buffer_stock)(runs, folder)
+        return (of_persistent_income if persistent else of_a_buffer_stock)(runs)
     except Unread as e:
         why = str(e)
     try:

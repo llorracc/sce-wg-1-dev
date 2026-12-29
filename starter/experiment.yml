@@ -1,9 +1,0 @@
-# What is compared. An adapter holds its settings in its own code, and another setting is another adapter, so this file names adapters
-# and never a setting. Its form is in the core's trellis_experiment.py, and is a trial.
-name: the-model-solved-by-two-toolkits
-asks: Do the two solve the model alike?
-trellis: trellis
-parameterizations: [baseline]
-solutions:      # a toolkit, or your own code, and its adapters, from the coarsest to the finest
-  one: [one-100-points, one-200-points, one-400-points]
-  other: [other-100-points, other-200-points, other-400-points]

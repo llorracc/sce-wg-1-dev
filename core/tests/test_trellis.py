@@ -7,6 +7,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+import re
 import subprocess
 import threading
 import time
@@ -458,6 +459,75 @@ def test_each_step_is_given_what_the_contract_gives_it(stand, verb):
     assert [s["image"] for s in stand.started] == [IMAGES["package"], IMAGES["package"], IMAGES["executor"]]
 
 
+@VERBS
+def test_a_folder_of_links_is_shown_to_each_step_link_by_link(stand, verb, tmp_path):
+    """In a container a link leads nowhere. An experiment's runs are made from such a folder (trellis_experiment.py), and their records
+    name the programs by their places in the repository that holds them."""
+    held, stand.folder, out = stand.folder, tmp_path / "laid-out", tmp_path / f"apart/{OF[verb].runs}/x"
+    links = ("trellis.yml", "stages", "adapters", "executors", "solutions/first")
+    for path in links:
+        (stand.folder / path).parent.mkdir(parents=True, exist_ok=True)
+        (stand.folder / path).symlink_to(held / path)
+    assert stand.runs(verb, "x", "--out", str(out)) == 0
+    adapter, check, executor = stand.started
+    its = {f"/trellis/{path},readonly": str(held / path) for path in links}
+    assert adapter["mounts"] == {**its, "/out": str(out)} and its.items() < check["mounts"].items() and "/trellis,readonly" not in check["mounts"]
+    assert executor["mounts"]["/executor,readonly"] == f"{held}/executors/{verb}r"
+    assert executor["mounts"].get("/solution,readonly") == (f"{held}/solutions/first" if verb == "simulate" else None)
+    record = canonical.load_strict((out / "record.yml").read_text(encoding="utf-8"), booleans=True)
+    records.validate(record, trellis.SCHEMA_ID)
+    assert record["steps"]["adapter"]["script"] == f"trellis/adapters/{verb}s/adapter.py"
+    assert [*record["extensions"]["trellis"]["digests"]["adapter"]] == [f"adapters/{verb}s/adapter.py", f"adapters/{verb}s/adapter.yml"]
+
+
+# The names that a trellis file gives its methods files ------------------------------------------------------------------
+
+SEVERAL = ("parameterizations: {p: {}}\nmethods_sol: {egm: {x: stages/x/egm.bl}, vfi: {x: stages/x/vfi.bl}}\n"
+           "methods_sim: {panel: {x: stages/x/panel.bl}, grid: {x: stages/x/grid.bl}}\n")
+
+
+def test_a_run_is_made_under_one_name_of_methods_files_and_the_check_is_told_it(stand):
+    """So is the package where it reads the run back. No adapter is told: it names in its own code the one that it is written for."""
+    stand.write({"trellis.yml": SEVERAL, "solutions/first/problem.json": '{"methods_sol": "vfi"}'})
+    assert stand.runs("solve", "x", "--methods-sol", "vfi") == stand.runs("simulate", "x", "--methods-sim", "grid") == 0
+    words = [s["words"] for s in stand.started if s["step"] == "check"]
+    assert [w[6:] for w in words] == [["--methods-sol", "vfi"], ["--methods-sol", "vfi", "--methods-sim", "grid"]]
+    assert not any("--methods" in word for s in stand.started if s["step"] != "check" for word in s["words"])
+    under = [{key: asked[key] for key in trellis.METHODS if key in asked} for asked in stand.asked]
+    assert under == [{"methods_sol": "vfi"}, {"methods_sol": "vfi", "methods_sim": "grid"}]
+
+
+def test_the_only_name_of_its_kind_need_not_be_given(stand):
+    stand.write({"trellis.yml": SEVERAL.replace(", vfi: {x: stages/x/vfi.bl}", "").replace(", grid: {x: stages/x/grid.bl}", ""),
+                 "solutions/first/problem.json": '{"methods_sol": "egm"}'})
+    assert stand.runs("solve") == stand.runs("simulate") == 0
+    assert all(len(s["words"]) == 6 for s in stand.started if s["step"] == "check")
+    assert [stand.asked[1][key] for key in trellis.METHODS] == ["egm", "panel"]
+
+
+@pytest.mark.parametrize("verb, file, first, more, said", [
+    ("solve", SEVERAL, "{}", [], "has more than one name under methods_sol; it has egm, vfi; --methods-sol names one"),
+    ("solve", SEVERAL, "{}", ["--methods-sol", "grid"], "has no 'grid' under methods_sol; it has egm, vfi"),
+    ("solve", "parameterizations: {p: {}}\n", "{}", ["--methods-sol", "egm"], "has no 'egm' under methods_sol; it has none"),
+    ("simulate", SEVERAL, '{"methods_sol": "vfi"}', [], "has more than one name under methods_sim; it has panel, grid; --methods-sim names one"),
+    ("simulate", SEVERAL, "{}", ["--methods-sim", "grid"], "solutions/first was made under no name of methods_sol, and trellis.yml has egm, vfi"),
+    ("simulate", SEVERAL, '{"methods_sol": "old"}', ["--methods-sim", "grid"], "solutions/first was made under 'old' of methods_sol, and trellis.yml has egm, vfi")])
+def test_a_name_that_the_trellis_file_does_not_give_is_refused_before_anything_runs(stand, verb, file, first, more, said):
+    stand.write({"trellis.yml": file, "solutions/first/problem.json": first})
+    with pytest.raises(SystemExit, match=re.escape(said)):
+        stand.runs(verb, "x", *more)
+    assert stand.started == [] and not stand.out(verb).exists()
+
+
+def test_the_test_of_a_stationary_period_for_these_methods_goes_before_the_one_for_all(stand):
+    """A test names functions, and two methods files may define different ones."""
+    stand.write({"trellis.yml": SEVERAL, "stationary-period.yml": yaml.safe_dump(TEST, allow_unicode=True),
+                 "stationary-period.vfi.yml": yaml.safe_dump({**TEST, "tolerance": 1.0e-03}, allow_unicode=True)})
+    assert [stand.runs("solve", name, "--methods-sol", name) for name in ("egm", "vfi")] == [0, 0]
+    assert [asked["test"]["tolerance"] for asked in stand.asked] == [1.0e-06, 1.0e-03]
+    assert stand.record("solve", "vfi")[0]["extensions"]["trellis"]["convergence"]["test"]["tolerance"] == 1.0e-03
+
+
 def test_the_containers_of_two_runs_at_once_have_different_names(stand):
     """A container is asked how it ended, and removed, by its name. Two runs of one name that started in the same second, from
     two trellis folders, once had one name between them: the one could not start, and removed the other's. So the name begins
@@ -671,7 +741,7 @@ def test_an_executor_that_refuses_what_it_was_given_leaves_the_run_s_record(stan
 def test_the_test_of_convergence_is_asked_of_the_stored_solution_and_stands_in_the_record(stand, capsys):
     (stand.tmp / "test.yml").write_text(yaml.safe_dump(TEST))
     assert stand.runs("solve", "x", "--convergence", str(stand.tmp / "test.yml")) == 0
-    assert stand.asked == [{"kind": "solutions", "name": "x", "parameterization": "p", "test": TEST}]
+    assert stand.asked == [{"kind": "solutions", "name": "x", "parameterization": "p", "methods_sol": None, "test": TEST}]
     assert "the test of convergence: converged, the largest difference 2.8e-13 against 1e-06" in capsys.readouterr().out
     with_it, notes, problems = stand.record("solve")
     assert with_it["extensions"]["trellis"]["convergence"] == {"test": TEST, "converged": True, "largest_difference": 2.8e-13}

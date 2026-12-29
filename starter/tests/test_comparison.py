@@ -1,8 +1,10 @@
-"""What a comparison holds itself to, whatever its model: the toolkits give the same answer by what is stored, a mistake in a toolkit's
-translation would have been found, every adapter has the prompt that it was made from, and what the toolkits are given in common is one and
-the same."""
+"""What a comparison holds itself to, whatever its model, in each of its experiments: the toolkits give the same answer by what is stored, a
+mistake in a toolkit's translation would have been found, every adapter has the prompt that it was made from, and what the toolkits are given
+in common is one and the same."""
 
-import itertools
+import contextlib
+import functools
+import io
 import json
 import shutil
 from pathlib import Path
@@ -12,14 +14,17 @@ import yaml
 from wg1core import canonical, runner, trellis, trellis_experiment
 
 HERE = Path(__file__).resolve().parents[1]
-SAID, FOLDER = trellis_experiment.read(HERE / "experiment.yml")
+EXPERIMENTS = {path.parent.name: trellis_experiment.read(path.parent) for path in sorted(HERE.glob("experiments/*/experiment.yml"))}
 COPIES = ("translation.py", "shared.py")                    # files that several adapters, or several executors, hold as copies of one
-APART = {"executor"}                                       # a setting that each toolkit's adapters write for their own executor
+APART = {"routine", "executor"}                            # what each toolkit's adapters write for their own executor
 
 
-def asked(experiment, capsys):
-    code = runner.main(["trellis-experiment", str(experiment), "--json"])
-    return code, json.loads(capsys.readouterr().out)
+@functools.cache
+def asked(folder):
+    """The exit status of the command on an experiment's stored runs, and what it says of them."""
+    with contextlib.redirect_stdout(io.StringIO()) as printed:
+        code = runner.main(["trellis-experiment", str(folder), "--json"])
+    return code, json.loads(printed.getvalue())
 
 
 def one_percent_more(run, name):
@@ -35,51 +40,51 @@ def one_percent_more(run, name):
     (run / trellis.RECORD).write_text(yaml.safe_dump(record, allow_unicode=True, sort_keys=False), encoding="utf-8")
 
 
-def test_the_toolkits_give_the_same_answer_by_what_is_stored(capsys):
+@pytest.mark.parametrize("name", EXPERIMENTS)
+def test_the_toolkits_give_the_same_answer_by_what_is_stored(name):
     """No verdict is no agreement: where the command says `?`, it says what is missing."""
-    code, answer = asked(HERE / "experiment.yml", capsys)
+    code, answer = asked(EXPERIMENTS[name].folder)
     assert code == 0, [r["wrong"] for r in answer["runs"] if r["wrong"]] + [x for x in answer["ladders"] + answer["pairs"] if x["holds"] is False]
     assert not [held["why_not"] for held in answer["judged"].values() if not held["by"]]
     assert not [x for x in answer["ladders"] + answer["pairs"] if not x["holds"]]
 
 
-@pytest.mark.parametrize("toolkit", SAID["solutions"])
-def test_a_mistake_in_a_toolkit_s_translation_would_be_found(tmp_path, capsys, toolkit):
+@pytest.mark.parametrize("name, ladder", [(name, ladder) for name, experiment in EXPERIMENTS.items() for ladder in experiment.ladders])
+def test_a_mistake_in_a_toolkit_s_translation_would_be_found(tmp_path, name, ladder):
     """What the household chooses, one percent too high in all of the toolkit's runs, as a wrong translation leaves it. Where this is not
     found, the toolkits' limits are not known well enough to show it: add points."""
-    choice = next(name for pair in asked(HERE / "experiment.yml", capsys)[1]["pairs"] for name in pair["furthest"])
-    shutil.copytree(FOLDER, tmp_path / SAID["trellis"])
-    shutil.copy(HERE / "experiment.yml", tmp_path)
-    for (_, adapter), found in trellis_experiment.stored(tmp_path / SAID["trellis"]).items():
-        if adapter in SAID["solutions"][toolkit]:
-            one_percent_more(found[0][0], choice)
-    code, answer = asked(tmp_path / "experiment.yml", capsys)
-    wrong = [w for r in answer["runs"] if r["toolkit"] == toolkit for w in r["wrong"]]
+    experiment = EXPERIMENTS[name]
+    choice = next(function for pair in asked(experiment.folder)[1]["pairs"] for function in pair["furthest"])
+    for folder in (experiment.folder, experiment.model, experiment.executors):
+        shutil.copytree(folder, tmp_path / folder.relative_to(HERE))
+    changed = trellis_experiment.read(tmp_path / experiment.folder.relative_to(HERE))
+    for run in changed.ladders[ladder]:
+        one_percent_more(changed.place(trellis.SOLUTION, changed.start(changed.runs[run])), choice)
+    code, answer = asked(changed.folder)
+    wrong = [w for r in answer["runs"] if r["name"] in changed.ladders[ladder] for w in r["wrong"]]
     assert code == 1 and not any("not the file" in w for w in wrong)
-    assert wrong or any(p["holds"] is False for p in answer["pairs"] if toolkit in p["toolkits"])
+    assert wrong or any(p["holds"] is False for p in answer["pairs"] if ladder in p["between"])
 
 
-@pytest.mark.parametrize("adapter", [*itertools.chain(*SAID["solutions"].values())])
+@pytest.mark.parametrize("adapter", sorted(HERE.glob("experiments/*/adapters/*/adapter.yml")), ids=lambda path: path.parent.name)
 def test_an_adapter_has_the_prompt_that_it_was_made_from(adapter):
-    said = yaml.safe_load((FOLDER / "adapters" / adapter / "adapter.yml").read_text(encoding="utf-8"))
-    assert str(said.get("prompt") or "").strip()
+    assert str(yaml.safe_load(adapter.read_text(encoding="utf-8")).get("prompt") or "").strip()
 
 
-@pytest.mark.parametrize("parameterization", SAID["parameterizations"])
-def test_a_setting_that_every_toolkit_has_is_the_same_for_all(parameterization):
+@pytest.mark.parametrize("name", EXPERIMENTS)
+def test_a_setting_that_every_toolkit_has_is_the_same_for_all(name):
     """Such as the finite chain that stands in the place of the model's process, to rounding, since each adapter can have made it itself."""
-    given, held = {}, trellis_experiment.stored(FOLDER)
-    for toolkit, adapters in SAID["solutions"].items():
-        run = held[parameterization, adapters[-1]][0][0]
-        rows = json.loads((run / trellis.PROBLEM).read_text(encoding="utf-8"))["attached"]
-        given[toolkit] = {name: value for row in rows for name, value in row["settings"].items()}
-    for name in set.intersection(*map(set, given.values())) - APART:
-        one, *others = (settings[name] for settings in given.values())
-        assert all(trellis_experiment.difference(one, other) < 1e-9 for other in others), name
+    experiment, given = EXPERIMENTS[name], {}
+    for run in (experiment.runs[names[-1]] for names in experiment.ladders.values()):
+        settings = trellis_experiment.settings_of(experiment.place(trellis.SOLUTION, experiment.start(run)))
+        given.setdefault(run.parameterization, []).append(settings)
+    for one, *others in given.values():
+        for setting in set(one).intersection(*others) - APART:
+            assert all(trellis_experiment.difference([one[setting]], [other[setting]]) < 1e-9 for other in others), setting
 
 
 @pytest.mark.parametrize("name", COPIES)
 def test_the_copies_of_a_file_are_the_same(name):
-    for programs in ("adapters", "executors"):
-        copies = {path: path.read_bytes() for path in (FOLDER / programs).glob(f"*/{name}")}
-        assert len(set(copies.values())) <= 1, sorted(str(path.relative_to(FOLDER)) for path in copies)
+    for programs in (*HERE.glob("experiments/*/adapters"), HERE / "executors"):
+        copies = {path: path.read_bytes() for path in programs.glob(f"*/{name}")}
+        assert len(set(copies.values())) <= 1, sorted(str(path.relative_to(HERE)) for path in copies)

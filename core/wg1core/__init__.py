@@ -31,8 +31,8 @@
 - `accuracy`: a trial: the Euler-equation error of a consumption function at points that are the same for every toolkit, for
   any model that says what can follow a choice; and `trellis_accuracy`, stored solutions side by side by it, the
   `wg1core trellis-accuracy` command.
-- `trellis_experiment`: a trial: the runs of a trellis folder that an experiment lists by their adapters, made where they are
-  missing, held to the theory and set side by side, for any model; the `wg1core trellis-experiment` command. `trellis_answers`
+- `trellis_experiment`: a trial: an experiment's table of runs, each with the adapters by which it solves and simulates, made where
+  they are missing, held to the theory and set side by side, for any model; the `wg1core trellis-experiment` command. `trellis_answers`
   says whether two toolkits' runs give the same answer, by one number that the model gives a meaning: the assets that a household
   expects to keep, or what its population holds on average, which `population` finds. `stage_lines` solves a household's
   problem from the lines of its own stage, a reference that no toolkit made.
@@ -40,7 +40,7 @@
   and of the record of a run of a trellis folder.
 """
 
-VERSION = "0.27.2"
+VERSION = "0.28.0"
 
 
 def identity() -> dict:

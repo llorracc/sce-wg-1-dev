@@ -1,10 +1,10 @@
 """A run of a trellis folder: the third contract, the commands `wg1core trellis-solve` and `wg1core trellis-simulate`.
 
     wg1core trellis-solve <trellis folder> <solution> --adapter <name> --bellman <checkout of Bellman>
-        [--executor <name>] [--parameterization <name>] [--convergence <file>] [--out <run folder>] [--replace]
-        [--cpus 2] [--memory 4g] [--threads 2] [--wall-seconds <seconds>]
+        [--executor <name>] [--parameterization <name>] [--methods-sol <name>] [--convergence <file>] [--out <run folder>]
+        [--replace] [--cpus 2] [--memory 4g] [--threads 2] [--wall-seconds <seconds>]
     wg1core trellis-simulate <trellis folder> <simulation> --solution <stored solution> --adapter <name>
-        --bellman <checkout of Bellman> [...]
+        --bellman <checkout of Bellman> [--methods-sim <name>] [...]
 
 A trellis folder holds a model's trellis file, its stage files, its prompts, and a copy of each adapter and of each
 executor that was used, in the form of Bellman's working proposal of 22 December 2026 (its adapters/README.md). One run
@@ -27,6 +27,14 @@ container of its own:
 A step that fails is the last. After the executor the command asks Bellman's package to read the run back, as a status
 does, and prints what keeps the run from counting, if anything does; and, where the trellis folder keeps a test of its
 stationary period, stationary-period.yml, or `--convergence` names another, whether the stored solution passes it.
+
+**A trellis file may give its methods files names,** at its top: under `methods_sol` those of a solution, and under
+`methods_sim` those of a simulation, each name with the file of every stage. A run is made under one, which the command is
+told only where the file has several. An adapter is written for one, and names it in its own code. The check is told the
+command's, as `--methods-sol <name>` or `--methods-sim <name>` after its other words, and fails where the adapter took another.
+A simulation has the name of the solution that it starts from. The run's own problem.json states the names, and no hash covers a
+name. The test of a stationary period may differ by the methods, whose functions it names, so a folder can keep one for each:
+stationary-period.<name>.yml goes before stationary-period.yml.
 
 Where the trellis folder keeps theory-check.yml, the command then holds the run's numbers to the theory, as `trellis-theory`
 does (trellis_theory.py). That file has one entry, `equations_within`: the most that the numbers of a solution, or of a
@@ -102,6 +110,7 @@ CHECK_SCRIPT, CHECK_THERE = "check_problem.py", "/opt/step/check_problem.py"
 DIFFERS = "problem.json differs from the package's statement in: "  # what that script prints before each key
 QUESTIONS, QUESTIONS_THERE = Path(__file__).with_name("trellis_questions.py"), "/opt/step/trellis_questions.py"
 TRELLIS = "trellis.yml"
+METHODS = ("methods_sol", "methods_sim")   # what a trellis file's top gives the names of a solution's methods files under, and a simulation's
 PROBLEM, RECORD, REPORT = "problem.json", "record.yml", "report.yml"
 ARGUMENTS = "arguments.yml"                # of a run in the form of 19 December 2026, and of no run made here
 SOLVED = "solution.json"                   # what a stored solution holds, and a simulation starts from
@@ -187,13 +196,19 @@ _AnyTag.add_multi_constructor("!", lambda loader, tag, node: loader.construct_ma
                               if isinstance(node, yaml.MappingNode) else None)
 
 
-def parameterizations(folder: Path) -> list:
-    """The names of a trellis file's parameterizations, in its order. Where it holds none, or is not read here, the one
-    question without a name, which the package answers or refuses."""
+def named_in(folder: Path, what: str) -> list[str]:
+    """The names that a trellis file gives at its top, of its `parameterizations` or of the methods files of one of the two
+    kinds, in its order: none where it holds none, or is not read here, for then the package says what is wrong with it."""
     try:
-        return list(yaml.load((folder / TRELLIS).read_text(encoding="utf-8"), _AnyTag)["parameterizations"]) or [None]
+        return list(yaml.load((folder / TRELLIS).read_text(encoding="utf-8"), _AnyTag)[what])
     except (yaml.YAMLError, KeyError, TypeError):
-        return [None]
+        return []
+
+
+def parameterizations(folder: Path) -> list:
+    """The names of a trellis file's parameterizations. Where there are none, the one question without a name, which the package
+    answers or refuses."""
+    return named_in(folder, "parameterizations") or [None]
 
 
 def parameterization_of(folder: Path, given: str | None) -> str:
@@ -204,6 +219,31 @@ def parameterization_of(folder: Path, given: str | None) -> str:
     raise SystemExit(f"{folder / TRELLIS} holds " + (f"no parameterization {given!r}" if given else "more than one"
                      if names else "no parameterization") + f"; it holds {', '.join(names) or 'none'}"
                      + ("" if given else "; --parameterization names one"))
+
+
+def methods_in(run: Path) -> dict[str, str]:
+    """The names of the methods files that a stored run was made under, by the trellis file's keys, as its problem.json states
+    them."""
+    try:
+        problem = json.loads((run / PROBLEM).read_text(encoding="utf-8"))
+        return {key: problem[key] for key in METHODS if isinstance(problem.get(key), str)}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def methods_of(folder: Path, args, start: Path | None) -> dict[str, str | None]:
+    """The names of the methods files that a run is made under, by the trellis file's keys: the one given, or the only one, and none
+    where the file has no names of that kind. A simulation has the name of the solution that it starts from, and one of its own."""
+    out = {}
+    for key in METHODS if start else METHODS[:1]:
+        names, inherited = named_in(folder, key), start and key == METHODS[0]
+        name = methods_in(start).get(key) if inherited else getattr(args, key)
+        if name not in names and (name or len(names) > (0 if inherited else 1)):
+            raise SystemExit((f"{start.relative_to(folder)} was made under {repr(name) if name else 'no name'} of {key}, and {TRELLIS} has " if inherited else
+                              f"{folder / TRELLIS} has " + (f"no {name!r}" if name else "more than one name") + f" under {key}; it has ")
+                             + (", ".join(names) or "none") + ("" if name or inherited else f"; --{key.replace('_', '-')} names one"))
+        out[key] = name or (names[0] if names else None)
+    return out
 
 
 def stored_solution(folder: Path, name: str) -> Path:
@@ -223,10 +263,12 @@ def asked_in(path: Path):
         raise SystemExit(f"{path}: {e}") from None
 
 
-def test_for(folder: Path, named: str | None) -> dict | None:
+def test_for(folder: Path, named: str | None, methods_sol: str | None = None) -> dict | None:
     """The test of a stationary period that is asked of a trellis folder's stored solutions: the one `--convergence`
-    names, or else the folder's own where it keeps one. What a test must hold is Bellman's package's to say."""
-    path = Path(named) if named else folder / TEST
+    names, or else the folder's own where it keeps one, for the methods files of this name before the one for all. What a
+    test must hold is Bellman's package's to say."""
+    of_these = folder / TEST.replace(".", f".{methods_sol}.")
+    path = Path(named) if named else of_these if of_these.is_file() else folder / TEST
     if not path.is_file():
         if named:
             raise SystemExit(f"--convergence {named}: no such file")
@@ -440,15 +482,24 @@ def container(name: str, image: str, mounts: list[tuple[Path, str, bool]], words
         cmd += ["--env", f"{v}={caps['threads']}"]
     cmd += ["--tmpfs", "/tmp", "--env", "HOME=/tmp", "--env", "NUMBA_CACHE_DIR=/tmp/numba", "--env", "MPLCONFIGDIR=/tmp/mpl"]
     for source, target, readonly in mounts:
-        cmd += ["--mount", f"type=bind,source={source},target={target}" + (",readonly" if readonly else "")]
+        cmd += ["--mount", f"type=bind,source={source.resolve()},target={target}" + (",readonly" if readonly else "")]
     return cmd + [image] + words
+
+
+def shown(folder: Path) -> list[tuple[Path, str, bool]]:
+    """The mounts that show a container a trellis folder at /trellis, to be read alone. A folder of links to what stands elsewhere
+    (trellis_experiment.py) is shown link by link, since in a container a link leads nowhere."""
+    if not (folder / TRELLIS).is_symlink():
+        return [(folder, "/trellis", True)]
+    links = [p for top in sorted(folder.iterdir()) for p in ([top] if top.is_symlink() else sorted(top.iterdir()))]
+    return [(link, f"/trellis/{link.relative_to(folder)}", True) for link in links]
 
 
 def ask(folder: Path, image: str, questions: dict, caps: dict, run: Path | None = None) -> dict:
     """The answers of Bellman's package, in its image, to questions on one trellis folder (trellis_questions.py), with
     no network and everything read-only. `run` is a run's folder the questions are about, wherever it is."""
     name = re.sub(r"[^A-Za-z0-9_.-]", "-", f"wg1-ask-{os.getpid()}-{time.monotonic_ns()}")
-    command = container(name, image, [(folder, "/trellis", True), (QUESTIONS, QUESTIONS_THERE, True),
+    command = container(name, image, [*shown(folder), (QUESTIONS, QUESTIONS_THERE, True),
                                       *([(run, "/run", True)] if run else [])], ["python", QUESTIONS_THERE, "/trellis"], caps)
     command[2:2] = ["--rm", "--interactive"]
     done = subprocess.run(command, input=json.dumps(questions, ensure_ascii=False), capture_output=True, text=True)
@@ -554,7 +605,9 @@ def run(kind: Kind, args) -> int:
                          f"{executor.name} for {executor.said.get('toolkit')!r}")
     parameterization = parameterization_of(folder, args.parameterization)
     start = stored_solution(folder, args.solution) if kind is SIMULATION else None
-    test, theory = test_for(folder, args.convergence) if kind is SOLUTION else None, theory_test_for(folder)
+    methods = methods_of(folder, args, start)
+    test = test_for(folder, args.convergence, methods["methods_sol"]) if kind is SOLUTION else None
+    theory = theory_test_for(folder)
     bellman = checkout_of_bellman(args.bellman)
     if args.bellman_remote and not records.remote_is_named(records.https_remote(args.bellman_remote)):
         raise SystemExit(f"--bellman-remote {args.bellman_remote}: not an https address a record can name")
@@ -566,7 +619,7 @@ def run(kind: Kind, args) -> int:
         raise SystemExit(f"{out} is the folder of the stored solution it starts from; --out names the simulation's own")
 
     # The states of the two repositories, read before anything is built or written.
-    root, bellman_root = git_root(folder), git_root(bellman)
+    root, bellman_root = git_root((folder / TRELLIS).resolve().parent), git_root(bellman)
     repo, bellman_state = repository(root), checkout_state(bellman_root)
     prepare(out, args.replace)
     caps = {"cpus": args.cpus, "memory": args.memory, "memory_bytes": memory_bytes(args.memory),
@@ -597,7 +650,7 @@ def run(kind: Kind, args) -> int:
     steps, held = {}, {"problem_sha256": None, "toolkit": None, "settingized_sha256": None}
     answers = {"check": None}
     record = {"$schema": SCHEMA_ID, "run_key": None, "extensions": None, "builds": builds, "steps": steps}
-    shown = out.relative_to(root) if out.is_relative_to(root) else out
+    place = out.relative_to(root) if out.is_relative_to(root) else out
 
     def step(name, image, environment, script, words, arguments, mounts, own=None) -> bool:
         """Runs one step and records it; whether it ended cleanly."""
@@ -611,7 +664,7 @@ def run(kind: Kind, args) -> int:
                                 {"step": name, "core_version": VERSION, "log_sha256": sha256_file(out / log),
                                  "interpreter": interpreter(image), **(own or {})})
         if code:
-            print(f"the {name}'s step failed ({termination}, exit {code}); see {shown / log}")
+            print(f"the {name}'s step failed ({termination}, exit {code}); see {place / log}")
         return code == 0
 
     def described(which: Program, sha256: str, *states: str) -> dict:
@@ -628,9 +681,9 @@ def run(kind: Kind, args) -> int:
         return rel(which.folder / which.script) if which.script else rel(which.folder)
 
     # The adapter.
-    trellis, writable = (folder, "/trellis", True), (out, "/out", False)
+    trellis, writable = shown(folder), (out, "/out", False)
     ran = step("adapter", adapter_image, adapter_env, script_of(adapter), adapter.words,
-               ["/trellis", parameterization, "/out", *([start.name] if start else [])], [trellis, writable],
+               ["/trellis", parameterization, "/out", *([start.name] if start else [])], [*trellis, writable],
                described(adapter, adapter_sha256, "toolkit", "method", "executor"))
     problem = settingized(out) if ran else {}
     if (out / PROBLEM).is_file():
@@ -641,13 +694,14 @@ def run(kind: Kind, args) -> int:
     if not problem:
         keep()
         if ran:
-            print(f"the adapter wrote no settingized {PROBLEM}; see {shown}")
+            print(f"the adapter wrote no settingized {PROBLEM}; see {place}")
         return 1
 
     # The check of what it wrote.
+    by_name = [word for key, name in methods.items() if len(named_in(folder, key)) > 1 for word in (f"--{key.replace('_', '-')}", name)]
     passed = step("check", package_id, package["environment"], f"{PACKAGE_STEP}/{CHECK_SCRIPT}", ["python", CHECK_THERE],
-                  ["/trellis", parameterization, f"/out/{PROBLEM}", f"/trellis/adapters/{adapter.name}"],
-                  [trellis, (out, "/out", True), (bellman / PACKAGE_STEP / CHECK_SCRIPT, CHECK_THERE, True)])
+                  ["/trellis", parameterization, f"/out/{PROBLEM}", f"/trellis/adapters/{adapter.name}", *by_name],
+                  [*trellis, (out, "/out", True), (bellman / PACKAGE_STEP / CHECK_SCRIPT, CHECK_THERE, True)])
     differences = [line.removeprefix(DIFFERS) for line in (out / LOGS["check"]).read_text(encoding="utf-8").splitlines()
                    if line.startswith(DIFFERS)]
     if passed or differences:
@@ -682,11 +736,11 @@ def run(kind: Kind, args) -> int:
     if not ran:
         return 1
     # not "solved", which is a status of the trellis, read from what its folder holds (trellis_status.py)
-    print(f"ran: {shown}; identifier {held['settingized_sha256'][:12]}; run key {key[:12]}; {RECORD} written")
+    print(f"ran: {place}; identifier {held['settingized_sha256'][:12]}; run key {key[:12]}; {RECORD} written")
 
     # The run read back by Bellman's package.
     said = ask(folder, package_id, {"read_back": {"kind": kind.runs, "name": args.run, "parameterization": parameterization,
-                                                  "test": test}}, caps, out)["read_back"]
+                                                  **methods, "test": test}}, caps, out)["read_back"]
     if test is not None and "refusal" not in said:
         answer = said["convergence"]
         answers["convergence"] = {"test": test, "converged": answer.get("converged"),
@@ -725,7 +779,8 @@ def add_parser(sub) -> None:
     q.add_argument("--json", action="store_true", help="print the same as data")
     y = sub.add_parser("trellis-theory", help="a stored solution or simulation held to what the theory says of every right one")
     y.add_argument("runs", nargs="+", help="a run of trellis-solve, <trellis folder>/solutions/<solution>, or of trellis-simulate, "
-                                           "<trellis folder>/simulations/<simulation>")
+                                           "<trellis folder>/simulations/<simulation>, or one of an experiment, "
+                                           "experiments/<experiment>/runs/<run>/solution or .../simulation")
     y.add_argument("--equations-within", type=float, metavar="SHARE",
                    help="the most the stored numbers may miss an equation of the stage by, as a share of consumption, such "
                         "as 1e-6: one missed by more, or that cannot be asked, makes the exit status 1 (default: what the trellis "
@@ -750,15 +805,17 @@ def add_parser(sub) -> None:
         t.add_argument("--executor", help="the executor's copy in <trellis folder>/executors/<name>/ (default: the one the "
                                           "adapter's adapter.yml names)")
         t.add_argument("--parameterization", help="the parameterization's name in trellis.yml (default: its only one)")
+        t.add_argument(f"--methods-{kind.name[:3]}", help=f"the name in trellis.yml of the methods files by which it is {kind.verb}d "
+                                                          "(default: the only one, where the file gives them names)")
         _package(t, required=True)
         if kind is SOLUTION:
             t.add_argument("--convergence", help=f"{test}. The record holds it with its answer")
         t.add_argument("--out", help=f"the run's folder (default: <trellis folder>/{kind.runs}/<{kind.name}>/)")
         t.add_argument("--replace", action="store_true", help="empty the run's folder first, where it holds an earlier run")
         _caps(t)
-    e = sub.add_parser("trellis-experiment", help="the runs an experiment on a trellis folder lists, made where they are missing, and "
-                                                  "what they show side by side: a trial")
-    e.add_argument("experiment", help="the experiment's file, which names adapters and never a setting")
+    e = sub.add_parser("trellis-experiment", help="the runs that an experiment's table lists, made where they are missing, and what they "
+                                                  "show side by side: a trial")
+    e.add_argument("experiment", help="the experiment's folder, whose experiment.yml lists the runs and whose adapters/ make them")
     _package(e, required=False)
     e.add_argument("--again", metavar="FOLDER", help="make every stored run anew under this folder, and say how nearly its numbers "
                                                      "came out again")

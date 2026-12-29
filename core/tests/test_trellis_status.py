@@ -320,8 +320,33 @@ def test_a_run_is_asked_about_under_the_parameterization_its_record_names(folder
     write(folder / "trellis.yml", "parameterizations: {another: {}}\n")
     asked = []
     data = trellis_status.report([folder], lambda f, q: asked.append(q) or solved_by_all(f, q))
-    assert asked == [{"parameterizations": ["another"], "runs": []}] and not data["runs"][0]["reached"]
+    assert asked == [{"parameterizations": [{"parameterization": "another", "methods_sol": None, "methods_sim": None, "test": None}], "runs": []}]
+    assert not data["runs"][0]["reached"]
     assert data["runs"][0]["notes"] == ["the trellis file holds no parameterization of the name its record gives"]
+
+
+NAMED = {"methods_sol": ["egm", "vfi"], "methods_sim": ["panel", "grid"]}
+
+
+def test_a_trellis_is_asked_about_under_the_names_of_its_methods_files_and_a_run_under_its_own(folder):
+    """Each with the test of a stationary period that the folder keeps for these methods, since a test names their functions."""
+    a_simulation(folder)
+    write(folder / "trellis.yml", yaml.safe_dump({"parameterizations": {"p": {}}, **{k: {n: {"x": f"{n}.bl"} for n in v} for k, v in NAMED.items()}}, sort_keys=False))
+    for run, held in ((RUN, {"methods_sol": "vfi"}), (SIMULATION, {"methods_sol": "vfi", "methods_sim": "panel"})):
+        write(folder / run / "problem.json", json.dumps(held))
+        record = recorded(folder, run)
+        record["extensions"]["trellis"]["digests"]["problem.json"] = trellis.sha256_file(folder / run / "problem.json")
+        save(folder, record, run)
+    asked = []
+    data = trellis_status.report([folder], lambda f, q: asked.append(q) or solved_by_all(f, q), lambda f, methods_sol: f"for {methods_sol}")
+    under = {"parameterization": "p", "methods_sol": "vfi", "test": "for vfi"}
+    assert asked == [{"parameterizations": [{**under, "methods_sol": sol, "methods_sim": sim, "test": f"for {sol}"} for sol, sim in (
+        ("egm", "panel"), ("egm", "grid"), ("vfi", "panel"), ("vfi", "grid"))], "runs": [
+        {"kind": "solutions", "name": "first", **under, "methods_sim": None}, {"kind": "simulations", "name": "next", **under, "methods_sim": "panel"}]}]
+    assert [trellis_status.names_text(t) for t in data["trellises"]][::3] == ["p, methods_sol egm, methods_sim panel", "p, methods_sol vfi, methods_sim grid"]
+    assert [(r["status"], r["methods_sol"], r["methods_sim"]) for r in data["runs"]] == [("simulable", "vfi", None), ("simulated", "vfi", "panel")]
+    text = trellis_status.as_markdown({"read_by": the_package()["source"], **data})
+    assert "| consumer | p, methods_sol egm, methods_sim grid | simulable |" in text and f"| consumer/{SIMULATION} | p, methods_sol vfi, methods_sim panel | yes," in text
 
 
 @pytest.mark.parametrize("text, names", [
@@ -456,9 +481,9 @@ def test_a_run_is_asked_about_on_a_view_of_the_folder_that_holds_it_alone(folder
     for run in ("solutions/second", "simulations/s", "simulations/t"):
         write(folder / run / "record.yml", run)
     write(folder / RUN / "record.yml", RUN)
-    answers, printed = questions(folder, tmp_path, {"parameterizations": ["p", "refused"], "convergence": TEST, "runs": [
-        {"kind": "solutions", "name": "second", "parameterization": "p"},
-        {"kind": "simulations", "name": "t", "parameterization": "another"}]})
+    answers, printed = questions(folder, tmp_path, {"parameterizations": [{"parameterization": p, "test": TEST} for p in ("p", "refused")], "runs": [
+        {"kind": "solutions", "name": "second", "parameterization": "p", "test": TEST},
+        {"kind": "simulations", "name": "t", "parameterization": "another", "test": TEST}]})
     whole, refused = answers["parameterizations"]
     assert "a line the package prints" in printed  # and none of it among the answers
     assert answers["package_version"] == "9.9" and refused == {"refusal": "trellis.yml: refused"}
@@ -491,7 +516,7 @@ def test_a_run_just_made_is_read_back_from_its_own_folder_wherever_it_is(folder,
 
 def test_the_lines_of_a_stage_come_as_the_package_compiles_them(folder, tmp_path):
     """Each with the names it takes and gives, without the marks of their perches, and beside them what the stage writes of its choice."""
-    given, refused = questions(folder, tmp_path, {"lines": ["p", "refused"]}, package=WITH_LINES)[0]["lines"]
+    given, refused = questions(folder, tmp_path, {"lines": [{"parameterization": p} for p in ("p", "refused")]}, package=WITH_LINES)[0]["lines"]
     assert refused == {"refusal": "trellis.yml: refused"}
     [period] = given["periods"]
     stage = period["stages"]["s"]
@@ -508,9 +533,20 @@ def test_the_lines_of_a_stage_come_as_the_package_compiles_them(folder, tmp_path
 
 
 def test_a_version_of_the_package_that_lacks_what_one_question_needs_answers_the_others(folder, tmp_path):
-    answers = questions(folder, tmp_path, {"parameterizations": ["p"], "lines": ["p"]})[0]
+    p = [{"parameterization": "p", "methods_sol": None, "test": None}]
+    answers = questions(folder, tmp_path, {"parameterizations": p, "lines": p})[0]
     assert answers["parameterizations"][0]["status"] == "solvable" and "cannot import name" in answers["lines"][0]["refusal"]
-    assert "lines" not in questions(folder, tmp_path, {"parameterizations": ["p"]})[0]
+    assert "lines" not in questions(folder, tmp_path, {"parameterizations": p})[0]
+
+
+def test_a_name_of_methods_files_is_given_to_the_package_only_where_there_is_one(folder, tmp_path):
+    """The stand-in, as a version of the package from before there were such names, knows none of the words."""
+    for key in ("methods_sol", "methods_sim"):
+        p = {"parameterization": "p", key: "a name", "test": None}
+        named = questions(folder, tmp_path, {"parameterizations": [p], "runs": [{"kind": "solutions", "name": "first", **p}], "lines": [p],
+                                             "read_back": {"kind": "solutions", "name": "first", **p}}, folder / RUN, package=WITH_LINES)[0]
+        for answer in (named["parameterizations"][0], named["runs"][0], named["read_back"], named["lines"][0]):
+            assert f"unexpected keyword argument '{key}'" in answer["refusal"]
 
 
 def test_the_command_asks_in_the_package_s_container_and_exits_nonzero_on_a_problem(folder, tmp_path, monkeypatch, capsys):
@@ -539,15 +575,20 @@ def test_the_command_asks_in_the_package_s_container_and_exits_nonzero_on_a_prob
     assert runner.main([*words, "--convergence", str(tmp_path / "test.yml"), "--json"]) == 0
     data = json.loads(capsys.readouterr().out)
     assert data["read_by"]["package_tree"] == "c" * 40 and data["runs"][0]["reached"]
-    assert list(data["tests"].values()) == [TEST]
+    assert [t["test"] for t in data["trellises"]] == [TEST, TEST]
     (command,) = ran
     assert command[command.index("--network") + 1] == "none" and "--rm" in command
     mounts = [command[i + 1] for i, w in enumerate(command) if w == "--mount"]
     assert len(mounts) == 2 and all(m.endswith(",readonly") for m in mounts)
     write(folder / RUN / "solution.json", "[]")
-    assert runner.main(words) == 1 and [q["convergence"] for q in given] == [TEST, None]
+    test_in = lambda q: q["runs"][0]["test"]  # noqa: E731
+    assert runner.main(words) == 1 and [test_in(q) for q in given] == [TEST, None]
     assert "its solution.json is not the file its record names" in capsys.readouterr().out
     own = {**TEST, "tolerance": 1.0e-03}
     write(folder / trellis.TEST, yaml.safe_dump(own))              # the folder's own, asked where no other is named
-    assert runner.main(words) == 1 and given[-1]["convergence"] == own
-    assert runner.main([*words, "--convergence", str(tmp_path / "test.yml")]) == 1 and given[-1]["convergence"] == TEST
+    assert runner.main(words) == 1 and test_in(given[-1]) == own
+    assert runner.main([*words, "--convergence", str(tmp_path / "test.yml")]) == 1 and test_in(given[-1]) == TEST
+    asked = len(given)
+    with pytest.raises(SystemExit, match="none.yml: no such file"):
+        runner.main([*words, "--convergence", "none.yml"])
+    assert len(given) == asked

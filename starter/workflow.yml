@@ -8,5 +8,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - run: uv run wg1core trellis-experiment experiment.yml
+      - run: for each in experiments/*/; do uv run wg1core trellis-experiment "$each"; done
       - run: uv run pytest -q

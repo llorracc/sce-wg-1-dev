@@ -17,8 +17,9 @@ registry's records. The `wg1core` command.
         --bellman <checkout of Bellman> ...
     wg1core trellis-status <trellis folder> ... --bellman <checkout of Bellman> [--convergence <file>] [--json]
     wg1core trellis-theory <trellis folder>/{solutions,simulations}/<run> ... [--equations-within 1e-6]
+    wg1core trellis-theory experiments/<experiment>/runs/<run>/{solution,simulation} ... [--equations-within 1e-6]
     wg1core trellis-accuracy <trellis folder>/solutions/<solution> ... [--points 1000] [--lognormal MEAN DEVIATION TOP] [--json]
-    wg1core trellis-experiment <experiment.yml> [--bellman <checkout of Bellman>] [--again <folder>] [--json]
+    wg1core trellis-experiment experiments/<experiment> [--bellman <checkout of Bellman>] [--again <folder>] [--json]
 
 Every command reads a model repository's registry file, `--registry`, `harness/toolkits.yaml` under the current
 directory by default. The file names the toolkits, each with its adapter, the command that starts it where that is
@@ -77,9 +78,10 @@ package reads them from what the folders hold, and what the records of their sto
 it is from the true one (trellis_theory.py; trellis_persistent.py where income is persistent); and a stored simulation to what it
 says of a sample of agents who follow that solution (trellis_sample.py), or of the population that does, where income is persistent
 and the toolkit computed it (trellis_population.py). `trellis-accuracy`, a trial, sets stored solutions of one model side by side by their
-Euler-equation errors at the same points (trellis_accuracy.py). `trellis-experiment`, a trial, makes the runs that an experiment
-lists and are missing, holds each to the theory, and says whether the toolkits give the same answer, among them the core's own
-solution where it can find one (trellis_experiment.py; trellis_answers.py). None of them needs a registry file.
+Euler-equation errors at the same points (trellis_accuracy.py). `trellis-experiment`, a trial, makes the runs that an experiment's
+table lists and that are missing, solutions and simulations, holds each to the theory, and says whether the toolkits give the same
+answer, among them the core's own solution where it can find one (trellis_experiment.py; trellis_answers.py). None of them needs a
+registry file.
 """
 
 from __future__ import annotations
@@ -1533,7 +1535,7 @@ def cmd_trellis_accuracy(args) -> int:
 
 
 def cmd_trellis_experiment(args) -> int:
-    """The runs an experiment on a trellis folder lists, made where they are missing, and side by side: a trial."""
+    """The runs that an experiment lists, made where they are missing, and side by side: a trial."""
     from . import trellis_experiment
 
     return trellis_experiment.command(args)

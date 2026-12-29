@@ -30,6 +30,18 @@ was synchronized.
 
 ## Versions
 
+- **0.28.0**, 2026-12-29: `trellis-experiment`, still a trial, takes an experiment that has a folder of its own, with its adapters and
+  its stored runs in it. The model stands once, in a folder beside, and so does each executor, so a second experiment on a model
+  states nothing of it again. The experiment's file is now a table of runs. Each has a name and five columns: the parameterization, the
+  methods file and the adapter by which it is solved, and, where it simulates too, the methods file and the adapter by which it does
+  that. What every run has in common is stated once. The command makes the missing solutions and then the simulations, all in one go.
+  It holds each simulation to the theory, says by the hashes of what each run was made of whether what the runs are said to have in
+  common is the same, says in which settings a run differs from the one that it was made from, and writes its report, `report.md`,
+  beside the runs. A file in the earlier form is refused, with what has changed.
+  A trellis file may now give its methods files names, those of a solution and those of a simulation, which takes a version of Bellman
+  that is not public yet. So `trellis-solve` takes `--methods-sol`, `trellis-simulate` takes `--methods-sim`, and a folder can keep a
+  test of its stationary period for one of these names, `stationary-period.<name>.yml`. `trellis-theory` takes a run of an experiment
+  too. No other answer, no record's form and no run's key changes.
 - **0.27.2**, 2026-12-29: `trellis-experiment` makes no number of a stored solution whose form it does not read. Until now it took the
   points of such a file for the values of its functions, which they need not be, and said nothing of it, wherever nothing judged the
   runs or only the lines of the stage did. Now it says so of the run, and leaves out that run's toolkit alone. It says the same of a
@@ -499,14 +511,15 @@ wg1core solve <study.yaml> [--toolkits hark,quantecon-egm] [--members <id>,...] 
     [--replace] [--runtime uv|docker] [--cpus 2] [--memory 8g] [--wall-seconds 3600]
 wg1core find <digest's first 8 or more hex digits | toolkit/member/level> [--in <folder>] ...
 wg1core trellis-solve <trellis folder> <solution> --adapter <name> --bellman <checkout of Bellman> \
-    [--executor <name>] [--parameterization <name>] [--convergence <file>] [--out <run folder>] [--replace] \
-    [--cpus 2] [--memory 4g] [--threads 2] [--wall-seconds 3600]
+    [--executor <name>] [--parameterization <name>] [--methods-sol <name>] [--convergence <file>] [--out <run folder>] \
+    [--replace] [--cpus 2] [--memory 4g] [--threads 2] [--wall-seconds 3600]
 wg1core trellis-simulate <trellis folder> <simulation> --solution <stored solution> --adapter <name> \
-    --bellman <checkout of Bellman> [...]
+    --bellman <checkout of Bellman> [--methods-sim <name>] [...]
 wg1core trellis-status <trellis folder> ... --bellman <checkout of Bellman> [--convergence <file>] [--json]
 wg1core trellis-theory <trellis folder>/{solutions,simulations}/<run> ... [--equations-within 1e-6]
+wg1core trellis-theory experiments/<experiment>/runs/<run>/{solution,simulation} ... [--equations-within 1e-6]
 wg1core trellis-accuracy <trellis folder>/solutions/<solution> ... [--points 1000] [--lognormal MEAN DEVIATION TOP] [--json]
-wg1core trellis-experiment <experiment.yml> [--bellman <checkout of Bellman>] [--again <folder>] [--json] \
+wg1core trellis-experiment experiments/<experiment> [--bellman <checkout of Bellman>] [--again <folder>] [--json] \
     [--cpus 2] [--memory 4g] [--threads 2] [--wall-seconds 3600]
 ```
 
@@ -615,16 +628,23 @@ commands refuse it, naming the files they need.
   each, at points that are the same for all of them: under the stage's distributions, and on the run's own nodes where they are
   known. Beside them it prints each solution's distance from the true one at the same points
   ([its document](../schemas/accuracy.md)). It writes nothing and judges nothing.
-- **`trellis-experiment`**, a trial, takes a file that lists a trellis folder's adapters by their toolkits, each toolkit's from the
-  coarsest to the finest. With `--bellman` it makes each run that is not stored, and asks Bellman's package whether every run is of
-  the trellis as it stands now. Then it prints whether each run converged, whether each toolkit's finest holds against the theory,
-  whether each toolkit's runs go steadily to a limit, and whether the limits are the same. What is compared is one number of each
-  solution: the assets that a household expects to keep, or what its population holds on average. The core's own solution stands
-  beside the toolkits' where it can find one: of a buffer-stock household, of Aiyagari's, or of one that it knows only by the lines
-  of its stage. These it asks of Bellman's package with `--bellman`, and keeps in the trellis folder. By how much two rules differ at
-  most is printed and judges nothing. With `--again` it makes every run anew in another folder and compares the numbers. Its exit
-  status is nonzero where anything fails, and zero where it only can't say. The file's form is at the top of
-  `wg1core/trellis_experiment.py`, and the rule by which two answers are the same at the top of `wg1core/trellis_answers.py`.
+- **`trellis-experiment`**, a trial, takes the folder of an experiment. Its file, `experiment.yml`, is a table of runs, each with a name,
+  the parameterization, and the methods file and the adapter by which it is solved and, where it simulates too, by which it does that.
+  The adapters and the stored runs are in the same folder. The model and the executors are in folders of their own, which the file
+  names. With `--bellman` the command makes each run that is not stored, every solution first and then the simulations, and asks
+  Bellman's package whether every run is of the model as it stands now. Then it prints:
+  - whether each run converged and holds against the theory;
+  - whether what the runs are said to have in common is the same, by the hashes of what each was made of;
+  - in what a run differs from the one that it was made from, its settings among it;
+  - whether each toolkit's runs, which the file lists as a ladder, go steadily to a limit, and whether the limits are the same.
+
+  What is compared is one number of each solution: the assets that a household expects to keep, or what its population holds on average.
+  The core's own solution stands beside the toolkits' where it can find one: of a buffer-stock household, of Aiyagari's, or of one that
+  it knows only by the lines of its stage. These it asks of Bellman's package with `--bellman`, and keeps in the experiment's folder. By
+  how much two rules differ at most, and what the households of a simulation hold on average, is printed and judges nothing. The same
+  text is written to `report.md`. With `--again` it makes every run anew in another folder and compares the numbers. Its exit status is
+  nonzero where anything fails, and zero where it only can't say. The file's form is at the top of `wg1core/trellis_experiment.py`, and
+  the rule by which two answers are the same at the top of `wg1core/trellis_answers.py`.
 
 ## The runs of record and the status table
 
@@ -687,7 +707,7 @@ and this package offers the reader for that kind, `wg1core.status:read`, as an e
 | `buffer_stock` | a stationary buffer-stock problem: the quantities the theory builds from its parameters and distributions, one step back of its period, and a computed solution with a proved bound on its distance from the true one |
 | `persistent_income` | a household whose income follows a chain, or an AR(1) itself: Tauchen's and Rouwenhorst's chains, one step back of its period, and a computed solution with a bound on its distance from the true one |
 | `accuracy`, `trellis_accuracy` | a trial: the Euler-equation error of a consumption function at the same points for every toolkit, for any model; and stored solutions of a buffer-stock model side by side by it |
-| `trellis_experiment` | a trial: the runs of a trellis folder that an experiment lists, made where they are missing, held to the theory and set side by side, for any model |
+| `trellis_experiment` | a trial: the table of runs of an experiment, solutions and simulations, made where they are missing, held to the theory and set side by side, for any model |
 | `trellis_answers` | a trial: the number of each stored solution that judges it, the limit to which a toolkit's runs go, and whether two toolkits give the same answer, with the core's own solution among them |
 | `population` | a trial: the population of households that all follow one rule, their state moved by a finite chain, found by one program for every toolkit's rule, with what its points cost |
 | `stage_lines` | a trial: a household's problem solved from the lines of its own stage, a reference that no toolkit made, which `trellis_answers` sets beside theirs |

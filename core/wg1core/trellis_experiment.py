@@ -1,44 +1,75 @@
-"""An experiment on a trellis folder: the runs it lists, made where they are missing, and what they show side by side. A TRIAL, the
-`wg1core trellis-experiment` command.
+"""An experiment: a table of runs of one model, made where they are missing, and what they show side by side. A TRIAL, the `wg1core
+trellis-experiment` command.
 
-    wg1core trellis-experiment <experiment.yml> [--bellman <checkout>] [--again <folder>] [--json]
+    wg1core trellis-experiment <the experiment's folder> [--bellman <checkout>] [--again <folder>] [--json]
 
-**The file lists programs and never a setting.** An adapter holds its settings in its own code, and another setting is another
-adapter. So an experiment says which toolkits are compared, each by its adapters from the coarsest to the finest, and under which of
-the trellis' parameterizations:
+**What stands where.** A model is stated once, a toolkit's executor is kept once, and each experiment has a folder of its own:
 
-    name: two-ways
-    asks: Do two toolkits solve the household alike?
-    trellis: trellis                                  # the trellis folder, from this file
-    parameterizations: [baseline]
-    solutions:                                        # a toolkit, or one's own code, and its adapters, the coarsest first
-      one: [one-100-points, one-200-points, one-400-points]
-      other: [other-100-points, other-200-points, other-400-points]
+    model/                      trellis.yml, with the stage files and the methods files that it names, and what is asked of every run:
+                                the test of a stationary period, and theory-check.yml
+    executors/<name>/
+    experiments/<experiment>/   experiment.yml, which is its table, and adapters/<name>/; and what the command writes,
+                                runs/<run>/solution/, runs/<run>/simulation/ and report.md
 
-With --bellman the command makes each run that is not stored, as `trellis-solve` makes it, and asks Bellman's package of every run
-whether it solves the trellis as the folder holds it now. With --again it makes each of them anew in another folder, and says how
-nearly the stored numbers came out again. Without --bellman it reads what is stored, and says that this was not asked: runs made
-before somebody changed a parameter would pass, if all of them were. A run is found by what its record says, its adapter and its
-parameterization, so its folder may have any name. One that failed is kept, and is made again once its folder is moved away.
+Bellman's package reads a trellis folder, which holds all of these in places of its own. The command shows it one that is made of links to
+them, for as long as it takes, so that nothing is copied and no file says the same twice.
+
+**Each run has a name and five columns:** the parameterization under which the model is solved; the methods file and the adapter by which it
+is solved; and, where the run simulates too, the methods file and the adapter by which it does that. A column that is the same for every run
+stands once, under `fixed`, so that the runs show what is tried:
+
+    name: who-solves-and-who-simulates                 # the folder's name
+    asks: Does it matter which toolkit solves, and which simulates?
+    model: ../../model                                 # from this file
+    executors: ../../executors
+    fixed:
+      parameterization: baseline                       # a name in trellis.yml
+      methods_sol: egm                                 # another, where trellis.yml gives its methods files names
+    runs:
+      one-few: {adapter_sol: one-100-points}           # it solves, and simulates nothing
+      one-more: {adapter_sol: one-200-points, made_from: one-few}
+      one-many: {adapter_sol: one-400-points, made_from: one-more}
+      one-then-other: {adapter_sol: one-400-points, adapter_sim: other-panel}
+    ladders:                                           # runs whose solutions differ by the number of points alone, the coarsest first
+      one: [one-few, one-more, one-many]
+
+Every column that a run has is stated, so what an experiment holds fixed can be read in its file. **It names programs and never a
+setting:** an adapter holds its settings in its own code, and another setting is another adapter. A run may say too which one it was
+`made_from`. No run's identifier covers that. Where it is a run of this experiment, the command says in what the two differ.
+
+**The runs that are missing are made** where --bellman is given, as `trellis-solve` and `trellis-simulate` make them: first the solutions,
+and then the simulations, all outside the repository, and moved into it at the end. So no record says that the tree held uncommitted changes
+when those were only the runs before it. Runs with the same first three columns share one solution, which stands in the folder of the first,
+and each simulation starts from such a one: its record names it by its hash. A run that failed is kept, and is made again once its folder is
+moved away. With --again every stored run is made anew in another folder, and the command says how nearly the stored numbers came out again.
+
+**Bellman's package is asked of each run** whether it is of the model as it stands now, and what status it gives the trellis. Without --bellman
+the command reads what is stored, and says that it did not ask. It writes report.md, which holds what it prints, only where it did.
 
 **What is judged;** the exit status says whether all of it holds:
-- each run is stored once and whole: its files are those its record names, and its programs are as they were. It solved the same problem
-  as the others, with other settings than any of them, and it converged, by its record, where the trellis folder asks for that;
-- each toolkit's finest run holds against the theory (trellis_theory.py), asked again now, where the trellis folder asks for that. A
-  coarser one is asked too, and what it fails is said and not held against it: a limit on accuracy is for the finest to meet. In the
-  table a run that passed reads `holds`, and one of which nothing was asked but the rule before this one reads `whole`;
-- each toolkit's runs go steadily to a limit, which is its answer, and any two answers are the same, by the rule of trellis_answers.py.
-  What is compared is one number that the model gives a meaning: the assets that a household expects to keep where the model has such a
-  target, and else what its population holds on average at the given prices. The core's own solution is one of the answers where the core
-  can find it, so a mistake that every toolkit makes shows too, as in a file that their adapters share.
-So give each toolkit three adapters or more, each with twice the points of the one before it. With fewer, nothing shows how far they
-still have to go, and the answer is `?`, which is no fault and no agreement.
+- a run is stored whole: its files are those that its record names, its programs are as they were, and it is what its columns say. Its
+  solution converged, by its record, where the model's folder asks for that;
+- what runs are said to have in common is the same, by the hashes of what they were made of: the model, the values of a parameterization, the
+  methods files of a name, and an adapter with its executor. The report lists these hashes;
+- a run holds against the theory, asked again now, where the model's folder asks for that. Of a run from which a ladder goes on, what its
+  numbers fail is said and not held against it: a limit on accuracy is for the last one to meet. Of a simulation, a line that the check
+  can't judge is no fault either, as in a population that a toolkit computes for a buffer-stock household. In the table a run that passed
+  reads `holds`, one of which something is not known `?`, and one of which no theory was asked `whole`;
+- each ladder goes steadily to a limit, which is its toolkit's answer, and any two answers are the same, by the rule of trellis_answers.py.
+  What is compared is one number that the model gives a meaning, found from each solution by one program: the assets that a household
+  expects to keep where the model has such a target, and else what its population holds on average at the given prices. The core's own
+  solution is one of the answers where the core can find it, so a mistake that every toolkit makes shows too, as in a file that their
+  adapters share.
+So give each toolkit three runs or more, each with twice the points of the one before it. With fewer, nothing shows how far they still
+have to go, and the answer is `?`, which is no fault and no agreement.
 
-**By how much two rules differ at most is printed and judges nothing.** It says where to look.
+**Two things are printed and judge nothing:** by how much two solutions differ at most, which says where to look, and what the households of
+a run's own simulation hold on average, beside those of the core's own solution. The points of a computed population, or chance in a drawn
+one, move that mean too, and neither is a mistake.
 
 **A model that the core knows only by the lines of its stage** (stage_lines.py) needs these from Bellman's package. The command asks for
-them where it is given --bellman, and keeps them in the trellis folder, in `stage-lines.json`, under the hash of the problem that they are
-of. So whoever has the stored runs, and no Bellman, can judge them too. Of a model that the core can't read, the command says why, and
+them where it is given --bellman, and keeps them in the experiment's folder, in `stage-lines.json`, under the hash of the problem that they
+are of. So whoever has the stored runs, and no Bellman, can judge them too. Of a model that the core can't read, the command says why, and
 prints by how much each stored function differs.
 """
 
@@ -48,9 +79,11 @@ import contextlib
 import itertools
 import json
 import math
+import re
 import shutil
 import sys
 import tempfile
+from collections.abc import Iterator
 from pathlib import Path
 from types import SimpleNamespace
 from typing import NamedTuple
@@ -58,131 +91,257 @@ from typing import NamedTuple
 import numpy as np
 import yaml
 
-from . import VERSION, trellis, trellis_answers, trellis_status, trellis_theory
+from . import VERSION, canonical, trellis, trellis_answers, trellis_sample, trellis_status, trellis_theory
+from .status import counted
+from .trellis import SIMULATION, SOLUTION
 from .trellis_answers import OWN, TWICE
-from .trellis_theory import HOLDS, Unread
+from .trellis_theory import FAILS, HOLDS, OPEN, Unread
 
-ENTRIES = {"name": str, "asks": str, "trellis": str, "parameterizations": list, "solutions": dict}
-RUNS = trellis.SOLUTION.runs
-LINES = "stage-lines.json"                         # the lines of the trellis folder's stage, by the hash of the problem that they are of
+FILE, RUNS, REPORT = "experiment.yml", "runs", "report.md"
+LINES = "stage-lines.json"                         # the lines of the model's stage, by the hash of the problem that they are of
+ENTRIES = {"name": str, "asks": str, "model": str, "executors": str, "fixed": dict, "runs": dict, "ladders": dict}
+MAY_LACK = {"fixed", "ladders"}
+COLUMNS = ("parameterization", "methods_sol", "adapter_sol", "methods_sim", "adapter_sim")
+PARTS = {SOLUTION: ("methods_sol", "adapter_sol", "executor_sol"), SIMULATION: ("methods_sim", "adapter_sim", "executor_sim")}
+RESULTS = {SOLUTION: trellis.SOLVED, SIMULATION: trellis_sample.SAMPLED}
+NO_MODEL = {"adapters", "executors", SOLUTION.runs, SIMULATION.runs}       # what a trellis folder holds beside its model
+LACKING = "not stored"
 
 
-class Listed(NamedTuple):
-    """A run that an experiment lists, and whether its adapter is its toolkit's finest."""
+class Refused(ValueError):
+    """What is wrong with an experiment's file."""
+
+
+class Run(NamedTuple):
+    """A run as the table lists it."""
+    name: str
     parameterization: str
-    toolkit: str
-    adapter: str
-    finest: bool
+    methods_sol: str | None
+    adapter_sol: str
+    methods_sim: str | None
+    adapter_sim: str | None
+    made_from: str | None
+
+
+class Experiment(NamedTuple):
+    said: dict
+    folder: Path
+    model: Path
+    executors: Path
+    runs: dict[str, Run]
+    ladders: dict[str, list[str]]
+    coarser: set[str]                              # the runs from which a ladder goes on, and with which none ends
+
+    def place(self, kind: trellis.Kind, name: str) -> Path:
+        return self.folder / RUNS / name / kind.name
+
+    def start(self, run: Run) -> str:
+        """The run in whose folder the solution of this one is: of those with the same first three columns the first that holds one,
+        and otherwise the first."""
+        alike = [other.name for other in self.runs.values() if other[1:4] == run[1:4]]
+        return next((name for name in alike if self.place(SOLUTION, name).is_dir()), alike[0])
+
+    def parts(self) -> list[tuple[trellis.Kind, Run]]:
+        """What the listed runs are made of, each once: their solutions, and then their simulations."""
+        return [*((SOLUTION, self.runs[name]) for name in dict.fromkeys(map(self.start, self.runs.values()))),
+                *((SIMULATION, run) for run in self.runs.values() if run.adapter_sim)]
 
 
 # What is asked ---------------------------------------------------------------------------------------------------------
 
-def read(path: Path) -> tuple[dict, Path]:
-    """An experiment and its trellis folder, refused where the file holds another entry or names what the folder does not hold."""
-    said = trellis.asked_in(path)
-    if not isinstance(said, dict) or set(said) != set(ENTRIES) or any(not isinstance(said[k], t) or not said[k] for k, t in ENTRIES.items()):
-        raise SystemExit(f"{path}: an experiment has these entries and no other: "
-                         + ", ".join(f"{k} ({'a list' if t is list else 'a mapping' if t is dict else 'text'})" for k, t in ENTRIES.items()))
-    folder = (path.parent / said["trellis"]).resolve()
-    if not (folder / trellis.TRELLIS).is_file():
-        raise SystemExit(f"{path}: {said['trellis']} holds no {trellis.TRELLIS}")
-    for name in said["parameterizations"]:
-        trellis.parameterization_of(folder, name)
-    adapters = list(itertools.chain(*said["solutions"].values()))
-    for name in adapters:
-        trellis.program(folder, "adapter", name, trellis.SOLUTION, "")
-    if len(set(adapters)) < len(adapters):
-        raise SystemExit(f"{path}: an adapter is listed twice")
-    return said, folder
-
-
-def listed(said: dict) -> list[Listed]:
-    return [Listed(p, toolkit, adapter, adapter == names[-1])
-            for p in said["parameterizations"] for toolkit, names in said["solutions"].items() for adapter in names]
-
-
-# The runs --------------------------------------------------------------------------------------------------------------
-
-def stored(folder: Path) -> dict[tuple, list]:
-    """The stored solutions, each under the parameterization and the adapter that its record names."""
-    held: dict[tuple, list] = {}
-    for run in sorted(p for p in (folder / RUNS).glob("*") if p.is_dir()):
-        row, wrong = trellis_status.read_run(folder, RUNS, run.name)
-        held.setdefault((row["parameterization"], row["adapter"]), []).append((run, row, wrong))
-    return held
-
-
-def solve(args, folder: Path, one: Listed, out: Path) -> int:
-    return trellis.cmd_trellis_solve(SimpleNamespace(
-        trellis=folder, run=out.name, adapter=one.adapter, executor=None, parameterization=one.parameterization, out=out, replace=False,
-        convergence=None, bellman=args.bellman, bellman_remote=args.bellman_remote, cpus=args.cpus, memory=args.memory,
-        threads=args.threads, wall_seconds=args.wall_seconds))
-
-
-def make(args, folder: Path, missing: list[Listed]) -> None:
-    """Makes the runs that are missing. They are made outside the repository and moved in when all have been, so that no record says
-    of a run that the tree held uncommitted changes when they were only the results of the runs before it."""
-    several = len(trellis.parameterizations(folder)) > 1
-    with tempfile.TemporaryDirectory(prefix="wg1-experiment-") as apart:
-        try:
-            for one in missing:
-                solve(args, folder, one, Path(apart) / (f"{one.adapter}-{one.parameterization}" if several else one.adapter))
-        finally:
-            for run in sorted(Path(apart).iterdir()):
-                if (folder / RUNS / run.name).exists():
-                    raise SystemExit(f"{folder / RUNS / run.name} is there, and no record of this run: look at it, and move it away first")
-                (folder / RUNS).mkdir(exist_ok=True)
-                shutil.move(run, folder / RUNS / run.name)
-
-
-def not_solving(folder: Path, checkout: str) -> dict[str, list[str]]:
-    """The stored solutions that Bellman's package does not count as solving the trellis as it stands now, each with the reasons."""
-    rows = trellis_status.asked([folder], checkout, None)["runs"]
-    return {r["run"]: r["notes"] for r in rows if r["kind"] == RUNS and not r["reached"]}
-
-
-def standing(one: Listed, held: dict, folder: Path, uncounted: dict[str, list[str]]) -> dict:
-    """What a listed run's folder and record say, what the theory and Bellman's package say of it, and everything that is wrong with
-    it. One that is `whole` can be set beside others."""
-    found = held.get((one.parameterization, one.adapter), [])
-    row = {**one._asdict(), "run": None, "whole": False, "converged": None, "theory": None, "found": None, "off": None, "notes": [], "wrong": []}
-    if len(found) != 1:
-        return row | {"wrong": [f"stored {len(found)} times: {', '.join(run.name for run, *_ in found)}" if found else "not stored"]}
-    [(run, said, wrong)] = found
-    if wrong or not (run / trellis.SOLVED).is_file() or not said["record"].startswith("valid"):
-        return row | {"run": run, "wrong": [*wrong, *said["notes"], *reason(run)] or [f"it holds no {trellis.SOLVED} under a valid record"]}
+def read(path: Path) -> Experiment:
+    """An experiment, refused where its file holds another entry, leaves a column out, or names what is not there."""
+    folder = path if path.is_dir() else path.parent
+    if not (folder / FILE).is_file():
+        raise SystemExit(f"{path}: no experiment is here, since it holds no {FILE}")
+    said = trellis.asked_in(folder / FILE)
     try:
-        trellis_answers.functions_of(run)
-    except Unread as e:
-        return row | {"run": run, "wrong": [str(e)]}
-    record = trellis.problem_in(yaml.safe_load((run / trellis.RECORD).read_text(encoding="utf-8")))
-    digests = json.loads((run / trellis.PROBLEM).read_text(encoding="utf-8"))["digests"]
-    test, asked = record.get("convergence"), trellis.theory_test_for(folder)
-    wrong = [note for note in said["notes"] if note != trellis_status.UNCOMMITTED]
-    if test and not test["converged"]:
-        wrong.append("it did not converge")
-    if run.name in uncounted:
-        wrong.append(f"by Bellman's package it does not solve the trellis as it stands now: {'; '.join(uncounted[run.name])}")
-    word, words = against_the_theory(run, asked, folder) if asked else (None, None)
-    notes = [f"against the theory: {words}"] if asked and word != HOLDS else []
-    return {**row, "theory": word, "run": run, "whole": run.name not in uncounted, "identifier": said["identifier"], "version": said["toolkit"],
-            "problem": digests["problem_sha256"], "settings": digests["settings_sha256"], "converged": test and test["converged"],
-            **({"wrong": wrong + notes} if one.finest else {"wrong": wrong, "notes": notes})}
+        if isinstance(said, dict) and {"trellis", "solutions"} & set(said):
+            raise Refused("this is the form of before core 0.28.0. Now an experiment has a folder of its own, with its adapters and its runs, says "
+                          "where its `model` and its `executors` are, and lists each run under `runs`, by a name and with its columns")
+        if not isinstance(said, dict) or set(said) - set(ENTRIES) or any(
+                not isinstance(said.get(k), kind) or not said[k] for k, kind in ENTRIES.items() if k in said or k not in MAY_LACK):
+            raise Refused("an experiment has a name, what it asks, and its model and its executors, which are folders (all text), and runs (a mapping); "
+                          "it can have fixed and ladders (mappings), and has no other entry")
+        if said["name"] != folder.name:
+            raise Refused(f"its name is {said['name']}, and its folder's {folder.name}")
+        model, executors = ((folder / said[k]).resolve() for k in ("model", "executors"))
+        if not (model / trellis.TRELLIS).is_file():
+            raise Refused(f"its model, {said['model']}, holds no {trellis.TRELLIS}")
+        if not executors.is_dir():
+            raise Refused(f"its executors, {said['executors']}, are no folder")
+        runs = {name: run_of(name, own, said.get("fixed", {}), folder, model) for name, own in said["runs"].items()}
+        for one, other in itertools.combinations(runs.values(), 2):
+            if one[1:-1] == other[1:-1]:
+                raise Refused(f"the runs {one.name} and {other.name} have the same columns")
+        ladders = said.get("ladders", {})
+        for ladder, names in ladders.items():
+            look_at(ladder, names, runs)
+        for one, other in itertools.combinations(ladders, 2):
+            if [runs[n][1:4] for n in ladders[one]] == [runs[n][1:4] for n in ladders[other]]:
+                raise Refused(f"the ladders {one} and {other} have the same solutions, and a ladder compares nothing else")
+    except Refused as e:
+        raise SystemExit(f"{folder / FILE}: {e}") from None
+    return Experiment(said, folder, model, executors, runs, ladders,
+                      {n for names in ladders.values() for n in names[:-1]} - {names[-1] for names in ladders.values()})
 
 
-def beside_each_other(rows: list[dict]) -> None:
-    """What is wrong with a run beside the others of its parameterization: it solved another problem than the first of them, or was given
-    the same settings as one before it, as where an adapter was copied and its number stayed."""
-    first, given = {}, {}
-    for r in (r for r in rows if r["whole"]):
-        before, same = first.setdefault(r["parameterization"], r), given.setdefault((r["parameterization"], r["settings"]), r)
-        if r["problem"] != before["problem"]:
-            r["wrong"].append(f"it solved another problem than {before['adapter']}")
-        elif r is not same:
-            r["wrong"].append(f"it was given the same settings as {same['adapter']}")
-        else:
+def run_of(name, own, fixed: dict, folder: Path, model: Path) -> Run:
+    """A run as its own columns and the fixed ones say it."""
+    if not isinstance(name, str) or not re.fullmatch(r"\w[\w.-]*", name):
+        raise Refused(f"the run {name}: its name is that of its folder too, and has letters, digits, and _ . - alone")
+    if not isinstance(own, dict) or not all(isinstance(v, str) and v for v in (*own.values(), *fixed.values())):
+        raise Refused(f"the run {name}: each column holds text, and nothing else")
+    if others := [k for k in (*own, *fixed) if k not in COLUMNS and (k != "made_from" or k in fixed)]:
+        raise Refused(f"the run {name} has {', '.join(others)}, which is none of its columns, {', '.join(COLUMNS)}. A setting stands in an adapter's own code")
+    if twice := [k for k in own if k in fixed]:
+        raise Refused(f"the run {name} gives {', '.join(twice)}, which is fixed for every run")
+    has = {**fixed, **own}
+    for needed in ("parameterization", "adapter_sol"):
+        if needed not in has:
+            raise Refused(f"the run {name} says nothing of its {needed}")
+    trellis.parameterization_of(model, has["parameterization"])
+    for kind, (methods, adapter, _) in PARTS.items():
+        names = trellis.named_in(model, methods)
+        if adapter not in has:
+            if methods in has:
+                raise Refused(f"the run {name} has a {methods} and no {adapter}, so nothing in it {kind.verb}s")
             continue
-        r["whole"] = False
+        if has.get(methods) not in (names or [None]):
+            given = f"has the {methods} {has[methods]}" if methods in has else f"says nothing of its {methods}"
+            raise Refused(f"the run {name} {given}, and what {trellis.TRELLIS} names under {methods} is {', '.join(names) or 'nothing'}")
+        trellis.program(folder, "adapter", has[adapter], kind, "")
+    return Run(name, *map(has.get, COLUMNS), own.get("made_from"))
+
+
+def look_at(ladder, names, runs: dict[str, Run]) -> None:
+    """Refuses a ladder whose solutions differ in more than the adapters that made them, or in less."""
+    if not isinstance(names, list) or not names:
+        raise Refused(f"the ladder {ladder} is no list of runs")
+    if unknown := [str(name) for name in names if not isinstance(name, str) or name not in runs]:
+        raise Refused(f"the ladder {ladder} lists {', '.join(unknown)}, which is no run")
+    its = [runs[name] for name in names]
+    if len({run[1:3] for run in its}) > 1:
+        raise Refused(f"the runs of the ladder {ladder} differ in more than their adapters")
+    if len({run.adapter_sol for run in its}) < len(its):
+        raise Refused(f"two runs of the ladder {ladder} have the same solution")
+
+
+# As one trellis folder -------------------------------------------------------------------------------------------------
+
+@contextlib.contextmanager
+def laid_out(asked: Experiment) -> Iterator[Path]:
+    """The model, the executors, and the experiment's adapters and stored runs as one trellis folder, made of links, for as long as it is
+    needed. Each run is in the folder of its kind, under its name."""
+    with tempfile.TemporaryDirectory(prefix="wg1-experiment-") as at:
+        folder = Path(at).resolve() / asked.folder.name
+        links = {path.name: path for path in asked.model.iterdir() if path.name not in NO_MODEL and not path.name.startswith(".")}
+        links |= {"adapters": asked.folder / "adapters", "executors": asked.executors}
+        links |= {f"{kind.runs}/{run.name}": asked.place(kind, run.name) for kind, run in asked.parts() if asked.place(kind, run.name).is_dir()}
+        for kind in PARTS:
+            (folder / kind.runs).mkdir(parents=True)
+        for name, path in links.items():
+            (folder / name).symlink_to(path)
+        yield folder
+
+
+@contextlib.contextmanager
+def around(run: Path) -> Iterator[tuple[trellis.Kind, Path, Path]]:
+    """What kind of run a stored one is, and itself in its trellis folder, and that folder: laid out for it where it is an experiment's."""
+    kind = next((kind for kind in PARTS if kind.name == run.name), None)
+    if kind and (run.parents[2] / FILE).is_file():
+        with laid_out(read(run.parents[2])) as folder:
+            place = folder / kind.runs / run.parent.name
+            if not place.is_dir():
+                raise SystemExit(f"{run}: {FILE} lists no such run")
+            yield kind, place, folder
+    else:
+        yield SIMULATION if run.parent.name == SIMULATION.runs else SOLUTION, run, run.parents[1]
+
+
+# The runs it makes -----------------------------------------------------------------------------------------------------
+
+def made(args, kind: trellis.Kind, run: Run, start: str, folder: Path, out: Path) -> int:
+    """Makes a run in the folder `out`, as `trellis-solve` or `trellis-simulate` makes it from a trellis folder."""
+    given = SimpleNamespace(trellis=folder, run=run.name, adapter=run.adapter_sol if kind is SOLUTION else run.adapter_sim, executor=None,
+                            parameterization=run.parameterization, methods_sol=run.methods_sol, methods_sim=run.methods_sim, solution=start,
+                            convergence=None, out=out, replace=False, bellman=args.bellman, bellman_remote=args.bellman_remote, cpus=args.cpus,
+                            memory=args.memory, threads=args.threads, wall_seconds=args.wall_seconds)
+    return (trellis.cmd_trellis_solve if kind is SOLUTION else trellis.cmd_trellis_simulate)(given)
+
+
+def make(args, asked: Experiment) -> None:
+    """Makes the runs that are missing, and moves them into the experiment's folder when all have been made."""
+    missing = [(kind, run) for kind, run in asked.parts() if not asked.place(kind, run.name).is_dir()]
+    if missing and len({trellis.git_root(path) for path in (asked.folder, asked.model, asked.executors)}) > 1:
+        raise SystemExit(f"{asked.folder}: its model, its executors and its own folder are not all in one git repository, and a run's record names one")
+    apart, places = Path(tempfile.mkdtemp(prefix="wg1-experiment-")), []
+    try:
+        with laid_out(asked) as folder:
+            for kind, run in missing:
+                start = asked.start(run)
+                if kind is SIMULATION and not (folder / SOLUTION.runs / start / trellis.SOLVED).is_file():
+                    continue                                       # its solution failed, and its row says so
+                out = apart / run.name / kind.name
+                places.append((out, asked.place(kind, run.name)))
+                made(args, kind, run, start, folder, out)
+                if kind is SOLUTION and (out / trellis.SOLVED).is_file():
+                    (folder / kind.runs / run.name).symlink_to(out)
+    finally:
+        for out, place in places:
+            if (out / trellis.RECORD).is_file():
+                place.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(out, place)
+        if not any(out.exists() for out, _ in places):             # one that ended before its record is left there, and its message names its log
+            shutil.rmtree(apart)
+
+
+# The stored runs -------------------------------------------------------------------------------------------------------
+
+def stage_files(folder: Path) -> set[str]:
+    """The files that state the model's stages, by its trellis file. What else a run's hashes name are its methods files."""
+    periods = yaml.load((folder / trellis.TRELLIS).read_text(encoding="utf-8"), trellis._AnyTag).get("periods") or []
+    return {stage["stage"] for period in periods for stage in period["stages"].values() if isinstance(stage, dict) and "stage" in stage}
+
+
+def standing(kind: trellis.Kind, run: Run, start: str, folder: Path, stages: set[str], by_bellman: dict | None) -> dict:
+    """What a stored solution or simulation says with its record, what the theory and Bellman's package say of it, and everything that is
+    wrong with it. One that is `whole` can be set beside others."""
+    place, result, (methods, adapter, executor) = folder / kind.runs / run.name, RESULTS[kind], PARTS[kind]
+    row = {"run": None, "whole": False, "status": None, "theory": None, "says": None, "items": {}, "wrong": [],
+           **({"mean": None, "own_mean": None} if kind is SIMULATION else {})}
+    if not place.is_dir():
+        return row | {"wrong": [LACKING]}
+    row["run"], (said, wrong) = place, trellis_status.read_run(folder, kind.runs, run.name)
+    if wrong or not (place / result).is_file() or not said["record"].startswith("valid"):
+        return row | {"wrong": [*wrong, *said["notes"], *reason(place)] or [f"it holds no {result} under a valid record"]}
+    if kind is SOLUTION:
+        try:
+            trellis_answers.functions_of(place)
+        except Unread as e:
+            return row | {"wrong": [str(e)]}
+    held = trellis.problem_in(yaml.safe_load((place / trellis.RECORD).read_text(encoding="utf-8")))
+    digests, asked = json.loads((place / trellis.PROBLEM).read_text(encoding="utf-8"))["digests"], trellis.theory_test_for(folder)
+    listed = {"parameterization": run.parameterization, "methods_sol": run.methods_sol, **({"solution": start} if kind is SIMULATION else {}),
+              methods: getattr(run, methods), adapter: getattr(run, adapter)}
+    stated = {**{column: said.get(column) for column in listed}, adapter: said["adapter"]}
+    wrong = [f"its {column} was {stated[column] or 'none'}, and is {name or 'none'} in the table" for column, name in listed.items() if stated[column] != name]
+    wrong += [note for note in said["notes"] if note != trellis_status.UNCOMMITTED]
+    if (held.get("convergence") or {}).get("converged") is False:
+        wrong.append("it did not converge")
+    counts = by_bellman is None or by_bellman["reached"]
+    if not counts:
+        wrong.append(f"by Bellman's package it does not {kind.verb} the trellis as it stands now: {'; '.join(by_bellman['notes'])}")
+    files = digests.get("files", {})
+    of_the_model = {"model": (None, canonical.model_hash([digests.get("stationary_sha256"), {f: sha for f, sha in files.items() if f in stages}])),
+                    "parameterization": (run.parameterization, digests.get("values_sha256")),
+                    methods: (run.methods_sol, canonical.model_hash({f: sha for f, sha in files.items() if f not in stages}))}
+    return {**row, **(against_the_theory(place, kind, asked, folder) if asked else {}), "whole": counts and stated == listed, "wrong": wrong,
+            "status": by_bellman and by_bellman["status"], "identifier": said["identifier"], "toolkit": said["toolkit"],
+            "problem": digests["problem_sha256"], "settings": digests.get("settings_sha256"),
+            "items": {**(of_the_model if kind is SOLUTION else {methods: (run.methods_sim, digests.get("methods_sim_sha256"))}),
+                      adapter: (getattr(run, adapter), digests.get("adapter_sha256")),
+                      executor: (said["executor"], canonical.model_hash(held["digests"].get("executor")))}}
 
 
 def reason(run: Path) -> list[str]:
@@ -193,24 +352,134 @@ def reason(run: Path) -> list[str]:
         return []
 
 
-def against_the_theory(run: Path, test: dict, folder: Path) -> tuple[str | None, str]:
-    """The verdict of the check as it stands today, in a word and in words. Nothing is written."""
+def against_the_theory(run: Path, kind: trellis.Kind, test: dict, folder: Path) -> dict:
+    """The verdict of the check as it stands today, and what it says where that is not that the run holds. Of a simulation also what its
+    households hold on average, and what those of the core's own solution do. Nothing is written."""
     try:
-        answer = trellis_theory.asked_of(trellis.SOLUTION, run).hold(run, test["equations_within"], folder)
+        answer = trellis_theory.asked_of(kind, run).hold(run, test["equations_within"], folder)
     except Unread as e:
-        return None, f"refused: {e}"
-    return answer["verdict"], trellis.theory_in_words({"test": test, **trellis_theory.in_short(answer, trellis.SOLUTION)})
+        return {"says": f"refused: {e}"}
+    short = trellis_theory.in_short(answer, kind)
+    said = {"theory": answer["verdict"], "says": None if answer["verdict"] == HOLDS else trellis.theory_in_words({"test": test, **short})}
+    if kind is SIMULATION:
+        said["mean"], said["own_mean"] = means_in(answer)
+        if answer["verdict"] == OPEN:
+            said["says"] = f"nothing fails, and {counted(len(short['not_judged']), 'line')} {'is' if len(short['not_judged']) == 1 else 'are'} not judged"
+    return said
+
+
+def means_in(answer: dict) -> tuple[float | None, float | None]:
+    """What the households of a simulation hold on average, and what those of the core's own solution do, by the check's answer: of a
+    population that a toolkit computed, or of households that were drawn."""
+    of_all, of_a_sample = answer.get("mean_assets"), (answer.get("means") or {}).get(trellis_sample.LEFT, {})
+    if of_all:
+        return of_all["in_the_run"], of_all.get("under_the_core_s_own", {}).get("mean")
+    return of_a_sample.get("sample"), of_a_sample.get("true_rule")
+
+
+def mean_of(run: Path, assets: str) -> float | None:
+    """What the households of a stored simulation hold on average of these assets, by their weights, where it stores that."""
+    held = json.loads((run / trellis_sample.SAMPLED).read_text(encoding="utf-8"))
+    samples = [stage["samples"][assets] for period in held["periods"] for stage in period["stages"].values() if assets in stage["samples"]]
+    if len(samples) != 1 or samples[0]["measure"] != "probability":
+        return None
+    return float(np.average(samples[0]["values"], weights=None if samples[0]["weights"] == "equal" else samples[0]["weights"]))
+
+
+# The listed runs -------------------------------------------------------------------------------------------------------
+
+def row_of(asked: Experiment, run: Run, parts: dict) -> dict:
+    """A listed run with what is found of its solution and of its simulation. What the theory says of one from which a ladder goes on is a note."""
+    start = asked.start(run)
+    solution, simulation = parts[SOLUTION, start], parts.get((SIMULATION, run.name))
+    row = {"name": run.name, **{column: getattr(run, column) for column in COLUMNS}, "made_from": run.made_from, "differs_from_it": None,
+           "solution": solution, "simulation": simulation, "whole": solution["whole"], "found": None, "off": None, "notes": [], "wrong": []}
+    if start != run.name and asked.place(SOLUTION, run.name).is_dir():
+        row["wrong"].append(f"its solution is stored in its own folder and in that of {start}, which has the same: move one away")
+    for held, of_it in ((solution, ""), (simulation, "its simulation")):
+        if held:
+            row["wrong"] += [f"{of_it}: {w}" if of_it else w for w in held["wrong"]]
+            if held["says"]:
+                fault = run.name not in asked.coarser and (held is solution or held["theory"] != OPEN)
+                row["wrong" if fault else "notes"].append(f"{of_it}{', ' if of_it else ''}against the theory: {held['says']}")
+    return row
+
+
+def items(row: dict) -> dict[str, tuple[str | None, str | None]]:
+    """What a run was made of: the name of each thing, and its hash."""
+    return {**row["solution"]["items"], **(row["simulation"] or {}).get("items", {})}
+
+
+def beside_each_other(rows: list[dict]) -> None:
+    """What is wrong with a run beside those before it: what they are said to have in common must be the same, and not only be called so. And where
+    two names stand for the same, the runs show no difference between them."""
+    first: dict[tuple, tuple] = {}
+    for row in rows:
+        for item, (name, sha) in items(row).items():
+            called = f"its {item}{f' {name}' if name else ''}"
+            before, its = first.setdefault((item, "of the name", name), (row["name"], sha))
+            if its != sha:
+                row["wrong"].append(f"{called} is not that of {before}")
+                row["whole"] = False
+            before, its = first.setdefault((item, "of the hash", sha), (row["name"], name))
+            if its != name and sha:
+                row["notes"].append(f"{called} is the same as the {its} of {before}")
+
+
+def with_the_same_settings(ladders: dict[str, list[str]], rows: dict[str, dict]) -> None:
+    """A run that was given the same settings as one before it, as where an adapter was copied and its number stayed, shows nothing. In a ladder
+    it shows nothing of where that goes, and is left out."""
+    given: dict[str, tuple[str, str]] = {}
+    for names in (*ladders.values(), rows):
+        along: dict[str, str] = {}
+        for row in (rows[name] for name in names if rows[name]["whole"]):
+            settings, adapter = row["solution"]["settings"], row["adapter_sol"]
+            if names is rows:
+                before, its = given.setdefault(settings, (row["name"], adapter))
+                if its != adapter and not row["wrong"]:
+                    row["notes"].append(f"it was given the same settings as {before}")
+            elif (before := along.setdefault(settings, row["name"])) != row["name"]:
+                row["wrong"].append(f"it was given the same settings as {before}")
+                row["whole"] = False
+
+
+def settings_of(run: Path) -> dict[str, object]:
+    """The settings that a run was given, each by its name, and by its stage where the run was given some at more than one."""
+    attached, out = json.loads((run / trellis.PROBLEM).read_text(encoding="utf-8")).get("attached", []), {}
+
+    def walk(name, held):
+        if isinstance(held, dict) and held:
+            for k, v in held.items():
+                walk(f"{name}.{k}" if name else k, v)
+        else:
+            out[name] = held
+    for each in attached:
+        walk(f"{each['at'].get('period')}.{each['at'].get('stage')}" if len(attached) > 1 else "", {"routine": each.get("handler"), **each.get("settings", {})})
+    return out
+
+
+def from_it(row: dict, before: dict) -> dict:
+    """In what a run differs from the one that it was made from, where both are stored: what they were made of, by its hash, and the settings that
+    they were given, each with its value there and here."""
+    its, here, settings = items(before), items(row), {}
+    for kind in PARTS:
+        one, other = ((r[kind.name] or {}).get("run") for r in (before, row))
+        if one and other and (one / trellis.PROBLEM).is_file() and (other / trellis.PROBLEM).is_file():
+            there, now = settings_of(one), settings_of(other)
+            settings |= {name: [there.get(name), now.get(name)] for name in {**there, **now} if there.get(name) != now.get(name)}
+    return {"in": [item for item in {**its, **here} if its.get(item, (None, None))[1] != here.get(item, (None, None))[1]], "settings": settings}
 
 
 # Side by side ----------------------------------------------------------------------------------------------------------
 
-def lines_of(folder: Path, parameterization: str, problem: str, checkout: str | None) -> dict:
-    """The lines of the folder's stage, as Bellman's package reads them: asked for where there is a checkout, and kept, and else those that
+def lines_of(asked: Experiment, folder: Path, run: Run, problem: str, checkout: str | None) -> dict:
+    """The lines of the model's stage, as Bellman's package reads them: asked for where there is a checkout, and kept, and else those that
     are kept of this problem."""
-    kept = folder / LINES
+    kept = asked.folder / LINES
     held = json.loads(kept.read_text(encoding="utf-8")) if kept.is_file() else {}
     if checkout:
-        [now] = trellis.ask(folder, trellis_status.built(checkout)["image"]["id"], {"lines": [parameterization]}, trellis_status.CAPS)["lines"]
+        question = {"lines": [{"parameterization": run.parameterization, "methods_sol": run.methods_sol}]}
+        [now] = trellis.ask(folder, trellis_status.built(checkout)["image"]["id"], question, trellis_status.CAPS)["lines"]
         if held.get(problem) != now:
             held[problem] = now
             kept.write_text(json.dumps(held, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
@@ -219,43 +488,50 @@ def lines_of(folder: Path, parameterization: str, problem: str, checkout: str | 
     return held[problem]
 
 
-def compared(said: dict, folder: Path, rows: list[dict], checkout: str | None) -> tuple[dict, list[dict], list[dict]]:
-    """Under each parameterization what judges, or why nothing does; each toolkit's runs along its adapters; and any two answers. A toolkit
-    that lacks a run, or has one that can't be set beside the others, is left out. Each run's row is given what was found of it."""
+def compared(asked: Experiment, rows: dict[str, dict], folder: Path, checkout: str | None) -> tuple[dict, list[dict], list[dict]]:
+    """Under each parameterization what judges, or why nothing does; where each ladder goes; and any two answers. A ladder is left out that has
+    a run which can't be set beside the others. Each run's row is given what was found of it."""
     judged, ladders, pairs = {}, [], []
-    for p in said["parameterizations"]:
-        runs = {toolkit: [r for r in rows if (r["parameterization"], r["toolkit"]) == (p, toolkit)] for toolkit in said["solutions"]}
-        whole = {toolkit: its for toolkit, its in runs.items() if all(r["whole"] for r in its)}
-        if not whole:
-            judged[p] = {"by": None, "why_not": "no toolkit has every run that is listed"}
+    for p in dict.fromkeys(run.parameterization for run in asked.runs.values()):
+        its = {name: row for name, row in rows.items() if row["parameterization"] == p and row["whole"]}
+        if not its:
+            judged[p] = {"by": None, "why_not": "no run can be set beside others"}
             continue
-        of = {r["adapter"]: r for r in itertools.chain(*whole.values())}
+        along = {ladder: names for ladder, names in asked.ladders.items() if all(name in its for name in names)}
+        of: dict[Path, str] = {}                                   # each solution once, under the first run that has it
+        under = {name: of.setdefault(row["solution"]["run"], name) for name, row in its.items()}
+        first = next(iter(its))
         try:
-            got = trellis_answers.answers({name: r["run"] for name, r in of.items()}, folder,
-                                          lambda p=p, r=next(iter(of.values())): lines_of(folder, p, r["problem"], checkout))
+            got = trellis_answers.answers({name: run for run, name in of.items()}, lambda first=first: lines_of(
+                asked, folder, asked.runs[first], rows[first]["solution"]["problem"], checkout))
         except Unread as e:
             judged[p] = {"by": None, "why_not": str(e)}
-            finest = {toolkit: trellis_answers.functions_of(its[-1]["run"]) for toolkit, its in whole.items()}
-            for a, b in itertools.combinations(finest, 2):
-                pairs.append({"parameterization": p, "toolkits": [a, b], "apart": None, "allowed": None, "holds": None,
-                              "furthest": {name: trellis_answers.furthest(one, finest[b][name]) for name, one in finest[a].items() if name in finest[b]}})
+            ends = {ladder: names[-1] for ladder, names in along.items()} or {name: name for name in of.values()}
+            functions = {end: trellis_answers.functions_of(its[name]["solution"]["run"]) for end, name in ends.items()}
+            for a, b in itertools.combinations(ends, 2):
+                if along or a == next(iter(ends)):                 # without ladders, each run beside the first
+                    pairs.append({"parameterization": p, "between": [a, b], "apart": None, "allowed": None, "holds": None, "furthest": {
+                        name: trellis_answers.furthest(one, functions[b][name]) for name, one in functions[a].items() if name in functions[b]}})
             continue
         own = got.chosen.get(TWICE[1])
         judged[p] = {"by": got.by, "own": got.own, "own_found": [got.found[name][1] for name in TWICE] if own else None}
-        for name, r in of.items():
-            r["found"], far = got.found[name][1], own and trellis_answers.furthest(got.chosen[name], own, got.up_to)
-            r["off"] = far and far["share"]
-            if name in got.why:                                    # where households have no end, the answers beside it say whether that is so
-                r["wrong" if r["finest"] and math.isnan(r["found"]) else "notes"].append(got.why[name])
+        far = {name: own and trellis_answers.furthest(got.chosen[name], own, got.up_to) for name in of.values()}
+        for name, row in its.items():
+            row["found"], row["off"] = got.found[under[name]][1], far[under[name]] and far[under[name]]["share"]
+            if under[name] in got.why:                             # where households have no end, the answers beside it say whether that is so
+                row["wrong" if math.isnan(row["found"]) and name not in asked.coarser else "notes"].append(got.why[under[name]])
+            simulation = row["simulation"]
+            if got.kept and simulation and simulation["whole"] and simulation["mean"] is None:
+                simulation["mean"] = mean_of(simulation["run"], got.kept)
+                simulation["own_mean"] = got.found[TWICE[1]][1] if own else None
         ends, last = {}, {}
-        for toolkit, its in whole.items():
-            ends[toolkit], last[toolkit] = trellis_answers.limit([got.found[r["adapter"]] for r in its]), got.chosen[its[-1]["adapter"]]
-            ladders.append({"parameterization": p, "toolkit": toolkit, "adapters": [r["adapter"] for r in its],
-                            **dict(zip(("limit", "within", "holds"), ends[toolkit]))})
+        for ladder, names in along.items():
+            ends[ladder], last[ladder] = trellis_answers.limit([got.found[under[name]] for name in names]), got.chosen[under[names[-1]]]
+            ladders.append({"parameterization": p, "ladder": ladder, "runs": names, **dict(zip(("limit", "within", "holds"), ends[ladder]))})
         if own:
             ends[OWN], last[OWN] = trellis_answers.known([got.found[name] for name in TWICE]), own
         for a, b in itertools.combinations(ends, 2):
-            pairs.append({"parameterization": p, "toolkits": [a, b], **trellis_answers.same(ends[a], ends[b]),
+            pairs.append({"parameterization": p, "between": [a, b], **trellis_answers.same(ends[a], ends[b]),
                           "furthest": {got.choice: trellis_answers.furthest(last[a], last[b], got.up_to)}})
     return judged, ladders, pairs
 
@@ -274,21 +550,21 @@ def difference(one, other) -> float:
     return 0.0 if one == other else math.inf
 
 
-def again(args, folder: Path, rows: list[dict]) -> None:
+def again(args, asked: Experiment, parts: dict, folder: Path) -> None:
     """Makes every stored run anew, each in a folder of its name under the one given, and adds to its row how nearly its numbers came out
-    again. They are asked to within the tolerance of the trellis folder's own test of convergence, where it keeps one."""
-    tolerance = (trellis.test_for(folder, None) or {}).get("tolerance")
-    for row in (r for r in rows if r["run"]):
-        out = Path(args.again).resolve() / row["run"].name
-        code = solve(args, folder, Listed(*(row[k] for k in Listed._fields)), out)
-        numbers = [json.loads((run / trellis.SOLVED).read_text(encoding="utf-8")) for run in (row["run"], out) if (run / trellis.SOLVED).is_file()]
+    again: a simulation from the stored solution. They are asked to within the tolerance of the test of convergence, where the model's folder
+    keeps one."""
+    for (kind, name), row in ((part, row) for part, row in parts.items() if row["run"]):
+        run, out, result = asked.runs[name], Path(args.again).resolve() / name / kind.name, RESULTS[kind]
+        code, tolerance = made(args, kind, run, asked.start(run), folder, out), (trellis.test_for(folder, None, run.methods_sol) or {}).get("tolerance")
+        numbers = [json.loads((run / result).read_text(encoding="utf-8")) for run in (row["run"], out) if (run / result).is_file()]
         row["again"] = difference(*numbers) if len(numbers) == 2 else None
         if code or row["again"] is None or (tolerance is not None and row["again"] > tolerance):
             row["wrong"].append("made again, it did not run through" if code or row["again"] is None else
                                 f"made again, its numbers differ by {row['again']:.1e}")
 
 
-# The command -----------------------------------------------------------------------------------------------------------
+# What it prints --------------------------------------------------------------------------------------------------------
 
 def plain(x):
     """An answer as JSON holds it: a run by its folder's name, and no number for one that is infinite or none."""
@@ -299,59 +575,143 @@ def plain(x):
     return x.name if isinstance(x, Path) else None if isinstance(x, float) and not math.isfinite(x) else x
 
 
-def table(answer: dict) -> list[str]:
-    word = {True: "holds", False: "FAILS", None: "  ?  "}
-    out, wide = [f"{answer['name']}: {answer['asks']}"], max(len(r["adapter"]) for r in answer["runs"])
+def number(x: float | None, digits: int = 2) -> str:
+    return "?" if x is None else f"{x:.{digits}g}"
 
-    def number(x, digits=2):
-        return "?" if x is None else f"{x:.{digits}g}"
 
-    def places(furthest):
-        return "; ".join(f"{name} differs by at most {far['share']:.2g} of it, at {far['at']:.4g}" + (f" given {far['given']:.4g}" if "given" in far else "")
-                         if far else f"{name} is nowhere asked of both" for name, far in furthest.items())
-    for p in answer["parameterizations"]:
-        judged = answer["judged"][p]
-        out += ["", f"{p}, of the trellis folder {answer['trellis']}", *(
-            [f"  What judges: {judged['by']}. Beside each run stand that number, and by how much at most",
-             f"  what it chooses differs, as a share of it, from {OWN}, where the households are."] if judged["by"] else
-            [f"  Nothing judges its runs beside each other: {judged['why_not']}."])]
-        for r in (r for r in answer["runs"] if r["parameterization"] == p):
-            came = f", made again within {number(r['again'])}" if "again" in r else ""
-            stands = word[False] if r["wrong"] else word[None] if r["notes"] else word[True] if r["theory"] else "whole"
-            out.append("; ".join([f"  {stands}  {r['adapter']:{wide}s}  {number(r['found'], 7):>10s}  {number(r['off']):>8s}  "
-                                  f"{r.get('version') or r['toolkit']}{came}", *r["wrong"], *r["notes"]]))
+def value(x) -> str:
+    """A setting in few words."""
+    if isinstance(x, (list, dict)) and len(x) > 4:
+        return counted(len(x), "entry", "entries")
+    text = json.dumps(x, ensure_ascii=False)
+    return text if len(text) <= 60 else f"a text of {len(x)} characters" if isinstance(x, str) else counted(len(x), "entry", "entries")
+
+
+def places(furthest: dict) -> str:
+    return "; ".join(f"{name} differs by at most {far['share']:.2g} of it, at {far['at']:.4g}" + (f" given {far['given']:.4g}" if "given" in far else "")
+                     if far else f"{name} is nowhere asked of both" for name, far in furthest.items())
+
+
+def table(head: list[str], rows: list[list[str]]) -> list[str]:
+    """A table that reads in a terminal as well as on a page."""
+    cells = [head, *([str(cell).replace("|", "\\|") for cell in row] for row in rows)]
+    wide = [max(3, *map(len, column)) for column in zip(*cells)]
+    lines = ["| " + " | ".join(f"{cell:{w}s}" for cell, w in zip(row, wide)) + " |" for row in cells]
+    return [lines[0], "|" + "|".join("-" * (w + 2) for w in wide) + "|", *lines[1:], ""]
+
+
+def run_table(answer: dict) -> list[str]:
+    """The runs under their columns. One that is fixed is left out, and so is one that no run has."""
+    rows, simulate = answer["runs"], any(row["simulation"] for row in answer["runs"])
+    shown = [column for column in COLUMNS if column not in answer["fixed"] and any(row[column] for row in rows)]
+    asked = answer["asked_of_bellman"]
+    lines = []
+    for row in rows:
+        solution, simulation = row["solution"], row["simulation"] or {}
+        stands = "FAILS" if row["wrong"] else "?" if row["notes"] else "holds" if solution["theory"] else "whole"
+        lines.append([row["name"], *(row[column] or "" for column in shown), solution.get("toolkit") or "?", number(row["found"], 7), number(row["off"]),
+                      *([simulation.get("toolkit") or "?", number(simulation["mean"], 7), number(simulation["own_mean"], 7)] if simulation else
+                        [""] * 3 if simulate else []), *([(simulation or solution)["status"] or "?"] if asked else []), stands])
+    return table(["run", *shown, "solved by", "number", "differs", *(["simulated by", "mean", "the core's"] if simulate else []),
+                  *(["status"] if asked else []), "stands"], lines)
+
+
+def item_table(answer: dict) -> list[str]:
+    """What each run was made of, by its hashes."""
+    rows = [(row["name"], items(row), [(row[kind.name] or {}).get("identifier") for kind in PARTS]) for row in answer["runs"] if items(row)]
+    if not rows:
+        return []
+    shown = list(dict.fromkeys(item for _, held, _ in rows for item in held))
+    shown = [item for item in shown if any(held.get(item, (None, None))[1] for _, held, _ in rows)]
+    simulate = any(identifiers[1] for *_, identifiers in rows)
+    return ["What each run was made of, by the first eight characters of each hash, and the identifiers that Bellman's package gave them. The same name has the "
+            "same hash wherever it stands, or the run fails.", "",
+            *table(["run", *shown, "solution", *(["simulation"] if simulate else [])], [
+                [name, *((held.get(item, (None, None))[1] or "")[:8] for item in shown), *((i or "")[:12] for i in identifiers[:1 + simulate])]
+                for name, held, identifiers in rows])]
+
+
+def run_lines(row: dict) -> list[str]:
+    """What is wrong with a run, what else is said of it, and in what it differs from the one that it was made from."""
+    out = [f"- {row['name']} FAILS: {w}" for w in row["wrong"]] + [f"- {row['name']}: {n}" for n in row["notes"]]
+    out += [f"- {row['name']}, {what} again: its numbers came out within {number(held['again'])}" for what, held in (
+        ("solved", row["solution"]), ("simulated", row["simulation"] or {})) if "again" in held]
+    if row["made_from"]:
+        from_ = row["differs_from_it"]
+        changed = [f"{name} is {value(now)}, and was {value(there)}" for name, (there, now) in (from_["settings"] if from_ else {}).items()]
+        out.append(f"- {row['name']} was made from {row['made_from']}" + (
+            "" if not from_ else f", and differs from it in {', '.join(from_['in']) or 'nothing that a hash shows'}" + (
+                f". Of the settings that they were given, {counted(len(changed), 'differs', 'differ')}: {'; '.join(changed)}" if changed else
+                ". The settings that both were given are the same")) + ".")
+    return out
+
+
+def text(answer: dict) -> str:
+    word, out = {True: "holds", False: "FAILS", None: "?"}, [f"# {answer['name']}", "", answer["asks"], ""]
+    if answer["fixed"]:
+        out += [f"In every run: {', '.join(f'{column} {value}' for column, value in answer['fixed'].items())}.", ""]
+    out += run_table(answer)
+    if lines := [line for row in answer["runs"] for line in run_lines(row)]:
+        out += [*lines, ""]
+    for p, judged in answer["judged"].items():
+        under = "" if "parameterization" in answer["fixed"] else f" under {p}"
+        out += [f"What judges{under}: {judged['by']}. That is the `number` of each run, found from its solution by one program. `differs` is by how much at most what "
+                f"it chooses is off {OWN}, as a share of it, where the households are.", ""] if judged["by"] else [
+                f"Nothing judges the runs{under} beside each other: {judged['why_not']}.", ""]
+        lines = []
         if judged["by"]:
-            out.append(f"         {OWN}: {judged['own']}" + (f", {number(judged['own_found'][0], 7)}, and found more exactly "
-                                                              f"{number(judged['own_found'][1], 7)}" if judged["own_found"] else ""))
+            lines.append(f"- {OWN}: {judged['own']}" + (f", {number(judged['own_found'][0], 7)}, and found more exactly {number(judged['own_found'][1], 7)}"
+                                                         if judged["own_found"] else ""))
         for x in (x for x in answer["ladders"] if x["parameterization"] == p):
-            out.append(f"  {word[x['holds']]}  {x['toolkit']} " + (
+            lines.append(f"- {word[x['holds']]}: {x['ladder']} " + (
                 f"goes to {number(x['limit'], 7)}, within {number(x['within'])}" if x["holds"] else
                 "does not go steadily to a limit" if x["holds"] is False else "has too few runs that give such a number to show a limit"))
         for x in (x for x in answer["pairs"] if x["parameterization"] == p):
             apart = ("" if not judged["by"] else f"apart by {number(x['apart'])}, and {number(x['allowed'])} is allowed; " if x["apart"] is not None else
                      "not both give such a number; " if x["holds"] is None else "the households of one alone save without end; ")
-            out.append(f"  {word[x['holds']]}  {' and '.join(x['toolkits'])}: {apart}{places(x['furthest'])}")
-    return out + ([] if answer["asked_of_bellman"] else ["", "Whether each run is of the trellis as it stands now was not asked, which takes "
-                                                             "--bellman."])
+            lines.append(f"- {word[x['holds']]}: {' and '.join(x['between'])}: {apart}{places(x['furthest'])}")
+        out += [*lines, ""] if lines else []
+    if any(row["simulation"] for row in answer["runs"]):
+        out += ["Where a run simulates, `mean` is what its own households hold on average, and `the core's` what those of the core's own solution do. That judges "
+                "nothing.", ""]
+    out += item_table(answer)
+    if answer["not_listed"]:
+        out += [f"Stored, and not in the table: {', '.join(answer['not_listed'])}.", ""]
+    by = answer["asked_of_bellman"]
+    out.append(f"By the core {answer['core_version']}. " + (
+        f"Whether each run is of the model as it stands now, and its status, is the answer of Bellman's package, version {by['package_version']}, tree "
+        f"{(by['package_tree'] or 'unknown')[:10]}." if by else "Whether each run is of the model as it stands now was not asked, which takes --bellman."))
+    return "\n".join(out) + "\n"
 
+
+# The command -----------------------------------------------------------------------------------------------------------
 
 def command(args) -> int:
-    said, folder = read(Path(args.experiment).resolve())
+    asked = read(Path(args.experiment).resolve())
     if args.again and not args.bellman:
         raise SystemExit("--again makes runs, which takes --bellman, a checkout of Bellman")
     with contextlib.redirect_stdout(sys.stderr):                   # what the runs say of themselves is no part of the answer
-        held = stored(folder)
-        missing = [one for one in listed(said) if not held.get((one.parameterization, one.adapter))]
-        if args.bellman and missing:
-            make(args, folder, missing)
-            held = stored(folder)
-        uncounted = not_solving(folder, args.bellman) if args.bellman else {}
-        rows = [standing(one, held, folder, uncounted) for one in listed(said)]
-        beside_each_other(rows)
-        if args.again:
-            again(args, folder, rows)
-        judged, ladders, pairs = compared(said, folder, rows, args.bellman)
-    answer = plain({**{k: said[k] for k in ("name", "asks", "trellis", "parameterizations")}, "core_version": VERSION,
-                    "asked_of_bellman": bool(args.bellman), "judged": judged, "runs": rows, "ladders": ladders, "pairs": pairs})
-    print(json.dumps(answer, ensure_ascii=False, indent=1) if args.json else "\n".join(table(answer)))
-    return int(any(r["wrong"] for r in rows) or any(x["holds"] is False for x in ladders + pairs))
+        if args.bellman:
+            make(args, asked)
+        with laid_out(asked) as folder:
+            said = trellis_status.asked([folder], args.bellman, None) if args.bellman else {}
+            counted_ = {(r["kind"], r["run"]): r for r in said.get("runs", [])}
+            stages = stage_files(folder)
+            parts = {(kind, run.name): standing(kind, run, asked.start(run), folder, stages, counted_.get((kind.runs, run.name)) if args.bellman else None)
+                     for kind, run in asked.parts()}
+            if args.again:
+                again(args, asked, parts, folder)
+            rows = {name: row_of(asked, run, parts) for name, run in asked.runs.items()}
+            beside_each_other([*rows.values()])
+            with_the_same_settings(asked.ladders, rows)
+            for row in rows.values():
+                before = rows.get(row["made_from"])
+                row["differs_from_it"] = from_it(row, before) if before and items(before) and items(row) else None
+            judged, ladders, pairs = compared(asked, rows, folder, args.bellman)
+    answer = plain({**{k: asked.said.get(k, {}) for k in ("name", "asks", "model", "executors", "fixed")}, "core_version": VERSION,
+                    "asked_of_bellman": said.get("read_by"), "judged": judged, "runs": list(rows.values()), "ladders": ladders, "pairs": pairs,
+                    "not_listed": sorted(p.name for p in (asked.folder / RUNS).glob("*") if p.is_dir() and p.name not in asked.runs)})
+    if args.bellman and not args.again:
+        (asked.folder / REPORT).write_text(text(answer), encoding="utf-8")
+    print(json.dumps(answer, ensure_ascii=False, indent=1) if args.json else text(answer), end="")
+    return int(any(row["wrong"] for row in rows.values()) or any(x["holds"] is False for x in ladders + pairs))

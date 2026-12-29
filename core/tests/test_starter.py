@@ -17,7 +17,8 @@ from test_trellis_experiment import TRELLIS, a_run, write
 from wg1core import stage_lines
 
 STARTER = Path(__file__).resolve().parents[2] / "starter"
-ADAPTERS = {f"{toolkit}-{n}-points": (i, n) for i, toolkit in enumerate(("one", "other")) for n in (100, 200, 400)}     # as its experiment.yml lists them
+EXPERIMENT = "experiments/the-model-solved-by-two-toolkits"
+RUNS = {f"{toolkit}-{n}": (i, n) for i, toolkit in enumerate(("one", "other")) for n in (100, 200, 400)}                 # as its experiment.yml lists them
 # Huggett's household, less patient, so that it is quickly solved
 STAGE = held(changed(("lines", "worth"), line(f"{UTILITY}    return u(c) + β*V\n", ("V", "m", "e_d", "c"), ("V",), β=0.9, σ=1.5), HUGGETT))
 
@@ -25,20 +26,21 @@ STAGE = held(changed(("lines", "worth"), line(f"{UTILITY}    return u(c) + β*V\
 def its_tests_say(here, off=0.0, chain=(0.5, 0.5), translation=("same", "same"), prompt="Make it. " * 100):
     """What the starter's tests say of two toolkits whose runs solve the household on 100, 200 and 400 points: those that fail, and how many
     pass. Each run chooses less than its solution by the share `off` and a half and a fourth of it, as a coarse one could."""
-    stage = stage_lines.stage_of(STAGE)
+    stage, folder = stage_lines.stage_of(STAGE), here / EXPERIMENT
     shutil.copytree(STARTER, here)
-    write(here / "trellis/trellis.yml", TRELLIS.replace("  p:", "  baseline:"))
-    write(here / "trellis/executors/e/executor.py", "print()\n")
-    write(here / "trellis/stage-lines.json", json.dumps({"a problem": STAGE}))
-    for adapter, (toolkit, count) in ADAPTERS.items():
+    write(here / "model/trellis.yml", TRELLIS.replace("  p:", "  baseline:"))
+    write(here / "executors/e/executor.py", "print()\n")
+    write(folder / "stage-lines.json", json.dumps({"a problem": STAGE}))
+    for run, (toolkit, count) in RUNS.items():
+        adapter = f"{run}-points"
         said = {"name": adapter, "kind": "solution", "command": ["python"], "prompt": prompt}
-        write(here / f"trellis/adapters/{adapter}/adapter.yml", yaml.safe_dump(said))
-        write(here / f"trellis/adapters/{adapter}/translation.py", translation[toolkit])
+        write(folder / f"adapters/{adapter}/adapter.yml", yaml.safe_dump(said))
+        write(folder / f"adapters/{adapter}/translation.py", translation[toolkit])
         parts = [{"e_d": z, "form": "linear-interpolation", "x": m.tolist(), "y": ((1 - off * 100 / count) * c).tolist(), "below": "undefined", "above": "extend"}
                  for z, (m, c) in zip((0.1, 1.0), stage.solve(count, 20.0 + 10 * toolkit))]
-        a_run(here / "trellis", adapter, {"coordinate": "m", "given": "e_d", "each": parts}, parameterization="baseline", problem={
+        a_run(folder, run, {"coordinate": "m", "given": "e_d", "each": parts}, adapter, "baseline", problem={
             "periods": [{"stages": {"x": {}}, "stationary": {"s": "k", "e_s": "e_k"}}],
-            "attached": [{"settings": {"executor": adapter, "income_chain": [chain[toolkit], 1 - chain[toolkit]], "points": count}}]})
+            "attached": [{"handler": run, "settings": {"executor": adapter, "income_chain": [chain[toolkit], 1 - chain[toolkit]], "points": count}}]})
     said = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"], cwd=here, capture_output=True, text=True).stdout
     failed = {re.sub(r".*::test_|\[.*| - .*", "", line) for line in said.splitlines() if line.startswith("FAILED")}
     return failed, int(re.search(r"(\d+) passed", said)[1])
