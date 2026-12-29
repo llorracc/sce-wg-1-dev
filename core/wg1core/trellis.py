@@ -30,9 +30,10 @@ stationary period, stationary-period.yml, or `--convergence` names another, whet
 
 Where the trellis folder keeps theory-check.yml, the command then holds the run's numbers to the theory, as `trellis-theory`
 does (trellis_theory.py). That file has one entry, `equations_within`: the most that the numbers of a solution, or of a
-simulation, may miss an equation of the stage by, as a share of consumption, such as 1.0e-06. The record holds the verdict and
-what it rests on, and theory.yml beside it the whole answer. It is asked only of a run that Bellman's package counts, and it
-knows the theory of buffer-stock models, and of a household with persistent income, alone.
+simulation, may miss an equation of the stage by, as a share of consumption, such as 1.0e-06; and the most that the shares and
+the means of a population may be off by, where a toolkit computed one. The record holds the verdict and what it rests on, and
+theory.yml beside it the whole answer. It is asked only of a run that Bellman's package counts, and it knows the theory of
+buffer-stock models, and of a household with persistent income, alone.
 
 Each of the two is a question asked of stored numbers, no setting: the record holds it with its answer, and neither the
 run's key nor its identifier covers it. An answer of no is an answer, and the command exits with zero; where a question is

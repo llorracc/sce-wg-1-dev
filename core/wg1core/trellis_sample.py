@@ -66,9 +66,9 @@ class Sample(NamedTuple):
     time: int
 
 
-def read(run: Path, folder: Path) -> tuple[Problem, trellis_theory.Stored, dict | None, Sample, dict]:
-    """The household, the stored rule its agents follow, which is a solution's of the trellis folder, the nodes of that
-    solution's run, the sample, and what was read."""
+def documents(run: Path, folder: Path) -> tuple[dict, dict, Path]:
+    """The problem that a run was given and the simulation it stored, as their files say them, in forms this check reads; and the
+    folder of the stored solution whose rule its agents follow."""
     try:
         problem, held = (json.loads((run / name).read_text(encoding="utf-8")) for name in (trellis.PROBLEM, SAMPLED))
     except (OSError, ValueError) as e:
@@ -76,9 +76,12 @@ def read(run: Path, folder: Path) -> tuple[Problem, trellis_theory.Stored, dict 
     if problem.get("form") not in trellis_theory.PROBLEM_FORMS or held.get("form") != SAMPLE_FORM:
         raise Unread(f"{trellis.PROBLEM} is in the form {problem.get('form')!r} and {SAMPLED} in the form {held.get('form')!r}, "
                      "which this check does not read")
-    solution = folder / trellis.SOLUTION.runs / str(held.get("solution"))
-    p, functions, nodes, what = trellis_theory.read(solution, folder)
-    nodes = nodes and each_once(nodes)
+    return problem, held, folder / trellis.SOLUTION.runs / str(held.get("solution"))
+
+
+def agents(problem: dict, held: dict, solution: Path, names: tuple[str, ...], needed: tuple[str, ...]) -> tuple[dict[str, np.ndarray], np.ndarray, dict]:
+    """What the simulation stored of its agents under these names, their weights, and the first of the samples as the file has it. The
+    solution has to be the one that the simulation started from, and the samples to be of the same agents."""
     solved = json.loads((solution / trellis.PROBLEM).read_text(encoding="utf-8"))["digests"]
     if problem["digests"].get("problem_sha256") != solved.get("problem_sha256"):
         raise Unread(f"the simulation and the solution {solution.name} are of two problems")
@@ -89,15 +92,13 @@ def read(run: Path, folder: Path) -> tuple[Problem, trellis_theory.Stored, dict 
     if len(stages) != 1:
         raise Unread(f"a simulation of {len(stages)} stages over its periods: this check reads one stage of one period")
     stage, = stages
-    found = {name: stage["samples"][name] for name in (ENTERING, RESOURCES, SPENT, LEFT) if name in stage["samples"]}
-    if RESOURCES not in found or SPENT not in found:
-        raise Unread(f"the simulation holds no {RESOURCES} or no {SPENT}")
-    for what_of in ("time", "measure", "weights"):
-        if any(s[what_of] != found[RESOURCES][what_of] for s in found.values()):
-            raise Unread(f"the samples differ in their {what_of}")
+    found = {name: stage["samples"][name] for name in names if name in stage["samples"]}
+    if any(name not in found for name in needed):
+        raise Unread(f"the simulation holds no {' or no '.join(needed)}")
     first = found[RESOURCES]
-    if first["measure"] not in MEASURES:
-        raise Unread(f"a sample under the measure {first['measure']!r}: this check knows {' and '.join(MEASURES)}")
+    for what_of in ("time", "measure", "weights"):
+        if any(s[what_of] != first[what_of] for s in found.values()):
+            raise Unread(f"the samples differ in their {what_of}")
     of = {name: np.array(s["values"], dtype=float) for name, s in found.items()}
     count = len(of[RESOURCES])
     weights = np.full(count, 1.0) if first["weights"] == "equal" else np.array(first["weights"], dtype=float)
@@ -107,10 +108,25 @@ def read(run: Path, folder: Path) -> tuple[Problem, trellis_theory.Stored, dict 
         raise Unread("the agents' weights are not those of a sample: one is below zero, or all are zero")
     if np.any(of[SPENT] <= 0):
         raise Unread(f"the agent {int(of[SPENT].argmin())} consumes {of[SPENT].min():g}, and every household of this model consumes something")
+    return of, weights / weights.sum(), first
+
+
+def what_was_read(run: Path, solution: Path, digests: dict) -> dict:
+    return {"solution": solution.name, "digests": {**{name: trellis.sha256_file(run / name) for name in (trellis.PROBLEM, SAMPLED)},
+                                                   "the solution's": digests}}
+
+
+def read(run: Path, folder: Path) -> tuple[Problem, trellis_theory.Stored, dict | None, Sample, dict]:
+    """The household, the stored rule its agents follow, which is a solution's of the trellis folder, the nodes of that
+    solution's run, the sample, and what was read."""
+    problem, held, solution = documents(run, folder)
+    p, functions, nodes, what = trellis_theory.read(solution, folder)
+    of, weights, first = agents(problem, held, solution, (ENTERING, RESOURCES, SPENT, LEFT), (RESOURCES, SPENT))
+    if first["measure"] not in MEASURES:
+        raise Unread(f"a sample under the measure {first['measure']!r}: this check knows {' and '.join(MEASURES)}")
     equal = bool(np.all(weights == weights[0]))
-    return p, functions[SPENT], nodes, Sample(of, weights / weights.sum(), equal, first["measure"], first["time"]), {
-        "solution": solution.name, "digests": {**{name: trellis.sha256_file(run / name) for name in (trellis.PROBLEM, SAMPLED)},
-                                               "the solution's": what["digests"]}}
+    return p, functions[SPENT], nodes and each_once(nodes), Sample(of, weights, equal, first["measure"], first["time"]), \
+        what_was_read(run, solution, what["digests"])
 
 
 def each_once(nodes: dict) -> dict:
@@ -147,20 +163,23 @@ class Drew(NamedTuple):
     xi_told: np.ndarray
 
 
+def missed(equation: str, entry: str | None, off: np.ndarray | None, c: np.ndarray, most: float, why: str) -> dict:
+    """By how much the agents' numbers miss an equation at most, as a share of what each consumes, or why it was not asked."""
+    said = {"equation": equation, "entry": entry}
+    with np.errstate(divide="ignore", invalid="ignore"):
+        miss = None if off is None else np.abs(off / c)
+    if miss is None or not np.all(np.isfinite(miss)):
+        return {**said, "missed_by": None, "not_asked": why, "holds": None}
+    return {**said, "missed_by": float(miss.max()), "at": {"the agent": int(miss.argmax())}, "points": len(c), "holds": bool(miss.max() <= most)}
+
+
 def equations(p: Problem, rule, nodes: dict | None, sample: Sample, most: float) -> tuple[list[dict], Drew | None]:
     """By how much an agent's numbers miss each of the stage's equations and its constraint at most, as a share of its
     consumption; and the pairs of nodes the agents drew, where all are on one."""
     out, of, c, drew = [], sample.of, sample.of[SPENT], None
 
     def state(equation, entry, off, why):
-        said = {"equation": equation, "entry": entry}
-        with np.errstate(divide="ignore", invalid="ignore"):
-            miss = None if off is None else np.abs(off / c)
-        if miss is None or not np.all(np.isfinite(miss)):
-            said.update(missed_by=None, not_asked=why)
-        else:
-            said.update(missed_by=float(miss.max()), at={"the agent": int(miss.argmax())}, points=len(c))
-        out.append({**said, "holds": None if said["missed_by"] is None else said["missed_by"] <= most})
+        out.append(missed(equation, entry, off, c, most, why))
 
     state("c = the stored rule at m", "BSM_0000052", c - rule(of[RESOURCES]), "an agent's resources are where the rule is not stored")
     state("a = m − c", "BSM_0000059", of[LEFT] - (of[RESOURCES] - c) if LEFT in of else None, f"the run stores no {LEFT}")

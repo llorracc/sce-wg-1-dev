@@ -62,9 +62,9 @@ class Settled(NamedTuple):
         return float(self.comes[~np.isfinite(self.choice)].sum())
 
 
-def settled(way: Way, rule: Rule, assets: np.ndarray) -> Settled | None:
-    """The population that a rule leaves as it is, on these points; none where households come to the last of them. All begin with the
-    least assets, so that they rise toward it."""
+def settled(way: Way, rule: Rule, assets: np.ndarray, nobody: float = NOBODY) -> Settled | None:
+    """The population that a rule leaves as it is, on these points; none where more than `nobody` of the households come to the last of
+    them, where they would keep more and can't. All begin with the least assets, so that they rise toward it."""
     states, n = len(way.chain), len(assets)
     m = way.resources(assets)
     choice = np.stack([rule(j, m[:, j]) for j in range(states)], axis=1)
@@ -79,7 +79,7 @@ def settled(way: Way, rule: Rule, assets: np.ndarray) -> Settled | None:
     for _ in range(PERIODS):
         comes = (way.chain.T @ share)[None] if len(m) == 1 else way.chain[:, :, None] * share[:, None]
         then = (np.bincount(to, (comes * down).ravel(), states * n) + np.bincount(to + 1, (comes * up).ravel(), states * n)).reshape(states, n)
-        if then[:, -1].sum() > NOBODY:
+        if then[:, -1].sum() > nobody:
             return None
         before, change = change, float(np.abs(then - share).sum())
         share = then

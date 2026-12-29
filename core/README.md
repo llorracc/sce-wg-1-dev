@@ -30,6 +30,16 @@ was synchronized.
 
 ## Versions
 
+- **0.27.0**, 2026-12-29: `trellis-theory` also takes a stored population of a household with persistent income, where the toolkit
+  computed it and drew nobody. It asks whether the stage's equations hold for the households at each pair of a state and a point
+  of assets, whether they live on the chain that the solution was found on, whether the population stays as it is, whether it is
+  the one that the stored rule leaves as it is, and whether its points reach as far as its households do. That last line is judged
+  by what it does to the mean of the assets: with points that end too low, the mean falls by hundreds of times what one period
+  loses, near the values of Aiyagari's baseline. Beside the run's mean the command prints those on many points, which show what the
+  run's own points cost. Until now `trellis-simulate` ended such a run with a refusal where the trellis folder has a
+  `theory-check.yml`. The module `trellis_population` is new, with its arguments in [the check's
+  document](../schemas/theory-check.md), "A population on a chain", which nobody but their author, an AI agent, has read yet. No
+  other answer, no record's form and no run's key changes.
 - **0.26.0**, 2026-12-29: `trellis-experiment`, still a trial, judges the toolkits by one number that the model gives a meaning,
   as its owner decided that day, and only prints by how much their rules differ at most. The number is the assets that a household
   expects to keep where the model has such a target, and else what its population holds on average at the given prices. One
@@ -586,8 +596,9 @@ commands refuse it, naming the files they need.
   the most that an equation may be missed by, the exit status is zero only where every line that applies was judged and
   holds.
   Of a stored simulation it asks whether each agent's numbers satisfy the stage's equations, and whether the sample is one
-  that chance allows a population that follows the stored rule. There the exit status is zero only where every line that
-  applies was judged and holds.
+  that chance allows a population that follows the stored rule. For a household with persistent income, whose population a toolkit
+  computes without drawing anybody, it asks whether that is the population which the stored rule leaves as it is. There the exit
+  status is zero only where every line that applies was judged and holds.
 - **`trellis-accuracy`**, a trial, prints the Euler-equation errors of stored solutions of a buffer-stock model, a row for
   each, at points that are the same for all of them: under the stage's distributions, and on the run's own nodes where they are
   known. Beside them it prints each solution's distance from the true one at the same points
@@ -660,6 +671,7 @@ and this package offers the reader for that kind, `wg1core.status:read`, as an e
 | `trellis_status` | the statuses of trellis folders, as Bellman's package answers them, beside what the stored runs' records say; `trellis_questions` is the script that asks, here and after a run, in Bellman's image |
 | `trellis_theory` | a stored solution of a buffer-stock model held to what the theory says of every correct one, to the stage's equations, and to the true solution |
 | `trellis_persistent` | the same for a household with persistent income, state by state, with the run's chain held to its method and its cost told apart from the grid's |
+| `trellis_sample`, `trellis_population` | a stored simulation held to the theory: a sample of agents who follow a stored solution of a buffer-stock model, and a computed population of households with persistent income |
 | `buffer_stock` | a stationary buffer-stock problem: the quantities the theory builds from its parameters and distributions, one step back of its period, and a computed solution with a proved bound on its distance from the true one |
 | `persistent_income` | a household whose income follows a chain, or an AR(1) itself: Tauchen's and Rouwenhorst's chains, one step back of its period, and a computed solution with a bound on its distance from the true one |
 | `accuracy`, `trellis_accuracy` | a trial: the Euler-equation error of a consumption function at the same points for every toolkit, for any model; and stored solutions of a buffer-stock model side by side by it |

@@ -597,13 +597,13 @@ def passes(answer: dict) -> bool:
 
 
 def asked_of(kind: trellis.Kind, run: Path):
-    """The module that asks a run of its kind: trellis_sample.py of a simulation, trellis_persistent.py of a solution whose household
-    has persistent income, and this one of any other."""
-    from . import trellis_persistent, trellis_sample
+    """The module that asks a run of its kind: this one of a solution, and trellis_sample.py of a simulation; where the household has
+    persistent income, trellis_persistent.py and trellis_population.py."""
+    from . import trellis_persistent, trellis_population, trellis_sample
 
-    if kind is trellis.SIMULATION:
-        return trellis_sample
-    return trellis_persistent if trellis_persistent.has_persistent_income(run) else sys.modules[__name__]
+    if trellis_persistent.has_persistent_income(run):
+        return trellis_population if kind is trellis.SIMULATION else trellis_persistent
+    return trellis_sample if kind is trellis.SIMULATION else sys.modules[__name__]
 
 
 def answered(run: Path, kind: trellis.Kind, most: float | None, folder: Path) -> dict:

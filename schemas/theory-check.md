@@ -6,9 +6,10 @@ The command holds a stored solution of a buffer-stock model to what the theory s
 model, and says how far it is from the true one. It needs no other solution beside it, and nothing of the toolkit's. This
 page gives the reason for each line it prints. The arithmetic is in `core/wg1core/buffer_stock.py`, and the command in
 `core/wg1core/trellis_theory.py`. It also takes a solution of a household whose income is persistent ("A household with
-persistent income"), and a stored simulation of a buffer-stock model, `<trellis folder>/simulations/<simulation>`, which the
-section "A stored cross-section" is about (`core/wg1core/trellis_sample.py`). A trellis folder can ask that each of its runs
-be held to the theory when it is made ("A trellis folder that asks for it").
+persistent income"), and a stored simulation, `<trellis folder>/simulations/<simulation>`: of a buffer-stock model, which the
+section "A stored cross-section" is about (`core/wg1core/trellis_sample.py`), and of a household whose income is persistent ("A
+population on a chain"). A trellis folder can ask that each of its runs be held to the theory when it is made ("A trellis
+folder that asks for it").
 
 **What it holds, and what it cannot.** It asks three questions, each sharper than the one before.
 
@@ -577,6 +578,70 @@ on k, and the right means with another spread. They also hold the change of meas
 ordinary measure and are weighted by their permanent income have the means of the permanent-income-neutral one, and with
 equal weights they fail.
 
+## A population on a chain
+
+The command also takes a stored population of the household with persistent income, where the toolkit computes it and draws
+nobody (`core/wg1core/trellis_population.py`). Such a run of `trellis-simulate` stores a share of the households for each
+pair of a state i of the chain and a point k of assets: q_i(k), those who earn wℓ_i in the period and brought k into it. With
+each pair it stores z_i and what a household there has: its resources m, its consumption c and, if it says so, its savings a.
+All follow the rule ĉ of a stored solution.
+
+Nothing grows in this model, so each household counts by its share, and a population under another measure is refused. So is a
+sample of households that were drawn: its lines would have to say what chance allows, as those of the section above do for
+another household. C is what the households consume on average, and what they bring and keep is measured in shares of it.
+
+**Each pair's numbers.** c = ĉ_i(m), a = m − c, c ≤ m − a_min and m = (1 + r)k + wℓ_i. A right computation misses each by
+rounding. They are asked at every pair that has more than a trillionth of the households.
+
+**The chain.** The settings of a simulation can hold a chain too. Then it must be the one that the solution was found on, with
+as many states and no number off by more than 1e-9. Where they hold none that the check recognizes, this line does not apply,
+and the others still ask whether the households live on the solution's chain.
+
+**The states.** Whatever the households choose, a population that stays as it is has in each state the chain's own stationary
+share, π_j = Σ_i π_i P_ij.
+
+**What they bring, and what was kept.** Whoever is in the state j came from the state i with the probability P_ij. So in a
+population that stays as it is, those in each state bring what those who came to it kept:
+
+    Σ_k q_j(k) k = Σ_i P_ij Σ_k q_i(k) a_i(k)
+
+That holds on any points, as long as what falls between two of them goes to both in the shares that keep the mean, as in the
+histogram method ([Young, 2010](https://doi.org/10.1016/j.jedc.2009.03.009)). What falls outside them counts as put at the
+nearest. A population sorted by the state of the period before fails this line, although its households bring as much on
+average as they should.
+
+**The population that the rule leaves as it is.** How little a population changes does not say how near it is to staying as it
+is, since the richest change their assets slowly. In one of the core's tests no share moves by more than three in a hundred
+million from one period to the next, and what the households bring is still off by more than five hundred times that, as a
+share of C. So the check finds the population that no longer changes itself, for the stored rule and on the run's own points,
+with periods until all later ones would move less than 1e-13 of the households. The run's is held to it twice: by the share of
+the households up to each point of each state, and by the mean of the assets.
+
+**Where the points end.** A household that would keep more than the last point is put there, and what it would keep beyond is
+lost. It is lost again in every later period, so the mean of the assets falls by far more than one period loses. At the values
+of Aiyagari's baseline, with points up to 20, one household in seven hundred stands at the last of them, and a six-thousandth
+of C is lost in a period. The mean of the assets is 1.8 percent too low, more than four hundred times that loss. So no verdict
+rests on what one period loses, or on how few households are at the end. The check continues the points as far as anybody goes
+who follows the stored rule, and down to a_min where they begin above it, and the line says by how much that changes the mean
+of the assets. Where the households save without end no points hold them, and the line fails.
+
+**Within what.** The number that the asker names for the equations, a millionth where there is none, is also the most that the
+other lines may be off by, all but the chain's: a share of all households where they are counted, and of C where it is assets.
+
+**What no verdict rests on.** The mean of the assets is printed four times: in the run; on its own points once nothing changes;
+on 2,001 points for the stored rule; and on as many for the core's own solution with the run's chain. The first two differ by
+what the program left undone, the second and the third by what the run's points cost, and the last two by the cost of the
+solution's grid and any mistake in it. What the points cost is no mistake, but it can be more than all the rest. At the values
+of Aiyagari's baseline, with 401 points up to 60, the mean is 0.8 percent too high where they are evenly spaced, and 0.3
+percent where they stand closer together toward a_min.
+
+**What this section rests on.** The arguments above, and experiments. Nobody but the author of these arguments, an AI agent,
+has read them yet. The core's tests find populations by another program, which writes the households' moves as one matrix and
+the shares as the solution of a system of linear equations. They hold right ones, with the borrowing limit at zero and below
+it, to passing. And they hold each of these mistakes to failing where it shows and nowhere else: the state of the period
+before, too few periods, households who lose all they have, another interest rate, another rule, another chain, savings that
+are not what is left, and points that end too low or begin too high.
+
 ## Which lines the ontology states
 
 Each line names the entry of the ontology of buffer-stock models it rests on, where the entry covers the model at hand: the
@@ -604,8 +669,9 @@ The answer is printed, and written into `theory.yml` beside the run: the hashes 
 conditions, each statement with the number found, where, the bound and the entry, the equations, the distances, and what the
 check cannot say. For a household with persistent income it also says what was found of the run's chain (`own_chain`), and
 every place is a point and a state. For a simulation it holds the verdict, the sample's size and measure, the equations, each
-statement with its bound on chance, and the means. The file is the command's own. No digest covers it, and it is written
-again whenever the command is run. Its form is provisional and has no schema yet.
+statement with its bound on chance, and the means; for a population on a chain, the numbers of its states and points, the
+equations, each statement with the number found and what it is held to, and the means. The file is the command's own. No digest
+covers it, and it is written again whenever the command is run. Its form is provisional and has no schema yet.
 
 **The verdict** is one of three, for a solution as for a simulation. A run `holds` where every line that applies was judged and
 holds, and `fails` where one fails. Where none fails and one could not be judged, it is `not judged`. A line whose condition
@@ -624,7 +690,8 @@ A trellis folder asks that each of its runs be held to the theory by a file `the
     equations_within: 1.0e-06
 
 The file holds this one number, for solutions and simulations alike, and comments. It is the most that a run's numbers may miss
-an equation of the stage by, as a share of consumption. (YAML reads 1e-06 as text, and 1.0e-06 as a number.)
+an equation of the stage by, as a share of consumption, and for a population on a chain also the most that its shares and what
+it holds may be off by. (YAML reads 1e-06 as text, and 1.0e-06 as a number.)
 
 `trellis-solve` and `trellis-simulate` then ask it of the run they have made, once Bellman's package has read it back and
 counts it. They write into the run's record what came of it ([the records' document](execution-record.md), `theory`): the

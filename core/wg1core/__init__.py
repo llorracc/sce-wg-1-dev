@@ -22,7 +22,9 @@
   that asks the package, here and after a run, in its image.
 - `trellis_theory`: a stored solution of a buffer-stock model held to what the theory says of every correct one, to the
   stage's equations, and to the true solution; the `wg1core trellis-theory` command. `trellis_persistent` is the same for a
-  household with persistent income, whose run puts a chain in the place of an AR(1).
+  household with persistent income, whose run puts a chain in the place of an AR(1). Of a stored simulation, `trellis_sample`
+  asks whether its agents are a sample of those who follow the solution, and `trellis_population` whether a population that was
+  computed is theirs.
 - `buffer_stock`: a stationary buffer-stock problem, what the theory computes from its parameters and distributions
   alone, and a computed solution with a proved bound on its distance from the true one; and `persistent_income`, the same
   for a household whose income follows a chain, or an AR(1) itself, with the two chains commonly used for one.
@@ -38,7 +40,7 @@
   and of the record of a run of a trellis folder.
 """
 
-VERSION = "0.26.0"
+VERSION = "0.27.0"
 
 
 def identity() -> dict:
