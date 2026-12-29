@@ -382,6 +382,16 @@ def right():
     return {which: egm(a_problem(which), pairs_of(which)) for which in STAGES}
 
 
+def unlike(one, other, where="the answer"):
+    """The places where two answers differ, a number by more than a millionth of itself. Sums over the same nodes in another
+    order are rounded otherwise, and however many figures are kept, a number can lie where the last of them turns over."""
+    if isinstance(one, dict) and isinstance(other, dict) and one.keys() == other.keys():
+        return [u for k in one for u in unlike(one[k], other[k], f"{where}, {k}")]
+    if isinstance(one, list) and isinstance(other, list) and len(one) == len(other):
+        return [u for i, (a, b) in enumerate(zip(one, other)) for u in unlike(a, b, f"{where}, {i}")]
+    return [] if (one == pytest.approx(other) if isinstance(one, float) else one == other) else [(where, one, other)]
+
+
 def failing(answer):
     return [s["statement"] for s in answer["statements"] if s["holds"] is False]
 
@@ -476,8 +486,7 @@ def test_a_list_for_each_shock_is_read_as_the_pairs_it_stands_for(tmp_path, righ
     first, second = ("transitory", "permanent") if swapped and which == "restrained" else ("permanent", "transitory")
     assert [a["own_nodes"].pop("setting") for a in (pairs, lists)] == ["a.routine: dp", f"a.routine: own.nodes ({first} for ψ, {second} for ξ)"]
     assert lists["verdict"] == "holds" and max(missed(lists).values()) < 1e-10 and len(missed(lists)) == 3
-    said = [{k: trellis_theory.rounded(a[k]) for k in ("own_nodes", "statements", "distances")} for a in (pairs, lists)]
-    assert said[0] == said[1]
+    assert [u for k in ("own_nodes", "statements", "distances") for u in unlike(pairs[k], lists[k], k)] == []
 
 
 @pytest.mark.parametrize("which", STAGES)
