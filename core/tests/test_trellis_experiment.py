@@ -36,20 +36,22 @@ def rule(factor, points=(1.0, 2.0, 5.0), states=STATES):
          "below": "undefined", "above": "extend"} for z in states]}
 
 
-def a_run(folder, adapter, function=None, name=None, parameterization="p", out=None, converged=True, problem=None, failed=None, **said):
+def a_run(folder, adapter, function=None, name=None, parameterization="p", out=None, converged=True, problem=None, failed=None,
+          form=trellis_theory.SOLUTION_FORM, **said):
     """A stored run of an adapter, whose record names the files of its folder as they stand. `said` is what the check against the theory is
     to say of it, its `verdict`, and the number that is to be `found` of it. Where it `failed` it holds its executor's report, with that
     reason, and no solution."""
     run, record = out or folder / "solutions" / (name or adapter), a_record()
     held = record["extensions"]["trellis"]
-    write(run / "problem.json", json.dumps({"digests": {"problem_sha256": "a problem", "settings_sha256": f"those of {adapter}"}, **(problem or {})}))
+    write(run / "problem.json", json.dumps({"form": trellis_theory.PROBLEM_FORMS[-1], "digests": {
+        "problem_sha256": "a problem", "settings_sha256": f"those of {adapter}"}, **(problem or {})}))
     write(run / "said.json", json.dumps({"found": FOUND.get(adapter), **said}))
     held.update({"name": run.name, "adapter": adapter, "parameterization": parameterization})
     if failed:
         write(run / "report.yml", yaml.safe_dump({"status": "refused", "error": failed}))
         record["steps"]["executor"]["outcome"]["exit_code"] = 1
     else:
-        write(run / "solution.json", json.dumps({"periods": [{"stages": {"x": {"functions": {"c[~]": function or rule(1.0)}}}}]}))
+        write(run / "solution.json", json.dumps({"form": form, "periods": [{"stages": {"x": {"functions": {"c[~]": function or rule(1.0)}}}}]}))
         held["convergence"] = {"test": TEST, "converged": converged, "largest_difference": 1.0e-12}
     results = "report.yml" if failed else "solution.json"
     held["digests"].update({"problem.json": trellis.sha256_file(run / "problem.json"),
@@ -166,6 +168,9 @@ def test_a_run_is_found_by_what_its_record_says_and_must_be_there_once(folder, c
     (lambda f: a_run(f, "one-many", verdict="fails"), "fails (an equation may be missed by 1e-06): a line"),
     (lambda f: a_run(f, "one-many", refused="another model"), "refused: another model"),
     (lambda f: a_run(f, "one-many", found=math.nan), "a reason"),
+    (lambda f: a_run(f, "one-many", form="a form to come"), "solution.json in the form 'a form to come', which this check does not read"),
+    (lambda f: a_run(f, "one-many", {**rule(1.0), "each": [{**part, "form": "cubic-spline"} for part in rule(1.0)["each"]]}),
+     "c[~] is stored in the form 'cubic-spline'"),
     (lambda f: a_run(f, "one-many", problem={"digests": {"problem_sha256": "another", "settings_sha256": "s"}}), "it solved another problem than one-few"),
     (lambda f: a_run(f, "one-many", problem={"digests": {"problem_sha256": "a problem", "settings_sha256": "those of one-more"}}),
      "it was given the same settings as one-more")])
@@ -173,6 +178,16 @@ def test_what_is_wrong_with_a_run_fails_the_experiment(stored, capsys, what, sai
     what(stored)
     code, answer = asked(stored, capsys)
     assert code == 1 and any(said in w for w in answer["runs"][2]["wrong"]) and not answer["runs"][1]["wrong"]
+
+
+def test_a_run_whose_functions_are_not_read_leaves_out_its_own_toolkit_alone(stored, judge, capsys):
+    """In a form to come the points of a function may stand for something else than its values, so no number is made of them."""
+    a_run(stored, "other-many", form="a form to come")
+    code, answer = asked(stored, capsys)
+    assert code == 1 and [x["toolkit"] for x in answer["ladders"]] == ["one"] and [x["toolkits"] for x in answer["pairs"]] == [["one", OWN]]
+    judge.unread = "two assets"
+    code, answer = asked(stored, capsys)
+    assert code == 1 and answer["pairs"] == []
 
 
 def test_what_a_coarser_run_lacks_is_said_and_not_held_against_it(stored, capsys):

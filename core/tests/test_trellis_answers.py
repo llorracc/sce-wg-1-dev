@@ -12,7 +12,7 @@ import test_stage_lines
 import test_trellis_persistent
 import test_trellis_theory
 
-from wg1core import population, stage_lines, trellis_answers
+from wg1core import population, stage_lines, trellis_answers, trellis_theory
 from wg1core.trellis_answers import TWICE, Choice, Unread, furthest, known, limit, same
 
 HUGGETT, held = test_stage_lines.HUGGETT, test_stage_lines.held
@@ -76,11 +76,12 @@ def few_points(monkeypatch):
     monkeypatch.setattr(trellis_answers, "GOALS", (1e-4, 1e-5))
 
 
-def a_run(folder, name, functions, problem=None):
+def a_run(folder, name, functions, problem=None, form=trellis_theory.SOLUTION_FORM):
     run = folder / "solutions" / name
     run.mkdir(parents=True)
-    (run / "solution.json").write_text(json.dumps({"periods": [{"stages": {"x": {"functions": functions}}}]}), encoding="utf-8")
-    (run / "problem.json").write_text(json.dumps(problem or {"periods": [{"stages": {"x": {}}, "stationary": {"s": "k", "e_s": "e_k"}}]}), encoding="utf-8")
+    (run / "solution.json").write_text(json.dumps({"form": form, "periods": [{"stages": {"x": {"functions": functions}}}]}), encoding="utf-8")
+    (run / "problem.json").write_text(json.dumps({"form": trellis_theory.PROBLEM_FORMS[-1], **(problem or {
+        "periods": [{"stages": {"x": {}}, "stationary": {"s": "k", "e_s": "e_k"}}]})}), encoding="utf-8")
     return run
 
 
@@ -132,6 +133,13 @@ def test_a_run_that_says_nothing_of_what_households_have_gives_no_number_and_one
     assert math.isnan(got.found["low"][1]) and got.why["low"].startswith("it stores nothing for the resources that 0.")
     assert got.found["saves"] == (math.inf, math.inf) and got.why["saves"] == trellis_answers.NO_END
     assert got.found["right"][1] == pytest.approx(0.9, abs=0.05) and set(got.why) == {"low", "saves"}
+
+
+def test_a_run_in_a_form_that_is_not_read_is_not_judged_by_the_lines_either(tmp_path, solved):
+    a_run(tmp_path, "right", on_a_chain(solved[20.0, 100]))
+    a_run(tmp_path, "to-come", on_a_chain(solved[20.0, 100]), form="a form to come")
+    with pytest.raises(Unread, match="; and by the stage's lines, .*in the form 'a form to come', which this check does not read"):
+        asked(tmp_path, ["right", "to-come"])
 
 
 def test_what_a_run_must_store_for_the_lines_to_judge_it(tmp_path, solved):

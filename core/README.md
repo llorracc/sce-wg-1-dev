@@ -30,6 +30,11 @@ was synchronized.
 
 ## Versions
 
+- **0.27.2**, 2026-12-29: `trellis-experiment` makes no number of a stored solution whose form it does not read. Until now it took the
+  points of such a file for the values of its functions, which they need not be, and said nothing of it, wherever nothing judged the
+  runs or only the lines of the stage did. Now it says so of the run, and leaves out that run's toolkit alone. It says the same of a
+  function that is not linear between its points, which used to end the command in an error. No other answer, no record's form and no
+  run's key changes.
 - **0.27.1**, 2026-12-29: `trellis-theory` knows the chain of a household with persistent income by its numbers too. Until now the
   settings had to name Tauchen's or Rouwenhorst's method by that one word, and Tauchen's `bound` as well. Under another name, such
   as `Tauchen (1986)`, a right chain left its solution not judged, and the command ended in an error where it should have printed

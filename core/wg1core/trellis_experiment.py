@@ -151,6 +151,10 @@ def standing(one: Listed, held: dict, folder: Path, uncounted: dict[str, list[st
     [(run, said, wrong)] = found
     if wrong or not (run / trellis.SOLVED).is_file() or not said["record"].startswith("valid"):
         return row | {"run": run, "wrong": [*wrong, *said["notes"], *reason(run)] or [f"it holds no {trellis.SOLVED} under a valid record"]}
+    try:
+        trellis_answers.functions_of(run)
+    except Unread as e:
+        return row | {"run": run, "wrong": [str(e)]}
     record = trellis.problem_in(yaml.safe_load((run / trellis.RECORD).read_text(encoding="utf-8")))
     digests = json.loads((run / trellis.PROBLEM).read_text(encoding="utf-8"))["digests"]
     test, asked = record.get("convergence"), trellis.theory_test_for(folder)
