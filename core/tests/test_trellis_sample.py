@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 from scipy.optimize import linprog
 from scipy.stats import binom
-from test_trellis_theory import STAGES, a_problem, a_run, edited, egm, lists_of, pairs_of
+from test_trellis_theory import STAGES, a_problem, a_run, edited, egm, lists_of, pairs_of, unlike
 
 from wg1core import canonical, runner, trellis, trellis_sample, trellis_theory
 from wg1core.buffer_stock import Unread, stationary
@@ -381,9 +381,9 @@ def test_the_nodes_of_a_solution_with_a_list_for_each_shock_are_known(solved, tm
     edited(a_run(tmp_path, which, functions, nodes=lists_of(which)), "problem.json",
            lambda p: p["digests"].update(problem_sha256="the problem", settingized_sha256="the solution"))
     sample = simulated(a_problem(which), functions["c[~]"], pairs_of(which))
-    pairs, lists = (trellis_theory.rounded(trellis_sample.hold(a_simulation(folder, sample, name="lists")))
-                    for folder in (solved[which][0], tmp_path))
-    assert lists["verdict"] == "holds" and all(lists[k] == pairs[k] for k in ("equations", "statements", "means"))
+    pairs, lists = (trellis_sample.hold(a_simulation(folder, sample, name="lists")) for folder in (solved[which][0], tmp_path))
+    assert lists["verdict"] == "holds"
+    assert [u for k in ("equations", "statements", "means") for u in unlike(pairs[k], lists[k], k)] == []
 
 
 LEVELS = 10.0 ** -np.arange(1, 11)
