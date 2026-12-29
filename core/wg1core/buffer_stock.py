@@ -239,6 +239,32 @@ def step(problem: Problem, rule, a: np.ndarray, n: int, derivatives: bool = Fals
     return c, change, (left[:, 1:] * y[1:-1] + right[:, :-1] * y[1:-1]) / total[:, None]
 
 
+def pieces(a_min: float, x: np.ndarray, y: np.ndarray, change: np.ndarray, last: float):
+    """The pieces of a rule through the points (x, y), or of one in each row: below the first point a line from (a_min, 0), then
+    between two points the cubic that keeps the slope at each, and above the last point a line with the slope `last`. `change`
+    is dy/da at the points, where a = x − y. For each piece: where it starts, the value, the slope and the two further
+    coefficients there; and apart from these, its width."""
+    slopes = change / (1 + change)                                # from dy/da to dy/dx
+    one = np.ones(x.shape[:-1] + (1,))
+    h = np.diff(x)
+    chord = np.diff(y) / h
+    return ((np.concatenate([a_min * one, x], -1), np.concatenate([0 * one, y], -1),
+             np.concatenate([y[..., :1] / (x[..., :1] - a_min), slopes[..., :-1], last * one], -1),
+             np.concatenate([0 * one, (3 * chord - 2 * slopes[..., :-1] - slopes[..., 1:]) / h, 0 * one], -1),
+             np.concatenate([0 * one, (slopes[..., :-1] + slopes[..., 1:] - 2 * chord) / h**2, 0 * one], -1)),
+            np.concatenate([x[..., :1] - a_min, h, math.inf * one], -1))
+
+
+def proper(cubic, width) -> bool:
+    """Whether the slope is from zero to one on every piece. On a cubic it is least and greatest at the ends or where it turns."""
+    _, _, s, second, third = cubic
+    width = np.where(np.isfinite(width), width, 0.0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        turns = np.clip(np.nan_to_num(-second / (3 * third)), 0, width)
+    slopes = np.stack([s + t * (2 * second + 3 * third * t) for t in (0 * width, turns, width)])
+    return bool(slopes.min() >= 0 and slopes.max() <= 1 + 1e-12)
+
+
 class Rule:
     """A consumption rule through the points (a + c, c), with its slope at each: a cubic between two points that keeps
     both slopes. Below the first point it is the line from the lowest resources, which is the constraint where that binds;
@@ -246,17 +272,7 @@ class Rule:
 
     def __init__(self, problem: Problem, a: np.ndarray, c: np.ndarray, change: np.ndarray):
         self.a, self.x, self.y = a, a + c, c
-        slopes = change / (1 + change)                            # from dc/da to dc/dm
-        first = c[0] / (self.x[0] - problem.a_min)
-        x, y = np.concatenate([[problem.a_min], self.x]), np.concatenate([[0.0], c])
-        s = np.concatenate([[first], slopes[:-1], [problem.mpc_min]])
-        h = np.diff(self.x)
-        chord = np.diff(c) / h
-        second, third = np.zeros(len(x)), np.zeros(len(x))
-        second[1:-1] = (3 * chord - 2 * slopes[:-1] - slopes[1:]) / h
-        third[1:-1] = (slopes[:-1] + slopes[1:] - 2 * chord) / h**2
-        self.width = np.concatenate([[self.x[0] - problem.a_min], h, [math.inf]])
-        self.cubic = x, y, s, second, third
+        self.cubic, self.width = pieces(problem.a_min, self.x, c, change, problem.mpc_min)
         self.corner = self.x[0] if problem.binds else -math.inf
 
     def read(self, m: np.ndarray):
@@ -270,14 +286,8 @@ class Rule:
         return self.read(np.asarray(m, dtype=float))[0]
 
     def is_proper(self) -> bool:
-        """Whether the rule never falls and never spends more than there is, which the bound asks of a rule: its slope is
-        from zero to one on every piece. On a cubic the slope is least and greatest at the ends or where it turns."""
-        _, _, s, second, third = self.cubic
-        width = np.where(np.isfinite(self.width), self.width, 0.0)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            turns = np.clip(np.nan_to_num(-second / (3 * third)), 0, width)
-        slopes = np.stack([s + t * (2 * second + 3 * third * t) for t in (0 * width, turns, width)])
-        return bool(slopes.min() >= 0 and slopes.max() <= 1 + 1e-12)
+        """Whether the rule never falls and never spends more than there is, which the bound asks of a rule."""
+        return proper(self.cubic, self.width)
 
 
 def moves(problem: Problem, rule: Rule, at: np.ndarray, c: np.ndarray) -> tuple[np.ndarray, float]:

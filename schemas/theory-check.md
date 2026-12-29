@@ -5,7 +5,8 @@
 The command holds a stored solution of a buffer-stock model to what the theory says of every correct solution of that
 model, and says how far it is from the true one. It needs no other solution beside it, and nothing of the toolkit's. This
 page gives the reason for each line it prints. The arithmetic is in `core/wg1core/buffer_stock.py`, and the command in
-`core/wg1core/trellis_theory.py`. It also takes a stored simulation, `<trellis folder>/simulations/<simulation>`, which the
+`core/wg1core/trellis_theory.py`. It also takes a solution of a household whose income is persistent ("A household with
+persistent income"), and a stored simulation of a buffer-stock model, `<trellis folder>/simulations/<simulation>`, which the
 section "A stored cross-section" is about (`core/wg1core/trellis_sample.py`). A trellis folder can ask that each of its runs
 be held to the theory when it is made ("A trellis folder that asks for it").
 
@@ -337,6 +338,127 @@ What a stored function is there is what its reading makes it. The command says w
 limiting MPC beside the true one, from where the rule exceeds that of perfect foresight, and from where a marginal value
 read along its last segment turns negative.
 
+## A household with persistent income
+
+The command also takes a stored solution of the household of Aiyagari (1994), at a given interest rate and wage
+(`core/wg1core/trellis_persistent.py`; the arithmetic is in `core/wg1core/persistent_income.py`). It knows that stage's
+equations word for word too. What makes a price an equilibrium is no part of the household's problem, and nothing here
+asks it.
+
+**The problem.** One stationary period of one stage, in which nothing grows. A household with the resources m and the log
+labor endowment z consumes c and ends the period with a = m − c, at least a_min ≤ 0. It enters the next one with m′ = Ra +
+wℓ(z′), where R = 1 + r, ℓ(z) = exp(z − σ²/2) and z′ = ρz + ε, an AR(1) with a normal ε. Its relative risk aversion is μ
+and it discounts at β. The patience factors are Þ = (βR)^(1/μ) and Þ_R = Þ/R, and κ_min = 1 − Þ_R under the RIC.
+
+**The chain is a method.** A method that works with finitely many incomes puts a chain in the place of the AR(1): values
+z₁ < … < z_n, the labor endowment ℓ_i at each, and the probabilities P_ij of going from one to another. That is a setting
+of the run, and no line of the stage. The solution then holds each of its functions once for each state. So the check
+keeps three questions apart, and gives an answer to each:
+
+1. Has the solution, with the run's chain in the place of the AR(1), what every correct one has, and do the stage's
+   equations hold among its functions? That is what a toolkit can be held to.
+2. Is the chain the one its method gives?
+3. What do the grid and the chain cost?
+
+**One step back.** Let c_j be next period's rule in the state j. One step turns these into Kc_i, one for each state i,
+where y = Kc_i(m) is the one number with
+
+    y = min{ m − a_min, Φ_i(m − y) },   Φ_i(a) = N_i(X(a))/Þ,   X_j(a) = c_j(Ra + wℓ_j),   N_i(X) = (Σ_j P_ij X_j^(−μ))^(−1/μ).
+
+N_i has the four properties of N above, which hold for every distribution. With the AR(1) itself there is a rule for every
+z, and an integral over z′ in the place of the sum.
+
+**What carries over.** The arguments above use those four properties, and that resources next period rise by R with each
+unit of assets. So the same lines, with 𝒢 = ψ = 1 and with "every state's rule" in the place of "the rule", give:
+
+- *what a household may spend:* c_i ≤ m − a_min;
+- *the least slope:* where every c_j has slopes of at least κ ≤ 1 − Þ_R, each X_j(a) is higher by at least κR(1 − κ)h, and
+  so is N_i;
+- *the greatest slope:* at most one in every state, and nothing tighter, since no income is zero;
+- *concavity:* where every c_j is concave, so is every Kc_i;
+- *marginal values:* D_{k}V[<] = E[(1 + r)u′(c)] is positive and falls as k rises, and D_{a}V[>] is the same function;
+- *how far a rule can be from the true one:* with the distance of two sets of rules the largest over their states, a step
+  makes it at most Þ_R times what it was, and one step from any set bounds how far it is from the true one.
+
+The other lines need arguments of their own.
+
+**Where a household can be.** One in the state i has the income wℓ_i and entered with at least a_min. So it has at least
+(1 + r)a_min + wℓ_i, the least resources of its state, and what a stored rule says of less is no household's. A program
+can store anything there, such as a straight line from its first point to nothing. So every line asks a rule from the
+least resources up, and what the stored one says below them is measured by itself, printed and not judged. Where the rule
+has no point at the least resources, its value there is read off the line between two of its points, and the Euler
+equation, which is asked at stored points, is not asked there.
+
+**What a higher income does.** Call a chain *monotone* if a higher state makes higher states likelier: Σ_{l≥j} P_il does
+not fall as i rises, for any j. *If no c_j is anywhere above c_{j+1}, then no Kc_i is above Kc_{i+1}.* For X_j(a) does not
+fall as j rises, since neither the income nor the rule does. So u′(X_j(a)) does not rise with j, and its expectation from
+the state i does not rise with i. Hence Φ_i does not fall with i, and nor does Kc_i(m). The last period's rule is one for
+all states. So at the same m, a household with a higher income now does not consume less. Both chains that the check knows
+are monotone where ρ is not negative. Where a run's is not, this line does not apply, nor does the next.
+
+**Where the constraint binds.** In each state it binds up to some m, as above. (With the AR(1) itself the marginal value
+of ending the period with nothing is finite too, since a lognormal has every negative moment.) But that m can be below the
+least resources, so that no household in the state is ever constrained. For one household it binds for certain: with the
+lowest income and the least assets, under the AIC (Þ < 1, so βR < 1) and with a monotone chain. Suppose it did not. Let m
+= Ra_min + wℓ₁, y = c₁(m) and a = m − y > a_min. Then u′(y) = βR Σ_j P_1j u′(c_j(Ra + wℓ_j)). Each Ra + wℓ_j is at least
+m, and no c_j is below c₁, so each of these consumptions is at least y. That gives u′(y) ≤ βR u′(y) < u′(y), which cannot
+be. A rule whose first point is above m says nothing of that household, and is not judged on this line.
+
+**Perfect foresight is the most.** *If c_j(m) ≤ κ(m + H_j) in every state, then Kc_i(m) ≤ κ̂(m + Ĥ_i), with 1/κ̂ = 1 +
+Þ_R/κ and Ĥ_i = Σ_j P_ij(wℓ_j + H_j)/R.* For N_i(X) ≤ Σ_j P_ij X_j gives
+
+    Φ_i(a) ≤ κ(Ra + Σ_j P_ij(wℓ_j + H_j))/Þ = (κ/Þ_R)(a + Ĥ_i),
+
+and a = m − y does the rest. The last period's rule is c = m − a_min. Under the RIC and with finite human wealth (the
+FHWC, here 1/R < 1) the two recursions go to κ_min and to the H with H_i = Σ_j P_ij(wℓ_j + H_j)/R: what income from the
+next period on is worth to a household in the state i, if it is what the chain expects. So c_i(m) ≤ κ_min(m + H_i).
+
+**The chain in the place of the AR(1).** The equation D_{k}V[<] = E[(1 + r)u′(c)] is asked with the run's chain. So a
+solution on a chain with a wrong probability misses no equation: it is the right solution of another household. In the
+check's tests a millionth of probability on the wrong state shows in no equation. So the chain itself is held to its
+method. The settings name the method (`discretization`), its number of `states` and its `bound`, and the check computes
+the chain that Tauchen's or Rouwenhorst's method gives for the stage's ρ and σ. No value of z and no probability may be
+off by more than 1e-9. The labor endowments have to be ℓ(z_i), or these divided by their mean on the chain, which makes
+the mean endowment one again. Where the settings name no method that the check knows, that line is not judged, and so
+neither is the solution as a whole.
+
+The chain is read from the one setting that holds `log_labor`, `labor` and `transitions`, the last with a row for each
+state to come from. Where no setting does, or more than one, the equation that needs it is not asked.
+
+How z varies on the chain is given beside how it does in the AR(1): its standard deviation, its correlation with last
+period's, and the standard deviation of ℓ(z). That is reported and not judged, since it is what the method gives.
+
+**What the grid costs, and what the chain costs.** The check solves the household's problem twice, each time with a bound
+on how far its own answer is from the true one.
+
+- *With the run's chain.* The distance from that solution has in it what the grid costs, and any mistake.
+- *With the AR(1) itself.* The distance from that one, which is the true solution, has in it what the chain costs besides.
+  That is no fault of a toolkit's, and with few states it can be far more than the rest.
+
+No verdict rests on either. The second is not given where a_min is below zero. The endowment of the AR(1) can come as near
+to zero as one likes, so nobody in debt could be certain to repay, and only a chain allows such a limit.
+
+*What in the bounds is an estimate.* For a chain the expectation is a sum, and one estimate remains of those above: the
+largest move of a step is taken over some hundreds or thousands of points. For the AR(1) the expectation is a sum over
+evenly spaced values of z, up to eight standard deviations either way, with the normal density for weights. For a smooth
+function that dies out at both ends such a sum is far more exact than its spacing suggests. It is not smooth in two
+places, and each has a correction: at the last values of z, from which the density is not small where it is cut off, and
+at the income where next period's constraint starts or ceases to bind. What is left is taken to be what half the spacing
+changes, and is added to the move. That is an estimate too. What the cut at eight standard deviations leaves out is in no
+bound.
+
+Where return impatience nearly fails, the steps can take too long to settle. Then the answer gives no distance and says
+why.
+
+**What this section rests on.** The arguments above, and experiments. Nobody but the author of these arguments, an AI
+agent, has read them yet, and the literature was not searched for them. The core's tests draw households and rules at
+random, and find that one step keeps each property and leaves at most the share Þ_R of the distance of two sets of rules.
+They hold the computed solutions to an endogenous grid method, the AR(1)'s to chains with more and more states, and rough
+solutions to their own bounds. They hold right solutions, with either chain, to passing, and each of these mistakes to
+failing where it is: a wrong probability, another persistence, a matrix read by its columns, wrong endowments, another
+discount factor, the return left out of the marginal value, two states mixed up, and rules that break one property. The
+ontology of buffer-stock models does not have this household, so no line names an entry of it.
+
 ## A stored cross-section
 
 A simulation stores what each of its agents had in the last period it ran: the assets k it entered with, its resources m, its
@@ -480,9 +602,10 @@ constraint `BSM_0000059`, the borrowing constraint `BSM_0000014`, the two measur
 
 The answer is printed, and written into `theory.yml` beside the run: the hashes of the files read, the verdict, the
 conditions, each statement with the number found, where, the bound and the entry, the equations, the distances, and what the
-check cannot say. For a simulation it holds the verdict, the sample's size and measure, the equations, each statement with its
-bound on chance, and the means. The file is the command's own. No digest covers it, and it is written again whenever the
-command is run. Its form is provisional and has no schema yet.
+check cannot say. For a household with persistent income it also says what was found of the run's chain (`own_chain`), and
+every place is a point and a state. For a simulation it holds the verdict, the sample's size and measure, the equations, each
+statement with its bound on chance, and the means. The file is the command's own. No digest covers it, and it is written
+again whenever the command is run. Its form is provisional and has no schema yet.
 
 **The verdict** is one of three, for a solution as for a simulation. A run `holds` where every line that applies was judged and
 holds, and `fails` where one fails. Where none fails and one could not be judged, it is `not judged`. A line whose condition

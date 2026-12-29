@@ -30,6 +30,21 @@ was synchronized.
 
 ## Versions
 
+- **0.23.0**, 2026-12-29: `trellis-theory` also takes a stored solution of a household with persistent income, that of Aiyagari
+  (1994) at a given interest rate and wage. Its stage says that the log labor endowment is an AR(1), and a run puts a chain
+  in its place, a setting of its own. So the check gives three answers apart
+  ([the check's document](../schemas/theory-check.md), "A household with persistent income"):
+  - whether the solution has what every correct one has in each state, and meets the stage's equations with the run's chain in
+    the place of the AR(1);
+  - whether the chain is the one that its method gives, Tauchen's or Rouwenhorst's, since a wrong probability misses no
+    equation;
+  - how far the solution is from that of the same problem on its own chain, which is what the grid costs, and from that of the
+    AR(1) itself, which is what the chain costs besides.
+
+  The modules `persistent_income` and `trellis_persistent` are new. The first solves the household's problem with a bound on
+  the distance of its answer from the true one, on a chain or with the AR(1) itself. Nobody but their author, an AI agent, has
+  read the arguments for either yet. The answer for a buffer-stock model does not change, and no record's form and no run's
+  key does. `trellis-accuracy` does not take this household yet.
 - **0.22.0**, 2026-12-28: a trial, `trellis-accuracy`, which sets stored solutions of one model side by side by their
   Euler-equation errors at the same points, with their distance from the true solution beside them. It is the first part of the
   plan of 2026-11-29 for measures of a solution's own accuracy, which its owner has not adopted, and
@@ -522,15 +537,16 @@ files they need.
   check against the theory among it ([the records' document](../schemas/execution-record.md), "The statuses of a trellis
   folder"). It runs no adapter and reads no registry file. Its exit status is nonzero on a problem: a trellis file the package does not read, results
   without a record, a record that does not validate, or a file that is not the one its record names.
-- **`trellis-theory`** holds stored solutions of a buffer-stock model to the theory, from the two files of a run,
-  `problem.json` and `solution.json` ([the check's document](../schemas/theory-check.md)). For each condition it prints
-  the number found, the bound it is held to and the ontology's entry the bound comes from; then by how much the stored
-  functions miss the stage's equations, and how far they are from the true solution. It writes the same into
-  `theory.yml` beside the run. It needs no container and no checkout of Bellman, and refuses a model it does not know the
-  theory of. Its exit status is 1 where a statement about every correct solution fails. A solution inside every bound
-  need not be the right one, which is what the equations and the distances are for. Where `--equations-within`, or without
-  it the trellis folder's own `theory-check.yml`, gives the most that an equation may be missed by, the exit status is zero
-  only where every line that applies was judged and holds.
+- **`trellis-theory`** holds stored solutions of a buffer-stock model, or of a household with persistent income, to the
+  theory, from the two files of a run, `problem.json` and `solution.json` ([the check's
+  document](../schemas/theory-check.md)). For each condition it prints the number found, the bound it is held to and the
+  ontology's entry the bound comes from; then by how much the stored functions miss the stage's equations, and how far
+  they are from the true solution. It writes the same into `theory.yml` beside the run. It needs no container and no
+  checkout of Bellman, and refuses a model it does not know the theory of. Its exit status is 1 where a statement about
+  every correct solution fails. A solution inside every bound need not be the right one, which is what the equations and
+  the distances are for. Where `--equations-within`, or without it the trellis folder's own `theory-check.yml`, gives
+  the most that an equation may be missed by, the exit status is zero only where every line that applies was judged and
+  holds.
   Of a stored simulation it asks whether each agent's numbers satisfy the stage's equations, and whether the sample is one
   that chance allows a population that follows the stored rule. There the exit status is zero only where every line that
   applies was judged and holds.
@@ -595,7 +611,9 @@ and this package offers the reader for that kind, `wg1core.status:read`, as an e
 | `trellis` | one run of a trellis folder, which solves it or simulates it from a stored solution: an adapter, the check of what it attached, and an executor, each in a container, and the run's record |
 | `trellis_status` | the statuses of trellis folders, as Bellman's package answers them, beside what the stored runs' records say; `trellis_questions` is the script that asks, here and after a run, in Bellman's image |
 | `trellis_theory` | a stored solution of a buffer-stock model held to what the theory says of every correct one, to the stage's equations, and to the true solution |
+| `trellis_persistent` | the same for a household with persistent income, state by state, with the run's chain held to its method and its cost told apart from the grid's |
 | `buffer_stock` | a stationary buffer-stock problem: the quantities the theory builds from its parameters and distributions, one step back of its period, and a computed solution with a proved bound on its distance from the true one |
+| `persistent_income` | a household whose income follows a chain, or an AR(1) itself: Tauchen's and Rouwenhorst's chains, one step back of its period, and a computed solution with a bound on its distance from the true one |
 | `schemas/` | `experiment.schema.json`, `execution-record.schema.json`, `runs.registry.schema.json`, `study.schema.json`, `trellis-record.schema.json` |
 
 The tests, `tests/test_core.py` and `tests/test_status.py`, build a tiny model repository of their own and run

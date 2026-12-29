@@ -73,7 +73,7 @@ simulates it from a stored solution: an adapter, the check of what it attached, 
 its own, with the run's record, record.yml, beside the results (trellis.py). `trellis-status` prints the statuses of trellis folders, as Bellman's
 package reads them from what the folders hold, and what the records of their stored runs say (trellis_status.py).
 `trellis-theory` holds a stored solution to what the theory says of every correct solution of its model, and says how far
-it is from the true one (trellis_theory.py); and a stored simulation to what it says of a sample of agents who follow that
+it is from the true one (trellis_theory.py; trellis_persistent.py where income is persistent); and a stored simulation to what it says of a sample of agents who follow that
 solution (trellis_sample.py). `trellis-accuracy`, a trial, sets stored solutions of one model side by side by their
 Euler-equation errors at the same points (trellis_accuracy.py). None of them needs a registry file.
 """
