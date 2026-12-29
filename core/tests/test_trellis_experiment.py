@@ -120,6 +120,14 @@ def a_simulation(folder, name, start="one-3", adapter=None, parameterization="p"
     return recorded(folder, run, record, adapter, parameterization, "simulation.json", solution=start)
 
 
+def reports(run, **said):
+    """Gives a stored run its executor's report, which says this of how the routine ran. The run's record names it."""
+    write(run / "report.yml", yaml.safe_dump({"toolkit": {"name": "t", "version": 1}, "run": said}))
+    record = yaml.safe_load((run / "record.yml").read_text(encoding="utf-8"))
+    record["extensions"]["trellis"]["digests"]["results"]["report.yml"] = trellis.sha256_file(run / "report.yml")
+    write(run / "record.yml", yaml.safe_dump(record, allow_unicode=True, sort_keys=False))
+
+
 @pytest.fixture(autouse=True)
 def the_check(monkeypatch):
     """Says of a stored run what its said.json has it say. It keeps which ones it was asked of."""
@@ -244,6 +252,24 @@ def test_each_run_has_its_five_columns_and_the_table_shows_those_that_are_not_th
         name: {"parameterization": "p", **SOLVING[name]} for name in ("one-1", "one-2")}), json=False)[1]
     assert "\nIn every run: methods_sol egm.\n" in text and "What judges under p: a mean." in text
     assert table_in(text)[1][:3] == ["one-1", "p", "one-few"] and "adapter_sim" not in text
+
+
+def test_the_number_of_periods_that_a_routine_solved_is_printed_as_its_executor_s_report_gives_it(stored, capsys):
+    """And how many more the executor then solved, where it did. No verdict changes, and nothing is printed where no report gives it."""
+    before = asked(stored, capsys, ALL, json=False)[1]
+    assert "periods" not in before
+    for name, said in {"one-1": {"periods_solved": 40}, "one-2": {"periods_solved": 50, "periods_beyond": 1}, "one-3": {"periods_solved": 60, "periods_beyond": 0},
+                       "other-1": {"steps": 70}, "other-2": {"periods_solved": "80"}}.items():
+        reports(stored / "runs" / name / "solution", **said)
+    code, answer = asked(stored, capsys, ALL)
+    assert code == 0 and [of(answer, name, "solution")["periods"] for name in FOUND] == [
+        {"solved": 40, "beyond": None}, {"solved": 50, "beyond": 1}, {"solved": 60, "beyond": 0}, None, None, None]
+    text = asked(stored, capsys, ALL, json=False)[1]
+    head, *rows = table_in(text)
+    assert head[2:6] == ["adapter_sim", "solved by", "periods", "number"] and [row[4] for row in rows] == ["40", "50 + 1", "60", "?", "?", "?", "60", "60"]
+    assert "by its executor's report. After a + stands how many more the executor then solved. It stored the last of them. No verdict" in text
+    assert [line for line in text.splitlines() if line.startswith("- ")] == [line for line in before.splitlines() if line.startswith("- ")] != []
+    assert "by its executor's report. No verdict rests on it.\n" in asked(stored, capsys, alone("one-1", "one-3"), json=False)[1]
 
 
 def test_a_run_says_in_what_it_differs_from_the_one_that_it_was_made_from(stored, capsys):

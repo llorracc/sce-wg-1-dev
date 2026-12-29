@@ -72,9 +72,11 @@ have to go, and the answer is `?`, which is no fault and no agreement.
 **Where the core knows the true solution exactly,** as of a household with perfect foresight, each run is set beside that and beside no
 other run, and nothing is asked of the ladders. The report says how far each is from the truth, and that judges nothing.
 
-**Two things are printed and judge nothing:** by how much two solutions differ at most, which says where to look, and what the households of
-a run's own simulation hold on average, beside those of the core's own solution. The points of a computed population, or chance in a drawn
-one, move that mean too, and neither is a mistake.
+**Three things are printed and judge nothing:** by how much two solutions differ at most, which says where to look; what the households of
+a run's own simulation hold on average, beside those of the core's own solution; and how many periods a run's routine solved until it
+stopped. The points of a computed population, or chance in a drawn one, move that mean too, and neither is a mistake. The number of periods
+is the executor's to say, in its report, under `run`: `periods_solved`, and `periods_beyond` where it then solved more and stored the last
+of them. Of a run whose report has no `periods_solved` it is not known.
 
 **A model that the core knows only by the lines of its stage** (stage_lines.py) needs these from Bellman's package. The command asks for
 them where it is given --bellman, and keeps them in the experiment's folder, in `stage-lines.json`, under the hash of the problem that they
@@ -323,13 +325,14 @@ def standing(kind: trellis.Kind, run: Run, start: str, folder: Path, stages: set
     wrong with it. One that is `whole` can be set beside others."""
     place, result, (methods, adapter, executor) = folder / kind.runs / run.name, RESULTS[kind], PARTS[kind]
     row = {"run": None, "whole": False, "status": None, "theory": None, "says": None, "items": {}, "wrong": [],
-           **({"mean": None, "own_mean": None} if kind is SIMULATION else {})}
+           **({"mean": None, "own_mean": None} if kind is SIMULATION else {"periods": None})}
     if not place.is_dir():
         return row | {"wrong": [LACKING]}
     row["run"], (said, wrong) = place, trellis_status.read_run(folder, kind.runs, run.name)
     if wrong or not (place / result).is_file() or not said["record"].startswith("valid"):
         return row | {"wrong": [*wrong, *said["notes"], *reason(place)] or [f"it holds no {result} under a valid record"]}
     if kind is SOLUTION:
+        row["periods"] = periods_in(trellis.report_of(place))
         try:
             trellis_answers.functions_of(place)
         except Unread as e:
@@ -361,10 +364,15 @@ def standing(kind: trellis.Kind, run: Run, start: str, folder: Path, stages: set
 
 def reason(run: Path) -> list[str]:
     """Why a run failed, in its executor's words, where that wrote a report of it."""
-    try:
-        return [str(yaml.safe_load((run / trellis.REPORT).read_text(encoding="utf-8"))["error"])]
-    except (OSError, yaml.YAMLError, KeyError, TypeError):
-        return []
+    said = trellis.report_of(run) or {}
+    return [str(said["error"])] if "error" in said else []
+
+
+def periods_in(report: dict | None) -> dict | None:
+    """How many periods a run's routine solved until it stopped, and how many more its executor then solved, as its report says."""
+    said = (report or {}).get("run")
+    solved, beyond = (said.get(k) if isinstance(said, dict) else None for k in ("periods_solved", "periods_beyond"))
+    return {"solved": solved, "beyond": beyond if type(beyond) is int else None} if type(solved) is int else None
 
 
 def against_the_theory(run: Path, kind: trellis.Kind, test: dict, folder: Path) -> dict:
@@ -610,20 +618,26 @@ def table(head: list[str], rows: list[list[str]]) -> list[str]:
     return [lines[0], "|" + "|".join("-" * (w + 2) for w in wide) + "|", *lines[1:], ""]
 
 
+def periods(said: dict | None) -> str:
+    return "?" if said is None else f"{said['solved']} + {said['beyond']}" if said["beyond"] else str(said["solved"])
+
+
 def run_table(answer: dict) -> list[str]:
     """The runs under their columns. One that is fixed is left out, and so is one that no run has."""
-    rows, simulate = answer["runs"], any(row["simulation"] for row in answer["runs"])
+    rows = answer["runs"]
+    simulate, told = any(row["simulation"] for row in rows), any(row["solution"]["periods"] for row in rows)
     shown = [column for column in COLUMNS if column not in answer["fixed"] and any(row[column] for row in rows)]
     asked = answer["asked_of_bellman"]
     lines = []
     for row in rows:
         solution, simulation = row["solution"], row["simulation"] or {}
         stands = "FAILS" if row["wrong"] else "?" if row["notes"] else "holds" if solution["theory"] else "whole"
-        lines.append([row["name"], *(row[column] or "" for column in shown), solution.get("toolkit") or "?", number(row["found"], 7), number(row["off"]),
+        lines.append([row["name"], *(row[column] or "" for column in shown), solution.get("toolkit") or "?",
+                      *([periods(solution["periods"])] if told else []), number(row["found"], 7), number(row["off"]),
                       *([simulation.get("toolkit") or "?", number(simulation["mean"], 7), number(simulation["own_mean"], 7)] if simulation else
                         [""] * 3 if simulate else []), *([(simulation or solution)["status"] or "?"] if asked else []), stands])
-    return table(["run", *shown, "solved by", "number", "differs", *(["simulated by", "mean", "the core's"] if simulate else []),
-                  *(["status"] if asked else []), "stands"], lines)
+    return table(["run", *shown, "solved by", *(["periods"] if told else []), "number", "differs",
+                  *(["simulated by", "mean", "the core's"] if simulate else []), *(["status"] if asked else []), "stands"], lines)
 
 
 def item_table(answer: dict) -> list[str]:
@@ -663,6 +677,9 @@ def text(answer: dict) -> str:
     out += run_table(answer)
     if lines := [line for row in answer["runs"] for line in run_lines(row)]:
         out += [*lines, ""]
+    if told := [held for row in answer["runs"] if (held := row["solution"]["periods"])]:
+        more = " After a + stands how many more the executor then solved. It stored the last of them." if any(held["beyond"] for held in told) else ""
+        out += [f"`periods` is how many periods a run's routine solved until it stopped, by its executor's report.{more} No verdict rests on it.", ""]
     for p, judged in answer["judged"].items():
         under = "" if "parameterization" in answer["fixed"] else f" under {p}"
         if judged["by"] and judged["exact"]:

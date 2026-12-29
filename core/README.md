@@ -30,6 +30,10 @@ was synchronized.
 
 ## Versions
 
+- **0.31.0**, 2026-12-29: the report of `trellis-experiment`, still a trial, shows how many periods each run's routine solved until it
+  stopped, where the executor's report says that. An executor says it in `report.yml`, under `run`: `periods_solved`, and
+  `periods_beyond` where it then solved more and stored the last of them. No verdict rests on the number. No other answer, no
+  record's form and no run's key changes.
 - **0.30.0**, 2026-12-29: an experiment keeps what brings its runs back. Beside the runs that it has made, `trellis-experiment`, still a
   trial, writes a copy of each executor as it ran, and a Dockerfile with a stage for each. With these alone a stored run comes back
   from its `problem.json`: no prompt, no adapter, no file of the model and no package of Bellman's is needed. With `--bring-back` the
@@ -660,11 +664,12 @@ commands refuse it, naming the files they need.
   consumption is from that at most, and no ladder is asked. Otherwise what is compared is one number of each solution: the assets that
   a household expects to keep, or what its population holds on average.
   The core's own solution stands beside the toolkits' where it can find one: of a buffer-stock household, of Aiyagari's, or of one that
-  it knows only by the lines of its stage. These it asks of Bellman's package with `--bellman`, and keeps in the experiment's folder. By
-  how much two rules differ at most, and what the households of a simulation hold on average, is printed and judges nothing. The same
-  text is written to `report.md`. With `--again` it makes every run anew in another folder and compares the numbers. Its exit status is
-  nonzero where anything fails, and zero where it only can't say. The file's form is at the top of `wg1core/trellis_experiment.py`, and
-  the rule by which two answers are the same at the top of `wg1core/trellis_answers.py`.
+  it knows only by the lines of its stage. These it asks of Bellman's package with `--bellman`, and keeps in the experiment's folder.
+  Three things are printed and judge nothing: by how much two rules differ at most, what the households of a simulation hold on average,
+  and how many periods a run's routine solved, where its executor's report says that. The same text is written to `report.md`. With
+  `--again` it makes every run anew in another folder and compares the numbers. Its exit status is nonzero where anything fails, and
+  zero where it only can't say. The file's form is at the top of `wg1core/trellis_experiment.py`, and the rule by which two answers are
+  the same at the top of `wg1core/trellis_answers.py`.
 
   Beside the runs the command writes a copy of each executor that made one, and a `Dockerfile` with a stage for each. From these and a
   run's `problem.json` Docker alone brings the run back, as the top of that file says. With `--bring-back` the command does so for
