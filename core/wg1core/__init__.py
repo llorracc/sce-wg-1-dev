@@ -24,11 +24,14 @@
   stage's equations, and to the true solution; the `wg1core trellis-theory` command.
 - `buffer_stock`: a stationary buffer-stock problem, what the theory computes from its parameters and distributions
   alone, and a computed solution with a proved bound on its distance from the true one.
+- `accuracy`: a trial: the Euler-equation error of a consumption function at points that are the same for every toolkit, for
+  any model that says what can follow a choice; and `trellis_accuracy`, stored solutions side by side by it, the
+  `wg1core trellis-accuracy` command.
 - `schemas/`: the validators of an experiment file, of an execution record, of a model repository's registry entry,
   and of the record of a run of a trellis folder.
 """
 
-VERSION = "0.21.1"
+VERSION = "0.22.0"
 
 
 def identity() -> dict:

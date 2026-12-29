@@ -183,48 +183,53 @@ class Problem:
 
 # One step back of the period ---------------------------------------------------------------------------------------------
 
+def outcomes(problem: Problem, a: np.ndarray, corner: float, n: int):
+    """What can follow the assets a: one block after another of the next period's resources, a row for each of the assets,
+    with the outcomes' weights and their ψ.
+
+    They are the problem's pairs of shocks where it has some. Otherwise their sums stand for expectations under the
+    distributions: n nodes over each part of ψ, and n over each part of ξ, in two halves that meet where next period's resources
+    pass the `corner` of the rule that is read there, so that no half holds one."""
+    p = problem
+    if p.pairs is not None:
+        psi, xi, w = p.pairs
+        yield a[:, None] * (p.R / p.G) / psi + xi, w, psi
+        return
+    psi, w_psi = p.psi.nodes(n)
+    before = a[:, None] * (p.R / p.G) / psi                       # next period's resources before income, for each a and ψ
+    for q, x in p.xi.points:
+        yield before + x, q * w_psi, psi
+    z0, w0 = leggauss(n // 2)
+    for part in p.xi.parts:
+        low, high = part["z"]
+        room = corner - before
+        cut = np.where(room > 0, (np.log(np.where(room > 0, room, 1.0)) - part["mu"]) / part["sigma"], low)
+        cut = np.clip(cut, low, high)[..., None]
+        for lo, hi in ((low, cut), (cut, high)):
+            z = (lo + hi) / 2 + (hi - lo) / 2 * z0
+            w = part["weight"] / part["mass"] * w_psi[:, None] * (hi - lo) / 2 * w0 * np.exp(-z * z / 2)
+            yield before[..., None] + np.exp(part["mu"] + part["sigma"] * z), w, psi[:, None]
+
+
 def step(problem: Problem, rule, a: np.ndarray, n: int, derivatives: bool = False):
     """For a household that ends the period with the assets a and follows `rule` in the next: the consumption the Euler
     equation asks for, its slope in a, and, on request, its logarithm's derivatives in the logarithms of the rule's points.
-
-    The expectation is over the problem's pairs of shocks where it has some. Otherwise it is under the distributions: n
-    nodes over each part of ψ, and n over each part of ξ, in two halves that meet where next period's resources pass the
-    rule's corner, so that no half holds one."""
+    `outcomes` says what the expectation is over, and what the n nodes are."""
     p = problem
     total, slope = np.zeros(len(a)), np.zeros(len(a))
     count = len(rule.x) + 1 if derivatives else 0                 # the rule's segments, those below and above its points too
     left, right = np.zeros(len(a) * count), np.zeros(len(a) * count)
-
-    def add(m, w, psi):
+    for m, w, psi in outcomes(p, a, rule.corner, n):
         c, mpc, where, share = rule.read(m)
         term = w * (p.G * psi * c) ** -p.rho
         axes = tuple(range(1, m.ndim))
-        total[:] += term.sum(axes)
-        slope[:] += (term * mpc / c / psi).sum(axes) * (p.R / p.G)
+        total += term.sum(axes)
+        slope += (term * mpc / c / psi).sum(axes) * (p.R / p.G)
         if derivatives:
             at = (np.arange(len(a)).reshape((-1,) + (1,) * (m.ndim - 1)) * count + where).ravel()
             moved = term * (1 - mpc) / c
-            left[:] += np.bincount(at, (moved * (1 - share)).ravel(), len(left))
-            right[:] += np.bincount(at, (moved * share).ravel(), len(right))
-
-    if p.pairs is not None:
-        psi, xi, w = p.pairs
-        add(a[:, None] * (p.R / p.G) / psi + xi, w, psi)
-    else:
-        psi, w_psi = p.psi.nodes(n)
-        before = a[:, None] * (p.R / p.G) / psi                   # next period's resources before income, for each a and ψ
-        for q, x in p.xi.points:
-            add(before + x, q * w_psi, psi)
-        z0, w0 = leggauss(n // 2)
-        for part in p.xi.parts:
-            low, high = part["z"]
-            room = rule.corner - before
-            cut = np.where(room > 0, (np.log(np.where(room > 0, room, 1.0)) - part["mu"]) / part["sigma"], low)
-            cut = np.clip(cut, low, high)[..., None]
-            for lo, hi in ((low, cut), (cut, high)):
-                z = (lo + hi) / 2 + (hi - lo) / 2 * z0
-                w = part["weight"] / part["mass"] * w_psi[:, None] * (hi - lo) / 2 * w0 * np.exp(-z * z / 2)
-                add(before[..., None] + np.exp(part["mu"] + part["sigma"] * z), w, psi[:, None])
+            left += np.bincount(at, (moved * (1 - share)).ravel(), len(left))
+            right += np.bincount(at, (moved * share).ravel(), len(right))
     c = (p.discount * p.R * total) ** (-1 / p.rho)
     change = c * slope / total
     if not derivatives:

@@ -701,7 +701,8 @@ def run(kind: Kind, args) -> int:
 
 
 def add_parser(sub) -> None:
-    """The parsers of the commands on trellis folders: this module's two, trellis_status.py's and trellis_theory.py's."""
+    """The parsers of the commands on trellis folders: this module's two, and those of trellis_status.py, trellis_theory.py
+    and trellis_accuracy.py."""
     test = ("a file that holds a test of a stationary period, in the form of Bellman's working proposal: a question asked "
             f"of a stored solution, and no setting. Without it, the trellis folder's own, {TEST}, where it keeps one")
     q = sub.add_parser("trellis-status", help="the statuses of trellis folders, as Bellman's package reads them, and "
@@ -718,6 +719,14 @@ def add_parser(sub) -> None:
                         "as 1e-6: one missed by more, or that cannot be asked, makes the exit status 1 (default: what the trellis "
                         f"folder's own {THEORY_TEST} asks, where it keeps one; otherwise not judged for a solution, and 1e-6 for a "
                         "simulation, which has no iteration to leave anything over)")
+    z = sub.add_parser("trellis-accuracy", help="stored solutions side by side, by their Euler-equation errors at the same points: "
+                                                "a trial")
+    z.add_argument("runs", nargs="+", help="a run of trellis-solve, <trellis folder>/solutions/<solution>")
+    z.add_argument("--points", type=int, default=1000, help="how many points to ask at (default: 1000)")
+    z.add_argument("--lognormal", nargs=3, type=float, metavar=("MEAN", "DEVIATION", "TOP"),
+                   help="where to ask: the mean and the standard deviation of the logarithm of resources, and the most resources "
+                        "(default: those of the model's own population)")
+    z.add_argument("--json", action="store_true", help="print the same as data")
     for kind, what in ((SOLUTION, "one run that solves a trellis: an adapter, the check of what it wrote, an executor"),
                        (SIMULATION, "one run that simulates a trellis from a stored solution, in the same three steps")):
         t = sub.add_parser(f"trellis-{kind.verb}", help=what)

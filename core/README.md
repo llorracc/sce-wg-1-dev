@@ -30,6 +30,12 @@ was synchronized.
 
 ## Versions
 
+- **0.22.0**, 2026-12-28: a trial, `trellis-accuracy`, which sets stored solutions of one model side by side by their
+  Euler-equation errors at the same points, with their distance from the true solution beside them. It is the first part of the
+  plan of 2026-11-29 for measures of a solution's own accuracy, which its owner has not adopted, and
+  [its page](../schemas/accuracy.md) says what was chosen, why, and what the numbers do not tell. The measure itself,
+  `accuracy.euler_errors`, knows no model: it is given marginal utility, and what can follow a choice. The command writes
+  nothing. No other command's answer, no record's form and no run's key changes.
 - **0.21.1**, 2026-12-28: `trellis-theory` also reads a run's nodes where its settings hold a list for each shock, its `values`
   with their `probabilities`, and not the pairs of the two. The pairs are then the product of the lists, since the stage
   draws the shocks independently. Until now such a run was not asked whether its marginal value on arrival is the
@@ -426,6 +432,7 @@ wg1core trellis-simulate <trellis folder> <simulation> --solution <stored soluti
     --bellman <checkout of Bellman> [...]
 wg1core trellis-status <trellis folder> ... --bellman <checkout of Bellman> [--convergence <file>] [--json]
 wg1core trellis-theory <trellis folder>/{solutions,simulations}/<run> ... [--equations-within 1e-6]
+wg1core trellis-accuracy <trellis folder>/solutions/<solution> ... [--points 1000] [--lognormal MEAN DEVIATION TOP] [--json]
 ```
 
 As of 28 December 2026, `trellis-solve`, `trellis-simulate` and `trellis-status` need a version of Bellman that is not
@@ -527,6 +534,10 @@ files they need.
   Of a stored simulation it asks whether each agent's numbers satisfy the stage's equations, and whether the sample is one
   that chance allows a population that follows the stored rule. There the exit status is zero only where every line that
   applies was judged and holds.
+- **`trellis-accuracy`**, a trial, prints the Euler-equation errors of stored solutions of a buffer-stock model, a row for
+  each, at points that are the same for all of them: under the stage's distributions, and on the run's own nodes where they are
+  known. Beside them it prints each solution's distance from the true one at the same points
+  ([its document](../schemas/accuracy.md)). It writes nothing and judges nothing.
 
 ## The runs of record and the status table
 
