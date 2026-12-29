@@ -30,13 +30,15 @@
   any model that says what can follow a choice; and `trellis_accuracy`, stored solutions side by side by it, the
   `wg1core trellis-accuracy` command.
 - `trellis_experiment`: a trial: the runs of a trellis folder that an experiment lists by their adapters, made where they are
-  missing, held to the theory and set side by side, for any model; the `wg1core trellis-experiment` command. `stage_lines`
-  solves a household's problem from the lines of its own stage, a reference that no toolkit made.
+  missing, held to the theory and set side by side, for any model; the `wg1core trellis-experiment` command. `trellis_answers`
+  says whether two toolkits' runs give the same answer, by one number that the model gives a meaning: the assets that a household
+  expects to keep, or what its population holds on average, which `population` finds. `stage_lines` solves a household's
+  problem from the lines of its own stage, a reference that no toolkit made.
 - `schemas/`: the validators of an experiment file, of an execution record, of a model repository's registry entry,
   and of the record of a run of a trellis folder.
 """
 
-VERSION = "0.25.1"
+VERSION = "0.26.0"
 
 
 def identity() -> dict:

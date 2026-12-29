@@ -4,6 +4,7 @@ them so is checked by hand, on real trellis folders."""
 from __future__ import annotations
 
 import copy
+from typing import NamedTuple
 
 import numpy as np
 import pytest
@@ -11,7 +12,7 @@ from scipy.interpolate import CubicSpline
 from scipy.optimize import minimize_scalar
 
 from wg1core import persistent_income, stage_lines
-from wg1core.trellis_theory import Stored, Unread
+from wg1core.trellis_theory import Unread
 
 UTILITY = "    def u(c):\n        return c**(1 - σ)/(1 - σ)\n"
 CHAIN = [[0.5, 0.5], [0.075, 0.925]]
@@ -67,24 +68,35 @@ def changed(where, new, stage=HUGGETT):
     return out
 
 
-def rules(solution, which=1):
-    """The choice's function in each state."""
-    function = solution["solutions"][which]
-    return [Stored(solution["choice"], part) for part in function.get("each", [function])]
+class Rule(NamedTuple):
+    """The choice in one state."""
+    x: np.ndarray
+    y: np.ndarray
+
+    def __call__(self, m):
+        return stage_lines.read(self.x, self.y, m)
+
+
+def solved(given, reach):
+    """A stage as its lines are read, and the two solutions of them: the choice in each state, and once more on twice as many points."""
+    stage = stage_lines.stage_of(given)
+    return stage, *([Rule(*rule) for rule in rules] for rules in stage_lines.solutions(stage, reach))
 
 
 def test_it_solves_a_household_as_the_core_s_own_method_does():
     """The core's solution of a household with persistent income comes with a bound, and knows its equations; here they are read."""
-    solution, m = stage_lines.solution(held(HUGGETT), 10.0), np.linspace(-3.9, 10.0, 300)
-    assert {k: solution[k] for k in ("choice", "kept", "points")} == {"choice": "c[~]", "kept": "s", "points": [1000, 2000]}
-    assert solution["least"] == pytest.approx(-3.9848) and [e["e_d"] for e in solution["solutions"][1]["each"]] == [0.1, 1.0]
+    (stage, once, again), m = solved(held(HUGGETT), 10.0), np.linspace(-3.9, 10.0, 300)
+    assert (stage.choice, stage.end, stage.state) == ("c", "s", "e_d") and stage.least == pytest.approx(-3.9848) and stage.states.tolist() == [0.1, 1.0]
     household = persistent_income.Household(0.99322, 1.5, 1 / 0.9962, -4 * 0.9962, (0.1, 1.0), CHAIN)
     _, true, known = persistent_income.solve(household, 1e-6)
-    off, moved = (max(np.max(np.abs(f(m) / g(m) - 1)) for f, g in zip(rules(solution), others))
-                  for others in ([lambda m, i=i: true.of(i, m) for i in range(2)], rules(solution, 0)))
+    off, moved = (max(np.max(np.abs(f(m) / g(m) - 1)) for f, g in zip(again, others))
+                  for others in ([lambda m, i=i: true.of(i, m) for i in range(2)], once))
     assert known < 1e-6 < off < moved < 5e-4                                # what doubling its points moves says how far off it is
-    once, twice = (max(f.x[-1] for f in rules(solution, which)) for which in (0, 1))
-    assert twice > 1.9 * once > 10 * 10.0 and [len(rules(solution, which)[0].x) for which in (0, 1)] == [1001, 2001]
+    assert again[0].x[-1] > 1.9 * once[0].x[-1] > 10 * 10.0 and (len(once[0].x), len(again[0].x)) == (1001, 2001)
+    k = np.array([-3.0, 0.0, 5.0])                                          # and how its households move is what the household's own names say
+    way = stage.way()
+    assert np.allclose(way.resources(k), k / 0.9962 + np.array([[[0.1], [1.0]]])) and np.array_equal(way.chain, CHAIN) and way.least == stage.least
+    assert np.allclose(way.kept(np.full((1, 2, 3), 2.0), np.full((1, 2, 3), 0.5)), 1.5)
 
 
 def test_a_household_without_a_shock_is_solved_as_its_own_formula_says():
@@ -97,10 +109,10 @@ def test_a_household_without_a_shock_is_solved_as_its_own_formula_says():
                        "around": line("    return V\n", ("V", "k"), ("V",))},
              "written": written("𝑢(x) + β*V[>]", "𝑢(c) + β*V[>]", "m"), "steps": steps(),
              "kept_in": {"a": "a≻ : ℝ₊ @ !state @ !cntn"}, "sets": {}, "parameters": {}, "distributions": {}}
-    solution, m = stage_lines.solution(held(stage, {"a": "k"}), 8.0), np.linspace(0.05, 8.0, 300)
+    (_, _, (rule,)), m = solved(held(stage, {"a": "k"}), 8.0), np.linspace(0.05, 8.0, 300)
     n, g = np.arange(60)[:, None], (R * β) ** (1 / σ)
     true = np.min((m + (1 - R ** -n) / (R - 1)) / ((1 - (g / R) ** (n + 1)) / (1 - g / R)), axis=0)
-    assert np.max(np.abs(rules(solution)[0](m) / true - 1)) < 1e-4
+    assert np.max(np.abs(rule(m) / true - 1)) < 1e-4
 
 
 # Consumption at a price, a share of resources taken away, returns that fall with wealth, income that last period's state moves too, pleasure
@@ -121,8 +133,8 @@ ODD = {
 def test_no_other_choice_is_worth_more_by_the_values_of_the_lines_alone():
     """A stage of a form that no solver of the core knows. What its rule is worth is found from the lines' values and none of their
     derivatives, and then, at some resources, the choice that is worth most: it is the rule's."""
-    solution, states, moves = stage_lines.solution(held(ODD, {"a": "k", "z_a": "z_k"}), 12.0), np.array([0.7, 1.4]), np.array([[0.8, 0.2], [0.3, 0.7]])
-    c, grid = rules(solution), 0.46 + 80 * np.linspace(0, 1, 1200) ** 3      # from less than the poorest household has
+    (stage, _, c), states, moves = solved(held(ODD, {"a": "k", "z_a": "z_k"}), 12.0), np.array([0.7, 1.4]), np.array([[0.8, 0.2], [0.3, 0.7]])
+    grid = 0.46 + 80 * np.linspace(0, 1, 1200) ** 3                          # from less than the poorest household has
     value = [CubicSpline(grid, np.log(grid) / 0.1) for _ in states]
 
     def worth(i, m, chosen):
@@ -137,14 +149,16 @@ def test_no_other_choice_is_worth_more_by_the_values_of_the_lines_alone():
             best = minimize_scalar(lambda x: -worth(i, m, x), bounds=(1e-6, 0.97 * m / 1.3), method="bounded", options={"xatol": 1e-9}).x
             assert c[i](m) == pytest.approx(best, rel=2e-4)
     assert c[0](0.5) == pytest.approx(0.97 * 0.5 / 1.3) and c[0](12.0) < 6.0         # the limit binds, and doesn't
+    way, k = stage.way(), np.array([0.0, 2.0])                               # the state of the last period moves resources here too
+    assert np.allclose(way.resources(k), k + 0.05 * np.log(1 + k) + 0.8 * states[:, None] ** 2 + 0.1 * states[:, None, None])
 
 
 def test_where_the_household_may_earn_nothing_its_limit_never_binds():
     """At nothing kept, what keeping is worth has no bound: the rule starts at nothing, and is that of a household that earns hardly any."""
     m, lender = np.linspace(0.3, 10, 100), changed(("parameters", "a_min"), 0.0, changed(("sets", "Xs", "least"), 0.0))
-    none, hardly = (stage_lines.solution(held(changed(("parameters", "e_l"), low, lender)), 10.0) for low in (0.0, 1e-7))
-    assert all(f.x[0] == f.y[0] == 0 and f.y[1] < f.x[1] for f in rules(none))
-    assert max(np.max(np.abs(f(m) / g(m) - 1)) for f, g in zip(rules(none), rules(hardly))) < 1e-4
+    none, hardly = (solved(held(changed(("parameters", "e_l"), low, lender)), 10.0)[2] for low in (0.0, 1e-7))
+    assert all(f.x[0] == f.y[0] == 0 and f.y[1] < f.x[1] for f in none)
+    assert max(np.max(np.abs(f(m) / g(m) - 1)) for f, g in zip(none, hardly)) < 1e-4
 
 
 @pytest.mark.parametrize("where, new, said", [
@@ -176,14 +190,14 @@ def test_a_stage_that_is_not_read_is_refused_in_words(where, new, said):
     if where[-1] == "q":                                                    # a price that is drawn, too
         stage["lines"]["arrive"] = line("    return k/q + e, e\n", ("k", "e_k", "e", "q"), ("m", "e_d"))
     with pytest.raises(Unread, match=said):
-        stage_lines.solution(held(stage), 10.0)
+        solved(held(stage), 10.0)
 
 
 def test_a_limit_that_the_household_cannot_serve_is_refused():
     """At forty claims of debt a low endowment does not pay the price of carrying it."""
     stage = changed(("parameters", "a_min"), -40.0, changed(("sets", "Xs", "least"), -40 * 0.9962))
     with pytest.raises(Unread, match="could be left with nothing to choose"):
-        stage_lines.solution(held(stage), 10.0)
+        solved(held(stage), 10.0)
 
 
 def test_what_is_not_one_stage_that_follows_itself_is_refused(monkeypatch):
@@ -191,10 +205,10 @@ def test_what_is_not_one_stage_that_follows_itself_is_refused(monkeypatch):
     for given, said in ((two, "one period of one stage"), (held(HUGGETT, None), "follows itself"), ({"refusal": "no such name"}, "no such name"),
                         (held(HUGGETT, {"s": "k", "e_s": "k"}), "which become")):
         with pytest.raises(Unread, match=said):
-            stage_lines.solution(given, 10.0)
+            solved(given, 10.0)
     monkeypatch.setattr(stage_lines, "TURNS", 30)
     with pytest.raises(Unread, match="does not settle in 30 periods"):
-        stage_lines.solution(held(HUGGETT), 10.0)
+        solved(held(HUGGETT), 10.0)
 
 
 @pytest.mark.parametrize("body", [
@@ -204,4 +218,4 @@ def test_what_is_not_one_stage_that_follows_itself_is_refused(monkeypatch):
 def test_a_line_that_is_more_than_smooth_arithmetic_is_not_run(body):
     """A derivative by a complex step would read |x| or a maximum wrongly, and the text of a line is run in the core's own process."""
     with pytest.raises(Unread, match="more than smooth arithmetic"):
-        stage_lines.solution(held(changed(("lines", "arrive"), line(body, ("k", "e_k", "e"), ("m", "e_d")))), 10.0)
+        solved(held(changed(("lines", "arrive"), line(body, ("k", "e_k", "e"), ("m", "e_d")))), 10.0)

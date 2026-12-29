@@ -1,5 +1,5 @@
-"""A household's problem solved from the lines of its own stage. A TRIAL: `wg1core trellis-experiment` uses it where a trellis folder
-keeps no check against the theory, so that a reference stands beside the toolkits' solutions that none of them made.
+"""A household's problem solved from the lines of its own stage. A TRIAL: `wg1core trellis-experiment` uses it for a model that the core
+knows by these lines alone. They say how its households move, and give a solution that no toolkit made, to stand beside the others.
 
 **No line of any model is written here.** Bellman's package reads a stage and turns each of its lines into a function
 (trellis_questions.py, `lines`), and five of them are the whole problem: how the period's shock turns what the household brings into
@@ -35,6 +35,7 @@ import re
 
 import numpy as np
 
+from .population import Way
 from .trellis_theory import Unread
 
 LEAST = {"ℝ₊": 0.0, "ℝ₊₊": 0.0, "ℝ": -np.inf}
@@ -230,11 +231,21 @@ class Stage:
         """The names of the period at these resources and choices, in every state: the last axis but one is the state's."""
         return {**self.at, self.means: m, self.choice: c, self.state: self.states[:, None]}
 
+    def before_the_shock(self, k) -> dict:
+        """The names of the period's beginning at these assets: the states before go by the first axis, and those now by the second."""
+        return {**self.at, self.asset: k, self.last: self.before[:, None, None], self.shock: self.states[:, None]}
+
+    def resources(self, k: np.ndarray) -> np.ndarray:
+        return np.broadcast_to(self.arrive(self.before_the_shock(k))[self.means], (len(self.before), len(self.states), len(k)))
+
+    def way(self) -> Way:
+        """How the stage's households move, by its lines."""
+        return Way(self.least, self.moves, self.resources, lambda m, c: np.broadcast_to(self.leave(self.now(m, c))[self.end], m.shape))
+
     def worth_of_keeping(self, s: np.ndarray, rules: list[tuple]) -> np.ndarray:
         """What one more unit of what is kept is worth, in each state, to a household that follows the rules in the next period. It is
         infinite where that household could be left with nothing to choose."""
-        before = {**self.at, self.asset: s, self.last: self.before[:, None, None], self.shock: self.states[:, None]}
-        m = np.broadcast_to(self.arrive(before)[self.means], (len(self.before), len(self.states), len(s)))
+        before, m = self.before_the_shock(s), self.resources(s)
         c = np.stack([read(*rule, m[:, j]) for j, rule in enumerate(rules)], axis=1)
         now, chosen = self.now(m, c), c > 0
         with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
@@ -295,22 +306,20 @@ def read(x: np.ndarray, y: np.ndarray, m: np.ndarray) -> np.ndarray:
     return np.where(m > x[-1], y[-1] + (m - x[-1]) * (y[-1] - y[-2]) / (x[-1] - x[-2]), np.interp(m, x, y))
 
 
-def solution(held: dict, reach: float) -> dict:
-    """What the lines of a trellis folder's stage, as trellis_questions.py gives them, make of the household's choice: twice, the second
-    time on twice as many points that reach twice as far. `reach` is the most resources that the choice will be asked about. Each
-    solution is in the form of a stored one's function, and the answer says what was read."""
+def stage_of(held: dict) -> Stage:
+    """The one stage of a trellis folder, from its lines as trellis_questions.py gives them."""
     if "refusal" in held:
         raise Unread(f"Bellman's package refuses: {held['refusal']}")
     if len(held["periods"]) != 1 or len(held["periods"][0]["stages"]) != 1 or not held["periods"][0]["stationary"]:
         raise Unread("one period of one stage, which follows itself, is read here")
     [period] = held["periods"]
-    stage = Stage(*period["stages"].values(), period["stationary"])
+    return Stage(*period["stages"].values(), period["stationary"])
+
+
+def solutions(stage: Stage, reach: float) -> list[list[tuple]]:
+    """What the lines of a stage make of the household's choice, a rule for each state: twice, the second time on twice as many points that
+    reach twice as far. `reach` is the most resources that the choice will be asked about."""
     kept = float(np.max(stage.leave(stage.now(reach, 0.0))[stage.end]))
     if not kept > stage.least:
         raise Unread(f"nobody who has the resources asked about can keep {stage.least:.6g}")
-    out = []
-    for times in (1, 2):
-        rules = stage.solve(times * POINTS, stage.least + times * REACH * (kept - stage.least))
-        each = [{"form": "linear-interpolation", "x": x, "y": y, "below": "undefined", "above": "extend"} for x, y in rules]
-        out.append({"given": stage.state, "each": [{stage.state: z, **e} for z, e in zip(stage.states, each)]} if stage.state else each[0])
-    return {"choice": f"{stage.choice}[~]", "kept": stage.end, "least": stage.least, "points": [POINTS, 2 * POINTS], "solutions": out}
+    return [stage.solve(times * POINTS, stage.least + times * REACH * (kept - stage.least)) for times in (1, 2)]

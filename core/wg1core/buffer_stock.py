@@ -455,3 +455,21 @@ def target(problem: Problem, rule: Rule) -> float | None:
     change = problem.expected_change(rule.x, rule.y)
     i = np.flatnonzero((change[:-1] > 0) != (change[1:] > 0))
     return float(brentq(lambda m: problem.expected_change(m, rule(m)), rule.x[i[0]], rule.x[i[0] + 1])) if len(i) == 1 else None
+
+
+def target_assets(problem: Problem, rule, corner: float, n: int) -> float | None:
+    """k̄, the assets that a household which begins a period with them expects to end it with, E[a | k̄] = k̄, by a rule whose constraint
+    binds up to the resources `corner`. The expectation is that of `outcomes`, over n nodes or over the problem's pairs of shocks.
+    None where no assets are such, or more than one are."""
+    def gained(k):
+        total = np.zeros(len(k))
+        for m, w, _ in outcomes(problem, k, corner, n):
+            total += np.sum(w * (m - rule(m)), axis=tuple(range(1, m.ndim)))
+        return total - k
+
+    at = problem.a_min + np.concatenate([[0.0], np.geomspace(1e-6, 1e4, 200)])
+    more = gained(at) > 0
+    if not more.any():
+        return problem.a_min                                      # which is all that a household with the least assets then keeps
+    i = np.flatnonzero(more[:-1] != more[1:])
+    return float(brentq(lambda k: gained(np.array([k]))[0], at[i[0]], at[i[0] + 1], xtol=1e-14)) if len(i) == 1 else None

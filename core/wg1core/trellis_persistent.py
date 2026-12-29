@@ -36,6 +36,7 @@ import numpy as np
 from . import VERSION, trellis, trellis_theory as theory
 from .buffer_stock import Unread
 from .persistent_income import CHAINS, Autoregressive, Household, Parameters, Rules, falls, solved, stationary, step
+from .population import Way
 from .trellis_theory import ARRIVING, CONSUMPTION, ENDING, ROUNDING, Stored, passes, verdict
 
 __all__ = ["has_persistent_income", "hold", "passes", "table"]
@@ -106,6 +107,13 @@ class Run:
         self.whole = self.functions[CONSUMPTION]
         self.functions[CONSUMPTION] = [from_the_least(*part) for part in zip(self.whole, self.least, self.z)]
         self.what = theory.what_was_read(run, stage_file, set(held) - set(self.functions))
+
+    def way(self) -> Way:
+        """How its households move, by the stage's equations and the run's own chain."""
+        if not self.chain:
+            raise Unread("the run's settings hold no chain that is recognized, so nothing says how its households move")
+        h = self.chain["household"]
+        return Way(h.a_min, h.moves, lambda k: (h.R * k + h.income[:, None])[None], lambda m, c: m - c)
 
 
 def by_state(name: str, held: dict) -> tuple[np.ndarray, list[Stored]]:

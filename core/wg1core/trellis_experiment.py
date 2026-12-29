@@ -4,46 +4,42 @@
     wg1core trellis-experiment <experiment.yml> [--bellman <checkout>] [--again <folder>] [--json]
 
 **The file lists programs and never a setting.** An adapter holds its settings in its own code, and another setting is another
-adapter. So an experiment says which toolkits are compared, each by its adapters from the coarsest to the finest, under which of
-the trellis' parameterizations, and where the stored functions are set side by side:
+adapter. So an experiment says which toolkits are compared, each by its adapters from the coarsest to the finest, and under which of
+the trellis' parameterizations:
 
     name: two-ways
     asks: Do two toolkits solve the household alike?
     trellis: trellis                                  # the trellis folder, from this file
     parameterizations: [baseline]
     solutions:                                        # a toolkit, or one's own code, and its adapters, the coarsest first
-      one: [one-100-points, one-400-points]
-      other: [other-100-points, other-400-points]
-    compare:                                          # stored functions, every run asked at the same evenly spaced points
-      "c[~]": {least: 0.5, top: 50.0, count: 200}
+      one: [one-100-points, one-200-points, one-400-points]
+      other: [other-100-points, other-200-points, other-400-points]
 
 With --bellman the command makes each run that is not stored, as `trellis-solve` makes it, and asks Bellman's package of every run
 whether it solves the trellis as the folder holds it now. With --again it makes each of them anew in another folder, and says how
-nearly the stored numbers came out again. Without --bellman it reads what is stored, and says that this was not asked: a run of the
-model as it was before somebody changed a parameter would pass. A run is found by what its record says, its adapter and its
+nearly the stored numbers came out again. Without --bellman it reads what is stored, and says that this was not asked: runs made
+before somebody changed a parameter would pass, if all of them were. A run is found by what its record says, its adapter and its
 parameterization, so its folder may have any name. One that failed is kept, and is made again once its folder is moved away.
 
-**What is judged,** by rules that know no model; the exit status is theirs:
-- each run is stored once and whole: its files are those its record names, and its programs are as they were. It converged, by its
-  record, where the trellis folder asks for that;
+**What is judged;** the exit status says whether all of it holds:
+- each run is stored once and whole: its files are those its record names, and its programs are as they were. It solved the same problem
+  as the others, with other settings than any of them, and it converged, by its record, where the trellis folder asks for that;
 - each toolkit's finest run holds against the theory (trellis_theory.py), asked again now, where the trellis folder asks for that. A
   coarser one is asked too, and what it fails is said and not held against it: a limit on accuracy is for the finest to meet. In the
   table a run that passed reads `holds`, and one of which nothing was asked but the rule before this one reads `whole`;
-- along a toolkit's adapters each solution lies nearer the truth than the one before, as far as the truth is known: the check's own
-  solution of the same problem on the run's own nodes, or the stage's own solution, which is next. From that the finest may lie no
-  further than the last steps of the two. Where there is neither, the toolkit's finest solution stands in its place, which takes
-  three adapters;
-- any two toolkits agree: at their finest they differ by no more than the sum of what each moved in its last step, which is
-  `within_own_convergence` of schemas/experiments.md. A toolkit with one adapter moved nothing that is known, and is not judged.
-So let each adapter have at least twice the points of the one before it. A shorter step says too little of the error that is left.
+- each toolkit's runs go steadily to a limit, which is its answer, and any two answers are the same, by the rule of trellis_answers.py.
+  What is compared is one number that the model gives a meaning: the assets that a household expects to keep where the model has such a
+  target, and else what its population holds on average at the given prices. The core's own solution is one of the answers where the core
+  can find it, so a mistake that every toolkit makes shows too, as in a file that their adapters share.
+So give each toolkit three adapters or more, each with twice the points of the one before it. With fewer, nothing shows how far they
+still have to go, and the answer is `?`, which is no fault and no agreement.
 
-**The stage's own solution.** Where the trellis folder asks for no check against the theory, and --bellman is given, the household's
-problem is solved here from the lines of its stage as Bellman's package reads them (stage_lines.py), and that solution stands beside the
-toolkits' as one more of them, held to the same rule. No toolkit made it, so a mistake that they all share shows, as in a file that
-their adapters share. It reads one class of stages; of any other the command says why it is not read, and that is no fault of a run.
+**By how much two rules differ at most is printed and judges nothing.** It says where to look.
 
-A difference is |x - y| as a share of the larger of |x| and |y|, and the largest at the points counts. That an error falls says that
-a toolkit's runs converge; what they converge to is the theory's to say, or the stage's, or the other toolkits'.
+**A model that the core knows only by the lines of its stage** (stage_lines.py) needs these from Bellman's package. The command asks for
+them where it is given --bellman, and keeps them in the trellis folder, in `stage-lines.json`, under the hash of the problem that they are
+of. So whoever has the stored runs, and no Bellman, can judge them too. Of a model that the core can't read, the command says why, and
+prints by how much each stored function differs.
 """
 
 from __future__ import annotations
@@ -62,14 +58,13 @@ from typing import NamedTuple
 import numpy as np
 import yaml
 
-from . import VERSION, stage_lines, trellis, trellis_status, trellis_theory
-from .trellis_theory import CONSUMPTION, HOLDS, Stored, Unread
+from . import VERSION, trellis, trellis_answers, trellis_status, trellis_theory
+from .trellis_answers import OWN, TWICE
+from .trellis_theory import HOLDS, Unread
 
-ENTRIES = {"name": str, "asks": str, "trellis": str, "parameterizations": list, "solutions": dict, "compare": dict}
-POINTS = ("least", "top", "count")
+ENTRIES = {"name": str, "asks": str, "trellis": str, "parameterizations": list, "solutions": dict}
 RUNS = trellis.SOLUTION.runs
-ITS_OWN = "from_the_solution_on_its_own_"          # nodes, or chain: the check's distance that leaves out what the nodes cost
-STAGE = "the stage's own equations"                # as a toolkit is named, among those that an experiment compares
+LINES = "stage-lines.json"                         # the lines of the trellis folder's stage, by the hash of the problem that they are of
 
 
 class Listed(NamedTuple):
@@ -98,9 +93,6 @@ def read(path: Path) -> tuple[dict, Path]:
         trellis.program(folder, "adapter", name, trellis.SOLUTION, "")
     if len(set(adapters)) < len(adapters):
         raise SystemExit(f"{path}: an adapter is listed twice")
-    for name, at in said["compare"].items():
-        if not isinstance(at, dict) or set(at) != set(POINTS) or not at["least"] < at["top"] or type(at["count"]) is not int or at["count"] < 2:
-            raise SystemExit(f"{path}: the points of {name} are given as least, top and count, evenly spaced")
     return said, folder
 
 
@@ -151,27 +143,42 @@ def not_solving(folder: Path, checkout: str) -> dict[str, list[str]]:
 
 def standing(one: Listed, held: dict, folder: Path, uncounted: dict[str, list[str]]) -> dict:
     """What a listed run's folder and record say, what the theory and Bellman's package say of it, and everything that is wrong with
-    it."""
+    it. One that is `whole` can be set beside others."""
     found = held.get((one.parameterization, one.adapter), [])
-    row = {**one._asdict(), "run": None, "whole": False, "converged": None, "theory": None, "off": None, "known_within": None,
-           "from_the_true_solution": None, "notes": [], "wrong": []}
+    row = {**one._asdict(), "run": None, "whole": False, "converged": None, "theory": None, "found": None, "off": None, "notes": [], "wrong": []}
     if len(found) != 1:
         return row | {"wrong": [f"stored {len(found)} times: {', '.join(run.name for run, *_ in found)}" if found else "not stored"]}
     [(run, said, wrong)] = found
     if wrong or not (run / trellis.SOLVED).is_file() or not said["record"].startswith("valid"):
         return row | {"run": run, "wrong": [*wrong, *said["notes"], *reason(run)] or [f"it holds no {trellis.SOLVED} under a valid record"]}
     record = trellis.problem_in(yaml.safe_load((run / trellis.RECORD).read_text(encoding="utf-8")))
+    digests = json.loads((run / trellis.PROBLEM).read_text(encoding="utf-8"))["digests"]
     test, asked = record.get("convergence"), trellis.theory_test_for(folder)
     wrong = [note for note in said["notes"] if note != trellis_status.UNCOMMITTED]
     if test and not test["converged"]:
         wrong.append("it did not converge")
     if run.name in uncounted:
         wrong.append(f"by Bellman's package it does not solve the trellis as it stands now: {'; '.join(uncounted[run.name])}")
-    theory = against_the_theory(run, asked, folder) if asked else {}
-    words = theory.pop("words", None)
-    notes = [f"against the theory: {words}"] if asked and theory["theory"] != HOLDS else []
-    return {**row, **theory, "run": run, "whole": True, "identifier": said["identifier"], "version": said["toolkit"],
-            "converged": test and test["converged"], **({"wrong": wrong + notes} if one.finest else {"wrong": wrong, "notes": notes})}
+    word, words = against_the_theory(run, asked, folder) if asked else (None, None)
+    notes = [f"against the theory: {words}"] if asked and word != HOLDS else []
+    return {**row, "theory": word, "run": run, "whole": run.name not in uncounted, "identifier": said["identifier"], "version": said["toolkit"],
+            "problem": digests["problem_sha256"], "settings": digests["settings_sha256"], "converged": test and test["converged"],
+            **({"wrong": wrong + notes} if one.finest else {"wrong": wrong, "notes": notes})}
+
+
+def beside_each_other(rows: list[dict]) -> None:
+    """What is wrong with a run beside the others of its parameterization: it solved another problem than the first of them, or was given
+    the same settings as one before it, as where an adapter was copied and its number stayed."""
+    first, given = {}, {}
+    for r in (r for r in rows if r["whole"]):
+        before, same = first.setdefault(r["parameterization"], r), given.setdefault((r["parameterization"], r["settings"]), r)
+        if r["problem"] != before["problem"]:
+            r["wrong"].append(f"it solved another problem than {before['adapter']}")
+        elif r is not same:
+            r["wrong"].append(f"it was given the same settings as {same['adapter']}")
+        else:
+            continue
+        r["whole"] = False
 
 
 def reason(run: Path) -> list[str]:
@@ -182,138 +189,84 @@ def reason(run: Path) -> list[str]:
         return []
 
 
-def against_the_theory(run: Path, test: dict, folder: Path) -> dict:
-    """The verdict of the check as it stands today, in a word and in words; how far at most the run's consumption lies from the check's
-    own solution on the run's own nodes, `off`, and within what that is known; and how far from the true one. Nothing is written."""
+def against_the_theory(run: Path, test: dict, folder: Path) -> tuple[str | None, str]:
+    """The verdict of the check as it stands today, in a word and in words. Nothing is written."""
     try:
         answer = trellis_theory.asked_of(trellis.SOLUTION, run).hold(run, test["equations_within"], folder)
     except Unread as e:
-        return {"theory": None, "words": f"refused: {e}"}
-    said = {"theory": answer["verdict"], "words": trellis.theory_in_words({"test": test, **trellis_theory.in_short(answer, trellis.SOLUTION)})}
-    distances = answer["distances"] or {}
-    own = next((entry for name, entry in distances.items() if name.startswith(ITS_OWN) and entry), None)
-    off, true = (held and float(max(held["functions"][CONSUMPTION][side]["share"] for side in ("above", "below")))
-                 for held in (own, distances.get("from_the_true_solution")))
-    return {**said, "off": off, "known_within": own and own["known_within"] or 0.0, "from_the_true_solution": true}
-
-
-def from_the_stage(folder: Path, said: dict, checkout: str) -> dict[str, dict]:
-    """Under each parameterization what the lines of the stage itself make of the household's choice, or why they are not read."""
-    image = trellis_status.built(checkout)["image"]["id"]
-    lines = trellis.ask(folder, image, {"lines": said["parameterizations"]}, trellis_status.CAPS)["lines"]
-    out, reach = {}, max(at["top"] for at in said["compare"].values())
-    for parameterization, held in zip(said["parameterizations"], lines):
-        try:
-            out[parameterization] = stage_lines.solution(held, reach)
-        except Unread as e:
-            out[parameterization] = {"not_read": str(e)}
-    return out
+        return None, f"refused: {e}"
+    return answer["verdict"], trellis.theory_in_words({"test": test, **trellis_theory.in_short(answer, trellis.SOLUTION)})
 
 
 # Side by side ----------------------------------------------------------------------------------------------------------
 
-def values(run: Path, name: str, at: dict) -> dict:
-    """A stored function at the points, wherever on the trellis it stands."""
-    periods = json.loads((run / trellis.SOLVED).read_text(encoding="utf-8"))["periods"]
-    found = [stage["functions"][name] for period in periods for stage in period["stages"].values() if name in stage["functions"]]
-    if len(found) != 1:
-        raise Unread(f"{run.name} stores {name} {len(found)} times")
-    return at_points(name, found[0], at)
+def lines_of(folder: Path, parameterization: str, problem: str, checkout: str | None) -> dict:
+    """The lines of the folder's stage, as Bellman's package reads them: asked for where there is a checkout, and kept, and else those that
+    are kept of this problem."""
+    kept = folder / LINES
+    held = json.loads(kept.read_text(encoding="utf-8")) if kept.is_file() else {}
+    if checkout:
+        [now] = trellis.ask(folder, trellis_status.built(checkout)["image"]["id"], {"lines": [parameterization]}, trellis_status.CAPS)["lines"]
+        if held.get(problem) != now:
+            held[problem] = now
+            kept.write_text(json.dumps(held, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    if problem not in held:
+        raise Unread(f"{LINES} holds none of this problem, and there is no --bellman to ask for them")
+    return held[problem]
 
 
-def at_points(name: str, held: dict, at: dict) -> dict:
-    """A function at the points, and the last point it has itself: a pair for each value of its second argument, if it has one."""
-    points = np.linspace(at["least"], at["top"], at["count"])
-    parts = {float(f"{part[held['given']]:.9g}"): part for part in held["each"]} if "given" in held else {None: held}
-    functions = {given: Stored(name, part) for given, part in parts.items()}
-    return {given: (f(points), float(f.x[-1])) for given, f in functions.items()}
-
-
-def difference(one: dict, other: dict, at: dict) -> dict:
-    """The largest difference between two runs at the points where both are defined, where it is, and whether that is beyond the last
-    point that each run has, where its file says how it goes on."""
-    if set(one) != set(other):
-        raise Unread("the two runs store it at other values of its second argument")
-    points, largest = np.linspace(at["least"], at["top"], at["count"]), {"share": -1.0}
-    for given, (x, its_last) in one.items():
-        y, the_other_s = other[given]
-        with np.errstate(divide="ignore", invalid="ignore"):
-            share = np.where(x == y, 0.0, np.abs(x - y) / np.maximum(np.abs(x), np.abs(y)))
-        if not np.all(np.isnan(share)) and np.nanmax(share) > largest["share"]:
-            i = int(np.nanargmax(share))
-            largest = {"share": float(share[i]), "at": float(points[i]), **({} if given is None else {"given": given}),
-                       "beyond": [bool(points[i] > last) for last in (its_last, the_other_s)]}
-    if largest["share"] < 0:
-        raise Unread("the two runs are defined together at none of the points")
-    return largest
-
-
-def nearer(rows: list[dict], left: float, apart, truth: str) -> dict:
-    """Whether each run of a toolkit lies nearer the truth than the one before it, and the last within `left` of it. `apart` gives the
-    difference of two runs."""
-    off, within = [r["off"] for r in rows], [r["known_within"] for r in rows]
-    if None not in off:
-        falls = [later < earlier or later <= known for earlier, later, known in zip(off, off[1:], within[1:])]
-        return {"from": truth, "off": off, "holds": all(falls) and bool(off[-1] <= left) if falls else None}
-    off = [apart(r, rows[-1]) for r in rows[:-1]]
-    return {"from": "its finest", "off": off, "holds": all(b < a for a, b in itertools.pairwise(off)) if len(off) > 1 else None}
-
-
-def compared(said: dict, rows: list[dict], stage: dict[str, dict]) -> tuple[list[dict], list[dict]]:
-    """Each toolkit's runs along its adapters, and each pair of toolkits at their finest, for every function the experiment compares. A
-    toolkit that lacks a run, or a file of one, is left out. Where the stage's own solution is there (`stage`), it is one of the pairs,
-    and each run's row is given how far it lies from that."""
-    ladders, pairs = [], []
-    for parameterization, (name, at) in itertools.product(said["parameterizations"], said["compare"].items()):
-        held: dict[Path | str, dict] = {}
-
-        def apart(a: dict, b: dict) -> dict:
-            for run in (a["run"], b["run"]):
-                if run not in held:
-                    held[run] = values(run, name, at)
-            return difference(held[a["run"]], held[b["run"]], at)
-
-        whole = {}
-        for toolkit in said["solutions"]:
-            runs = [r for r in rows if (r["parameterization"], r["toolkit"]) == (parameterization, toolkit)]
-            if all(r["whole"] for r in runs):
-                whole[toolkit] = runs
-        what = {"parameterization": parameterization, "function": name}
-        own, moved, truth = stage.get(parameterization, {}), {}, "the same problem's solution on the run's own nodes"
-        if own.get("choice") == name:
-            held.update({solved: at_points(name, solution, at) for solved, solution in zip(("once", "again"), own["solutions"])})
-            once, twice = {"run": "once"}, {"run": "again"}
-            own["moved_last"] = moved[STAGE] = apart(once, twice)["share"]
-            for row in itertools.chain(*whole.values()):
-                off = apart(row, twice)["share"]
-                row.update(off=off, known_within=moved[STAGE], from_the_true_solution=off)
-            truth = f"the solution of {STAGE}"
-        for toolkit, runs in whole.items():
-            moved[toolkit] = apart(runs[-2], runs[-1])["share"] if len(runs) > 1 else None
-            left = moved[toolkit] + moved[STAGE] if STAGE in moved and len(runs) > 1 else math.inf  # the check measures at its own points
-            ladders.append({**what, "toolkit": toolkit, "adapters": [r["adapter"] for r in runs], "moved_last": moved[toolkit],
-                            **nearer(runs, left, lambda a, b: apart(a, b)["share"], truth)})
-        if STAGE in moved:
-            whole[STAGE] = [once, twice]
-        for a, b in itertools.combinations(whole, 2):
-            largest, known = apart(whole[a][-1], whole[b][-1]), None not in (moved[a], moved[b])
-            largest["beyond"] = [toolkit for toolkit, beyond in zip((a, b), largest["beyond"]) if beyond]
-            pairs.append({**what, "toolkits": [a, b], **largest, "moved": [moved[a], moved[b]],
-                          "holds": largest["share"] <= moved[a] + moved[b] if known else None})
-    return ladders, pairs
+def compared(said: dict, folder: Path, rows: list[dict], checkout: str | None) -> tuple[dict, list[dict], list[dict]]:
+    """Under each parameterization what judges, or why nothing does; each toolkit's runs along its adapters; and any two answers. A toolkit
+    that lacks a run, or has one that can't be set beside the others, is left out. Each run's row is given what was found of it."""
+    judged, ladders, pairs = {}, [], []
+    for p in said["parameterizations"]:
+        runs = {toolkit: [r for r in rows if (r["parameterization"], r["toolkit"]) == (p, toolkit)] for toolkit in said["solutions"]}
+        whole = {toolkit: its for toolkit, its in runs.items() if all(r["whole"] for r in its)}
+        if not whole:
+            judged[p] = {"by": None, "why_not": "no toolkit has every run that is listed"}
+            continue
+        of = {r["adapter"]: r for r in itertools.chain(*whole.values())}
+        try:
+            got = trellis_answers.answers({name: r["run"] for name, r in of.items()}, folder,
+                                          lambda p=p, r=next(iter(of.values())): lines_of(folder, p, r["problem"], checkout))
+        except Unread as e:
+            judged[p] = {"by": None, "why_not": str(e)}
+            finest = {toolkit: trellis_answers.functions_of(its[-1]["run"]) for toolkit, its in whole.items()}
+            for a, b in itertools.combinations(finest, 2):
+                pairs.append({"parameterization": p, "toolkits": [a, b], "apart": None, "allowed": None, "holds": None,
+                              "furthest": {name: trellis_answers.furthest(one, finest[b][name]) for name, one in finest[a].items() if name in finest[b]}})
+            continue
+        own = got.chosen.get(TWICE[1])
+        judged[p] = {"by": got.by, "own": got.own, "own_found": [got.found[name][1] for name in TWICE] if own else None}
+        for name, r in of.items():
+            r["found"], far = got.found[name][1], own and trellis_answers.furthest(got.chosen[name], own, got.up_to)
+            r["off"] = far and far["share"]
+            if name in got.why:                                    # where households have no end, the answers beside it say whether that is so
+                r["wrong" if r["finest"] and math.isnan(r["found"]) else "notes"].append(got.why[name])
+        ends, last = {}, {}
+        for toolkit, its in whole.items():
+            ends[toolkit], last[toolkit] = trellis_answers.limit([got.found[r["adapter"]] for r in its]), got.chosen[its[-1]["adapter"]]
+            ladders.append({"parameterization": p, "toolkit": toolkit, "adapters": [r["adapter"] for r in its],
+                            **dict(zip(("limit", "within", "holds"), ends[toolkit]))})
+        if own:
+            ends[OWN], last[OWN] = trellis_answers.known([got.found[name] for name in TWICE]), own
+        for a, b in itertools.combinations(ends, 2):
+            pairs.append({"parameterization": p, "toolkits": [a, b], **trellis_answers.same(ends[a], ends[b]),
+                          "furthest": {got.choice: trellis_answers.furthest(last[a], last[b], got.up_to)}})
+    return judged, ladders, pairs
 
 
 # Again -----------------------------------------------------------------------------------------------------------------
 
-def furthest(one, other) -> float:
+def difference(one, other) -> float:
     """The largest difference between two files' numbers, each list's as a share of its largest; infinite where they differ in more."""
     if isinstance(one, dict) and isinstance(other, dict) and one.keys() == other.keys():
-        return max((furthest(one[k], other[k]) for k in one), default=0.0)
+        return max((difference(one[k], other[k]) for k in one), default=0.0)
     if isinstance(one, list) and isinstance(other, list) and len(one) == len(other):
         if one and all(type(x) in (int, float) for x in [*one, *other]):
             x, y = np.array(one, dtype=float), np.array(other, dtype=float)
             return 0.0 if np.array_equal(x, y) else float(np.max(np.abs(x - y)) / max(np.max(np.abs(x)), np.max(np.abs(y))))
-        return max(map(furthest, one, other), default=0.0)
+        return max(map(difference, one, other), default=0.0)
     return 0.0 if one == other else math.inf
 
 
@@ -325,7 +278,7 @@ def again(args, folder: Path, rows: list[dict]) -> None:
         out = Path(args.again).resolve() / row["run"].name
         code = solve(args, folder, Listed(*(row[k] for k in Listed._fields)), out)
         numbers = [json.loads((run / trellis.SOLVED).read_text(encoding="utf-8")) for run in (row["run"], out) if (run / trellis.SOLVED).is_file()]
-        row["again"] = furthest(*numbers) if len(numbers) == 2 else None
+        row["again"] = difference(*numbers) if len(numbers) == 2 else None
         if code or row["again"] is None or (tolerance is not None and row["again"] > tolerance):
             row["wrong"].append("made again, it did not run through" if code or row["again"] is None else
                                 f"made again, its numbers differ by {row['again']:.1e}")
@@ -333,29 +286,47 @@ def again(args, folder: Path, rows: list[dict]) -> None:
 
 # The command -----------------------------------------------------------------------------------------------------------
 
+def plain(x):
+    """An answer as JSON holds it: a run by its folder's name, and no number for one that is infinite or none."""
+    if isinstance(x, dict):
+        return {k: plain(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [plain(v) for v in x]
+    return x.name if isinstance(x, Path) else None if isinstance(x, float) and not math.isfinite(x) else x
+
+
 def table(answer: dict) -> list[str]:
-    word, share = {True: "holds", False: "FAILS", None: "  ?  "}, lambda x: "?" if x is None else f"{x:.2g}"
+    word = {True: "holds", False: "FAILS", None: "  ?  "}
     out, wide = [f"{answer['name']}: {answer['asks']}"], max(len(r["adapter"]) for r in answer["runs"])
+
+    def number(x, digits=2):
+        return "?" if x is None else f"{x:.{digits}g}"
+
+    def places(furthest):
+        return "; ".join(f"{name} differs by at most {far['share']:.2g} of it, at {far['at']:.4g}" + (f" given {far['given']:.4g}" if "given" in far else "")
+                         if far else f"{name} is nowhere asked of both" for name, far in furthest.items())
     for p in answer["parameterizations"]:
-        out += ["", f"{p}, of the trellis folder {answer['trellis']}: each run, and how far its consumption lies at most from the solution of the",
-                "same problem on the run's own nodes, and from the true one"]
+        judged = answer["judged"][p]
+        out += ["", f"{p}, of the trellis folder {answer['trellis']}", *(
+            [f"  What judges: {judged['by']}. Beside each run stand that number, and by how much at most",
+             f"  what it chooses differs, as a share of it, from {OWN}, where the households are."] if judged["by"] else
+            [f"  Nothing judges its runs beside each other: {judged['why_not']}."])]
         for r in (r for r in answer["runs"] if r["parameterization"] == p):
-            came = f", made again within {share(r['again'])}" if "again" in r else ""
+            came = f", made again within {number(r['again'])}" if "again" in r else ""
             stands = word[False] if r["wrong"] else word[None] if r["notes"] else word[True] if r["theory"] else "whole"
-            out.append("; ".join([f"  {stands}  {r['adapter']:{wide}s}  {share(r['off']):>8s}  {share(r['from_the_true_solution']):>8s}  "
+            out.append("; ".join([f"  {stands}  {r['adapter']:{wide}s}  {number(r['found'], 7):>10s}  {number(r['off']):>8s}  "
                                   f"{r.get('version') or r['toolkit']}{came}", *r["wrong"], *r["notes"]]))
-        if p in answer["from_the_stage"]:
-            own = answer["from_the_stage"][p]
-            out.append(f"  {word[None]}  {STAGE} are not solved here: {own['not_read']}" if "not_read" in own else
-                       f"         {STAGE}, solved here: {own['kept']} is kept, at least {own['least']:.6g}; on twice the points, which reach "
-                       f"twice as far, {own['choice']} moves by {share(own.get('moved_last'))}")
+        if judged["by"]:
+            out.append(f"         {OWN}: {judged['own']}" + (f", {number(judged['own_found'][0], 7)}, and found more exactly "
+                                                              f"{number(judged['own_found'][1], 7)}" if judged["own_found"] else ""))
         for x in (x for x in answer["ladders"] if x["parameterization"] == p):
-            out.append(f"  {word[x['holds']]}  {x['toolkit']}, {x['function']}: from {x['from']}, {', then '.join(map(share, x['off'])) or '?'}")
+            out.append(f"  {word[x['holds']]}  {x['toolkit']} " + (
+                f"goes to {number(x['limit'], 7)}, within {number(x['within'])}" if x["holds"] else
+                "does not go steadily to a limit" if x["holds"] is False else "has too few runs that give such a number to show a limit"))
         for x in (x for x in answer["pairs"] if x["parameterization"] == p):
-            where = (f"at {x['at']:.4g}" + (f" and {x['given']:.4g}" if "given" in x else "")
-                     + (f", beyond the last point of {' and of '.join(x['beyond'])}" if x["beyond"] else ""))
-            out.append(f"  {word[x['holds']]}  {' and '.join(x['toolkits'])}, {x['function']}: apart by at most {share(x['share'])}, {where}; "
-                       f"their last steps moved them {' and '.join(map(share, x['moved']))}")
+            apart = ("" if not judged["by"] else f"apart by {number(x['apart'])}, and {number(x['allowed'])} is allowed; " if x["apart"] is not None else
+                     "not both give such a number; " if x["holds"] is None else "the households of one alone save without end; ")
+            out.append(f"  {word[x['holds']]}  {' and '.join(x['toolkits'])}: {apart}{places(x['furthest'])}")
     return out + ([] if answer["asked_of_bellman"] else ["", "Whether each run is of the trellis as it stands now was not asked, which takes "
                                                              "--bellman."])
 
@@ -372,15 +343,11 @@ def command(args) -> int:
             held = stored(folder)
         uncounted = not_solving(folder, args.bellman) if args.bellman else {}
         rows = [standing(one, held, folder, uncounted) for one in listed(said)]
+        beside_each_other(rows)
         if args.again:
             again(args, folder, rows)
-        stage = from_the_stage(folder, said, args.bellman) if args.bellman and not trellis.theory_test_for(folder) else {}
-        try:
-            ladders, pairs = compared(said, rows, stage)
-        except Unread as e:
-            raise SystemExit(f"{args.experiment}: {e}") from None
-    answer = {**{k: said[k] for k in ("name", "asks", "trellis", "parameterizations")}, "core_version": VERSION, "asked_of_bellman": bool(args.bellman),
-              "from_the_stage": {p: {k: v for k, v in own.items() if k != "solutions"} for p, own in stage.items()},
-              "runs": [{**r, "run": r["run"] and r["run"].name} for r in rows], "ladders": ladders, "pairs": pairs}
+        judged, ladders, pairs = compared(said, folder, rows, args.bellman)
+    answer = plain({**{k: said[k] for k in ("name", "asks", "trellis", "parameterizations")}, "core_version": VERSION,
+                    "asked_of_bellman": bool(args.bellman), "judged": judged, "runs": rows, "ladders": ladders, "pairs": pairs})
     print(json.dumps(answer, ensure_ascii=False, indent=1) if args.json else "\n".join(table(answer)))
     return int(any(r["wrong"] for r in rows) or any(x["holds"] is False for x in ladders + pairs))

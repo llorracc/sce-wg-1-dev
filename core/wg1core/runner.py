@@ -77,8 +77,8 @@ package reads them from what the folders hold, and what the records of their sto
 it is from the true one (trellis_theory.py; trellis_persistent.py where income is persistent); and a stored simulation to what it says of a sample of agents who follow that
 solution (trellis_sample.py). `trellis-accuracy`, a trial, sets stored solutions of one model side by side by their
 Euler-equation errors at the same points (trellis_accuracy.py). `trellis-experiment`, a trial, makes the runs that an experiment
-lists and are missing, holds each to the theory, or sets it beside a solution found from the lines of the stage itself
-(stage_lines.py), and says whether the toolkits agree (trellis_experiment.py). None of them needs a registry file.
+lists and are missing, holds each to the theory, and says whether the toolkits give the same answer, among them the core's own
+solution where it can find one (trellis_experiment.py; trellis_answers.py). None of them needs a registry file.
 """
 
 from __future__ import annotations

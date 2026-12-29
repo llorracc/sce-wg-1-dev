@@ -30,6 +30,16 @@ was synchronized.
 
 ## Versions
 
+- **0.26.0**, 2026-12-29: `trellis-experiment`, still a trial, judges the toolkits by one number that the model gives a meaning,
+  as its owner decided that day, and only prints by how much their rules differ at most. The number is the assets that a household
+  expects to keep where the model has such a target, and else what its population holds on average at the given prices. One
+  program finds it for every toolkit's rule, on the same points. A toolkit's answer is the limit to which its runs go, which takes
+  three of them or more, and two answers are the same where the limits differ by no more than they are known within. So an
+  experiment's file has no entry `compare` any more. What Bellman's package says of a stage's lines is kept in the trellis folder,
+  in `stage-lines.json`, by which whoever has the stored runs and no Bellman can judge them too. The command now also finds a run
+  that solved another problem than those beside it, and one that was given the same settings as another. The modules `population`
+  and `trellis_answers` are new, and nobody but their author, an AI agent, has read their method yet. No other command's answer,
+  no record's form and no run's key changes.
 - **0.25.1**, 2026-12-29: 0.25.0 with the repair of 0.21.2, below. Nothing else changes.
 - **0.25.0**, 2026-12-29: `trellis-experiment`, still a trial, finds a reference of its own where a trellis folder asks for no
   check against the theory. Given Bellman's package, it solves the household's problem from the lines of the stage itself, which
@@ -583,13 +593,15 @@ commands refuse it, naming the files they need.
   known. Beside them it prints each solution's distance from the true one at the same points
   ([its document](../schemas/accuracy.md)). It writes nothing and judges nothing.
 - **`trellis-experiment`**, a trial, takes a file that lists a trellis folder's adapters by their toolkits, each toolkit's from the
-  coarsest to the finest, and the points at which stored functions are set side by side. With `--bellman` it makes each run that is
-  not stored, and asks Bellman's package whether every run is of the trellis as it stands now. Then it prints whether each run
-  converged, whether each toolkit's finest holds against the theory, whether each toolkit's error falls along its adapters, and how
-  far apart the toolkits are. Where the folder asks for no check against the theory, `--bellman` also has the household's problem
-  solved from the lines of the stage itself, if they are of the kind that is read, and that solution stands beside the toolkits'.
-  With `--again` it makes every run anew in another folder and compares the numbers. Its exit status is nonzero where any of these
-  fails. The file's form and the rules are at the top of `wg1core/trellis_experiment.py`.
+  coarsest to the finest. With `--bellman` it makes each run that is not stored, and asks Bellman's package whether every run is of
+  the trellis as it stands now. Then it prints whether each run converged, whether each toolkit's finest holds against the theory,
+  whether each toolkit's runs go steadily to a limit, and whether the limits are the same. What is compared is one number of each
+  solution: the assets that a household expects to keep, or what its population holds on average. The core's own solution stands
+  beside the toolkits' where it can find one: of a buffer-stock household, of Aiyagari's, or of one that it knows only by the lines
+  of its stage. These it asks of Bellman's package with `--bellman`, and keeps in the trellis folder. By how much two rules differ at
+  most is printed and judges nothing. With `--again` it makes every run anew in another folder and compares the numbers. Its exit
+  status is nonzero where anything fails, and zero where it only can't say. The file's form is at the top of
+  `wg1core/trellis_experiment.py`, and the rule by which two answers are the same at the top of `wg1core/trellis_answers.py`.
 
 ## The runs of record and the status table
 
@@ -652,7 +664,9 @@ and this package offers the reader for that kind, `wg1core.status:read`, as an e
 | `persistent_income` | a household whose income follows a chain, or an AR(1) itself: Tauchen's and Rouwenhorst's chains, one step back of its period, and a computed solution with a bound on its distance from the true one |
 | `accuracy`, `trellis_accuracy` | a trial: the Euler-equation error of a consumption function at the same points for every toolkit, for any model; and stored solutions of a buffer-stock model side by side by it |
 | `trellis_experiment` | a trial: the runs of a trellis folder that an experiment lists, made where they are missing, held to the theory and set side by side, for any model |
-| `stage_lines` | a trial: a household's problem solved from the lines of its own stage, a reference that no toolkit made, which `trellis_experiment` sets beside theirs |
+| `trellis_answers` | a trial: the number of each stored solution that judges it, the limit to which a toolkit's runs go, and whether two toolkits give the same answer, with the core's own solution among them |
+| `population` | a trial: the population of households that all follow one rule, their state moved by a finite chain, found by one program for every toolkit's rule, with what its points cost |
+| `stage_lines` | a trial: a household's problem solved from the lines of its own stage, a reference that no toolkit made, which `trellis_answers` sets beside theirs |
 | `schemas/` | `experiment.schema.json`, `execution-record.schema.json`, `runs.registry.schema.json`, `study.schema.json`, `trellis-record.schema.json` |
 
 The tests, `tests/test_core.py` and `tests/test_status.py`, build a tiny model repository of their own and run
