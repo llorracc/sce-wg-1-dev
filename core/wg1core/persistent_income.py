@@ -296,3 +296,14 @@ def solve(h: Household, goal: float, most: int = 3000) -> tuple[Household, Rules
             h, rules = finer, Rules(finer, a, *step(h, rules, a, h.moves_from(finer.z)))
         else:
             rules = Rules(h, a, c[:, pick], change[:, pick])
+
+
+SOLVED: dict[tuple, tuple] = {}
+
+
+def solved(h: Household, goal: float) -> tuple[Household, Rules | None, float]:
+    """What `solve` gives, found once in a process for each problem: the runs of one model ask for the same solution again and again."""
+    problem = (type(h), h.discount, h.mu, h.R, h.a_min, h.income.tobytes(), h.moves.tobytes(), getattr(h, "given", None), goal)
+    if problem not in SOLVED:
+        SOLVED[problem] = solve(h, goal)
+    return SOLVED[problem]

@@ -35,7 +35,7 @@ import numpy as np
 
 from . import VERSION, trellis, trellis_theory as theory
 from .buffer_stock import Unread
-from .persistent_income import CHAINS, Autoregressive, Household, Parameters, Rules, falls, solve, stationary, step
+from .persistent_income import CHAINS, Autoregressive, Household, Parameters, Rules, falls, solved, stationary, step
 from .trellis_theory import ARRIVING, CONSUMPTION, ENDING, ROUNDING, Stored, passes, verdict
 
 __all__ = ["has_persistent_income", "hold", "passes", "table"]
@@ -336,7 +336,7 @@ def apart(run: Run, household: Household, goal: float) -> dict | None:
     at most, as shares of it, from the least resources and the least assets to their last points. Consumption is set beside it at the
     points of both and between them, and a marginal value at its own points and, apart from that, between them. What a rule says of
     resources that no household in its state can have is measured by itself. None where the module finds no solution."""
-    h, rules, within = solve(household, goal)
+    h, rules, within = solved(household, goal)
     if rules is None:
         return None
     moves = h.moves_from(run.z) if h.quadrature else h.moves      # for the AR(1), one more step gives the rule at the run's own z

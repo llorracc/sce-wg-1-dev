@@ -1,0 +1,16 @@
+# The core this comparison uses, at one commit. uv.lock, which `uv lock` writes, holds every library at its version.
+[project]
+name = "comparison"
+version = "0.1.0"
+description = "One model solved by several toolkits and compared"
+requires-python = ">=3.12"
+dependencies = ["wg1-core"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+wg1-core = { git = "https://github.com/llorracc/sce-wg-1-dev", rev = "the commit you start from", subdirectory = "core" }

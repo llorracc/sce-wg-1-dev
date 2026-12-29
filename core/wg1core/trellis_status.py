@@ -49,6 +49,7 @@ TRELLIS = trellis.TRELLIS
 KINDS = {k.runs: k.name for k in (trellis.SOLUTION, trellis.SIMULATION)}  # a folder of runs, and the answer's entry for one
 SOLVED = ("solved", "simulable", "simulated")  # the statuses that rest on a stored solution under which it is solved
 CAPS = {"cpus": 2.0, "memory": "4g", "threads": 2}
+UNCOMMITTED = "run from a tree with uncommitted changes"
 
 
 # What a folder holds ---------------------------------------------------------------------------------------------------
@@ -181,7 +182,7 @@ def read_run(folder: Path, kind: str, name: str) -> tuple[dict, list[str]]:
         if "executor" not in steps and not row["notes"]:
             row["notes"].append("the executor was not started, or the run was interrupted in it")
         if repository["dirty"]:
-            row["notes"].append("run from a tree with uncommitted changes")
+            row["notes"].append(UNCOMMITTED)
     problems, notes = held_to(folder, run, digests, {w: row[w] for w in ("adapter", "executor")},
                               solution if isinstance(solution, str) and kind == trellis.SIMULATION.runs else None)
     row["notes"] += notes
@@ -299,9 +300,9 @@ def as_markdown(data: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def command(args) -> int:
-    folders, bellman = trellis_folders(args.folders), trellis.checkout_of_bellman(args.bellman)
-    tests = {folder: trellis.test_for(folder, args.convergence) for folder in folders}
+def asked(folders: list[Path], checkout: str, convergence: str | None) -> dict:
+    """What Bellman's package, in the image built from a checkout, and the records say of some trellis folders."""
+    bellman, tests = trellis.checkout_of_bellman(checkout), {folder: trellis.test_for(folder, convergence) for folder in folders}
     runtime = records.docker_runtime()
     if runtime is None:
         raise SystemExit("docker does not answer: Bellman's package is asked in its image")
@@ -311,8 +312,12 @@ def command(args) -> int:
     shutil.rmtree(logs)
     data = report(folders, lambda folder, questions: trellis.ask(folder, package["image"]["id"],
                                                                  {**questions, "convergence": tests[folder]}, CAPS))
-    data = {"read_by": {**package["source"], "package_version": data.pop("package_version"),
+    return {"read_by": {**package["source"], "package_version": data.pop("package_version"),
                         "image": package["image"]["id"]},
             "tests": {named(folder): test for folder, test in tests.items()}, **data}
+
+
+def command(args) -> int:
+    data = asked(trellis_folders(args.folders), args.bellman, args.convergence)
     print(json.dumps(data, ensure_ascii=False, indent=1) + "\n" if args.json else as_markdown(data), end="")
     return 1 if data["problems"] else 0

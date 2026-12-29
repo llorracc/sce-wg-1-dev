@@ -32,7 +32,7 @@ Where the trellis folder keeps theory-check.yml, the command then holds the run'
 does (trellis_theory.py). That file has one entry, `equations_within`: the most that the numbers of a solution, or of a
 simulation, may miss an equation of the stage by, as a share of consumption, such as 1.0e-06. The record holds the verdict and
 what it rests on, and theory.yml beside it the whole answer. It is asked only of a run that Bellman's package counts, and it
-knows the theory of buffer-stock models alone.
+knows the theory of buffer-stock models, and of a household with persistent income, alone.
 
 Each of the two is a question asked of stored numbers, no setting: the record holds it with its answer, and neither the
 run's key nor its identifier covers it. An answer of no is an answer, and the command exits with zero; where a question is
@@ -701,8 +701,8 @@ def run(kind: Kind, args) -> int:
 
 
 def add_parser(sub) -> None:
-    """The parsers of the commands on trellis folders: this module's two, and those of trellis_status.py, trellis_theory.py
-    and trellis_accuracy.py."""
+    """The parsers of the commands on trellis folders: this module's two, and those of trellis_status.py, trellis_theory.py,
+    trellis_accuracy.py and trellis_experiment.py."""
     test = ("a file that holds a test of a stationary period, in the form of Bellman's working proposal: a question asked "
             f"of a stored solution, and no setting. Without it, the trellis folder's own, {TEST}, where it keeps one")
     q = sub.add_parser("trellis-status", help="the statuses of trellis folders, as Bellman's package reads them, and "
@@ -738,15 +738,31 @@ def add_parser(sub) -> None:
         t.add_argument("--executor", help="the executor's copy in <trellis folder>/executors/<name>/ (default: the one the "
                                           "adapter's adapter.yml names)")
         t.add_argument("--parameterization", help="the parameterization's name in trellis.yml (default: its only one)")
-        t.add_argument("--bellman", required=True, help="a checkout of Bellman: its package states and checks the problem, "
-                                                        "in the image built from its adapters/package-step/")
-        t.add_argument("--bellman-remote", help="a public repository of Bellman to name in the record, beside the trees "
-                                                "that were built; whether they are in its history is not checked")
+        _package(t, required=True)
         if kind is SOLUTION:
             t.add_argument("--convergence", help=f"{test}. The record holds it with its answer")
         t.add_argument("--out", help=f"the run's folder (default: <trellis folder>/{kind.runs}/<{kind.name}>/)")
         t.add_argument("--replace", action="store_true", help="empty the run's folder first, where it holds an earlier run")
-        t.add_argument("--cpus", type=float, default=2.0, help="the CPU cap of each container")
-        t.add_argument("--memory", default="4g", help="the memory cap of each container, such as 4g")
-        t.add_argument("--threads", type=int, default=2, help="the thread variables' value in each container")
-        t.add_argument("--wall-seconds", type=float, help="the wall-time cap of each step; a step past it is a timeout")
+        _caps(t)
+    e = sub.add_parser("trellis-experiment", help="the runs an experiment on a trellis folder lists, made where they are missing, and "
+                                                  "what they show side by side: a trial")
+    e.add_argument("experiment", help="the experiment's file, which names adapters and never a setting")
+    _package(e, required=False)
+    e.add_argument("--again", metavar="FOLDER", help="make every stored run anew under this folder, and say how nearly its numbers "
+                                                     "came out again")
+    e.add_argument("--json", action="store_true", help="print the same as data")
+    _caps(e)
+
+
+def _package(parser, required: bool) -> None:
+    parser.add_argument("--bellman", required=required, help="a checkout of Bellman: its package states and checks the problem, in the "
+                                                             "image built from its adapters/package-step/")
+    parser.add_argument("--bellman-remote", help="a public repository of Bellman to name in the record, beside the trees "
+                                                 "that were built; whether they are in its history is not checked")
+
+
+def _caps(parser) -> None:
+    parser.add_argument("--cpus", type=float, default=2.0, help="the CPU cap of each container")
+    parser.add_argument("--memory", default="4g", help="the memory cap of each container, such as 4g")
+    parser.add_argument("--threads", type=int, default=2, help="the thread variables' value in each container")
+    parser.add_argument("--wall-seconds", type=float, help="the wall-time cap of each step; a step past it is a timeout")

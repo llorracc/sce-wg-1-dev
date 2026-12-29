@@ -642,9 +642,14 @@ def recorded(run: Path, kind: trellis.Kind, test: dict, folder: Path) -> dict:
         if not isinstance(e, Unread):
             traceback.print_exc()
         return {**entry, "verdict": None, "refused": why.replace(f"{run}/", "").replace(f"{folder}/", "")}
+    return {**entry, **in_short(answer, kind)}
+
+
+def in_short(answer: dict, kind: trellis.Kind) -> dict:
+    """The verdict of an answer, what each equation is missed by, what fails and what was not judged, and a solution's distance."""
     said = [*(answer.get("own_chain") or {}).get("statements", []), *answer["statements"]]
     lines = [*answer["equations"], *said]
-    out = {**entry, "verdict": answer["verdict"],
+    out = {"verdict": answer["verdict"],
            "equations": [{"equation": e["equation"], "missed_by": e["missed_by"]} for e in answer["equations"]],
            "fails": [s["statement"] for s in said if s["holds"] is False],
            "not_judged": [f"{s.get('equation') or s['statement']}: {s.get('not_asked') or s['not_judged']}"

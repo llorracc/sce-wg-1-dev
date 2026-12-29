@@ -30,6 +30,13 @@ was synchronized.
 
 ## Versions
 
+- **0.24.0**, 2026-12-29: a trial, `trellis-experiment`, for a comparison of toolkits on a trellis folder. One file lists the
+  adapters that are compared, each toolkit's from the coarsest to the finest, and never a setting. One command makes the runs that
+  are missing, holds each toolkit's finest to the theory, and says whether each toolkit's error falls and whether the toolkits
+  agree. It knows no model, and its owner has not adopted the file's form. [The starter](../starter/README.md), also a trial, is
+  a folder to copy where a comparison on a new model begins. `trellis-theory` finds its own solution of a household with
+  persistent income once for each problem, and no more for every run of it. No other command's answer, no record's form and no
+  run's key changes.
 - **0.23.0**, 2026-12-29: `trellis-theory` also takes a stored solution of a household with persistent income, that of Aiyagari
   (1994) at a given interest rate and wage. Its stage says that the log labor endowment is an AR(1), and a run puts a chain
   in its place, a setting of its own. So the check gives three answers apart
@@ -448,11 +455,13 @@ wg1core trellis-simulate <trellis folder> <simulation> --solution <stored soluti
 wg1core trellis-status <trellis folder> ... --bellman <checkout of Bellman> [--convergence <file>] [--json]
 wg1core trellis-theory <trellis folder>/{solutions,simulations}/<run> ... [--equations-within 1e-6]
 wg1core trellis-accuracy <trellis folder>/solutions/<solution> ... [--points 1000] [--lognormal MEAN DEVIATION TOP] [--json]
+wg1core trellis-experiment <experiment.yml> [--bellman <checkout of Bellman>] [--again <folder>] [--json] \
+    [--cpus 2] [--memory 4g] [--threads 2] [--wall-seconds 3600]
 ```
 
-As of 28 December 2026, `trellis-solve`, `trellis-simulate` and `trellis-status` need a version of Bellman that is not
-public yet: a checkout of its public repository lacks the folder `adapters/`, and the commands refuse it, naming the
-files they need.
+As of 28 December 2026, `trellis-solve`, `trellis-simulate` and `trellis-status`, and `trellis-experiment` with `--bellman`,
+need a version of Bellman that is not public yet: a checkout of its public repository lacks the folder `adapters/`, and the
+commands refuse it, naming the files they need.
 
 - **`run`** checks the experiment with the model's results schema and anchors and refuses one with problems, then runs
   one job for each toolkit, member and level, in parallel. With `--runtime uv`, the default, each job runs in the
@@ -554,6 +563,12 @@ files they need.
   each, at points that are the same for all of them: under the stage's distributions, and on the run's own nodes where they are
   known. Beside them it prints each solution's distance from the true one at the same points
   ([its document](../schemas/accuracy.md)). It writes nothing and judges nothing.
+- **`trellis-experiment`**, a trial, takes a file that lists a trellis folder's adapters by their toolkits, each toolkit's from the
+  coarsest to the finest, and the points at which stored functions are set side by side. With `--bellman` it makes each run that is
+  not stored, and asks Bellman's package whether every run is of the trellis as it stands now. Then it prints whether each run
+  converged, whether each toolkit's finest holds against the theory, whether each toolkit's error falls along its adapters, and how
+  far apart the toolkits are. With `--again` it makes every run anew in another folder and compares the numbers. Its exit status is
+  nonzero where any of these fails. The file's form and the rules are at the top of `wg1core/trellis_experiment.py`.
 
 ## The runs of record and the status table
 
@@ -614,6 +629,8 @@ and this package offers the reader for that kind, `wg1core.status:read`, as an e
 | `trellis_persistent` | the same for a household with persistent income, state by state, with the run's chain held to its method and its cost told apart from the grid's |
 | `buffer_stock` | a stationary buffer-stock problem: the quantities the theory builds from its parameters and distributions, one step back of its period, and a computed solution with a proved bound on its distance from the true one |
 | `persistent_income` | a household whose income follows a chain, or an AR(1) itself: Tauchen's and Rouwenhorst's chains, one step back of its period, and a computed solution with a bound on its distance from the true one |
+| `accuracy`, `trellis_accuracy` | a trial: the Euler-equation error of a consumption function at the same points for every toolkit, for any model; and stored solutions of a buffer-stock model side by side by it |
+| `trellis_experiment` | a trial: the runs of a trellis folder that an experiment lists, made where they are missing, held to the theory and set side by side, for any model |
 | `schemas/` | `experiment.schema.json`, `execution-record.schema.json`, `runs.registry.schema.json`, `study.schema.json`, `trellis-record.schema.json` |
 
 The tests, `tests/test_core.py` and `tests/test_status.py`, build a tiny model repository of their own and run

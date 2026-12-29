@@ -14,8 +14,10 @@ import pytest
 from scipy.stats import binom, norm
 
 from test_trellis_theory import Straight, a_rule
+from wg1core import persistent_income
 from wg1core.buffer_stock import Unread
-from wg1core.persistent_income import Autoregressive, Household, Rules, falls, rouwenhorst, settled, solve, stationary, step, tauchen
+from wg1core.persistent_income import (Autoregressive, Household, Rules, falls, rouwenhorst, settled, solve, solved, stationary, step,
+                                       tauchen)
 
 AIYAGARI = {"discount": 0.96, "mu": 3.0, "R": 1.04, "wage": 1.18, "rho": 0.6, "sigma": 0.2}
 
@@ -300,3 +302,23 @@ def test_a_rough_solution_of_the_ar1_is_within_its_own_bound():
         both = [Rules(h, r.a, *step(h, r, r.a, h.moves_from(z))) for h, r in ((rough_h, rough), (fine_h, fine))]
         off = max(np.abs(both[0].of(i, m) / both[1].of(i, m) - 1).max() for i in range(len(z)))
         assert bound <= 1e-2 and known <= 1e-4 and off < bound + 2 * known
+
+
+def test_each_problem_is_solved_once_and_none_is_taken_for_another(monkeypatch):
+    """Whatever a household's solution depends on tells its problem from the others: every one of these differs from the first in one thing."""
+    asked = []
+    monkeypatch.setattr(persistent_income, "SOLVED", {})
+    monkeypatch.setattr(persistent_income, "solve", lambda h, goal: asked.append(goal) or (h, None, goal))
+    z, moves = tauchen(0.6, 0.2, 3, 3.0)
+
+    def problems():
+        yield from ((on_a_chain((z, moves), a_min, **other), goal) for a_min, other, goal in (
+            (0.0, {}, 1e-6), (0.0, {}, 1e-5), (-0.1, {}, 1e-6), (0.0, {"discount": 0.95}, 1e-6), (0.0, {"mu": 2.0}, 1e-6),
+            (0.0, {"R": 1.03}, 1e-6), (0.0, {"wage": 1.0}, 1e-6)))
+        yield on_a_chain((z, moves[::-1])), 1e-6
+        for changed in ({}, {"rho": 0.7}, {"sigma": 0.3}):
+            yield Autoregressive(*{**AIYAGARI, **changed}.values()), 1e-6
+
+    given = [solved(h, goal) for h, goal in problems()]
+    assert len(asked) == len(given) == 11
+    assert [solved(h, goal)[0] for h, goal in problems()] == [h for h, *_ in given] and len(asked) == 11

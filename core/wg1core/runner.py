@@ -18,6 +18,7 @@ registry's records. The `wg1core` command.
     wg1core trellis-status <trellis folder> ... --bellman <checkout of Bellman> [--convergence <file>] [--json]
     wg1core trellis-theory <trellis folder>/{solutions,simulations}/<run> ... [--equations-within 1e-6]
     wg1core trellis-accuracy <trellis folder>/solutions/<solution> ... [--points 1000] [--lognormal MEAN DEVIATION TOP] [--json]
+    wg1core trellis-experiment <experiment.yml> [--bellman <checkout of Bellman>] [--again <folder>] [--json]
 
 Every command reads a model repository's registry file, `--registry`, `harness/toolkits.yaml` under the current
 directory by default. The file names the toolkits, each with its adapter, the command that starts it where that is
@@ -75,7 +76,9 @@ package reads them from what the folders hold, and what the records of their sto
 `trellis-theory` holds a stored solution to what the theory says of every correct solution of its model, and says how far
 it is from the true one (trellis_theory.py; trellis_persistent.py where income is persistent); and a stored simulation to what it says of a sample of agents who follow that
 solution (trellis_sample.py). `trellis-accuracy`, a trial, sets stored solutions of one model side by side by their
-Euler-equation errors at the same points (trellis_accuracy.py). None of them needs a registry file.
+Euler-equation errors at the same points (trellis_accuracy.py). `trellis-experiment`, a trial, makes the runs that an experiment
+lists and are missing, holds each to the theory, and says whether the toolkits agree (trellis_experiment.py). None of them needs
+a registry file.
 """
 
 from __future__ import annotations
@@ -1527,6 +1530,13 @@ def cmd_trellis_accuracy(args) -> int:
     return trellis_accuracy.command(args)
 
 
+def cmd_trellis_experiment(args) -> int:
+    """The runs an experiment on a trellis folder lists, made where they are missing, and side by side: a trial."""
+    from . import trellis_experiment
+
+    return trellis_experiment.command(args)
+
+
 def default_registry() -> str:
     for candidate in REGISTRY_FILES:
         if Path(candidate).is_file():
@@ -1589,7 +1599,7 @@ def main(argv=None) -> int:
             "status": cmd_status, "plan": cmd_plan, "solve": cmd_solve, "find": cmd_find,
             "trellis-solve": trellis.cmd_trellis_solve, "trellis-simulate": trellis.cmd_trellis_simulate,
             "trellis-status": cmd_trellis_status, "trellis-theory": cmd_trellis_theory,
-            "trellis-accuracy": cmd_trellis_accuracy}[args.command](args)
+            "trellis-accuracy": cmd_trellis_accuracy, "trellis-experiment": cmd_trellis_experiment}[args.command](args)
 
 
 if __name__ == "__main__":
