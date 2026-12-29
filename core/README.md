@@ -30,6 +30,14 @@ was synchronized.
 
 ## Versions
 
+- **0.21.2**, 2026-12-29: with `--runtime docker` a run keeps its images whatever another run builds. Each image of a toolkit now
+  has a second name, of its own ID, as the images of the commands for trellis folders have had since 0.15.1. Before, a second
+  run of the same toolkit on one machine could take the only name an image had, docker dropped it, and the first run's
+  remaining jobs failed. The images are also built without a provenance attestation, which carries the build's times. So an
+  unchanged image keeps its ID, and a run that is started again skips the jobs that are done, as it already does without
+  containers. A job made before has the old ID in its fingerprint and is made once more. The commands for trellis folders
+  asked for the same by an option that docker's older builder refuses, the one it uses where its buildx plugin is missing.
+  Both now ask by a variable that every builder accepts, and the images keep their IDs. No record's form changes.
 - **0.21.1**, 2026-12-28: `trellis-theory` also reads a run's nodes where its settings hold a list for each shock, its `values`
   with their `probabilities`, and not the pairs of the two. The pairs are then the product of the lists, since the stage
   draws the shocks independently. Until now such a run was not asked whether its marginal value on arrival is the

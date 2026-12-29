@@ -341,6 +341,23 @@ def alone(tag: str):
         yield
 
 
+def docker_build(words: list[str], log, cwd: Path | None = None) -> int:
+    """Docker's exit code for a build. The image gets no provenance attestation, which carries the build's times: with one,
+    every build of an unchanged image has a new ID, and a run on it another key. A variable says so, and not the option
+    `--provenance=false`, which docker's older builder refuses, the one it uses where its buildx plugin is missing."""
+    return subprocess.run(["docker", "build", *words], cwd=cwd, stdout=log, stderr=subprocess.STDOUT,
+                          env={**os.environ, "BUILDX_NO_DEFAULT_ATTESTATIONS": "1"}).returncode
+
+
+def named_by_its_id(tag: str) -> tuple[str, str]:
+    """The ID of the image that a name stands for now, and a second name for that image, of its own ID, which no other
+    build moves: docker drops an image when its last name moves to another, and then a run in progress has lost it."""
+    image_id = docker("image", "inspect", "--format", "{{.Id}}", tag).stdout.strip()
+    own = f"{tag.rpartition(':')[0]}:id-{image_id.removeprefix('sha256:')[:12]}"
+    docker("tag", tag, own)
+    return image_id, own
+
+
 def build(image: str, tag: str, dockerfile: Path, context: Path, root: Path, repo: dict, env_path: str, out: Path,
           where: dict, arguments: dict | None = None) -> tuple[str, dict, dict]:
     """Builds an image, the package's, the adapter's or the executor's, and returns its ID, its build record and its
@@ -348,8 +365,7 @@ def build(image: str, tag: str, dockerfile: Path, context: Path, root: Path, rep
 
     It is built from what git records of the two folders in the tree the record names, and from no file git ignores, such
     as compiled modules or an old build. With those, two checkouts of one commit gave one tag two images by turns. And it
-    gets a second name, of its own ID, which no other build moves: docker drops an image when its last name moves to
-    another, and then a run in progress has lost it."""
+    gets a second name (`named_by_its_id`)."""
     environment = records.environment(root, repo, env_path, "dockerfile", where["runtime"])
     log_name, tree = BUILD_LOGS[image], records.tree_that_ran(repo)
     with alone(tag), tempfile.TemporaryDirectory(prefix="wg1core-build-") as scratch, \
@@ -357,17 +373,12 @@ def build(image: str, tag: str, dockerfile: Path, context: Path, root: Path, rep
         started, clock = records.now(), time.perf_counter()
         file, files = (records.write_tree(root, tree, str(folder.resolve().relative_to(root)), Path(scratch) / name)
                        for name, folder in (("dockerfile", dockerfile.parent), ("context", context)))
-        # Without a provenance attestation, which carries the build's times, so that a build from the cache gives the
-        # same image ID, and with it the same run key; with one, every build of an unchanged image has a new ID.
-        code = subprocess.run(["docker", "build", "--provenance=false", "--file", str(file / dockerfile.name), "--tag", tag,
-                               *[w for k, v in (arguments or {}).items() for w in ("--build-arg", f"{k}={v}")], str(files)],
-                              stdout=log, stderr=subprocess.STDOUT).returncode
+        code = docker_build(["--file", str(file / dockerfile.name), "--tag", tag,
+                             *[w for k, v in (arguments or {}).items() for w in ("--build-arg", f"{k}={v}")], str(files)], log)
         duration, ended = time.perf_counter() - clock, records.now()
         if code:
             raise SystemExit(f"the {image}'s image did not build; see {out / log_name}")
-        image_id = docker("image", "inspect", "--format", "{{.Id}}", tag).stdout.strip()
-        own = f"{tag.rpartition(':')[0]}:id-{image_id.removeprefix('sha256:')[:12]}"
-        docker("tag", tag, own)
+        image_id, own = named_by_its_id(tag)
     record = {"$schema": CORE_ID, "record_version": records.RECORD_VERSION, "kind": "build", "recorder": identity(),
               "repository": repo, "environment": environment, "image": {"name": own, "id": image_id},
               "where": where, "conditions": {"network": True},
