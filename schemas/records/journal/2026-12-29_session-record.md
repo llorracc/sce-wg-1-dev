@@ -1,0 +1,87 @@
+# Session record, 2026-12-28, evening, and 2026-12-29
+
+Continues [2026-12-28](2026-12-28_session-record.md) after the nineteenth memorial. Times are EST. The owner's messages
+are given in substance.
+
+## The afternoon and evening of 28 December
+
+- **15:29.** The buffer-stock repository's session reported that jobs of its full test had failed because a second run
+  on the same machine had made Docker drop their image ([defects](../defects.md)). They were run again.
+- **16:27:07, by that repository's history:** its part of the next shared work was merged, the last of the three. Its
+  full test had run from 14:59 to 16:03 with the fork's core at b4f4a52, and gave every number of its reference of
+  2026-12-19 again. Its main now takes the core and the ontologies from the fork's b4f4a52.
+- **22:13:55, in Bellman's session, checked here.** The owner's yes to an addition to the core's check of a stored
+  solution ([the rulings](../rulings/2026-12-29_two-repairs-merged-and-what-judges-two-solutions.md)). The buffer-stock
+  repository had solutions that the check could not judge, since their settings hold a list of nodes for each shock.
+- **22:33:44.** The addition made, 70004a1, a local commit. Those solutions now hold, and two planted mistakes fail.
+
+## The night
+
+- **22:57:33 and 23:06:32, in Bellman's session, checked here.** The owner's wish that the sessions work through the
+  night, and four things chosen for this one (the same rulings).
+- **By 02:34 the four were done,** the first three as trials on a local branch, the fourth as a report:
+  - **A measure of a solution's own accuracy** (23:36). One command sets stored solutions of a buffer-stock model side
+    by side by their Euler-equation errors, at the same 1,000 points for all. A solution's error on its own nodes comes
+    from its gridpoints; its error under the model's own shocks comes from its nodes too. So the measure tells the two
+    costs apart. It is no distance from the true solution, which can be several times as large.
+  - **The check of a stored solution for a household with persistent income** (00:34). It gives three answers apart:
+    whether the solution meets the model's equations on the run's own chain of incomes, whether that chain is the one
+    its method gives, and how far the solution is from the true one.
+  - **A start for a comparison on a new model** (01:35): a folder to copy, and one command that makes the runs of
+    several toolkits, compares them, and makes them again. It was tried on two published models with three toolkits
+    each.
+  - **Krusell and Smith's model:** an inventory of who solves it, and of what the machinery here lacks for it
+    ([the finding](../findings/2026-12-29_krusell-smith-solutions-and-gaps/README.md)).
+- **What the trial of the start taught.** Two probabilities were exchanged in a file that every adapter shared. The
+  three toolkits agreed among themselves, and all were wrong. So the command now also solves the household's problem
+  from the lines of the model's own stage, with no toolkit, and sets that solution beside theirs (02:23).
+- **02:30:26.** The second repair, 6a37447, a local commit beside the first: a run in containers keeps its images
+  whatever another run builds.
+
+## The morning of 29 December
+
+- **07:43:53 and 07:47:16, in Bellman's session, checked here.** The owner's choices on what judges two solutions, on an
+  adapter's source, and on what a comparison holds fixed (the same rulings).
+- **08:43 and 09:13, on the local branch.** The trial's command judges as he chose: by the target or by the population's
+  mean of assets, each toolkit's answer being the limit of three runs or more. And the check takes a population that a
+  toolkit computed on a chain of incomes.
+- **09:49 to 10:09.** An AI agent with no part in the work had used the local branch for a comparison of its own. Its
+  notes named two faults there and one thing left out, all repaired on the branch: a right chain of incomes was known
+  only by one name; the names under which a run stores its functions stood nowhere; and an executor was not asked to
+  refuse a value called a toolkit's default that is not one.
+- **10:20:40.** The owner's yes to publishing and merging the two repairs. #58 [nodes-and-images] was opened at
+  10:20:57.
+- **10:24:24.** GitHub's tests of the core failed on Python 3.13, and passed on 3.11: a new test rounded two answers to
+  seven figures and asked that they be equal ([the rule](../memory/feedback_compare-within-a-tolerance.md)). The
+  fault was in the test, and in neither repair.
+- **10:26:49, in Bellman's session, checked here.** The owner's word that a prompt's length has no limit. The local
+  branch had asked for prompts of at most 75 words, and asks no longer (10:56).
+- **10:43:44.** His yes to the test's repair, 7990bc9, a third commit. Every check of GitHub's passed on it, and #58
+  [nodes-and-images] was merged at 10:49:16: main at d29f914, the core's 0.21.2. GitHub's three workflows passed there
+  too.
+
+## The twentieth memorial
+
+- **12:59:53.** The owner asked for a memorial and its push.
+- **The nudge's thirteenth reading:** unchanged
+  ([the finding](../findings/2026-12-04_bellmans-spellings-against-the-ontology/README.md)).
+- **The fork's row was read again:** Bellman's newest public export and its newest unpublished state both read the
+  ontology's forms ([the finding](../findings/2026-12-10_the-first-sync-point/README.md)).
+- **The report on Krusell and Smith's model** was checked against its sources again, one sentence of it made exact, and
+  its stage read by Bellman's public package too.
+- **Two rules recorded:** [what judges two solutions](../memory/feedback_what-judges-two-solutions.md) and
+  [numbers compared within a tolerance](../memory/feedback_compare-within-a-tolerance.md).
+
+**State at the twentieth memorial, 13:17:**
+- **The fork:** main at d29f914, no pull request open. On GitHub beside it are `records`, `ontology-pointers`,
+  `cdc/source-of-the-ontology-copies`, which must stay, and four merged branches. Nothing is uncommitted in any
+  worktree. One local branch holds the trials of these two days: twelve commits that main lacks, two of them merges, the
+  core there at 0.27.1. All its tests pass (13:09, Python 3.11 and 3.13). Three older ones stay local, their content
+  outside these records. Every other local branch is on GitHub or holds nothing that main lacks.
+- **Bellman:** its newest public export is still a05e7bd, and the next one waits. The fork's pin is unmoved, at b8aef36.
+- **The buffer-stock repository:** its main takes the core and the three ontologies from the fork's b4f4a52. It gains by
+  the two repairs once it moves the core's pin.
+- **Aiyagari's household:** a private model repository of its own since that night, with a session of its own.
+- **The working group's repository:** its main unmoved since 2026-12-16 (662c661); #38 [ontology-pointers] open.
+- **HARK:** #1953 [parameter-grid] open, unchanged since 2026-12-22.
+- **Open:** what [the deferred list](../deferred.md) holds.

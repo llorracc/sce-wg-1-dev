@@ -1,9 +1,31 @@
 ---
 name: project_state
-description: "What the schema project holds, what is settled and what is open, as of the nineteenth memorial, 2026-12-28: the fork's part of the next shared work merged on the owner's word, main at a6f037b, the core's 0.21.0, with runs of trellis folders, a check of them against the theory and the database of numerical techniques at draft 6; its design public in main's documents; the buffer-stock repository's part to be merged last; Bellman's next public export put off, and its unpublished version used until then; a block for each earlier memorial below"
+description: "What the schema project holds, what is settled and what is open, as of the twentieth memorial, 2026-12-29: all three parts of the next shared work merged; main at d29f914, the core's 0.21.2, by two repairs; what judges two solutions of one model settled, the target or the population's aggregates; trials on a local branch that nobody has adopted, of an accuracy measure, a check for persistent income and a common start for comparisons; an inventory of Krusell and Smith's model; Bellman's next public export put off, and its unpublished version used until then; a block for each earlier memorial below"
 metadata:
   type: project
 ---
+
+**As of the twentieth memorial, 2026-12-29, 13:17**, what has changed since the blocks below
+([the journal](../journal/2026-12-29_session-record.md),
+[the rulings](../rulings/2026-12-29_two-repairs-merged-and-what-judges-two-solutions.md)):
+- **Main is at d29f914,** the core's 0.21.2, by #58 [nodes-and-images], on the owner's words of 10:20:40 and 10:43:44.
+  The check against the theory now takes a solution whose settings hold a list of nodes for each shock, and a run in
+  containers keeps its images whatever another run builds. No pull request is open.
+- **All three parts of the next shared work are merged.** The buffer-stock repository's was the last, on 2026-12-28 at
+  16:27:07. What remains is the fork's pin of Bellman, after Bellman's next public export.
+- **What judges two solutions of one model is settled** ([the rule](feedback_what-judges-two-solutions.md)): the target,
+  or the population's aggregates where a model has none, each toolkit's answer being the limit of its own refinements.
+  How far two rules differ point by point judges nothing.
+- **An adapter's one source is its stored prompt,** which says once what a comparison holds fixed, at any length
+  ([the rule](feedback_the-adapter-makes-the-choices.md)).
+- **Trials on a local branch, none adopted:** a measure of a solution's own accuracy; the check of a stored solution for
+  a household with persistent income; a folder to start a comparison from, with one command that makes and judges its
+  runs. What is adopted and published of them is his to decide ([the deferred list](../deferred.md)).
+- **Krusell and Smith's model:** an inventory of who solves it and of what the machinery here lacks for it
+  ([the finding](../findings/2026-12-29_krusell-smith-solutions-and-gaps/README.md)). Nothing is built.
+- **Not established by any of this:** the arguments behind the trials' checks have been read by the session that wrote
+  them and by nobody else.
+- **The nudge's thirteenth reading:** unchanged, 12 of 21 spellings read and 5 of 17 heads to migrate.
 
 **As of the nineteenth memorial, 2026-12-28, 15:16**, what has changed since the blocks below
 ([the journal](../journal/2026-12-28_session-record.md), "After the eighteenth memorial";

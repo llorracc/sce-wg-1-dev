@@ -1,8 +1,21 @@
 # Plan: measures of a solution's own accuracy, and Krusell–Smith as a model
 
-**Status: SUGGESTED**, 2026-11-29, for this repository, on the owner's word that day; nothing built. Both come from
-comparing econ-ark/HARK's closed pull request #1573 [model-comparison-sdg]* with the core. The owner's rule on
-where the error measures are evaluated, the same locations for every toolkit, was added the same evening.
+**Status: TRIED IN PART, nothing adopted** (2026-12-29). On 2026-12-28 at 23:06:32 the owner chose a trial of suggestion
+one and the inventory of the third decision
+([the rulings](../rulings/2026-12-29_two-repairs-merged-and-what-judges-two-solutions.md)):
+- **Suggestion one:** Euler-equation errors at common points, as a trial on a local branch, the points drawn from a
+  lognormal fitted to the model's own population ([the journal](../journal/2026-12-29_session-record.md)). Not tried:
+  the Bellman equation's residual, and the tests of a law of motion. The first decision below is still his.
+- **Suggestion two:** the inventory is made
+  ([the finding](../findings/2026-12-29_krusell-smith-solutions-and-gaps/README.md)), and nothing is built. The second
+  decision is still his.
+- **Settled since, by his choice of 2026-12-29:** two solutions are judged by the target, or by the population's
+  aggregates where a model has none ([the rule](../memory/feedback_what-judges-two-solutions.md)). By the session's
+  reading, the measures here would then say how accurate one solution is, and not whether two are the same.
+
+Suggested on 2026-11-29, for this repository, on the owner's word that day. Both come from comparing econ-ark/HARK's
+closed pull request #1573 [model-comparison-sdg]* with the core. The owner's rule on where the error measures are
+evaluated, the same locations for every toolkit, was added the same evening.
 
 ## Where these come from
 

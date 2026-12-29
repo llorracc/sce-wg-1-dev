@@ -1,6 +1,6 @@
 ---
 name: feedback_say-what-tests-establish
-description: "When reporting that tests pass, say what they check; the ontology's tests solve no model, and a bare count read as if they did; matching outputs show that programs agree, not that a result is right (2026-12-23); tests show only what they ask (2026-12-27)"
+description: "When reporting that tests pass, say what they check; the ontology's tests solve no model, and a bare count read as if they did; matching outputs show that programs agree, not that a result is right (2026-12-23); tests show only what they ask (2026-12-27); toolkits that share a file share its mistakes (2026-12-29)"
 metadata:
   type: feedback
 ---
@@ -35,5 +35,8 @@ checker's verification do. A bare count invites that reading, and it overstates 
   test passed, although the core's check of a technique's values refused two of the draft's own and took a malformed
   one. No test had asked. When a table that a check reads gains values, try the new ones by hand, right and malformed,
   and add a test for each before saying that the two agree.
+- Toolkits that read one file share its mistakes. In a trial on 2026-12-29 two probabilities were exchanged in a file
+  that the adapters of three toolkits shared. The three agreed, and all were wrong. A solution made without that file,
+  from the model's own statement, showed it ([what judges two solutions](feedback_what-judges-two-solutions.md)).
 
 See [[project_state]].

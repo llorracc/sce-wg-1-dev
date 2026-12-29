@@ -1,6 +1,6 @@
 ---
 name: feedback_the-adapter-makes-the-choices
-description: "For a run of a trellis folder the adapter makes every choice of a technique or a setting and holds it in its own code: no file of the model holds one, the executor refuses to run where one is missing, and a stone only describes (the owner's decisions of 2026-12-09 to 2026-12-27, public on main since 2026-12-28)"
+description: "For a run of a trellis folder the adapter makes every choice of a technique or a setting and holds it in its own code: no file of the model holds one, the executor refuses to run where one is missing, and a stone only describes (the owner's decisions of 2026-12-09 to 2026-12-27, public on main since 2026-12-28); an adapter's one source is its stored prompt, which has no limit of length and says once what a comparison holds fixed (2026-12-29)"
 metadata:
   type: feedback
 ---
@@ -13,6 +13,14 @@ metadata:
 - in [`schemas/execution-record.md`](https://github.com/llorracc/sce-wg-1-dev/blob/main/schemas/execution-record.md),
   "The record of a run of a trellis folder": another value of a setting is a run of a copy of the adapter, under a name
   of its own.
+
+**Decided since, and not on main**
+([the rulings](../rulings/2026-12-29_two-repairs-merged-and-what-judges-two-solutions.md), 2026-12-29):
+- **An adapter's one source is its stored prompt.** Many adapters that are nearly alike are fine, since a run's record
+  says what ran. One with no prompt behind it is the fault to repair.
+- **What a comparison holds fixed for every toolkit is said once, in the prompt, in words.** Each adapter then holds it
+  in its own code, and a test checks that the adapters agree.
+- **A prompt's length has no limit.**
 
 **Why,** in substance, as the owner gave it on 2026-12-27: one model is run under many configurations. A file among the
 model's own that changed with each of them would keep changing what is said to be solved.

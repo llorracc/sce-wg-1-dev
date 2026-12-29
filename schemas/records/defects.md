@@ -492,7 +492,8 @@ Faults found in this project's own work, with their status.
   proposed to the owner on 2026-12-15; waiting for his word.
 - **The core's README on main asks for a tag no model repository pins.** It tells model repositories to pin the core at
   `v0.2.0`; they pin the fork by commit. **Status:** corrected on the second local branch, whose method side
-  the new direction of 2026-12-19 set aside. Neither merge of 2026-12-28 carried the correction: still on main at b4f4a52.
+  the new direction of 2026-12-19 set aside. No merge since has carried the correction: still on main at d29f914
+  (2026-12-29).
 - **Two records disagreed on the comparator survey's recommendations.** The deferred list's row waited on the owner's
   decisions on eight of them; the plan of 2026-11-29 says he took them that day. He did, at 13:24:25 on 2026-11-29,
   taking the recommendations given at 12:41: the comparator's fixes, a command for the run of record and the cheap parts
@@ -510,14 +511,15 @@ Faults found in this project's own work, with their status.
   attestation that records the build's time, so each build of an unchanged image has a new identifier, and a record that
   names the image can't show that two runs used the same one. Measured on 2026-12-19 on the session's machine: two
   builds of one unchanged image gave two identifiers with the attestation, and one without it (`--provenance=false`).
-  The core's runner on main builds each toolkit's image with `docker build` and records the identifier.
-  **Status:** the commands for trellis folders build without the attestation, on main since 2026-12-28; the experiments'
-  runner is unchanged until the owner decides.
+  The core's runner on main builds each toolkit's image with `docker build` and records the identifier. **Status:**
+  repaired. The commands for trellis folders have built without the attestation on main since 2026-12-28, and the
+  experiments' runner since 2026-12-29, by #58 [nodes-and-images] (6a37447). Both now say so by a variable that every
+  builder of Docker's takes, `BUILDX_NO_DEFAULT_ATTESTATIONS`, since its older builder refuses `--provenance=false`.
 - **A link into the working group's old layout.** The fork's `tools/build-project-a.mjs` links to Project A's
   special-issue proposal at `project-a/special-issue-proposal.md` on the working group's main, which answers 404 since
   that repository was reorganized by project on 2026-12-16; the file is now
-  `project-a/special-issue/special-issue-proposal.md`. **Status:** open, a one-line fix, still on main at b4f4a52
-  (2026-12-28). Two of Bellman's pages link to the old paths of the ontologies' READMEs; econ-ark/sce-wg-1#38
+  `project-a/special-issue/special-issue-proposal.md`. **Status:** open, a one-line fix, still on main at d29f914
+  (2026-12-29). Two of Bellman's pages link to the old paths of the ontologies' READMEs; econ-ark/sce-wg-1#38
   [ontology-pointers], open since 2026-12-20, puts a pointer file at each.
 - **A false contrast in a tagged commit.** 7fe8e0c, in its message and in the passage it gave the fork's test of
   Bellman's reads, says of a family that Bellman does not know that Bellman's commit of 2026-11-18 calibrated it, as
@@ -543,4 +545,20 @@ Faults found in this project's own work, with their status.
 - **A command stopped by hand leaves its container behind.** `execute` in `core/wg1core/runner.py`, which the commands for
   trellis folders use too, removes a step's container after the step has ended or passed its time. An interruption leaves
   the function before that line, so the container stays until it is removed by hand. Nothing in a record is wrong for it.
-  Stated in the description of #55 [adapters-executors]. **Status:** open on main at b4f4a52.
+  Stated in the description of #55 [adapters-executors]. **Status:** open on main at d29f914
+  (2026-12-29).
+- **A run in containers could lose its image to another run.** With `wg1core run --runtime docker` an image had one
+  name, made of the toolkit's and of a hash of its environment. A second run of the same toolkit on the same machine
+  moved that name to an image of its own, Docker dropped the first run's, and its remaining jobs failed. Seen on
+  2026-12-28 at about 15:27 in the buffer-stock repository, during its full test. **Status:** repaired on 2026-12-29 at
+  02:30:26 (6a37447), on main since 10:49:16 that day by #58 [nodes-and-images]: each image has a second name of its
+  own, which no other build moves.
+- **The check against the theory knew a run's nodes only as pairs.** It asks whether the marginal value on arrival is
+  the expectation that the stage states, taken on the nodes the run used. A run whose settings hold a list of nodes for
+  each shock was not asked. So its solution ended as "not judged", and a wrong probability in it went unseen. Found on
+  2026-12-28 with solutions of the buffer-stock repository. **Status:** repaired that night at 22:33:44 (70004a1), on
+  main since 2026-12-29 by #58 [nodes-and-images]. Two mistakes planted in such a run now fail.
+- **Two of its new tests asked rounded numbers to be equal.** They rounded two answers to seven figures. On GitHub, with
+  Python 3.13, one number lay at the edge between two roundings, and the test failed at 10:24:24 on 2026-12-29; nothing
+  was wrong in what it tested ([the rule](memory/feedback_compare-within-a-tolerance.md)). **Status:** repaired before
+  the merge of #58 [nodes-and-images] (7990bc9).

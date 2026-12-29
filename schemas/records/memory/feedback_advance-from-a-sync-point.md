@@ -35,8 +35,9 @@ local commits, once the three sessions had agreed its order. At 09:30:18 he chos
 first and the other two after it
 ([the rulings](../rulings/2026-12-27_the-next-shared-work-goes-on-and-the-techniques-database.md)).
 
-**On 2026-12-28 Bellman's part and the fork's were merged,** in that order; the buffer-stock repository's is the last
-([the rulings](../rulings/2026-12-28_the-next-shared-work-merged-in-the-fork.md)).
+**On 2026-12-28 the three parts were merged,** Bellman's first, then the fork's
+([the rulings](../rulings/2026-12-28_the-next-shared-work-merged-in-the-fork.md)), and the buffer-stock repository's
+last, at 16:27:07 ([the journal](../journal/2026-12-29_session-record.md)).
 
 **Why:** the work spans three repositories with pins between them. A step taken by one against another's moving
 branch leaves the pins and the checks naming different states.

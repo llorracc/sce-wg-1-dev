@@ -1,0 +1,50 @@
+# A trial, not a proposal: the household of Krusell and Smith (1998) at a given rule for aggregate capital. The four labels are
+# bad times and unemployed, bad times and employed, good times and unemployed, good times and employed. The rule's coefficients
+# are parameters, and what makes them an equilibrium is no part of the household's problem.
+
+@stage: household
+
+Lab := {1, 2, 3, 4}
+
+β     : (0,1)        :: ["discount factor"]
+α     : (0,1)        :: ["capital share"]
+δ     : (0,1)        :: ["depreciation rate"]
+
+Π     : Lab × Lab → [0,1]   :: ["transition probabilities of the four labels"]
+Z     : Lab → ℝ₊₊           :: ["productivity"]
+L     : Lab → ℝ₊₊           :: ["aggregate labor"]
+e     : Lab → ℝ₊            :: ["what the household is paid for, in units of labor: its labor after tax, or the benefit"]
+A_0   : Lab → ℝ             :: ["the rule's constant"]
+A_1   : Lab → ℝ             :: ["the rule's slope"]
+
+s_new : Lab
+s_new ~ DiscreteMarkov(Π, Lab, s_k)
+
+𝑢(c : ℝ₊₊) := log(c)
+𝒞(x : ℝ₊₊) := (0, x]
+R(K : ℝ₊₊, s : Lab) := 1 + α*Z[s]*(K/L[s])^(α - 1) - δ   :: [id=interest]
+W(K : ℝ₊₊, s : Lab) := (1 - α)*Z[s]*(K/L[s])^α           :: [id=wage]
+
+[id=arvl_to_dcsn, (k : ℝ₊, K_k : ℝ₊₊, s_k : Lab, s_new) : !arvl -> (m : ℝ₊₊, K : ℝ₊₊, s : Lab) : !dcsn] {
+    s = s_new
+    K = K_k
+    m = R(K_k, s_new)*k + W(K_k, s_new)*e[s_new]
+}
+
+[id=dcsn_to_cntn, (m, K, s, c : ℝ₊₊ @ !ctrl) : !dcsn -> (a : ℝ₊, K_a : ℝ₊₊, s_a : Lab) : !cntn] {
+    a = m - c
+    K_a = exp(A_0[s] + A_1[s]*log(K))
+    s_a = s
+}
+
+[id=cntn_to_dcsn, (V[>] : ℝ @ !vlu, c) : !cntn -> (V : ℝ @ !vlu) : !dcsn] {
+    V = 𝑢(c) + β*V[>]
+}
+
+[id=dcsn_to_arvl, (V) : !dcsn -> (V[<] : ℝ @ !vlu) : !arvl] {
+    V[<] = E_{s_new}(V)
+}
+
+[id=policy, (V[>] : ℝ @ !vlu) : !cntn -> (c : ℝ₊₊ @ !ctrl) : !dcsn] {
+    c = argmax_{cp : 𝒞(m)}(𝑢(cp) + β*V[>])
+}

@@ -141,6 +141,19 @@ Read from 14:30 to 14:31, at the eighteenth memorial, after the fork's part of t
   7fe8e0c and the ontologies copied from 93a5399, whose three folders its copies equal. They move when its own part is
   merged.
 
+## The row read again, 2026-12-29
+
+Read from 13:01 to 13:14, at the twentieth memorial, after two repairs of the core were merged
+([the rulings](../../rulings/2026-12-29_two-repairs-merged-and-what-judges-two-solutions.md)).
+
+- **The commit: d29f914,** the fork's main, the same here and on GitHub, with no pull request open. GitHub ran its tests
+  of the core there, on Python 3.11 and 3.13, and all passed. The ontologies are the ones of b4f4a52, file for file.
+- **Bellman reads its forms.** Bellman's newest public export, still a05e7bd, and its newest unpublished state: 6 passed
+  with each. The seventh test asks that the package come from the pinned commit, and was skipped with both, since each
+  was taken from a folder.
+- **The buffer-stock repository's references to the fork,** on its main: the core at b4f4a52, and its copies of the
+  three ontologies equal to that commit's folders. They moved when its part was merged, on 2026-12-28 at 16:27:07.
+
 ## What it establishes, and what it does not
 
 - **Established:** at S0, Bellman's public package at its pin and its development main at its row's commit both read
@@ -150,17 +163,18 @@ Read from 14:30 to 14:31, at the eighteenth memorial, after the fork's part of t
   session records; and that the buffer-stock repository's runs give their old results at S0. Its session reports that
   they do: every suite at its count, and all 57,879 leaves identical at every level.
 
-- **The rows of 2026-12-23, 2026-12-27 and 2026-12-28 show the same two things and no more:** the forms are read, and the
-  references are known. None of their tests solves a model, and none shows that what any of the three repositories
-  computes is right.
+- **The rows of 2026-12-23, 2026-12-27, 2026-12-28 and 2026-12-29 show the same two things and no more:** the forms are
+  read, and the references are known. None of their tests solves a model, and none shows that what any of the three
+  repositories computes is right.
 
 ## Pending
 
 **As of 2026-12-23:** the first step below was taken on 2026-12-19, when #51 [model-side] brought the commits of #49
-[pd-more-spellings] and #50 [pd-equiprobable] to main, with the core's 0.4.2. The new direction of that day then took the
-place of the plan that S0 began. **As of 2026-12-27:** the next step is Bellman's part merged, and then the fork's, on
-the owner's word. **As of 2026-12-28:** both are merged; what remains is the buffer-stock repository's part, and the
-fork's pin of Bellman after its next public export.
+[pd-more-spellings] and #50 [pd-equiprobable] to main, with the core's 0.4.2. The new direction of that day then took
+the place of the plan that S0 began. **As of 2026-12-27:** the next step is Bellman's part merged, and then the fork's,
+on the owner's word. **As of 2026-12-28:** both are merged; what remains is the buffer-stock repository's part, and the
+fork's pin of Bellman after its next public export. **As of 2026-12-29:** all three parts are merged; what remains is
+that pin.
 
 
 - The first step from S0:
