@@ -86,4 +86,7 @@ To make a run takes a version of Bellman that is not public yet ([the core's pag
 - **A price found in equilibrium.** A run is of one problem, at given prices, and an experiment does not search for them.
 - **Simulations.** The core makes and checks them one at a time (`trellis-simulate`), and an experiment does not list them yet.
 - **How a population is compared.** Each toolkit's own program for it has errors of its own, so one program should serve all. The
-  core has one for a buffer-stock household, and none for a household with persistent income.
+  core has one for a buffer-stock household. For a household whose income moves along a finite chain, the REMARK on Aiyagari (1994)
+  has one that takes any toolkit's rule, under the Apache License 2.0
+  ([`population.py`](https://github.com/econ-ark/Aiyagari1994QJE/blob/main/src/aiyagari1994qje/population.py)). No command of the
+  core uses it yet.
