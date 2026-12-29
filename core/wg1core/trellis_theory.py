@@ -153,15 +153,17 @@ def stage_file(folder: Path, files: dict, artificial: bool) -> dict:
 
 
 def own_nodes(attached: list, p: Problem) -> dict | None:
-    """The nodes a run gave the two shocks: the one setting that holds `nodes`, pairs of them, with their `weights`. The
-    pairs are read as (ψ, ξ), the stage's order, unless only the other order fits the distributions."""
+    """The nodes a run gave the two shocks: the one setting that holds `nodes`, pairs of them, with their `weights`; or, where
+    no setting does, the pairs that a list for each shock stands for. The pairs are read as (ψ, ξ), the stage's order, unless
+    only the other order fits the distributions."""
     found = [(f"{row['handler']}: {name}", held) for row in attached for name, held in (row.get("settings") or {}).items()
              if isinstance(held, dict) and set(held) == {"nodes", "weights"}]
-    if len(found) != 1:
+    lists = [] if found else lists_among(attached)
+    if len(found) + len(lists) != 1:
         return None
-    where, held = found[0]
+    where, held = (found or lists)[0]
     try:
-        nodes, w = np.array(held["nodes"], dtype=float), np.array(held["weights"], dtype=float)
+        nodes, w = combined(*held.values()) if lists else (np.array(held[k], dtype=float) for k in ("nodes", "weights"))
     except (TypeError, ValueError):
         return None
     if nodes.ndim != 2 or nodes.shape[1] != 2 or w.shape != (len(nodes),) or abs(w.sum() - 1) > 1e-9:
@@ -169,8 +171,33 @@ def own_nodes(attached: list, p: Problem) -> dict | None:
     for order in ((0, 1), (1, 0)):
         psi, xi = nodes[:, order[0]], nodes[:, order[1]]
         if p.psi.could_have(psi, w) and p.xi.could_have(xi, w):
-            return {"setting": where, "psi": psi, "xi": xi, "weights": w}
+            took = " ({} for ψ, {} for ξ)".format(*(list(held)[i] for i in order)) if lists else ""
+            return {"setting": where + took, "psi": psi, "xi": xi, "weights": w}
     return None
+
+
+def lists_among(attached: list) -> list[tuple[str, dict]]:
+    """Where the settings, or one of them, hold under `nodes` a list for each of two shocks, its `values` with their
+    `probabilities`. The two stand as they are held, or ψ's first where they are named ψ and ξ."""
+    out = []
+    for row in attached:
+        settings = row.get("settings") or {}
+        for where, held in (("nodes", settings), *((f"{name}.nodes", held) for name, held in settings.items())):
+            lists = held.get("nodes") if isinstance(held, dict) else None
+            if isinstance(lists, dict) and len(lists) == 2 and all(isinstance(one, dict) and set(one) == {"values", "probabilities"}
+                                                                   for one in lists.values()):
+                names = ("ψ", "ξ") if set(lists) == {"ψ", "ξ"} else lists
+                out.append((f"{row['handler']}: {where}", {name: lists[name] for name in names}))
+    return out
+
+
+def combined(one: dict, other: dict) -> tuple[np.ndarray, np.ndarray]:
+    """Every value of one shock with every value of the other, and the product of their probabilities: the pairs that two
+    independent shocks draw. A problem has no others, since `Distribution` reads none."""
+    (x, u), (y, v) = (np.array([held["values"], held["probabilities"]], dtype=float) for held in (one, other))
+    if any(w.ndim != 1 or np.any(w < 0) or abs(w.sum() - 1) > 1e-9 for w in (u, v)):
+        raise ValueError("the probabilities of a list are not those of a distribution")
+    return np.stack([np.repeat(x, len(y)), np.tile(y, len(x))], axis=1), np.outer(u, v).ravel()
 
 
 # What every correct solution has -----------------------------------------------------------------------------------------

@@ -37,7 +37,7 @@ class Unread(Exception):
 
 class Distribution:
     """A shock's distribution: points with their probabilities, and lognormal parts between bounds, each with its weight.
-    A part of weight zero is left out."""
+    A part of weight zero is left out. Its arguments are numbers, so the shock is drawn independently of the other one."""
 
     def __init__(self, tree):
         self.points, self.parts = [], []
@@ -53,14 +53,14 @@ class Distribution:
         if weight == 0:
             return
         if not isinstance(tree, dict):
-            self.points.append((weight, float(tree)))
+            self.points.append((weight, number(tree)))
             return
         family, given = tree.get("family"), tree.get("arguments")
         if family == "Mixture":
             for share, component in given:
-                self._read(component, weight * float(share))
+                self._read(component, weight * number(share))
         elif family == "PointMass":
-            self.points.append((weight, float(given[0])))
+            self.points.append((weight, number(given[0])))
         elif family == "LogNormal":
             self._part(weight, *given, 0.0, math.inf)
         elif family == "TruncatedLogNormal":
@@ -72,7 +72,7 @@ class Distribution:
                          "point masses and mixtures of these")
 
     def _part(self, weight, mu, sigma, low, high) -> None:
-        mu, sigma, low, high = (float(v) for v in (mu, sigma, low, high))
+        mu, sigma, low, high = (number(v) for v in (mu, sigma, low, high))
         z = [max((math.log(low) - mu) / sigma, -FAR) if low > 0 else -FAR,
              min((math.log(high) - mu) / sigma, FAR) if high < math.inf else FAR]
         at, weights = between(*z, 200)
@@ -113,6 +113,15 @@ class Distribution:
             if abs(w[at].sum() - q) > 1e-9:
                 return False
         return bool(np.all([any(p["low"] <= v <= p["high"] for p in self.parts) for v in x[rest]]))
+
+
+def number(argument) -> float:
+    """An argument of a shock's distribution. One that names the other shock, or the household's state, is stated as its text."""
+    try:
+        return float(argument)
+    except (TypeError, ValueError):
+        raise Unread(f"a shock whose distribution has the argument {argument!r}, which is no number: this check knows shocks "
+                     "that are drawn independently of each other and of the household's state") from None
 
 
 def between(low: float, high: float, n: int) -> tuple[np.ndarray, np.ndarray]:

@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from wg1core import canonical, comparator, experiment, records, runner
+from wg1core import canonical, comparator, experiment, identity, records, runner
 
 RESULTS_SCHEMA = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -334,6 +334,33 @@ def test_the_container_command_follows_the_contract(model):
     assert f"type=bind,source={m.root},target=/src,readonly" in cmd and cmd[cmd.index("--workdir") + 1] == "/src"
     assert cmd[cmd.index(tk["image_id"]) + 1] == "python" and cmd[-6:-4] == ["--out", "/out"]
     assert cmd[-7] == "schemas/experiments/tiny/m1.yaml" and cmd[-1] == "schemas/experiments/tiny/m1.request.yaml"
+
+
+def test_a_run_keeps_its_image_whatever_another_run_builds(model, monkeypatch):
+    """Two runs of one toolkit, whose builds give the one name of its environment to two images by turns. Docker drops an image that has
+    no name left, and the first run's remaining jobs would fail."""
+    env, names, built, inherited = model["root"] / "harness", {}, [], subprocess.run
+    (env / "Dockerfile").write_text("FROM scratch\n")
+
+    def docker(words, **kwargs):
+        if words[0] != "docker":
+            return inherited(words, **kwargs)
+        if words[1] == "build":
+            built.append(kwargs["env"])
+            names[words[words.index("--tag") + 1]] = "sha256:" + str(len(built)).ljust(64, "0")
+        elif words[1] == "tag":
+            names[words[3]] = names[words[2]]
+        return subprocess.CompletedProcess(words, 0, f"{names[words[-1]]}\n" if words[1] == "image" else "", "")
+
+    monkeypatch.setattr(subprocess, "run", docker)
+    m = runner.Model(model["registry"])
+    context = {"model": m, "repo": records.repository(m.root), "where": records.machine("docker 29"),
+               "recorder": {**identity(), "name": "wg1core runner"}}
+    ids = [runner.build_image({**m.toolkits["stub"], "environment": env}, m.root / run, context) for run in ("one", "two")]
+    assert len(set(ids)) == 2 and set(ids) <= set(names.values())
+    assert {given["BUILDX_NO_DEFAULT_ATTESTATIONS"] for given in built} == {"1"}      # with one an unchanged image has a new ID each time
+    kept = json.loads((m.root / "one/stub/build.json").read_text())["image"]
+    assert kept["id"] == ids[0] and kept["name"].startswith("sce-wg-1/stub:") and ":id-" not in kept["name"]
 
 
 def test_the_experiment_checker_catches_what_the_validator_cannot(model):

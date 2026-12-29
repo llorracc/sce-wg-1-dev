@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 from scipy.optimize import linprog
 from scipy.stats import binom
-from test_trellis_theory import STAGES, a_problem, a_run, edited, egm, pairs_of
+from test_trellis_theory import STAGES, a_problem, a_run, edited, egm, lists_of, pairs_of, unlike
 
 from wg1core import canonical, runner, trellis, trellis_sample, trellis_theory
 from wg1core.buffer_stock import Unread, stationary
@@ -372,6 +372,18 @@ def test_pairs_given_twice_are_one(solved, tmp_path):
     answer = trellis_sample.hold(a_simulation(tmp_path, simulated(a_problem(), functions["c[~]"], pairs_of("restrained"))))
     psi = pairs_of("restrained")[0]
     assert answer["verdict"] == "holds" and answer["statements"][0]["classes"] == len(psi) + len(np.unique(psi))
+
+
+@pytest.mark.parametrize("which", STAGES)
+def test_the_nodes_of_a_solution_with_a_list_for_each_shock_are_known(solved, tmp_path, which):
+    """The answer is the one that the same nodes give as pairs."""
+    functions = solved[which][1]
+    edited(a_run(tmp_path, which, functions, nodes=lists_of(which)), "problem.json",
+           lambda p: p["digests"].update(problem_sha256="the problem", settingized_sha256="the solution"))
+    sample = simulated(a_problem(which), functions["c[~]"], pairs_of(which))
+    pairs, lists = (trellis_sample.hold(a_simulation(folder, sample, name="lists")) for folder in (solved[which][0], tmp_path))
+    assert lists["verdict"] == "holds"
+    assert [u for k in ("equations", "statements", "means") for u in unlike(pairs[k], lists[k], k)] == []
 
 
 LEVELS = 10.0 ** -np.arange(1, 11)
