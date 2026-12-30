@@ -159,6 +159,11 @@ pin of the core are unmoved. Bellman's newest public export and its newest unpub
 the forms: 6 passed with each. The seventh test failed with the export, which is newer than the pin, and was skipped
 with the other.
 
+**Read again at 21:28 the same day,** at the twenty-second memorial: the fork's main is at 6577c76, by a merge that
+changed two documents and no file of the core or of an ontology, and the buffer-stock repository's pin of the core is
+unmoved. Bellman's newest public export and its newest unpublished state, of 20:17 that day, read the forms: 6 passed
+with each. The seventh test went as at 19:52.
+
 ## What it establishes, and what it does not
 
 - **Established:** at S0, Bellman's public package at its pin and its development main at its row's commit both read

@@ -140,3 +140,41 @@ are given in substance.
   3.13). Nothing is uncommitted in any worktree.
 - **Read again and unchanged:** Bellman's newest public export, the working group's main and its #38
   [ontology-pointers], HARK's #1953 [parameter-grid], and the buffer-stock repository's pin of the core.
+
+## After the twenty-first memorial
+
+- **20:52:15.** The owner asked how this repository stands to the comparators, the models' own repositories. The answer:
+  this one holds what every model shares, which is the core, the ontologies and the conventions, and it depends on no
+  comparator. Each of them installs the core at a fixed commit. The answer also named what was out of date here: by
+  `apparatus.md`, each model's repository still kept the toolkits' stones.
+- **20:58:07 to 21:14:31.** That was put right on his word
+  ([the rulings](../rulings/2026-12-29_default-stones-and-the-trials-branch.md)). The first wording said that the stones
+  live in Bellman, without the word "default". He corrected it as an overstatement at 21:03:21, before anything was
+  pushed. #59 [default-stones] was opened at 21:12:24 and merged at 21:14:31.
+- **A change of documents alone runs few of GitHub's checks.** It built the site and nothing more. The tests of the core
+  and of the ontologies run there only where a file of theirs changes, so the session's own full checks stood in for
+  them, on the commit that was merged (4c4aef5, 21:13:52). And GitHub publishes the site from the working group's
+  repository only: on the fork that job is always skipped.
+- **21:20:35.** The owner's yes to publishing the trials' branch, on GitHub since 21:27 as `cdc/experiments`. Before the
+  push the messages of its eighteen commits and the lines that they add were searched and read for anything that may not
+  be public. There was nothing.
+- **21:20:54 and 21:21:41.** He asked for more on when a stored run counts as brought back, and for the forms that a
+  stone could have. Both were answered at 21:29, and both are open (the same rulings, "What is open").
+
+## The twenty-second memorial
+
+- **21:20:29.** The owner asked for a memorial and its push.
+- **The nudge's fifteenth reading:** unchanged
+  ([the finding](../findings/2026-12-04_bellmans-spellings-against-the-ontology/README.md)).
+- **The fork's row was read again,** with Bellman's newest unpublished state
+  ([the finding](../findings/2026-12-10_the-first-sync-point/README.md)).
+- **A new rule:** [default stones](../memory/feedback_default-stones.md).
+- **A slip in the twenty-first memorial:** the subject of its commit, 8206965, lacks the time. The script had found
+  none, and the message wasn't read again before the push. Its files have the time.
+
+**State at the twenty-second memorial, 21:33:** as at the twenty-first, above, but for this.
+- **The fork:** main at 6577c76, by #59 [default-stones], with no pull request open. The core there is unchanged, at
+  0.21.2. The trials' branch is on GitHub, at 860243d. The first of the two local branches of that afternoon is
+  contained in it. Nothing is uncommitted in any worktree.
+- **Read again and unchanged:** Bellman's newest public export, the working group's main and its #38
+  [ontology-pointers], HARK's #1953 [parameter-grid], and the buffer-stock repository's pin of the core.

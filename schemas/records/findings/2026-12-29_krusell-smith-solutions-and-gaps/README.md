@@ -91,7 +91,7 @@ Krusell–Smith block was a sketch, and it produced no comparison.
 ## Where a true answer could come from
 
 - **At a given rule** the household's problem is a standard one. The core's method for a household with persistent
-  income, a trial on a local branch, would extend to it, with a bound on its error.
+  income, a trial on the branch `cdc/experiments`, would extend to it, with a bound on its error.
 - **For the equilibrium** there is no formula. Atashbar (version of 21 December 2026, not yet peer reviewed, made with
   the use of AI systems) proves bounds that hold in every strictly stationary sequential equilibrium of the 1998
   economy, and lists uniqueness among what is not proved.

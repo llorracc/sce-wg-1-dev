@@ -1,9 +1,22 @@
 ---
 name: project_state
-description: "What the schema project holds, what is settled and what is open, as of the twenty-first memorial, 2026-12-29, evening: all three parts of the next shared work merged; main at d29f914, the core's 0.21.2; what judges two solutions of one model settled, the target or the population's aggregates; trials on two local branches that nobody has adopted, of an accuracy measure, of checks for persistent income and for perfect foresight, and of comparisons stated as tables of runs, each with what brings its runs back; an inventory of Krusell and Smith's model; Bellman's next public export put off, and its unpublished version used until then; a block for each earlier memorial below"
+description: "What the schema project holds, what is settled and what is open, as of the twenty-second memorial, 2026-12-29, 21:33: all three parts of the next shared work merged; main at 6577c76, the core's 0.21.2; each toolkit's default stone in Bellman, a model's own augmentation of it with the model; what judges two solutions of one model settled, the target or the population's aggregates; the trials of 28 and 29 December public on the branch cdc/experiments, none adopted: an accuracy measure, checks for persistent income and for perfect foresight, and comparisons stated as tables of runs; the form of a stone, and when a stored run counts as brought back, with the owner; Bellman's next public export put off, and its unpublished version used until then; a block for each earlier memorial below"
 metadata:
   type: project
 ---
+
+**As of the twenty-second memorial, 2026-12-29, 21:33**, what has changed since the blocks below
+([the journal](../journal/2026-12-29_session-record.md), "After the twenty-first memorial";
+[the rulings](../rulings/2026-12-29_default-stones-and-the-trials-branch.md)):
+- **Main is at 6577c76,** by #59 [default-stones], on the owner's word of 21:11:48: Bellman keeps each toolkit's default
+  stone, and a model's repository can make its own augmentation of it ([the rule](feedback_default-stones.md)).
+  Documents only: the core is still 0.21.2. No pull request is open.
+- **The trials are public,** on the branch `cdc/experiments` at 860243d, on his word of 21:20:35. He has adopted none of
+  them, and main has nothing of them. A model's repository pins that commit, so the branch is neither rewritten nor
+  deleted.
+- **With the owner:** the form of a stone, and when a stored run counts as brought back. The alternatives, and what the
+  session suggests, are in the rulings.
+- **The nudge's fifteenth reading:** unchanged, 12 of 21 spellings read and 5 of 17 heads to migrate.
 
 **As of the twenty-first memorial, 2026-12-29, 19:57**, what has changed since the blocks below
 ([the journal](../journal/2026-12-29_session-record.md), "After the twentieth memorial";
