@@ -108,9 +108,10 @@ To make a run takes a version of Bellman that is not public yet ([the core's pag
 - **A price found in equilibrium.** A run is of one problem, at given prices, and an experiment does not search for them. Where the
   model has an equilibrium, its price is a second number to compare.
 - **How two simulations are compared.** An experiment holds each to the theory. It prints what the households of a simulation hold on
-  average, beside the same of the core's own solution, and judges by neither: how much of a difference comes from the points of a
-  computed population, or from chance in a drawn one, nobody has settled. What it compares is what one program makes of each toolkit's
-  rule.
+  average, and beside it what those hold who follow the same rule, and those who follow the core's own, found without the simulation's
+  points or draws. So the report shows how much of a difference between two simulations comes from how they simulate, and how much from
+  the rules that they follow. It judges by none of these: how far apart two simulations may be, nobody has settled. What it compares is
+  what one program makes of each toolkit's rule.
 - **How far a limit is trusted.** It is taken to be known within the last step of the toolkit's runs, or within what was added to
   the last of them where that is more. That is cautious where the error falls to a fourth with every step, and nobody has tried it
   on many models.

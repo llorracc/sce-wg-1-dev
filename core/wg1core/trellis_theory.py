@@ -3,9 +3,11 @@
     wg1core trellis-theory <trellis folder>/solutions/<solution> ... [--equations-within 1e-6]
 
 It also takes a run of `trellis-simulate`, <trellis folder>/simulations/<simulation>: trellis_sample.py says what it asks of
-one. It takes a run of an experiment too, <experiment>/runs/<run>/solution or .../simulation (trellis_experiment.py). And it takes a
+one that drew its households, and trellis_histogram.py of one that computed what share of them has the resources of each point. It
+takes a run of an experiment too, <experiment>/runs/<run>/solution or .../simulation (trellis_experiment.py). And it takes a
 solution of two other households, one with persistent income and one with perfect foresight: trellis_persistent.py and
-trellis_perfect_foresight.py say what it asks of these. What follows is of a solution of a buffer-stock model.
+trellis_perfect_foresight.py say what it asks of these, and trellis_population.py of a computed population of the first. What
+follows is of a solution of a buffer-stock model.
 
 The command reads a run of `trellis-solve`: the problem it solved, problem.json, and the functions it stored,
 solution.json. It asks three things, with nothing of the toolkit's and no other solution beside it.
@@ -655,16 +657,18 @@ def passes(answer: dict) -> bool:
 
 
 def asked_of(kind: trellis.Kind, run: Path):
-    """The module that asks a run of its kind: this one of a solution, and trellis_sample.py of a simulation; where the household has
-    persistent income, trellis_persistent.py and trellis_population.py; and of the solution of one with perfect foresight,
-    trellis_perfect_foresight.py."""
-    from . import trellis_perfect_foresight, trellis_persistent, trellis_population, trellis_sample
+    """The module that asks a run of its kind: this one of a solution, and trellis_sample.py of a simulation that drew its households, or
+    trellis_histogram.py of one that computed what share of them has the resources of each point; where the household has persistent
+    income, trellis_persistent.py and trellis_population.py; and of the solution of one with perfect foresight, trellis_perfect_foresight.py."""
+    from . import trellis_histogram, trellis_perfect_foresight, trellis_persistent, trellis_population, trellis_sample
 
     if trellis_persistent.has_persistent_income(run):
         return trellis_population if kind is trellis.SIMULATION else trellis_persistent
     if kind is trellis.SOLUTION and trellis_perfect_foresight.has_perfect_foresight(run):
         return trellis_perfect_foresight
-    return trellis_sample if kind is trellis.SIMULATION else sys.modules[__name__]
+    if kind is trellis.SIMULATION:
+        return trellis_histogram if trellis_histogram.is_one(run) else trellis_sample
+    return sys.modules[__name__]
 
 
 def answered(run: Path, kind: trellis.Kind, most: float | None, folder: Path) -> dict:

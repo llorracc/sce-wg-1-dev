@@ -24,7 +24,8 @@
   stage's equations, and to the true solution; the `wg1core trellis-theory` command. `trellis_persistent` is the same for a
   household with persistent income, whose run puts a chain in the place of an AR(1), and `trellis_perfect_foresight` for one with
   perfect foresight, whose true solution is known exactly. Of a stored simulation, `trellis_sample` asks whether its agents are a
-  sample of those who follow the solution, and `trellis_population` whether a population that was computed is theirs.
+  sample of those who follow the solution, and `trellis_histogram`, or `trellis_population` where income is persistent, whether a
+  population that was computed is theirs.
 - `buffer_stock`: a stationary buffer-stock problem, what the theory computes from its parameters and distributions
   alone, and a computed solution with a proved bound on its distance from the true one; and `persistent_income`, the same
   for a household whose income follows a chain, or an AR(1) itself, with the two chains commonly used for one.
@@ -42,7 +43,7 @@
   and of the record of a run of a trellis folder.
 """
 
-VERSION = "0.31.1"
+VERSION = "0.32.0"
 
 
 def identity() -> dict:

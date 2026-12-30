@@ -30,6 +30,22 @@ was synchronized.
 
 ## Versions
 
+- **0.32.0**, 2026-12-30: `trellis-theory` also judges a population of a buffer-stock household that a toolkit computed, as the share of
+  the households that has the resources of each point. Until now the command left such a run not judged, since it held a simulation only
+  to bounds on chance, and here nobody was drawn. It asks whether each point's numbers satisfy the stage's equations, whether the shocks
+  are the solution's, whether the population stands still, whether it is the one that the stored rule leaves as it is, by how its
+  households are spread and by what they keep, and whether its points reach as far as its households do. What the points cost is no
+  mistake. So the check measures that on the run's own points, and lets a run be off by as much. The module `trellis_histogram` is new,
+  with its arguments in [the check's document](../schemas/theory-check.md), "A population on points of resources", which nobody but
+  their author, an AI agent, has read yet.
+  Where a run simulates, `trellis-experiment`, still a trial, prints beside what its households hold on average the same of three
+  populations that one program finds without the run's points or draws: those who follow the run's stored rule, those who follow the
+  core's own solution, and those who follow the true one and face the shocks' own distributions. So the report tells apart what the
+  simulation costs, what the solution does, and what it costs that the shocks have so few values. Until now, of a buffer-stock
+  household, only the last of the three stood there, found less closely, and what the few values cost looked like the toolkit's error.
+  `trellis-theory` prints the same means of a sample. The report also says in which runs a household counts by its permanent income, and
+  says once what it says of several runs. A household of no weight is no longer refused for consuming nothing. No other verdict, no
+  record's form and no run's key changes.
 - **0.31.1**, 2026-12-29: of a run and the one that it was made from, `trellis-experiment` compares the settings only where both used the
   same routine, and says of each whether it is the solution's or the simulation's. Where the routines differ it names both. Until now it
   set the settings of two toolkits beside each other by their names, though each toolkit has names of its own. And of a setting that
@@ -647,9 +663,9 @@ commands refuse it, naming the files they need.
   the most that an equation may be missed by, the exit status is zero only where every line that applies was judged and
   holds.
   Of a stored simulation it asks whether each agent's numbers satisfy the stage's equations, and whether the sample is one
-  that chance allows a population that follows the stored rule. For a household with persistent income, whose population a toolkit
-  computes without drawing anybody, it asks whether that is the population which the stored rule leaves as it is. There the exit
-  status is zero only where every line that applies was judged and holds.
+  that chance allows a population that follows the stored rule. Where a toolkit computed the population and drew nobody, it asks
+  whether that is the one which the stored rule leaves as it is. Of a simulation the exit status is zero only where every line that
+  applies was judged and holds.
 - **`trellis-accuracy`**, a trial, prints the Euler-equation errors of stored solutions of a buffer-stock model, a row for
   each, at points that are the same for all of them: under the stage's distributions, and on the run's own nodes where they are
   known. Beside them it prints each solution's distance from the true one at the same points
@@ -669,11 +685,13 @@ commands refuse it, naming the files they need.
   a household expects to keep, or what its population holds on average.
   The core's own solution stands beside the toolkits' where it can find one: of a buffer-stock household, of Aiyagari's, or of one that
   it knows only by the lines of its stage. These it asks of Bellman's package with `--bellman`, and keeps in the experiment's folder.
-  Three things are printed and judge nothing: by how much two rules differ at most, what the households of a simulation hold on average,
-  and how many periods a run's routine solved, where its executor's report says that. The same text is written to `report.md`. With
-  `--again` it makes every run anew in another folder and compares the numbers. Its exit status is nonzero where anything fails, and
-  zero where it only can't say. The file's form is at the top of `wg1core/trellis_experiment.py`, and the rule by which two answers are
-  the same at the top of `wg1core/trellis_answers.py`.
+  Three things are printed and judge nothing: by how much two rules differ at most; what the households of a simulation hold on average,
+  with the numbers beside it that say what the simulation, the solution and the few values of the shocks each do to it; and how many
+  periods a run's routine solved, where its executor's report, `report.yml`, says that, under `run`: `periods_solved`, and
+  `periods_beyond` where it then solved more. The same text is written to `report.md`. With `--again` it makes every run anew in another
+  folder and compares the numbers. Its exit status is nonzero where anything fails, and zero where it only can't say. The file's form is
+  at the top of `wg1core/trellis_experiment.py`, and the rule by which two answers are the same at the top of
+  `wg1core/trellis_answers.py`.
 
   Beside the runs the command writes a copy of each executor that made one, and a `Dockerfile` with a stage for each. From these and a
   run's `problem.json` Docker alone brings the run back, as the top of that file says. With `--bring-back` the command does so for
@@ -739,7 +757,7 @@ and this package offers the reader for that kind, `wg1core.status:read`, as an e
 | `trellis_theory` | a stored solution of a buffer-stock model held to what the theory says of every correct one, to the stage's equations, and to the true solution |
 | `trellis_persistent` | the same for a household with persistent income, state by state, with the run's chain held to its method and its cost told apart from the grid's |
 | `trellis_perfect_foresight` | the same for a household with perfect foresight, whose true solution is known exactly |
-| `trellis_sample`, `trellis_population` | a stored simulation held to the theory: a sample of agents who follow a stored solution of a buffer-stock model, and a computed population of households with persistent income |
+| `trellis_sample`, `trellis_histogram`, `trellis_population` | a stored simulation held to the theory: a sample of agents who follow a stored solution of a buffer-stock model, a population of them that was computed on points of resources, and a computed population of households with persistent income |
 | `buffer_stock` | a stationary buffer-stock problem: the quantities the theory builds from its parameters and distributions, one step back of its period, and a computed solution with a proved bound on its distance from the true one |
 | `persistent_income` | a household whose income follows a chain, or an AR(1) itself: Tauchen's and Rouwenhorst's chains, one step back of its period, and a computed solution with a bound on its distance from the true one |
 | `accuracy`, `trellis_accuracy` | a trial: the Euler-equation error of a consumption function at the same points for every toolkit, for any model; and stored solutions of a buffer-stock model side by side by it |

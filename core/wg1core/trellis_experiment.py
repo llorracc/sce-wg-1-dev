@@ -60,8 +60,8 @@ the command reads what is stored, and says that it did not ask. It writes report
   methods files of a name, and an adapter with its executor. The report lists these hashes;
 - a run holds against the theory, asked again now, where the model's folder asks for that. Of a run from which a ladder goes on, what its
   numbers fail is said and not held against it: a limit on accuracy is for the last one to meet. Of a simulation, a line that the check
-  can't judge is no fault either, as in a population that a toolkit computes for a buffer-stock household. In the table a run that passed
-  reads `holds`, one of which something is not known `?`, and one of which no theory was asked `whole`;
+  can't judge is no fault either, as where its households have weights of their own. In the table a run that passed reads `holds`, one of
+  which something is not known `?`, and one of which no theory was asked `whole`;
 - each ladder goes steadily to a limit, which is its toolkit's answer, and any two answers are the same, by the rule of trellis_answers.py.
   What is compared is one number that the model gives a meaning, found from each solution by one program: the assets that a household
   expects to keep where the model has such a target, and else what its population holds on average at the given prices. The core's own
@@ -73,11 +73,13 @@ have to go, and the answer is `?`, which is no fault and no agreement.
 **Where the core knows the true solution exactly,** as of a household with perfect foresight, each run is set beside that and beside no
 other run, and nothing is asked of the ladders. The report says how far each is from the truth, and that judges nothing.
 
-**Three things are printed and judge nothing:** by how much two solutions differ at most, which says where to look; what the households of
-a run's own simulation hold on average, beside those of the core's own solution; and how many periods a run's routine solved until it
-stopped. The points of a computed population, or chance in a drawn one, move that mean too, and neither is a mistake. The number of periods
-is the executor's to say, in its report, under `run`: `periods_solved`, and `periods_beyond` where it then solved more and stored the last
-of them. Of a run whose report has no `periods_solved` it is not known.
+**Three things are printed and judge nothing.** By how much two solutions differ at most says where to look. What the households of a run's
+own simulation hold on average has the same number beside it for three other populations, found by one program without the run's points or
+draws: of those who follow the run's stored rule, of those who follow the core's own solution, and, where the core knows it, of those who
+follow the true one and face the shocks' own distributions. A household counts in them as it does in the run. So each step from one number
+to the next has one cause: the simulation, the solution, and how few values the shocks have. And how many periods a run's routine solved
+until it stopped is the executor's to say, in its report, under `run`: `periods_solved`, and `periods_beyond` where it then solved more and
+stored the last of them. Of a run whose report has no `periods_solved` it is not known.
 
 **A model that the core knows only by the lines of its stage** (stage_lines.py) needs these from Bellman's package. The command asks for
 them where it is given --bellman, and keeps them in the experiment's folder, in `stage-lines.json`, under the hash of the problem that they
@@ -116,6 +118,8 @@ ENTRIES = {"name": str, "asks": str, "model": str, "executors": str, "fixed": di
 MAY_LACK = {"fixed", "ladders"}
 COLUMNS = ("parameterization", "methods_sol", "adapter_sol", "methods_sim", "adapter_sim")
 PARTS = {SOLUTION: ("methods_sol", "adapter_sol", "executor_sol"), SIMULATION: ("methods_sim", "adapter_sim", "executor_sim")}
+MEANS = ("mean", "rule_mean", "own_mean", "true_mean")   # of a simulation: in the run; and by one program under its rule, the core's own, and the true one
+BY_INCOME = "permanent-income-neutral"             # the measure under which a household counts by its permanent income, and not as one
 NO_MODEL = {"adapters", EXECUTORS, SOLUTION.runs, SIMULATION.runs}       # what a trellis folder holds beside its model
 LACKING, CHANGED = "not stored", "its executor has changed since the run"
 
@@ -326,7 +330,7 @@ def standing(kind: trellis.Kind, run: Run, start: str, folder: Path, stages: set
     wrong with it. One that is `whole` can be set beside others."""
     place, result, (methods, adapter, executor) = folder / kind.runs / run.name, RESULTS[kind], PARTS[kind]
     row = {"run": None, "whole": False, "status": None, "theory": None, "says": None, "items": {}, "wrong": [],
-           **({"mean": None, "own_mean": None} if kind is SIMULATION else {"periods": None})}
+           **(dict.fromkeys((*MEANS, "measure")) if kind is SIMULATION else {"periods": None})}
     if not place.is_dir():
         return row | {"wrong": [LACKING]}
     row["run"], (said, wrong) = place, trellis_status.read_run(folder, kind.runs, run.name)
@@ -378,7 +382,7 @@ def periods_in(report: dict | None) -> dict | None:
 
 def against_the_theory(run: Path, kind: trellis.Kind, test: dict, folder: Path) -> dict:
     """The verdict of the check as it stands today, and what it says where that is not that the run holds. Of a simulation also what its
-    households hold on average, and what those of the core's own solution do. Nothing is written."""
+    households hold on average, the numbers beside that, and the measure by which a household counts in them. Nothing is written."""
     try:
         answer = trellis_theory.asked_of(kind, run).hold(run, test["equations_within"], folder)
     except Unread as e:
@@ -386,19 +390,21 @@ def against_the_theory(run: Path, kind: trellis.Kind, test: dict, folder: Path) 
     short = trellis_theory.in_short(answer, kind)
     said = {"theory": answer["verdict"], "says": None if answer["verdict"] == HOLDS else trellis.theory_in_words({"test": test, **short})}
     if kind is SIMULATION:
-        said["mean"], said["own_mean"] = means_in(answer)
+        said |= means_in(answer) | {"measure": (answer.get("population") or answer.get("sample") or {}).get("measure")}
         if answer["verdict"] == OPEN:
             said["says"] = f"nothing fails, and {counted(len(short['not_judged']), 'line')} {'is' if len(short['not_judged']) == 1 else 'are'} not judged"
     return said
 
 
-def means_in(answer: dict) -> tuple[float | None, float | None]:
-    """What the households of a simulation hold on average, and what those of the core's own solution do, by the check's answer: of a
-    population that a toolkit computed, or of households that were drawn."""
+def means_in(answer: dict) -> dict[str, float | None]:
+    """What the households of a simulation hold on average, and the numbers beside that, by the check's answer: of a population that a
+    toolkit computed, or of households that were drawn. The second and the third are for the run's own values of the shocks."""
     of_all, of_a_sample = answer.get("mean_assets"), (answer.get("means") or {}).get(trellis_sample.LEFT, {})
     if of_all:
-        return of_all["in_the_run"], of_all.get("under_the_core_s_own", {}).get("mean")
-    return of_a_sample.get("sample"), of_a_sample.get("true_rule")
+        return dict(zip(MEANS, (of_all["in_the_run"], *(of_all.get(f"under_the_{of}", {}).get("mean") for of in ("stored_rule", "core_s_own", "true_solution")))))
+    on_its_values = "core_s_own_rule" in of_a_sample              # else the check knows them not, and took the shocks' own distributions
+    return dict(zip(MEANS, (of_a_sample.get("sample"), of_a_sample.get("stored_rule") if on_its_values else None,
+                            *(of_a_sample.get(f"{of}_rule") for of in ("core_s_own", "true")))))
 
 
 def mean_of(run: Path, assets: str) -> float | None:
@@ -564,8 +570,7 @@ def compared(asked: Experiment, rows: dict[str, dict], folder: Path, checkout: s
                 row["wrong" if missing else "notes"].append(got.why[under[name]])
             simulation = row["simulation"]
             if got.kept and simulation and simulation["whole"] and simulation["mean"] is None:
-                simulation["mean"] = mean_of(simulation["run"], got.kept)
-                simulation["own_mean"] = got.found[TWICE[1]][1] if own else None
+                simulation |= {"mean": mean_of(simulation["run"], got.kept), "rule_mean": row["found"], "own_mean": got.found[TWICE[1]][1] if own else None}
         if got.exact:                                              # nothing is to be learned from a run beside another
             continue
         ends, last = {}, {}
@@ -638,8 +643,8 @@ def periods(said: dict | None) -> str:
 
 def run_table(answer: dict) -> list[str]:
     """The runs under their columns. One that is fixed is left out, and so is one that no run has."""
-    rows = answer["runs"]
-    simulate, told = any(row["simulation"] for row in rows), any(row["solution"]["periods"] for row in rows)
+    rows, means = answer["runs"], means_shown(answer)
+    told = any(row["solution"]["periods"] for row in rows)
     shown = [column for column in COLUMNS if column not in answer["fixed"] and any(row[column] for row in rows)]
     asked = answer["asked_of_bellman"]
     lines = []
@@ -648,10 +653,17 @@ def run_table(answer: dict) -> list[str]:
         stands = "FAILS" if row["wrong"] else "?" if row["notes"] else "holds" if solution["theory"] else "whole"
         lines.append([row["name"], *(row[column] or "" for column in shown), solution.get("toolkit") or "?",
                       *([periods(solution["periods"])] if told else []), number(row["found"], 7), number(row["off"]),
-                      *([simulation.get("toolkit") or "?", number(simulation["mean"], 7), number(simulation["own_mean"], 7)] if simulation else
-                        [""] * 3 if simulate else []), *([(simulation or solution)["status"] or "?"] if asked else []), stands])
+                      *([simulation.get("toolkit") or "?", *(number(simulation[mean], 7) for mean in means)] if simulation else
+                        [""] * (len(means) + 1) if means else []), *([(simulation or solution)["status"] or "?"] if asked else []), stands])
     return table(["run", *shown, "solved by", *(["periods"] if told else []), "number", "differs",
-                  *(["simulated by", "mean", "the core's"] if simulate else []), *(["status"] if asked else []), "stands"], lines)
+                  *(["simulated by", *means.values()] if means else []), *(["status"] if asked else []), "stands"], lines)
+
+
+def means_shown(answer: dict) -> dict[str, str]:
+    """The means that the table shows where a run simulates, each with its head: the true one only where it is known of some run."""
+    held = [row["simulation"] for row in answer["runs"] if row["simulation"]]
+    heads = dict(zip(MEANS, ("mean", "its rule's", "the core's", "true")))
+    return {mean: head for mean, head in heads.items() if held and (mean != MEANS[-1] or any(one[mean] is not None for one in held))}
 
 
 def item_table(answer: dict) -> list[str]:
@@ -669,12 +681,19 @@ def item_table(answer: dict) -> list[str]:
                 for name, held, identifiers in rows])]
 
 
-def run_lines(row: dict) -> list[str]:
-    """What is wrong with a run, what else is said of it, and in what it differs from the one that it was made from."""
-    out = [f"- {row['name']} FAILS: {w}" for w in row["wrong"]] + [f"- {row['name']}: {n}" for n in row["notes"]]
-    out += [f"- {row['name']}, {what} again: its numbers came out within {number(held['again'])}" for what, held in (
-        ("solved", row["solution"]), ("simulated", row["simulation"] or {})) if "again" in held]
-    return out + ([made_from(row)] if row["made_from"] else [])
+def run_lines(rows: list[dict]) -> list[str]:
+    """What is wrong with the runs and what else is said of them, each once with all the runs of which it is. Then how nearly each came out
+    again, and in what it differs from the one that it was made from."""
+    said: dict[tuple[str, str], list[str]] = {}
+    for row in rows:
+        for what in (*((" FAIL", w) for w in row["wrong"]), *(("", n) for n in row["notes"])):
+            said.setdefault(what, []).append(row["name"])
+    out = [f"- {', '.join(names)}{fail + 'S' * (len(names) == 1) if fail else ''}: {what}" for (fail, what), names in said.items()]
+    for row in rows:
+        out += [f"- {row['name']}, {what} again: its numbers came out within {number(held['again'])}" for what, held in (
+            ("solved", row["solution"]), ("simulated", row["simulation"] or {})) if "again" in held]
+        out += [made_from(row)] if row["made_from"] else []
+    return out
 
 
 def made_from(row: dict) -> str:
@@ -697,7 +716,7 @@ def text(answer: dict) -> str:
     if answer["fixed"]:
         out += [f"In every run: {', '.join(f'{column} {value}' for column, value in answer['fixed'].items())}.", ""]
     out += run_table(answer)
-    if lines := [line for row in answer["runs"] for line in run_lines(row)]:
+    if lines := run_lines(answer["runs"]):
         out += [*lines, ""]
     if told := [held for row in answer["runs"] if (held := row["solution"]["periods"])]:
         more = " After a + stands how many more the executor then solved. It stored the last of them." if any(held["beyond"] for held in told) else ""
@@ -728,9 +747,19 @@ def text(answer: dict) -> str:
                      "not both give such a number; " if x["holds"] is None else "the households of one alone save without end; ")
             lines.append(f"- {word[x['holds']]}: {' and '.join(x['between'])}: {apart}{places(x['furthest'])}")
         out += [*lines, ""] if lines else []
-    if any(row["simulation"] for row in answer["runs"]):
-        out += ["Where a run simulates, `mean` is what its own households hold on average, and `the core's` what those of the core's own solution do. That judges "
-                "nothing.", ""]
+    if means := means_shown(answer):
+        true = MEANS[-1] in means
+        held = {row["name"]: row["simulation"]["measure"] for row in answer["runs"] if row["simulation"] and row["simulation"]["mean"] is not None}
+        by_income = [name for name, measure in held.items() if measure == BY_INCOME]
+        some = len(by_income) < len(held)
+        counts = (" Each household counts by its permanent income" + f" in {', '.join(by_income)}" * some + ", in the mean and in the numbers beside it"
+                  + ", and as one in the others" * some + ".") if by_income else ""
+        out += ["Where a run simulates, `mean` is what its own households hold on average. The numbers beside it are found by one program for all runs, without "
+                "their points or draws. `its rule's` is what households hold who follow the run's stored rule and face its values of the shocks, "
+                f"{'' if true else 'and '}`the core's` what those of the core's own solution hold who face the same values"
+                + (", and `true` what those of the true solution hold, who face the shocks' own distributions" * true) + ". So the first of these steps is what "
+                f"the simulation costs, {'' if true else 'and '}the second what the solution does" + (", and the third what it costs that the shocks have so few "
+                                                                                                       "values" * true) + f". None of this judges.{counts}", ""]
     out += item_table(answer)
     if answer["kept"] or answer["lacking"]:
         out += [f"What brings a run back from its {trellis.PROBLEM} alone is kept beside it: {DOCKERFILE}, and in {EXECUTORS}/ each executor as it ran, "

@@ -24,7 +24,7 @@ import math
 import numpy as np
 from numpy.polynomial.legendre import leggauss
 from scipy.optimize import brentq
-from scipy.sparse import coo_matrix, csc_matrix
+from scipy.sparse import coo_matrix, csc_matrix, csr_matrix
 from scipy.sparse.linalg import splu
 from scipy.special import ndtr
 
@@ -391,14 +391,40 @@ class Settled:
         return at[chosen], near[chosen]
 
 
+def onto(points: np.ndarray, goes: np.ndarray, likely: np.ndarray) -> csr_matrix:
+    """Where the members of a population go in a step, onto these points: whoever is in a row of `goes`, to the values in that row, with
+    the probabilities `likely`. What falls between two points goes to both, in the shares that keep its mean, and what is beyond them all to the
+    nearest. A column of the matrix says where those of a row are then."""
+    n, start = len(points), np.repeat(np.arange(len(goes)), len(likely))
+    to = np.clip(goes, points[0], points[-1]).ravel()
+    i = np.clip(np.searchsorted(points, to, side="right") - 1, 0, n - 2)
+    up, share = (to - points[i]) / (points[i + 1] - points[i]), np.tile(likely, len(goes))
+    return coo_matrix((np.concatenate([share * (1 - up), share * up]), (np.concatenate([i, i + 1]), np.concatenate([start, start]))),
+                      shape=(n, len(goes))).tocsr()
+
+
+def at_rest(*steps: csr_matrix) -> np.ndarray | None:
+    """The shares of a population that a period leaves as they are, which takes these steps one after the other. All begin on the first of
+    the points, and periods pass until one moves next to nobody. None where they never come to an end."""
+    now = np.zeros(steps[0].shape[1])
+    now[0] = 1.0
+    for _ in range(20000):
+        then = now
+        for step in steps:
+            then = step @ then
+        if np.abs(then - now).sum() < 1e-13:
+            return now
+        now = then
+    return None
+
+
 def stationary(problem: Problem, rule, corner: float, neutral: bool, points: int = 2000, pieces: int = 12) -> Settled | None:
     """The stationary distribution of a population whose members all follow a rule, where agents are left with the least
     assets who have resources of at most `corner`. Where `neutral` is true it is the distribution under the
     permanent-income-neutral measure, which gives a pair of shocks its probability times ψ.
 
-    Assets stand on points, and what falls between two goes to both, in the shares that keep its mean. Periods pass until
-    one moves next to nobody. A first pass on few points says how far up the population comes, and the points of the second
-    are where it is. Without pairs of shocks they are drawn from the distributions, with those of ξ cut into `pieces`, since
+    Assets stand on points (`onto`). A first pass on few points says how far up the population comes, and the points of the
+    second are where it is. Without pairs of shocks they are drawn from the distributions, with those of ξ cut into `pieces`, since
     what is left of resources has a corner in ξ. A household whose resources are where the rule cannot be read goes to the last
     point. None where the periods never come to an end, or where the last points hold anyone."""
     p = problem
@@ -414,21 +440,10 @@ def stationary(problem: Problem, rule, corner: float, neutral: bool, points: int
         m = a[:, None] * (p.R / p.G) / psi + xi
         c = np.asarray(rule(m))
         left = np.clip(np.where(np.isfinite(c), m - c, a[-1]), p.a_min, a[-1])
-        i = np.clip(np.searchsorted(a, left, side="right") - 1, 0, len(a) - 2).ravel()
-        up = (left.ravel() - a[i]) / (a[i + 1] - a[i])
-        start, share = np.repeat(np.arange(len(a)), len(w)), np.tile(w, len(a))
-        passes = coo_matrix((np.concatenate([share * (1 - up), share * up]), (np.concatenate([i, i + 1]), np.concatenate([start, start]))),
-                            shape=(len(a), len(a))).tocsr()
-        now = np.zeros(len(a))
-        now[0] = 1.0
-        for _ in range(20000):
-            then = passes @ now
-            if np.abs(then - now).sum() < 1e-13:
-                break
-            now = then
-        else:
+        now = at_rest(onto(a, left, w))
+        if now is None or now[-20:].sum() > 1e-12:
             return None
-        return None if now[-20:].sum() > 1e-12 else (m, np.where(np.isfinite(c), c, 0.0), left, now)     # nobody is where c is none
+        return m, np.where(np.isfinite(c), c, 0.0), left, now     # nobody is where c is none
 
     far = np.geomspace(1e-8, 1e4, 500)
     first = settle(p.a_min + np.concatenate([[0.0], far]))

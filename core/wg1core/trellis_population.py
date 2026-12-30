@@ -182,14 +182,21 @@ def on_many_points(solution: Path) -> dict:
 
 def table(answer: dict) -> list[str]:
     """The answer as the command prints it."""
-    what, mean = answer["population"], answer["mean_assets"]
+    what = answer["population"]
+    return printed(answer, f"{what['points']} points of assets in {what['states']} states, in period {what['period']}", "that they bring", {
+        "under_the_stored_rule": "on many points under the stored rule", "under_the_core_s_own": "on many points under the core's own solution on that chain"})
+
+
+def printed(answer: dict, what: str, assets: str, called: dict[str, str]) -> list[str]:
+    """An answer about a population as the command prints it: `what` the population is, which `assets` it has the mean of, and what each of
+    the means is `called` that no verdict rests on."""
+    mean = answer["mean_assets"]
     lines = [f"    {trellis_theory.JUDGED[None]}  not asked  {s['statement']}: {s['not_asked']}  [{trellis_theory.source(s['entry'])}]" if "not_asked" in s else
              trellis_theory.statement_lines([s])[0] for s in answer["statements"]]
-    return [f"  The population {answer['verdict'].upper() if answer['verdict'] == FAILS else answer['verdict']}: {what['points']} points of assets in "
-            f"{what['states']} states, in period {what['period']}; its households follow the stored solution {answer['solution']}",
+    return [f"  The population {answer['verdict'].upper() if answer['verdict'] == FAILS else answer['verdict']}: {what}; its households follow the "
+            f"stored solution {answer['solution']}",
             "  The stage's equations and its constraint for each of them: the most one is missed by, as a share of its consumption",
             *trellis_theory.equation_lines(answer), "  Where the households are, and what they bring and keep", *lines,
-            f"  The mean of the assets that they bring: {mean['in_the_run']:.7g} in the run"
+            f"  The mean of the assets {assets}: {mean['in_the_run']:.7g} in the run"
             + (f"; {mean['on_its_own_points']:.7g} on its own points, once nothing changes" if mean["on_its_own_points"] is not None else "")
-            + "".join(f"; {mean[name]['mean']:.7g} ± {mean[name]['known_to']:.0e} on many points under {called}" for name, called in (
-                ("under_the_stored_rule", "the stored rule"), ("under_the_core_s_own", "the core's own solution on that chain")) if name in mean)]
+            + "".join(f"; {mean[name]['mean']:.7g} ± {mean[name]['known_to']:.0e} {words}" for name, words in called.items() if name in mean)]

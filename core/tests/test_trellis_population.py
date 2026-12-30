@@ -14,7 +14,7 @@ import pytest
 from test_trellis_persistent import VALUES, a_run, egm, the_chain, turned
 from test_trellis_theory import edited
 
-from wg1core import canonical, runner, trellis, trellis_population, trellis_sample, trellis_theory
+from wg1core import canonical, runner, trellis, trellis_experiment, trellis_population, trellis_sample, trellis_theory
 from wg1core.buffer_stock import Unread
 
 OF = {**VALUES, "r": 0.02}                                                    # at the interest rate of VALUES some save past any of these points
@@ -107,6 +107,7 @@ def test_a_right_population_holds(tmp_path, a_min):
     # What these 160 points cost, and what the solution's 200 do: neither is a mistake of the population.
     many, true = mean["under_the_stored_rule"], mean["under_the_core_s_own"]
     assert 1e-3 < mean["in_the_run"] - many["mean"] < 5e-3 and 1e-3 < many["mean"] - true["mean"] < 6e-3 and many["known_to"] < 1e-4 > true["known_to"]
+    assert [*trellis_experiment.means_in(answer).values()] == [mean["in_the_run"], many["mean"], true["mean"], None]
 
 
 @pytest.mark.parametrize("how, fails", [

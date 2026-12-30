@@ -140,8 +140,8 @@ def the_check(monkeypatch):
             raise trellis_theory.Unread(said["refused"])
         verdict = said.get("verdict", "holds")
         line = {"statement": "a line", "holds": {"holds": True, "fails": False}.get(verdict), "not_judged": "a reason of its own"}
-        return {"verdict": verdict, "equations": [], "statements": [line], "distances": {}, "says": f"within {most}",
-                "means": {"a": {"sample": said["mean"], "true_rule": 2.0}} if "mean" in said else {}}
+        return {"verdict": verdict, "equations": [], "statements": [line], "distances": {}, "says": f"within {most}", "sample": {"measure": said.get("measure")},
+                "means": {"a": {"sample": said["mean"], "stored_rule": 2.05, "core_s_own_rule": 2.0, "true_rule": 3.0}} if "mean" in said else {}}
     monkeypatch.setattr(trellis_theory, "asked_of", lambda kind, run: SimpleNamespace(
         hold=hold, table=lambda answer: [kind.name, run.name], passes=lambda answer: answer["verdict"] == "holds"))
     return asked_of
@@ -245,7 +245,7 @@ def test_each_run_has_its_five_columns_and_the_table_shows_those_that_are_not_th
         ["p", "egm", "one-few", None, None], ["p", "egm", "one-many", None, "grid"]]
     text = asked(stored, capsys, ALL, json=False)[1]
     head, first, *_, last = table_in(text)
-    assert head == ["run", "adapter_sol", "adapter_sim", "solved by", "number", "differs", "simulated by", "mean", "the core's", "stands"]
+    assert head == ["run", "adapter_sol", "adapter_sim", "solved by", "number", "differs", "simulated by", "mean", "its rule's", "the core's", "true", "stands"]
     assert first[:3] == ["one-1", "one-few", ""] and last[:3] == ["by-grid", "one-many", "grid"]
     assert "\nIn every run: parameterization p, methods_sol egm.\n" in text
     text = asked(stored, capsys, alone(fixed={"methods_sol": "egm"}, runs={
@@ -557,9 +557,22 @@ def test_runs_that_solve_alike_share_one_solution_and_each_has_its_own_simulatio
     assert judge.asked == [[*SOLVING]]                                                       # each stored run is asked of once
     one, panel, grid = (next(r for r in answer["runs"] if r["name"] == name) for name in ("one-3", "by-panel", "by-grid"))
     assert one["solution"] == panel["solution"] == grid["solution"] and one["found"] == panel["found"] == 1.01 and one["simulation"] is None
-    assert [(r["simulation"]["run"], r["simulation"]["mean"], r["simulation"]["own_mean"]) for r in (panel, grid)] == [("by-panel", 2.1, 2.0), ("by-grid", 2.2, 2.0)]
+    assert [r["simulation"]["run"] for r in (panel, grid)] == ["by-panel", "by-grid"]
+    assert [[r["simulation"][mean] for mean in experiment.MEANS] for r in (panel, grid)] == [[2.1, 2.05, 2.0, 3.0], [2.2, 2.05, 2.0, 3.0]]
     text = asked(stored, capsys, ALL, json=False)[1]
-    assert table_in(text)[-2] == ["by-panel", "one-many", "panel", "?", "1.01", "0.001", "?", "2.1", "2", "holds"] and "\nWhere a run simulates" in text
+    assert table_in(text)[-2] == ["by-panel", "one-many", "panel", "?", "1.01", "0.001", "?", "2.1", "2.05", "2", "3", "holds"]
+    assert table_in(text)[1][-5:] == ["", "", "", "", "holds"] and "\nWhere a run simulates, `mean` is what its own households hold on average." in text
+    assert ", the second what the solution does, and the third what it costs that the shocks have so few values. None of this judges.\n" in text
+
+
+def test_the_report_says_in_which_runs_a_household_counts_by_its_permanent_income(stored, capsys):
+    said = " None of this judges. Each household counts by its permanent income%s, in the mean and in the numbers beside it%s.\n"
+    a_simulation(stored, "by-grid", mean=2.2, measure="permanent-income-neutral")
+    assert said % (" in by-grid", ", and as one in the others") in asked(stored, capsys, ALL, json=False)[1]
+    a_simulation(stored, "by-panel", mean=2.1, measure="permanent-income-neutral")
+    code, answer = asked(stored, capsys, ALL)
+    assert code == 0 and of(answer, "by-panel", "simulation")["measure"] == "permanent-income-neutral"
+    assert said % ("", "") in asked(stored, capsys, ALL, json=False)[1]
 
 
 def test_the_shared_solution_is_found_where_it_is_stored_and_stands_there_once(stored, capsys):
@@ -588,6 +601,18 @@ def test_what_is_wrong_with_a_simulation_is_wrong_with_its_run(stored, capsys, w
     assert [n for n in of(answer, "by-panel", "notes") if n.startswith(note)] if note else of(answer, "by-panel", "notes") == []
 
 
+def test_what_is_said_of_several_runs_is_said_once_with_all_their_names(stored, capsys):
+    for name in ("by-panel", "by-grid"):
+        a_simulation(stored, name, verdict="not judged", mean=2.0)
+    said = "its simulation, against the theory: nothing fails, and 1 line is not judged"
+    assert f"\n- by-panel, by-grid: {said}\n" in asked(stored, capsys, ALL, json=False)[1]
+    a_simulation(stored, "by-grid", mean=2.0)
+    for name in ("one-1", "one-2"):
+        shutil.rmtree(stored / f"runs/{name}")
+    text = asked(stored, capsys, ALL, json=False)[1]
+    assert f"\n- by-panel: {said}\n" in text and "\n- one-1, one-2 FAIL: not stored\n" in text
+
+
 def test_a_simulation_whose_solution_is_not_stored_is_wrong_with_it(stored, capsys):
     shutil.rmtree(stored / "runs/one-3")
     code, answer = asked(stored, capsys, ALL)
@@ -599,8 +624,11 @@ def test_where_no_theory_is_asked_the_mean_is_taken_from_what_the_simulation_sto
     (stored.parents[1] / "model/theory-check.yml").unlink()
     code, answer = asked(stored, capsys, ALL)
     simulation = of(answer, "by-panel", "simulation")
-    assert code == 0 and (simulation["theory"], simulation["mean"], simulation["own_mean"]) == (None, 2.5, 1.0)     # (1 + 3·3)/4, by its weights
-    assert table_in(asked(stored, capsys, ALL, json=False)[1])[-2][-1] == "whole"
+    assert code == 0 and simulation["theory"] is None
+    assert [simulation[mean] for mean in experiment.MEANS] == [2.5, 1.01, 1.0, None]         # (1 + 3·3)/4, by its weights; and what judges its solution
+    text = asked(stored, capsys, ALL, json=False)[1]
+    assert table_in(text)[-2][-4:] == ["2.5", "1.01", "1", "whole"] and "true" not in table_in(text)[0]
+    assert "what the simulation costs, and the second what the solution does. None of this judges.\n" in text
 
 
 # The runs it makes ------------------------------------------------------------------------------------------------------
