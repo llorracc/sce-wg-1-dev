@@ -92,8 +92,8 @@ apparatus exists to make that test cheap to run, hard to get wrong, and honest a
    compares it with the reference, and registers the records.
 4. **The stone, filled out** with what the adapter's builder needed to know about the toolkit and did not find in it: an
    entry for each of the ontologies' terms that was missing, an account of each routine as a whole, and the evidence for
-   each statement, a place in the toolkit's documentation or source, or a recorded run. It stays in the model's
-   repository, and becomes the toolkit's default stone once it has passed [its
+   each statement: the place in the toolkit's source or documentation, and the experiments whose runs used it. It stays
+   in the model's repository, and becomes the toolkit's default stone once it has passed [its
    test](rosetta/README.md#how-a-stone-is-accepted) and Bellman takes it.
 
 A toolkit whose authors cannot provide an environment submits results files, which are verified and shown as

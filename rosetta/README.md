@@ -43,8 +43,10 @@ The source's fields are fixed by a schema kept with the default stones. The next
 
 ### The toolkit at its pin
 
-Its name; where its documentation and its source are; and its pin, the release or the commit at which the stone's
-statements were read. The version that runs is stated once, by the environment of the executor's container.
+Its name; where its documentation and its source are; its pin, the release or the commit at which the stone's
+statements were read; and the version of each ontology whose terms the entries name. Additions can be read at different
+releases or commits: the stone then has a pin for each, and every statement says at which it was read. The version of
+the toolkit that runs is stated once, by the environment of the executor's container.
 
 ### The toolkit's name for each object
 
@@ -53,7 +55,8 @@ shock, a variable or a function. It gives the term's identifier, the toolkit's n
 normalization. Where the toolkit's object departs from the term's definition, the entry says how. For a probability
 distribution, it gives the toolkit's form and the conversion from the stated one. Where a convention of the toolkit's
 own moves a reported number, such as which side's slope it reports at a point of a grid, the entry says which it takes.
-Where the toolkit has nothing for a term that a model needed, the entry says that.
+Where a routine has nothing of its own for a term that a model needed, the entry says so, and says how an adapter can
+get it another way.
 
 ### What the toolkit offers at each task
 
@@ -85,9 +88,9 @@ The entries do not say how a routine works. For each routine that an adapter can
 
 ### The evidence
 
-Each statement about the toolkit cites the place in its documentation or its source, at the pin, or a recorded run that
-shows it. An entry also names the experiments whose runs used it and passed their checks. That a run used a setting does
-not show what the setting does: a limit on iterations that no run has reached is an example.
+Each statement about the toolkit cites the place in its source or its documentation that shows it, at the pin. An entry
+also names the experiments whose runs used it and passed their checks. That a run used a setting does not show what the
+setting does: a limit on iterations that no run has reached is an example.
 
 ## What a stone does not hold
 
@@ -112,8 +115,9 @@ adapter's contract goes to whoever keeps those, not into the stone.
 
 ## How a stone is accepted
 
-A program checks its form: that every term is an ontology's, and that the page is the one its source gives. What it says
-is judged by its outcome:
+A program checks its form: that every term is an ontology's; that its parts stand in one fixed order, so that two
+additions seldom touch the same lines; and that the page is the one its source gives. What it says is judged by its
+outcome:
 
 - A reader given the stone, the model's files and a prompt or an experiment, and nothing of an earlier adapter, builds
   an adapter whose results pass the checks and stand from the reference within the level's own error, with nothing that
@@ -121,8 +125,8 @@ is judged by its outcome:
 - What its run leaves names a source for every value: the parameterized model, the prompt, an experiment's suggestion,
   the toolkit's default, or the adapter's own choice.
 
-A stone passes this test before it becomes a toolkit's default. The test is run again when the toolkit's pin changes and
-when the stone's account of a task changes, not on every commit.
+A stone passes this test before it becomes a toolkit's default, and it records each such test. The test is run again
+when a pin changes or is added, and when the stone's account of a task changes, not on every commit.
 
 ## The vocabulary
 
