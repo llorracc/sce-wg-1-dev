@@ -77,10 +77,10 @@ apparatus exists to make that test cheap to run, hard to get wrong, and honest a
 
 ## How a toolkit takes part
 
-1. **The card:** half a page, with which the toolkit's stone begins: the toolkit and its version, the families it
-   solves, how it represents the shocks' distributions, what it offers at each of the stage file's
-   [places](https://bellman.io/wiki/methodization/), its names, timing and
-   normalization for the parameter file's keys and the results objects, and what it does not compute.
+1. **The stone's first entries:** a copy of the toolkit's default stone, where Bellman has one. Otherwise about half a
+   page's worth: the toolkit, the families it solves, how it represents the shocks' distributions, what it offers at
+   each of the stage file's [places](https://bellman.io/wiki/methodization/), its names, timing and normalization for
+   the parameter file's keys and the results objects, and what it does not compute.
 2. **The adapter:** a command in any language, its words stated in the registry file, reading the parameter and
    request files and, on the contract's second form, the level's suggestions; writing the toolkit's solution, or on
    the first form the results file, with the method and settings files; its environment pinned beside it. It
@@ -90,10 +90,11 @@ apparatus exists to make that test cheap to run, hard to get wrong, and honest a
 3. **The run:** the harness runs the adapter on every experiment at the experiment's levels, measures each solution
    with the model's bench where the adapter is on the second form, verifies every results file with the checker,
    compares it with the reference, and registers the records.
-4. **The stone:** the card, filled out with what the adapter's builder needed to know about the toolkit and did not
-   find in it: the model's objects in the toolkit's terms, what the toolkit offers at each task, and the evidence for
-   each statement, a place in the toolkit's documentation or source, or a recorded run. It stays in the
-   model's repository, and becomes the toolkit's default stone once Bellman takes it.
+4. **The stone, filled out** with what the adapter's builder needed to know about the toolkit and did not find in it: an
+   entry for each of the ontologies' terms that was missing, an account of each routine as a whole, and the evidence for
+   each statement: the place in the toolkit's source or documentation, and the experiments whose runs used it. It stays
+   in the model's repository, and becomes the toolkit's default stone once it has passed [its
+   test](rosetta/README.md#how-a-stone-is-accepted) and Bellman takes it.
 
 A toolkit whose authors cannot provide an environment submits results files, which are verified and shown as
 submitted rather than reproduced; only a reproduced run becomes a finding.

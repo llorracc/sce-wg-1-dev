@@ -2,12 +2,14 @@
 
 What a Rosetta Stone is and what it holds. Each toolkit's default stone lives in Bellman's repository, and a model's
 repository can hold its own augmentation of it. The first stones are the buffer-stock model's, for HARK, dolo and
-QuantEcon's endogenous-grid operator.
+QuantEcon's endogenous-grid operator. They are pages written by hand, older than the form described here, and are still
+to be put into it.
 
-A Rosetta Stone says what one toolkit offers for solving and simulating a family's members as the family's stage file
-states them. It describes, and it never prescribes: which method, technique and setting a run uses is not the stone's to
-say. A trellis folder's prompt asks for them, or an experiment suggests them; what neither states, the adapter chooses;
-and what each run leaves says what was used and where each value came from.
+A Rosetta Stone translates between one toolkit and the working group's [ontologies](../ontologies/README.md): for each
+term, it says what the toolkit offers, under which name, and where that departs from the term's definition. It
+describes, and it never prescribes: which method, technique and setting a run uses is not the stone's to say. A trellis
+folder's prompt asks for them, or an experiment suggests them; what neither states, the adapter chooses; and what each
+run leaves says what was used and where each value came from.
 
 A stone is written for a competent reader: an AI session or a person who knows the mathematical structure of the problem
 and can read the toolkit's documentation and code. With the model's files, a prompt or an experiment, and the stone,
@@ -15,9 +17,10 @@ such a reader can build an adapter without seeing an earlier one.
 
 ## The hub and the spokes
 
-The hub is the family's statement: its stage file, one for each scenario, read in the family's model document, and its
-parameter files. Each toolkit is a spoke, mapped to the hub alone. No stone translates one toolkit into another: two
-toolkits meet only in the files their adapters write, which have one form for every toolkit.
+The hub is the ontologies: of the model classes, of the numerical techniques and of the probability distributions. Each
+toolkit is a spoke, mapped to the hub alone. A stone therefore serves every model whose objects are terms of the
+ontologies, not only the one it was first written for. No stone translates one toolkit into another: two toolkits meet
+only in the files their adapters write, which have one form for every toolkit.
 
 This is the design of Project Bellman's Rosetta stone. That registry records which operations and methods a toolkit's
 routines carry out, and the conventions under which each correspondence holds (Bellman's documentation,
@@ -25,28 +28,43 @@ routines carry out, and the conventions under which each correspondence holds (B
 [workflow](https://bellman.io/overview/06-workflow/)). A stone holds the toolkit's side only: the operator's side, the
 stage's own, is Bellman's to fill.
 
+## The form of a stone
+
+A stone is two files in the folder `rosetta/`, which has the same form in Bellman's repository and in a model's:
+
+- **`<toolkit>.yaml`,** the stone's one source: its entries, each for one term of an ontology; its account of each
+  routine; and the toolkit's own names for what no ontology names.
+- **`<toolkit>.md`,** the page for a reader, which a program writes from that source. Nobody edits it, and a test fails
+  where it is out of date.
+
+The source's fields are fixed by a schema kept with the default stones. The next section says what they have to state.
+
 ## What a stone holds
 
 ### The toolkit at its pin
 
-Its name, its version, and the commit or the release that runs, with any difference between the two; and where its
-documentation and its source were read.
+Its name; where its documentation and its source are; its pin, the release or the commit at which the stone's
+statements were read; and the version of each ontology whose terms the entries name. Additions can be read at different
+releases or commits: the stone then has a pin for each, and every statement says at which it was read. The version of
+the toolkit that runs is stated once, by the environment of the executor's container.
 
-### The model's objects in the toolkit's terms
+### The toolkit's name for each object
 
-One row for each parameter, shock, variable and function of the stage file, and for each object an adapter reports:
-the toolkit's name for it, its timing and its normalization. Where the toolkit differs from the stage file, the row
-says how. For a probability distribution, it gives the toolkit's form and the conversion from the stated one. Where a
-convention of the toolkit's own moves a reported number, such as which side's slope it reports at a point of a grid,
-the row says which it takes. Beside the rows, the stone says what the toolkit's input needs that the stage file does not
-state, such as a file on disk or a placeholder, and which of the model's values a routine does not read.
+One entry for each term of a model's or a distribution's ontology that the toolkit has something for: a parameter, a
+shock, a variable or a function. It gives the term's identifier, the toolkit's name for it, its timing and its
+normalization. Where the toolkit's object departs from the term's definition, the entry says how. For a probability
+distribution, it gives the toolkit's form and the conversion from the stated one. Where a convention of the toolkit's
+own moves a reported number, such as which side's slope it reports at a point of a grid, the entry says which it takes.
+Where a routine has nothing of its own for a term that a model needed, the entry says so, and says how an adapter can
+get it another way.
 
 ### What the toolkit offers at each task
 
-A task is a part of a solution or a simulation where the model's mathematics leaves something to choose: an
-expectation; the points at which a function is computed; the function between those points and beyond them; the function
-an iteration starts from, and when the iteration stops; and in a simulation, the draws, the number of agents and of
-periods, and where the agents start. For each task the stone says:
+A task is a part of a solution or a simulation where the model's mathematics leaves something to choose: an expectation;
+the points at which a function is computed; the function between those points and beyond them; the function an iteration
+starts from, and when the iteration stops; and in a simulation, the draws, the number of agents and of periods, and
+where the agents start. The ontology of numerical techniques names the kinds of tasks and the techniques. For each task
+the stone says:
 
 - what the toolkit can do there, and the call and the argument that select each option;
 - what it does when nothing is said: its default, and the place in the toolkit's source that sets it;
@@ -54,14 +72,25 @@ periods, and where the agents start. For each task the stone says:
 - what it returns, and what it computes but does not return, with where that can be read;
 - what it cannot do, and which finished objects it takes from outside instead, such as points with their probabilities.
 
-Words are enough. No form for settings is required, since the working group has none that covers what different toolkits
-permit. Where it has a common name for a technique or a setting, the stone gives that name beside the toolkit's. Common
-names can be added over time.
+What a toolkit offers and no ontology names stays in the stone under the toolkit's own name, described in words, and is
+reported to this repository, where a term can be added.
+
+### Each routine as a whole
+
+The entries do not say how a routine works. For each routine that an adapter can attach, the stone also says:
+
+- what it is given and what it returns, and which of the values it is given it does not read;
+- its timing: the moment of the period to which each of its functions and variables belongs;
+- the order of its steps;
+- what it does when it fails, for example when it reaches its limit on iterations: whether it stops, warns, or returns
+  something all the same;
+- what it needs that no model states, such as a file on disk or a placeholder.
 
 ### The evidence
 
-Each statement about the toolkit cites the place in its documentation or its source, at the pin, or a recorded run that
-shows it.
+Each statement about the toolkit cites the place in its source or its documentation that shows it, at the pin. An entry
+also names the experiments whose runs used it and passed their checks. That a run used a setting does not show what the
+setting does: a limit on iterations that no run has reached is an example.
 
 ## What a stone does not hold
 
@@ -78,13 +107,17 @@ A stone begins with what the problem at hand needs, such as the buffer-stock mod
 are solved. In the limit it would describe everything the toolkit offers. A task it does not cover yet is one nobody has
 described, not one the toolkit cannot do.
 
-Whoever builds an adapter lists what they needed to know about the toolkit and did not find in the stone. Each item is
-checked against the toolkit's source at the pin, and then added with its citation. What was missing from the prompt or
-from the adapter's contract goes to whoever keeps those, not into the stone.
+Whoever builds an adapter starts from a copy of the toolkit's default stone, and lists the terms and the facts that they
+needed and did not find in it. Each is checked against the toolkit's source at the pin, and then added to the copy with
+its citation. The copy, with what was added, is the model's own augmentation of the stone. Once an adapter built from it
+works, the augmentation can be offered to Bellman as the new default. What was missing from the prompt or from the
+adapter's contract goes to whoever keeps those, not into the stone.
 
 ## How a stone is accepted
 
-By its outcome, not by its form.
+A program checks its form: that every term is an ontology's; that its parts stand in one fixed order, so that two
+additions seldom touch the same lines; and that the page is the one its source gives. What it says is judged by its
+outcome:
 
 - A reader given the stone, the model's files and a prompt or an experiment, and nothing of an earlier adapter, builds
   an adapter whose results pass the checks and stand from the reference within the level's own error, with nothing that
@@ -92,16 +125,15 @@ By its outcome, not by its form.
 - What its run leaves names a source for every value: the parameterized model, the prompt, an experiment's suggestion,
   the toolkit's default, or the adapter's own choice.
 
-This is run when the toolkit's pin changes and when the stone's account of a task changes, not on every commit.
-
-A stone may keep its rows in a file beside it, its cards, for programs to read. They are optional, and no form is
-prescribed for them. Where a stone has them, its repository can check on every commit that they cover every parameter.
+A stone passes this test before it becomes a toolkit's default, and it records each such test. The test is run again
+when a pin changes or is added, and when the stone's account of a task changes, not on every commit.
 
 ## The vocabulary
 
 A **parameter** is the model's. A **setting** is a number or an option that a method or a technique needs and the model
 does not state, whatever the toolkit calls it. An **argument** is an input of a call or of a run. A **default** is what
-the toolkit does when nothing is said. The **reader** is whoever builds or checks an adapter from the stone.
+the toolkit does when nothing is said. An **entry** is what a stone says of one term. The **reader** is whoever builds
+or checks an adapter from the stone.
 
 ## The workflow
 

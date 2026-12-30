@@ -28,8 +28,7 @@ registered in [the conventions](conventions.md).
 - **Exact definition:** a definition under which every valid solution method, given unbounded computation, converges
   to the same solution as every other. A disagreement between two toolkits in the limit is a gap in the definition or
   a departure in one toolkit, and the toolkit's stone, read against the definition, says which.
-- **Canonical definition:** the exact definition the working group fixes for a model: the hub to which every stone
-  maps its toolkit.
+- **Canonical definition:** the exact definition the working group fixes for a model.
 - **Model schema:** the document that states a family's mathematics.
 - **Parameter file:** a member written down, in YAML, to the parameter schema. Its hash, taken over a canonical
   serialization, identifies the parameterized model, since the file names its family.
@@ -89,13 +88,14 @@ registered in [the conventions](conventions.md).
 ## The apparatus
 
 - **Toolkit:** a solution library that a stone and an adapter serve.
-- **Rosetta Stone,** or **stone:** the document, one per toolkit, that says what the toolkit offers for solving and
-  simulating a family's members as the stage file states them: the toolkit's name for each of the model's objects, and
-  what it can do at each **task,** a part of a solution or a simulation where the model's mathematics leaves something
-  to choose. It describes, and never prescribes which method, technique or setting a run uses. It begins as the
-  **card** an author writes before any code, and is filled out over time. Its **cards,** which are optional, are its
-  rows in a file beside it, for programs to read. The family's statement is the **hub** and each toolkit a **spoke**
-  mapped to the hub alone; no stone translates one toolkit into another.
+- **Rosetta Stone,** or **stone:** the translation, one per toolkit, between the toolkit and the ontologies. Each
+  **entry** says what the toolkit offers for one term: its name for an object of a model, or what it can do at a
+  **task,** a part of a solution or a simulation where the model's mathematics leaves something to choose. The stone
+  also gives an account of each of the toolkit's routines as a whole. It describes, and never prescribes which method,
+  technique or setting a run uses. The entries are kept in one file, the stone's source, from which a program writes the
+  page for a reader. A toolkit's **default stone** is the one in Bellman's repository; an **augmentation** is a model's
+  own copy with entries added. The ontologies are the **hub** and each toolkit a **spoke** mapped to the hub alone; no
+  stone translates one toolkit into another.
 - **Adapter:** the program that translates a model for one toolkit. It attaches to the model's
   [trellis](https://bellman.io/wiki/trellis/) everything the toolkit is given: the toolkit's routines, as handlers at
   the operators, at the stages or at the trellis itself, and their settings, the model in the toolkit's own language
@@ -175,8 +175,8 @@ registered in [the conventions](conventions.md).
   whose files are kept and cited as the measurement, made through the harness. **Finding:** the record of a
   measurement with its artifacts, what it establishes and what it does not.
 - **Stub adapter:** the harness tests' stand-in toolkit, which copies committed files and solves nothing.
-- **Organizer and participant:** the organizer runs the comparison and holds the reference; a participant is a
-  toolkit's author who provides a card, an adapter or results files.
+- **Organizer and participant:** the organizer runs the comparison and holds the reference; a participant is a toolkit's
+  author who provides a stone's first entries, an adapter or results files.
 - **REMARK:** a repository that meets econ-ark's standard for a reproducible project: a tagged release, a Dockerfile,
   a reproduce script, an environment file, and at the higher tiers a citation file and an archived release. A
   canonical model's repository is one. **Kind of unit:** what sort of unit a cataloged repository is, declared in its
