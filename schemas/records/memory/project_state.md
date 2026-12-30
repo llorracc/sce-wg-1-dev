@@ -1,9 +1,18 @@
 ---
 name: project_state
-description: "What the schema project holds, what is settled and what is open, as of the twenty-third memorial, 2026-12-29, 22:20: all three parts of the next shared work merged; main at 87dedb8, the core's 0.21.2; each toolkit's default stone in Bellman, a model's own augmentation of it with the model, and a stone's form settled, entries for the ontologies' terms and a page written from them; what judges two solutions of one model settled, the target or the population's aggregates; a stored run brought back within its own test of convergence; the trials of 28 and 29 December public on the branch cdc/experiments, none adopted: an accuracy measure, checks for persistent income and for perfect foresight, and comparisons stated as tables of runs; Bellman's next public export put off, and its unpublished version used until then; a block for each earlier memorial below"
+description: "What the schema project holds, what is settled and what is open, as of the twenty-fourth memorial, 2026-12-29, 22:38: all three parts of the next shared work merged; main at 87dedb8, the core's 0.21.2; each toolkit's default stone in Bellman, a model's own augmentation of it with the model, and a stone's form settled, entries for the ontologies' terms and a page written from them; what judges two solutions of one model settled, the target or the population's aggregates; a stored run brought back within its own test of convergence; the trials of 28 and 29 December public on the branch cdc/experiments, which has all of main too, none adopted: an accuracy measure, checks for persistent income and for perfect foresight, and comparisons stated as tables of runs; Bellman's next public export put off, and its unpublished version used until then; a block for each earlier memorial below"
 metadata:
   type: project
 ---
+
+**As of the twenty-fourth memorial, 2026-12-29, 22:38**, what has changed since the blocks below
+([the journal](../journal/2026-12-29_session-record.md), "After the twenty-third memorial";
+[the rulings](../rulings/2026-12-29_default-stones-and-the-trials-branch.md), "The trials' branch made public"):
+- **One branch has everything:** `cdc/experiments`, at ad67d54 since 22:28, on the owner's words of 22:22:00 and
+  22:28:39. It holds main and the trials, so new work can start from it. Its core is 0.31.1, and main's is 0.21.2. When
+  main moves again, the branch lacks what is new there until main is merged into it.
+- **Main is unmoved, at 87dedb8,** with no pull request open, and none of the trials is adopted.
+- **The nudge's seventeenth reading:** unchanged, 12 of 21 spellings read and 5 of 17 heads to migrate.
 
 **As of the twenty-third memorial, 2026-12-29, 22:20**, what has changed since the blocks below
 ([the journal](../journal/2026-12-29_session-record.md), "After the twenty-second memorial";

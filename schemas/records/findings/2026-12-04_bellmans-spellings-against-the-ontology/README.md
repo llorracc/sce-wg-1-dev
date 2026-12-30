@@ -208,6 +208,15 @@ changed three documents, and no file of the ontology.
 **The line put to the owner:** unchanged. Bellman reads 12 of the ontology's 21 spellings, and 5 of its 17 heads have a
 spelling of the ontology's to migrate to.
 
+## The seventeenth reading, at the twenty-fourth memorial, 2026-12-29
+
+Bellman's newest public commit is still a05e7bd, and the fork's main is still at 87dedb8. Read again at 22:37: the
+output is byte for byte the eighth reading's file. The trials' branch, at ad67d54, has the same ontologies as main, file
+for file.
+
+**The line put to the owner:** unchanged. Bellman reads 12 of the ontology's 21 spellings, and 5 of its 17 heads have a
+spelling of the ontology's to migrate to.
+
 ## What it does not show
 
 - Which spellings Bellman's own files write, or how often: the script reads its table only. The eighth reading searched

@@ -211,3 +211,26 @@ are given in substance.
   uncommitted in any worktree.
 - **Read again and unchanged:** Bellman's newest public export, the working group's main and its #38
   [ontology-pointers], HARK's #1953 [parameter-grid], and the buffer-stock repository's pin of the core.
+
+## After the twenty-third memorial
+
+- **22:22:00.** The owner asked for main to be merged into the trials' branch, so that it has everything
+  ([the rulings](../rulings/2026-12-29_default-stones-and-the-trials-branch.md)). The merge is ad67d54. Its three
+  documents on stones are main's, byte for byte, and it changes no other file. The session's own full checks passed on
+  it by 22:25:08: the core's 907 tests on Python 3.11 and on 3.13, and the ontologies' tests.
+- **22:28:39.** His yes to the push, which was done within the minute. GitHub runs its checks on main and on pull
+  requests, so this branch has had only the session's own.
+
+## The twenty-fourth memorial
+
+- **22:35:59.** The owner asked for a memorial and its push.
+- **The nudge's seventeenth reading:** unchanged
+  ([the finding](../findings/2026-12-04_bellmans-spellings-against-the-ontology/README.md)).
+- **The fork's row was not read again.** Nothing that it reads has moved since 22:17: the fork's main, the buffer-stock
+  repository's pin of the core, and Bellman's newest public export and its newest unpublished state.
+
+**State at the twenty-fourth memorial, 22:38:** as at the twenty-third, above, but for this.
+- **The fork:** the trials' branch at ad67d54, with all of main in it. Main is unmoved, at 87dedb8, and no pull request
+  is open. Nothing is uncommitted in any worktree.
+- **Read again and unchanged:** the working group's main and its #38 [ontology-pointers], and HARK's #1953
+  [parameter-grid].
