@@ -6,14 +6,19 @@ metadata:
 ---
 
 - The fork's branches on GitHub since 2026-12-23: `main`, `records`, `ontology-pointers` and
-  `cdc/source-of-the-ontology-copies`; since 2026-12-29 `cdc/experiments` (ad67d54), main with the trials, which main
-  lacks. A model's repository pins 860243d in it, so the branch is neither rewritten nor deleted. There are also six
-  merged since, on 2026-12-28 `cdc/trellis-prompts-and-adapters` (c280979), `cdc/numerical-techniques` (2f67435) and
-  `cdc/unreleased-bellman` (ea1598c), and on 2026-12-29 `cdc/nodes-of-each-shock` (7990bc9), `cdc/default-stones`
+  `cdc/source-of-the-ontology-copies`; since 2026-12-29 `cdc/experiments` (aff3d2e), the trials, all of which main has
+  since 2026-12-30. Model repositories pin commits on it, so the branch is neither rewritten nor deleted. There are also
+  six others merged, on 2026-12-28 `cdc/trellis-prompts-and-adapters` (c280979), `cdc/numerical-techniques` (2f67435)
+  and `cdc/unreleased-bellman` (ea1598c), and on 2026-12-29 `cdc/nodes-of-each-shock` (7990bc9), `cdc/default-stones`
   (4c4aef5) and `cdc/form-of-a-stone` (3ee988a). Any other branch of the fork named below is gone from GitHub; the 19
   deleted on 2026-12-23 are listed with their tips in
   [the rulings](../rulings/2026-12-23_the-finished-branches-deleted-and-the-next-shared-work-held.md).
-- The fork's pull requests as of the twenty-fourth memorial, 2026-12-29, 22:38, none open:
+- The fork's pull requests as of the twenty-fifth memorial, 2026-12-30, 16:47, none open:
+  - #62 [population-mean], https://github.com/llorracc/sce-wg-1-dev/pull/62, merged at 16:36:17 on 2026-12-30 (main at
+    bf07c90): what its points cost is taken off the mean assets of a population that the core finds; the core's 0.35.2;
+  - #61 [experiments], https://github.com/llorracc/sce-wg-1-dev/pull/61, merged at 14:45:39 on 2026-12-30 (main at
+    0f79390): the trials of 28 to 30 December, with checks for two more households and for the populations that a
+    toolkit computed; the core's 0.35.1;
   - #60 [form-of-a-stone], https://github.com/llorracc/sce-wg-1-dev/pull/60, merged at 22:12:49 on 2026-12-29 (main at
     87dedb8): the form of a stone, and by what one is accepted; documents only;
   - #59 [default-stones], https://github.com/llorracc/sce-wg-1-dev/pull/59, merged at 21:14:31 on 2026-12-29 (main at

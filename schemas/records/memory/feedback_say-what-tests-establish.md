@@ -1,6 +1,6 @@
 ---
 name: feedback_say-what-tests-establish
-description: "When reporting that tests pass, say what they check; the ontology's tests solve no model, and a bare count read as if they did; matching outputs show that programs agree, not that a result is right (2026-12-23); tests show only what they ask (2026-12-27); toolkits that share a file share its mistakes (2026-12-29)"
+description: "When reporting that tests pass, say what they check; the ontology's tests solve no model, and a bare count read as if they did; matching outputs show that programs agree, not that a result is right (2026-12-23); tests show only what they ask (2026-12-27); toolkits that share a file share its mistakes (2026-12-29); a reader with no part in the work finds what its author's planted mistakes do not (2026-12-30)"
 metadata:
   type: feedback
 ---
@@ -38,5 +38,9 @@ checker's verification do. A bare count invites that reading, and it overstates 
 - Toolkits that read one file share its mistakes. In a trial on 2026-12-29 two probabilities were exchanged in a file
   that the adapters of three toolkits shared. The three agreed, and all were wrong. A solution made without that file,
   from the model's own statement, showed it ([what judges two solutions](feedback_what-judges-two-solutions.md)).
+- Mistakes that an author plants test what the author has thought of. On 2026-12-30 all of 40 planted in a new check had
+  been noticed in the end. Within two hours a reader with no part in the work showed that wrong results passed it and
+  right ones failed ([defects](../defects.md)). Before others rely on a new check, have its argument read by somebody
+  who isn't told where it may be weak, and who can try it on copies.
 
 See [[project_state]].

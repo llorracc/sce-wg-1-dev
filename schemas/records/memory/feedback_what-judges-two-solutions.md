@@ -19,12 +19,14 @@ on how the shocks are discretized.
 
 **How to apply:**
 - Never report that two toolkits disagree, or agree, on the strength of a largest pointwise difference.
-- Run each toolkit at three refinements or more before giving a verdict. That number is the session's proposal, from a
-  trial he has not adopted: with two, nothing shows whether the steps shrink.
+- Run each toolkit at three refinements or more before giving a verdict. That number is the session's proposal, which
+  main has as a trial: with two, nothing shows whether the steps shrink.
 - Where the true solution is known exactly, as for a household with perfect foresight, set each solution beside it, and
-  ask no ladder. That too is the session's proposal, from a trial he has not adopted.
+  ask no ladder. That too is the session's proposal, which main has as a trial.
 - One program finds the population for every toolkit's rule, on the same points. The points of a simulation can cost
-  more than the choice of toolkit does.
+  more than the choice of toolkit does. What the program's own points cost is taken off the mean since 2026-12-30
+  ([the finding](../findings/2026-12-30_what-points-cost-a-mean/README.md)).
+- Each household counts once ([the rule](feedback_each-household-counts-once.md)).
 - Agreement is not correctness. In a trial on 2026-12-29 three toolkits agreed on a wrong answer, since the mistake was
   in a file that all their adapters shared. Set beside them a solution that no toolkit made, from the model's own
   statement or from theory ([say what tests establish](feedback_say-what-tests-establish.md)).

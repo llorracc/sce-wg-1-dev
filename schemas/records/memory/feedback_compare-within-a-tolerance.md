@@ -25,6 +25,9 @@ one, or with all that the machine has, other last digits came back.
 draws at random (`HARK/simulator.py`, read on its main on 2026-12-29). A population found that way can differ in its
 last digits from one run to the next.
 
+**A fourth, the processor.** On 2026-12-30 a stored run was made again on GitHub's machines, by the same program with
+the same number of threads. One number of its result, a slope, came back with another last digit.
+
 **How to apply:**
 - Compare numbers to within a tolerance, relative and absolute, and say which. In the core's tests, `unlike` in
   `core/tests/test_trellis_theory.py` does it for whole answers, to within a millionth.
@@ -33,6 +36,8 @@ last digits from one run to the next.
 - Check a tolerance by planting a mistake that it must still find.
 - To make a stored run again, give it the number of threads that its record names. Equal bytes can be asked for only
   then, and not of every toolkit.
+- Hold a number that stands by itself to the same tolerance as those in a list. Until 2026-12-30 the core asked for its
+  last digit, and refused a run that was right ([defects](../defects.md)).
 - So a stored run counts as brought back when its numbers agree with the stored ones within the tolerance of its own
   test of convergence. Say each time whether the bytes are the same too (the owner, 2026-12-29, 21:35:48;
   [the rulings](../rulings/2026-12-29_default-stones-and-the-trials-branch.md)).

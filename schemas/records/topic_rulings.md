@@ -1,6 +1,6 @@
 # The owner's older rulings
 
-The index's lines on the owner's rulings before 2026-12-16, moved here word for word on 2026-12-29,
+The index's lines on the owner's rulings before 2026-12-20, moved here word for word on 2026-12-29 and 2026-12-30,
 the oldest first. The others are in [the index](MEMORY.md).
 
 - [Rulings of 2026-10-17](rulings/2026-10-17_schema-decisions.md) — the handoff day: the word "schema", the shock laws, the truncated lognormal default, the guard hook.
@@ -36,3 +36,4 @@ the oldest first. The others are in [the index](MEMORY.md).
 - [Rulings of 2026-12-04 from 07:16](rulings/2026-12-04_the-first-merge-readied-and-bellmans-migration.md) — a finite horizon's initial distribution in the problem; the branch rule; Aiyagari's problem the AR(1); the fork's pull request opened and its CI fixed; no merge before Bellman's maintainer approves; #47 not to be merged; Bellman's spellings migrated gently and persistently, with a nudge.
 - [Rulings of 2026-12-04 from 16:24 to 2026-12-05](rulings/2026-12-04_draft-10-and-the-single-row-chain.md) — #47 closed; draft 10's spellings, names and pull request; a page for Bellman's maintainer, kept outside the records; the single-row chain not recorded, Bellman's migration rewriting it.
 - [Rulings of 2026-12-06 to 2026-12-10](rulings/2026-12-06_approximations-draft-11-and-the-first-merge-in-the-fork.md) — approximations with the method, a truncation part of the problem, limits recorded and ends inherited; the two-sided jumpless in draft 10; draft 11 as #50 [pd-equiprobable]; the rulings of 9–10 December kept outside these records; the condition of 2026-12-04 met, #48 merged alone (b9f577d), the rest of the second merge on the next shared branch, two old branches deleted; a sync point before the next work (21:09:23, checked), S0 recorded in the three repositories; the end of one line corrected; the form confirmed and the buffer-stock models' Bellman files' one source in the buffer-stock repository (22:35:51, checked); a standing instruction for the night (23:35:44).
+- [Rulings of 2026-12-16 to 2026-12-20](rulings/2026-12-19_the-model-side-merged-and-the-core-on-main.md) — the record of a run (a setting's source, a simulation's own steps, results inside the model's folder); the model side split and merged (#51); #49 and #50 closed; the new direction held for the consolidation; the core's 0.8.0 on main (#52).

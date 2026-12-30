@@ -1,9 +1,28 @@
 ---
 name: project_state
-description: "What the schema project holds, what is settled and what is open, as of the twenty-fourth memorial, 2026-12-29, 22:38: all three parts of the next shared work merged; main at 87dedb8, the core's 0.21.2; each toolkit's default stone in Bellman, a model's own augmentation of it with the model, and a stone's form settled, entries for the ontologies' terms and a page written from them; what judges two solutions of one model settled, the target or the population's aggregates; a stored run brought back within its own test of convergence; the trials of 28 and 29 December public on the branch cdc/experiments, which has all of main too, none adopted: an accuracy measure, checks for persistent income and for perfect foresight, and comparisons stated as tables of runs; Bellman's next public export put off, and its unpublished version used until then; a block for each earlier memorial below"
+description: "What the schema project holds, what is settled and what is open, as of the twenty-fifth memorial, 2026-12-30, 16:47: all three parts of the next shared work merged; main at bf07c90, the core's 0.35.2, with the work of 28 to 30 December: checks for persistent income, for perfect foresight and for populations that a toolkit computed, and, as trials whose form is the owner's to settle, an accuracy measure and comparisons stated as tables of runs; a new comparison counts each household once; each toolkit's default stone in Bellman, a model's own augmentation of it with the model, and a stone's form settled, entries for the ontologies' terms and a page written from them; what judges two solutions of one model settled, the target or the population's aggregates; a stored run brought back within its own test of convergence; Bellman's next public export put off, and its unpublished version used until then; a block for each earlier memorial below"
 metadata:
   type: project
 ---
+
+**As of the twenty-fifth memorial, 2026-12-30, 16:47**, what has changed since the blocks below
+([the journal](../journal/2026-12-30_session-record.md);
+[the rulings](../rulings/2026-12-30_the-trials-on-main-and-how-a-comparison-counts.md)):
+- **Main has the trials: it is at bf07c90, with the core's 0.35.2,** by #61 [experiments] at 14:45:39 and #62
+  [population-mean] at 16:36:17, on the owner's words of 14:28:58 and 16:24:56. No pull request is open. New work starts
+  from main. The branch `cdc/experiments`, at aff3d2e, is wholly in it, and stays on GitHub because model repositories
+  pin commits on it.
+- **What main can do that it couldn't on the 29th:** `trellis-theory` holds to their theory the solutions of a household
+  with persistent income and of one with perfect foresight, and the populations that a toolkit computed. It reads a
+  buffer-stock stage with both limits on borrowing, and one with Aiyagari's own limit. `trellis-experiment`,
+  `trellis-accuracy` and `starter/` are there as trials, each saying so.
+- **Three rules:** [each household counts once](feedback_each-household-counts-once.md) in a new comparison;
+  [the zero-income event is separate](feedback_the-zero-income-event-is-separate.md) from a shock's values; and
+  [tell the others what moved](feedback_tell-the-others-what-moved.md).
+- **Not established:** the arguments behind the new checks are an AI agent's. Another one has read a part of them, and
+  no person any. Two limits of the core are known and open ([defects](../defects.md)).
+- **With the owner:** the form of the trials, and what else the day left open ([the deferred list](../deferred.md)).
+- **The nudge's eighteenth reading:** unchanged, 12 of 21 spellings read and 5 of 17 heads to migrate.
 
 **As of the twenty-fourth memorial, 2026-12-29, 22:38**, what has changed since the blocks below
 ([the journal](../journal/2026-12-29_session-record.md), "After the twenty-third memorial";

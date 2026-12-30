@@ -1,7 +1,7 @@
 # The findings
 
-The index's lines on the findings, all but the three that it keeps, moved here word for word on 2026-12-29,
-the oldest first. The others are in [the index](MEMORY.md).
+The index's lines on the findings, all but the three that it keeps, the oldest first. Those before 2026-12-30
+were moved here word for word on 2026-12-29. The others are in [the index](MEMORY.md).
 
 - [The lower tail of the stationary distribution](findings/2026-10-18_lower-tail-and-welfare.md) — when population welfare and marginal welfare are finite; verified against an EGM solution.
 - [The checker's first verdicts](findings/2026-10-18_checker-and-emitter.md) — the toy's and the library member's condition margins; the emitter's first results file and its convergence measurement.
@@ -50,3 +50,4 @@ the oldest first. The others are in [the index](MEMORY.md).
 - [The two-sided jumpless and draft 11, checked](findings/2026-12-06_the-two-sided-jumpless-and-draft-11/README.md) — HARK's two-sided jumpless and its equiprobable discretization matched to round-off at every sample point; 13 of 13 and 12 of 12 deliberate errors caught; what they do not establish.
 - [HARK's #1916, probed](findings/2026-12-06_hark-1916-probed/README.md) — when HARK reads a distribution as discrete, at the pull request's head and base: not a fault with HARK's own classes, an object carrying both kinds of attribute read wrongly.
 - [The paper's page rebuilt on 2026-11-29](findings/2026-12-15_the-papers-rebuilt-page.md) — 32 citations of 14 anchors dead on main, repaired on a local branch and on main since #51 [model-side] with a test of each citation's case; Proposition 2 and the log target's footnote changed, five rows behind, corrections waiting for his word.
+- [What it costs a population's mean to be held on points](findings/2026-12-30_what-points-cost-a-mean/README.md) — on the core's 2,001 points too high by at most 0.024 percent in 52 populations, and nearer in each once the core's estimate is taken off; an estimate and no bound; the ground for #62 [population-mean].

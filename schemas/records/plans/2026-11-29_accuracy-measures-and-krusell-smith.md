@@ -1,10 +1,10 @@
 # Plan: measures of a solution's own accuracy, and Krusell–Smith as a model
 
-**Status: TRIED IN PART, nothing adopted** (2026-12-29). On 2026-12-28 at 23:06:32 the owner chose a trial of suggestion
-one and the inventory of the third decision
+**Status: TRIED IN PART** (2026-12-29), and on main as a trial since 2026-12-30. On 2026-12-28 at 23:06:32 the owner
+chose a trial of suggestion one and the inventory of the third decision
 ([the rulings](../rulings/2026-12-29_two-repairs-merged-and-what-judges-two-solutions.md)):
-- **Suggestion one:** Euler-equation errors at common points, as a trial on the branch `cdc/experiments`, which main
-  lacks, the points drawn from a lognormal fitted to the model's own population
+- **Suggestion one:** Euler-equation errors at common points, as a trial, on main since 2026-12-30 by #61
+  [experiments], the points drawn from a lognormal fitted to the model's own population
   ([the journal](../journal/2026-12-29_session-record.md)). Not tried: the Bellman equation's residual, and the tests of
   a law of motion. The first decision below is still his.
 - **Suggestion two:** the inventory is made

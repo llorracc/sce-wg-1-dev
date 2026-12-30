@@ -1,6 +1,6 @@
 # The older journals
 
-The index's lines on the journals before 2026-12-16, moved here word for word on 2026-12-29,
+The index's lines on the journals before 2026-12-20, moved here word for word on 2026-12-29 and 2026-12-30,
 the oldest first. The others are in [the index](MEMORY.md).
 
 - [Journal of 2026-10-18](journal/2026-10-18_session-record.md) — the day's events in order, with their stamps.
@@ -49,3 +49,4 @@ the oldest first. The others are in [the index](MEMORY.md).
 - [Journal of 2026-12-13](journal/2026-12-13_session-record.md) — the standing instruction of 10:53:46: this session carries out Bellman's session's requests for the next shared work, within bounds.
 - [Journal of 2026-12-14](journal/2026-12-14_session-record.md) — publication of the local branch after Bellman's part is merged (06:28:04); the day's decisions kept outside; jhu-dell's crash at about 17:03, nothing in git lost; an inherited environment; advice withdrawn.
 - [Journal of 2026-12-15](journal/2026-12-15_session-record.md) — decisions on the next shared work kept outside; a second local branch; the paper's dead citations repaired locally and two changed statements found; the working group's three merges; the wind-down on his word of 23:42:06; the thirteenth memorial.
+- [Journal of 2026-12-16 to 2026-12-19](journal/2026-12-19_session-record.md) — Bellman's revision merged; the working group reorganized by project; the record of a run decided; the new direction; #51 [model-side] merged; #49 and #50 closed; the core's 0.8.0 built; the consolidation first.

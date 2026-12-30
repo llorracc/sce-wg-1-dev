@@ -39,6 +39,9 @@ checks passed. It is at ad67d54 since 22:28, with 860243d still in it. The merge
 stones that main had gained, and no code: its core stays at 0.31.1, and main's at 0.21.2. This adopts none of the trials
 either.
 
+**Since 2026-12-30** main has the branch, by #61 [experiments] and #62 [population-mean]
+([the rulings](2026-12-30_the-trials-on-main-and-how-a-comparison-counts.md)).
+
 ## When a stored run counts as brought back, and the form of a stone
 
 Both questions were put to him at 21:29, each with what speaks for and against the alternatives. **21:35:48, typed

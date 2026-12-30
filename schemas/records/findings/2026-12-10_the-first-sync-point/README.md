@@ -169,6 +169,19 @@ changed three documents and no file of the core or of an ontology. The buffer-st
 unmoved, and so are Bellman's newest public export and its newest unpublished state. Both read the forms: 6 passed with
 each. The seventh test went as at 19:52.
 
+## The row read again, 2026-12-30
+
+Read from 16:30 to 16:40, at the twenty-fifth memorial, after the trials were merged
+([the rulings](../../rulings/2026-12-30_the-trials-on-main-and-how-a-comparison-counts.md)).
+
+- **The commit: bf07c90,** the fork's main, the same here and on GitHub, with no pull request open. The core there is
+  0.35.2, and GitHub ran its tests on the merged commit, aff3d2e, on Python 3.11 and 3.13: all passed. The ontologies
+  are still those of b4f4a52, file for file.
+- **Bellman reads its forms.** Bellman's newest public export, still a05e7bd, and its newest unpublished state, of 15:46
+  that day: 6 passed with each. The seventh test failed with the export, which is newer than the pin, and was skipped
+  with the other.
+- **The buffer-stock repository's references to the fork,** on its main: unmoved, the core at b4f4a52.
+
 ## What it establishes, and what it does not
 
 - **Established:** at S0, Bellman's public package at its pin and its development main at its row's commit both read
@@ -178,9 +191,9 @@ each. The seventh test went as at 19:52.
   session records; and that the buffer-stock repository's runs give their old results at S0. Its session reports that
   they do: every suite at its count, and all 57,879 leaves identical at every level.
 
-- **The rows of 2026-12-23, 2026-12-27, 2026-12-28 and 2026-12-29 show the same two things and no more:** the forms are
-  read, and the references are known. None of their tests solves a model, and none shows that what any of the three
-  repositories computes is right.
+- **The rows of 2026-12-23, 2026-12-27, 2026-12-28, 2026-12-29 and 2026-12-30 show the same two things and no more:**
+  the forms are read, and the references are known. None of their tests solves a model, and none shows that what any of
+  the three repositories computes is right.
 
 ## Pending
 
