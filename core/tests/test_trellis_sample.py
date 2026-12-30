@@ -341,6 +341,7 @@ def test_what_is_not_stored_is_not_asked(solved):
     sample = simulated(a_problem(), functions["c[~]"], pairs_of("restrained"))
     answer = trellis_sample.hold(a_simulation(folder, {q: sample[q] for q in ("m", "c[~]")}, name="two"))
     assert unasked(answer) == [BUDGET, TRANSITION] and max(missed(answer, BUDGET, TRANSITION)) < 1e-12 and answer["verdict"] == "not judged"
+    assert [e["equation"] for e in answer["equations"] if not e.get("applies", True)] == [BUDGET]
     assert set(answer["means"]) == {"m", "c[~]", trellis_sample.LEAST}
     said = "\n".join(trellis_sample.table(answer))
     assert "the run stores no k" in said and "not judged, since the run stores no k, without which nobody's pair of nodes can be told" in said
@@ -483,9 +484,22 @@ def test_the_means_are_the_same_where_a_period_is_taken_in_two_steps(which, neut
         found, whole = trellis_sample.means_of(household, rule, corner, neutral), trellis_sample.computed(household, rule, corner, neutral)
         for name, value in {**whole.settled.means, trellis_sample.LEAST: whole.settled.least}.items():
             assert abs(found.of[name] - value) <= 1.5 * (found.known_to[name] + whole.known_to[name]) + 1e-12, name
-        there = whole.settled.of["m"][whole.settled.share > 1e-14]
-        assert found.known_to["a"] < 2e-6 and there.min() - 0.01 < found.between[0] <= there.min() + 1e-9
-        assert there.max() <= found.between[1] < (1.1 if household is not p else 1.4) * there.max()                 # as wide as where anyone is
+        assert found.known_to["a"] < (4e-7 if household.pairs is not None and alone else 4e-6)
+
+
+def test_a_mean_is_known_no_better_than_it_is():
+    """Under the shocks' own distributions, beside what it is on many more nodes of them."""
+    p, (x, y) = a_problem(), egm(a_problem(), pairs_of("restrained"))["c[~]"]
+    rule = trellis_theory.Stored("c[~]", {"form": "linear-interpolation", "x": x, "y": y, "below": "extend", "above": "extend"})
+    (psi, i), (xi, j) = trellis_sample.each_by_itself(p, 150)
+    many = p.on(np.repeat(psi, len(xi)), np.tile(xi, len(psi)), np.outer(i, j).ravel())
+    found, near = trellis_sample.means_of(p, rule, x[1], True), trellis_sample.means_of(many, rule, x[1], True)
+    assert 5e-7 < abs(found.of["a"] - near.of["a"]) < found.known_to["a"] and near.known_to["a"] < 1e-7
+
+
+def test_no_means_are_given_of_a_solution_that_is_not_known_to_be_near_the_true_one():
+    p = a_problem(**{"β": 0.98, "ϱ": 3.6, "R": 1.008, "𝒢": 1.022}).on(np.ones(3), np.array([0.9, 1.0, 1.1]), np.full(3, 1 / 3))
+    assert trellis_sample.of_the_core_s_own(p, True) is None and trellis_sample.of_the_core_s_own(a_problem().on(*pairs_of("restrained")), True)
 
 
 def test_a_rule_that_ends_above_everyone_is_enough_for_the_stationary_distribution():

@@ -30,6 +30,21 @@ was synchronized.
 
 ## Versions
 
+- **0.34.0**, 2026-12-30: a population of a buffer-stock household on points of resources is held to the histogram method itself, carried out
+  again, and no longer to what half of its points would cost. That allowance let its households be spread quite differently and still pass,
+  and on some numbers of points it was so small that right populations failed. Now the check finds the population that the method gives for
+  the stored rule, in each of the two ways of going about it that it knows, and holds the run to the nearer, within the number that the
+  asker names. One that is neither is not judged, since its numbers do not say whether it holds a mistake or was found in another way that
+  is right too. What the points cost is printed beside the run and judges nothing: the mean of the assets, now also in percent, and new
+  beside it the share of the households left with the least. Another AI agent read the first form critically, found these faults, and
+  showed that the method can be carried out again. Nobody else has read the form that answers it
+  ([the check's document](../schemas/theory-check.md), "A population on points of resources").
+  Of every population that a toolkit computed: its shares must sum to one, where until now they were scaled until they did. A trace of
+  rounding below zero counts as nobody. And that its run stores no savings no longer leaves it not judged. Of a population on a chain, the
+  line on where its points end now asks how far that moves the households, and not their mean, in which gains and losses can cancel. For
+  some patient households the core's own solver finds nothing that it knows to be near the true solution. It no longer ends in an error
+  there, and `trellis-theory` and `trellis-experiment` leave its numbers out. A population that held can now be not judged, and one that
+  failed can hold. No record's form and no run's key changes.
 - **0.33.0**, 2026-12-30: `trellis-theory` also reads a buffer-stock stage that states both limits on borrowing, the artificial and the
   natural one, with the feasible set `𝒞(x : Xm) := {c : ℝ₊₊ | x - c >= a_Art, x - c >= -h_min[>]}`. So one stage file can serve every
   household of the model: the higher limit is in force, and an `a_Art` of `-inf` says that there is no artificial one. Until now the check

@@ -43,7 +43,7 @@
   and of the record of a run of a trellis folder.
 """
 
-VERSION = "0.33.0"
+VERSION = "0.34.0"
 
 
 def identity() -> dict:

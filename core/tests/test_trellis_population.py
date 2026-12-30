@@ -23,8 +23,8 @@ CHAIN = the_chain(OF, states=5)
 POINTS = np.linspace(0, 1, 160) ** 2 * 60
 RULE, BUDGET, LIMIT, TRANSITION = EQUATIONS = ("c = the stored rule at m, in the state z", "a = m − c", "c ≤ m − a_min",
                                                "m = (1 + r) k + w ℓ(z), with the run's chain in the place of the AR(1)")
-SAME_CHAIN, SHARES, REACH, BRING, SPREAD, MEAN = LINES = (
-    "its chain is the one that the solution was found on", "each state has the share of the households that the chain leaves it",
+SAME_CHAIN, WHOLE, SHARES, REACH, BRING, SPREAD, MEAN = LINES = (
+    "its chain is the one that the solution was found on", "its shares sum to one", "each state has the share of the households that the chain leaves it",
     "its points reach as far as its households do", "those in each state bring on average what those who came to it kept",
     "its households are spread as those that the stored rule leaves as they are, on its own points", "they bring as much on average as those do")
 
@@ -69,14 +69,14 @@ def computed(rule, chain=CHAIN, of=OF, points=POINTS, periods=None, scale=1.0, R
 
 
 def a_population(folder, samples, weights, name="first", measure="probability", chain=CHAIN):
-    """A run of a simulation from the folder's solution `first`, in the forms the package and an executor write."""
+    """A run of a simulation from the folder's solution `first`, in the forms the package and an executor write, with the weights as given."""
     problem = json.loads((folder / "solutions/first/problem.json").read_text(encoding="utf-8"))
     problem["solution"] = {"name": "first", "settingized_sha256": "the solution"}
     problem["attached"] = [{"handler": "a.population", "settings": {"tolerance": 1e-12, **({"incomes": chain} if chain else {})}}]
     run = folder / "simulations" / name
     run.mkdir(parents=True, exist_ok=True)
     (run / "problem.json").write_text(json.dumps(problem, ensure_ascii=False), encoding="utf-8")
-    weights = weights if isinstance(weights, str) else (weights / weights.sum()).tolist()
+    weights = weights if isinstance(weights, str) else weights.tolist()
     held = {q: {"time": 1, "measure": measure, "values": v.tolist(), "weights": weights} for q, v in samples.items()}
     (run / "simulation.json").write_text(json.dumps({"form": trellis_sample.SAMPLE_FORM, "solution": "first",
                                                      "periods": [{"stages": {"x": {"samples": held}}}]}), encoding="utf-8")
@@ -135,7 +135,7 @@ def test_a_small_change_from_one_period_to_the_next_is_no_small_distance(solved)
     assert change < 3e-8 and failing(answer) == [SPREAD, MEAN] and off(answer, MEAN)[0] > 500 * change
 
 
-def test_points_that_end_too_low_are_judged_by_the_mean_and_not_by_what_one_period_loses(tmp_path):
+def test_points_that_end_too_low_are_judged_by_where_its_households_would_be_and_not_by_what_one_period_loses(tmp_path):
     """At the values of Aiyagari's baseline, with points up to 20, where one household in seven hundred stands."""
     of, points = BASELINE, POINTS / 3
     chain = the_chain(of)
@@ -147,6 +147,16 @@ def test_points_that_end_too_low_are_judged_by_the_mean_and_not_by_what_one_peri
     assert 1 / 750 < shares[rich].sum() < 1 / 650 and 1 / 6500 < lost < 1 / 5500 and shares @ samples["k"] == pytest.approx(0.982 * (whole @ more["k"]), rel=1e-3)
     answer = trellis_population.hold(a_population(folder, samples, shares, chain=chain), 1e-3)
     assert failing(answer) == [REACH] and off(answer, REACH)[0] == pytest.approx((whole @ more["k"] - shares @ samples["k"]) / spent, rel=2e-2) and off(answer, REACH)[0] > 400 * lost
+
+
+def test_what_some_would_gain_makes_up_for_nothing_that_others_would_lose(solved):
+    """On points from 0.5 to 3, where some would bring less and others more, and the mean says little of either."""
+    folder, rule = solved
+    samples, shares = computed(rule, points=0.5 + 2.5 * np.linspace(0, 1, 160) ** 2)
+    answer = trellis_population.hold(a_population(folder, samples, shares), 5e-3)
+    mean, spent = answer["mean_assets"], shares @ samples["c[~]"]
+    assert failing(answer) == [REACH] and off(answer, REACH)[0] == pytest.approx(0.163, abs=1e-3)
+    assert abs(mean["in_the_run"] - mean["under_the_stored_rule"]["mean"]) / spent < 3e-3
 
 
 def test_what_a_run_s_points_cost_shows_in_the_means_and_fails_nothing(tmp_path):
@@ -183,6 +193,13 @@ def test_savings_that_are_not_what_is_left_fail(solved):
     assert answer["verdict"] == "fails" and failing(answer) == [BUDGET]
 
 
+def test_shares_that_do_not_sum_to_one_fail(solved):
+    folder, rule = solved
+    samples, shares = computed(rule)
+    answer = trellis_population.hold(a_population(folder, samples, 0.9 * shares))
+    assert answer["verdict"] == "fails" and failing(answer) == [WHOLE] and off(answer, WHOLE)[0] == pytest.approx(0.1)
+
+
 # What can't be judged ----------------------------------------------------------------------------------------------------
 
 def test_what_the_run_does_not_say_is_not_judged(solved):
@@ -193,8 +210,7 @@ def test_what_the_run_does_not_say_is_not_judged(solved):
     assert "not asked  its chain is the one" in "\n".join(trellis_population.table(without_a_chain))
     del samples["a"]
     without_savings = trellis_population.hold(a_population(folder, samples, shares))
-    assert without_savings["verdict"] == "not judged" and not trellis_population.passes(without_savings)
-    assert [e["not_asked"] for e in without_savings["equations"] if e["holds"] is None] == ["the run stores no a"] and failing(without_savings) == []
+    assert without_savings["verdict"] == "holds" and [e["not_asked"] for e in without_savings["equations"] if e["holds"] is None] == ["the run stores no a"]
 
 
 def test_a_rule_that_says_nothing_of_some_households_judges_no_population(tmp_path):
@@ -218,6 +234,7 @@ def test_a_rule_that_says_nothing_of_some_households_judges_no_population(tmp_pa
     (lambda s, w: ({**s, "k": s["k"] + 1e-6 * np.arange(len(w))}, "equal"), "can't say what chance allows them"),
     (lambda s, w: ({q: v[1:] for q, v in s.items()}, w[1:]), "no share for each pair of a value of z and a point of k"),
     (lambda s, w: ({**s, "z": np.exp(s["z"])}, w), "z = 1.82212, which the chain of the solution does not have"),
+    (lambda s, w: ({**s, "c[~]": np.where(np.arange(len(w)) == 7, 0.0, s["c[~]"])}, w), "the agent 7 consumes 0, and every household of this model"),
     (lambda s, w: ({q: v for q, v in s.items() if q != "z"}, w), "the simulation holds no k or no z or no m or no")])
 def test_another_kind_of_population_is_refused_with_the_reason(solved, change, why):
     folder, rule = solved
@@ -243,7 +260,7 @@ def test_the_command_takes_such_a_population_and_writes_its_answer_beside_the_ru
     assert runner.main(["trellis-theory", str(run)]) == 0
     said = capsys.readouterr().out
     assert said.count("at most 1e-06 asked") == len(EQUATIONS) and "FAILS" not in said and "?" not in said and trellis_population.SAYS["holds"] in said
-    assert "The mean of the assets that they bring: 1.267159 in the run; 1.267159 on its own points" in said
+    assert "The mean of the assets that they bring: 1.267159 in the run, 0.24% above the 1.264099; 1.267159 on its own points" in said
     answer = canonical.load_strict((run / trellis.THEORY).read_text(encoding="utf-8"), booleans=True)
     assert answer["form"] == trellis_population.FORM and answer["verdict"] == "holds" and answer["solution"] == "first"
     assert answer["digests"]["simulation.json"] == trellis.sha256_file(run / "simulation.json") and answer["digests"]["the solution's"]

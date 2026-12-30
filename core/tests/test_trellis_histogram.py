@@ -2,8 +2,8 @@
 ones, with no container.
 
 The populations held here are found in this file, by `computed`: the households' moves from point to point as one full matrix, and the shares
-that it leaves as they are from a system of linear equations. The core goes period by period, so the two have no line in common. Each wrong
-population has one mistake, made on purpose, and must fail where that shows and nowhere else."""
+that it leaves as they are from a system of linear equations. The core goes period by period, so the two have no line in common. A right
+population must hold on any points. One with a mistake must not, however small that is, and must fail only where the numbers of a point show it."""
 
 from __future__ import annotations
 
@@ -12,19 +12,16 @@ import math
 
 import numpy as np
 import pytest
-from scipy.optimize import brentq
 from scipy.stats import wasserstein_distance
 from test_trellis_sample import NEUTRAL, ORDINARY, a_simulation, simulated
 from test_trellis_theory import STAGES, a_problem, a_run, edited, egm, pairs_of
 
 from wg1core import canonical, runner, trellis, trellis_experiment, trellis_histogram, trellis_sample, trellis_theory
+from wg1core.buffer_stock import Unread
 
 POINTS = {"restrained": np.linspace(0.85, 2.5, 160), "natural": np.concatenate([np.geomspace(1e-5, 0.1, 40), np.linspace(0.1, 6, 160)[1:]])}
 RULE, BUDGET, LIMIT = EQUATIONS = ("c = the stored rule at m", "a = m − c", "c ≤ m − a_min")
-SHOCKS, STILL, REACH, SPREAD, KEEP = LINES = (
-    "its shocks have the values that the solution was found with", "what they have on average is what the assets they kept bring, and their income",
-    "its points reach as far as its households do", "its households are spread as those that the stored rule leaves as they are, on its own points",
-    "they keep as much on average as those do")
+WHOLE, GIVEN = LINES = "its shares sum to one", "it is the population that the histogram method gives for the stored rule"
 
 
 def solution(folder, which="restrained", **other):
@@ -97,28 +94,42 @@ def off(answer, *lines):
 
 
 def why_not(answer):
-    return {s.get("equation") or s["statement"]: s["not_asked"] for s in (*answer["equations"], *answer["statements"]) if "not_asked" in s}
+    return {s.get("equation") or s["statement"]: s.get("not_asked") or s["not_judged"] for s in (*answer["equations"], *answer["statements"]) if s["holds"] is None}
 
 
 # Right populations -------------------------------------------------------------------------------------------------------
 
+@pytest.mark.parametrize("on_assets", [False, True])
 @pytest.mark.parametrize("neutral", [True, False])
 @pytest.mark.parametrize("which, other", [("restrained", {}), ("natural", {}), ("restrained", {"a_Art": -0.3})])
-def test_a_right_population_holds(tmp_path, which, other, neutral):
+def test_a_right_population_holds(tmp_path, which, other, neutral, on_assets):
+    """Whichever way it was found: on its points of resources, or on as many of assets, from where its households are put on those once."""
     p, pairs, points = a_problem(which, **other), pairs_of(which), np.linspace(0.5, 2.2, 160) if other else POINTS[which]
     folder, rule = solution(tmp_path, which, **other)
-    samples, share = computed(p, rule, pairs, points, neutral)
+    samples, share = computed(p, rule, pairs, points, neutral, assets=np.linspace(p.a_min, points[-1], len(points)) if on_assets else None)
     answer = trellis_histogram.hold(a_population(folder, samples, share, NEUTRAL if neutral else ORDINARY), 1e-9)
     assert answer["verdict"] == "holds" and trellis_histogram.passes(answer) and failing(answer) == []
     assert tuple(e["equation"] for e in answer["equations"]) == EQUATIONS and max(e["missed_by"] for e in answer["equations"]) < 1e-12
     assert tuple(s["statement"] for s in answer["statements"]) == LINES and max(off(answer, *LINES)) < 1e-10
+    assert answer["statements"][1]["held_to"].endswith("as many points of assets" if on_assets else "its own points of resources")
     mean = answer["mean_assets"]
     assert mean["in_the_run"] == pytest.approx(share @ samples["a"], rel=1e-12) and mean["on_its_own_points"] == pytest.approx(mean["in_the_run"], rel=1e-10)
     # What these points cost, what the solution's do, and what it costs that a shock has five values: none is a mistake of the population.
     rule_s, core_s, true = (mean[f"under_the_{of}"] for of in ("stored_rule", "core_s_own", "true_solution"))
-    assert 3e-5 < mean["in_the_run"] - rule_s["mean"] < 3e-4 < 0.01 < true["mean"] - core_s["mean"] < 0.03
-    assert 5e-5 < abs(rule_s["mean"] - core_s["mean"]) < 5e-3 and max(one["known_to"] for one in (rule_s, core_s, true)) < 2e-6
+    assert 3e-5 < mean["in_the_run"] - rule_s["mean"] < 6e-4 < 0.01 < true["mean"] - core_s["mean"] < 0.03
+    assert 5e-5 < abs(rule_s["mean"] - core_s["mean"]) < 5e-3 and max(one["known_to"] for one in (rule_s, core_s)) < 2e-6 and true["known_to"] < 1e-5
     assert [*trellis_experiment.means_in(answer).values()] == [mean["in_the_run"], rule_s["mean"], core_s["mean"], true["mean"]]
+
+
+@pytest.mark.parametrize("many, top", [(126, 2.0), (162, 2.0), (37, 2.0), (484, 2.2), (2, 2.5), (5, 2.5), (1600, 30.0)])
+def test_a_right_population_holds_on_any_points(solved, many, top):
+    """How far one way is from the other changes from one number of points to the next, and says nothing of whether a run went one of them."""
+    folder, rule = solved["restrained"]
+    points = np.linspace(0.85, top, many)
+    for assets in (None, np.linspace(0, top, many)):
+        if many < 1000 or assets is None:
+            answer = trellis_histogram.hold(a_population(folder, *computed(a_problem(), rule, pairs_of("restrained"), points, assets=assets)), 1e-9)
+            assert answer["verdict"] == "holds" and off(answer, GIVEN)[0] < 1e-11
 
 
 @pytest.mark.parametrize("neutral", [True, False])
@@ -134,26 +145,19 @@ def test_the_mean_that_is_found_without_a_run_s_points_is_the_one_that_more_of_t
     assert 0 < off_by[1] < off_by[0] / 3.5
 
 
-@pytest.mark.parametrize("which", STAGES)
-def test_a_population_that_is_found_on_points_of_assets_holds_too(solved, which):
-    """Such a program puts households on points twice, and is off by what that costs. It fails once it finds them on far fewer points than it
-    stores, since nothing that is stored says so."""
-    folder, rule = solved[which]
-    for many, fails in ((160, []), (60, [KEEP])):
-        assets = np.linspace(0, POINTS[which][-1], many)
-        answer = trellis_histogram.hold(a_population(folder, *computed(a_problem(which), rule, pairs_of(which), POINTS[which], assets=assets)))
-        assert failing(answer) == fails and off(answer, KEEP)[0] > 1e-5
-
-
-@pytest.mark.parametrize("many, too_high", [(12, 0.127), (25, 0.0297), (50, 0.0073)])
-def test_what_a_run_s_points_cost_shows_in_the_means_and_fails_nothing(solved, many, too_high):
+@pytest.mark.parametrize("points, mean_off, share_off", [
+    (np.linspace(0.85, 2.5, 12), 0.1267, -0.1029), (np.linspace(0.85, 2.5, 25), 0.0297, -0.0558), (np.linspace(0.85, 2.5, 50), 0.00726, -0.0178),
+    (np.linspace(0.85, 2.5, 160), 0.00105, 0.00315), (np.linspace(0.85, 1.3, 160), -0.0377, 0.0028), (np.linspace(0.95, 2.5, 160), 0.00051, -0.0064)])
+def test_what_a_run_s_points_cost_shows_in_its_numbers_and_in_no_verdict(solved, points, mean_off, share_off):
+    """Few points, points that end where some would have more, and points that begin where some have less."""
     folder, rule = solved["restrained"]
-    answer = trellis_histogram.hold(a_population(folder, *computed(a_problem(), rule, pairs_of("restrained"), np.linspace(0.85, 2.5, many))))
-    mean = answer["mean_assets"]
-    assert answer["verdict"] == "holds" and mean["in_the_run"] / mean["under_the_stored_rule"]["mean"] - 1 == pytest.approx(too_high, rel=0.01)
+    answer = trellis_histogram.hold(a_population(folder, *computed(a_problem(), rule, pairs_of("restrained"), points)))
+    mean, least = answer["mean_assets"], answer["share_left_with_the_least"]
+    assert answer["verdict"] == "holds" and mean["in_the_run"] / mean["under_the_stored_rule"]["mean"] - 1 == pytest.approx(mean_off, rel=0.01)
+    assert least["in_the_run"] - least["under_the_stored_rule"]["mean"] == pytest.approx(share_off, rel=0.02)
 
 
-# Wrong ones --------------------------------------------------------------------------------------------------------------
+# Others ------------------------------------------------------------------------------------------------------------------
 
 def more_often_poor(which):
     """The pairs of shocks, with a probability of the lowest ξ that is too high."""
@@ -163,50 +167,28 @@ def more_often_poor(which):
 
 
 @pytest.mark.parametrize("which, how, fails", [
-    ("restrained", {"periods": 5}, [STILL, SPREAD, KEEP]),
-    ("natural", {"periods": 20}, [STILL, KEEP]),                              # how they are spread is told less closely by these points
-    ("restrained", {"lose": 0.02}, [STILL, KEEP]),
-    ("natural", {"lose": 0.02}, [STILL, SPREAD, KEEP]),
-    ("restrained", {"R": 1.09}, [STILL, SPREAD, KEEP]),
-    ("natural", {"R": 1.09}, [STILL, SPREAD, KEEP]),
-    ("restrained", {"scale": 0.99}, [RULE, SPREAD, KEEP]),                    # their own rule leaves them as they are
-    ("restrained", {"scale": 1.01}, [RULE, LIMIT, STILL, SPREAD, KEEP]),
-    ("natural", {"scale": 1.01}, [RULE, SPREAD, KEEP]),
-    ("restrained", {"nearest": True}, [STILL]),                               # which keeps no mean, so more come in than were kept
-    ("restrained", {"neutral": False}, [STILL, KEEP]),                        # named for the other measure
-    ("natural", {"neutral": False}, [STILL, SPREAD, KEEP]),
-    ("restrained", {"pairs": pairs_of("restrained", 4)}, [SPREAD, KEEP]),     # others than the settings say; and here than are as likely
-    ("restrained", {"pairs": more_often_poor("restrained")}, [STILL, SPREAD, KEEP]),
-    ("restrained", {"points": np.linspace(0.85, 1.4, 60)}, [REACH]),
-    ("restrained", {"points": np.linspace(0.95, 2.5, 160)}, [REACH]),         # who has less than the first point is given more, and keeps nothing
-    ("natural", {"points": np.linspace(0.2, 6, 160)}, [REACH])])
-def test_a_mistake_fails_where_it_shows(solved, which, how, fails):
+    ("restrained", {"periods": 5}, []), ("natural", {"periods": 20}, []),
+    ("restrained", {"lose": 0.02}, []), ("natural", {"lose": 0.02}, []),
+    ("restrained", {"R": 1.09}, []), ("natural", {"R": 1.09}, []),
+    ("restrained", {"R": 1.09, "points": np.linspace(0.85, 2.5, 12)}, []),    # where the points cost more than the mistake does
+    ("restrained", {"R": 1.04 + 1e-5}, []), ("natural", {"R": 1.04 + 1e-6}, []),
+    ("restrained", {"scale": 0.99}, [RULE]), ("restrained", {"scale": 1.01}, [RULE, LIMIT]), ("natural", {"scale": 1.01}, [RULE]),
+    ("restrained", {"nearest": True}, []), ("natural", {"nearest": True}, []),
+    ("restrained", {"neutral": False}, []), ("natural", {"neutral": False}, []),                        # named for the other measure
+    ("restrained", {"pairs": pairs_of("restrained", 4)}, []), ("restrained", {"pairs": more_often_poor("restrained")}, []),
+    ("restrained", {"assets": np.linspace(0, 2.5, 60)}, []), ("natural", {"assets": np.linspace(0, 6, 300)}, [])])                    # which is no mistake
+def test_any_other_population_is_not_judged_and_a_mistake_that_its_points_show_fails(solved, which, how, fails):
+    """Beside it stands how far it is from the nearer of the two that the method gives, which this file finds too."""
     folder, rule = solved[which]
-    how = {"pairs": pairs_of(which), "points": POINTS[which], **how}
-    answer = trellis_histogram.hold(a_population(folder, *computed(a_problem(which), rule, how.pop("pairs"), how.pop("points"), **how)))
-    assert answer["verdict"] == "fails" and failing(answer) == fails and not trellis_histogram.passes(answer)
-
-
-def test_points_that_end_too_soon_on_both_sides_fail_even_where_the_mean_is_right(solved):
-    """What some lose past the last point is here what others are given before the first, so the mean of what they have is right."""
-    (folder, rule), p, pairs = solved["restrained"], a_problem(), pairs_of("restrained")
-
-    def on(points):
-        samples, share = computed(p, rule, pairs, points)
-        return samples, share, share @ points
-
-    def longer(points):
-        return np.concatenate([np.linspace(0.85, points[0], 60)[:-1], points, np.linspace(points[-1], 2.2, 180)[1:]])
-
-    def too_much(low):
-        points = np.linspace(low, 1.3, 80)
-        return on(points)[2] - on(longer(points))[2]
-    points = np.linspace(brentq(too_much, 0.88, 0.94), 1.3, 80)
-    (samples, share, has), (_, true, right) = on(points), on(longer(points))
-    answer = trellis_histogram.hold(a_population(folder, samples, share), 1e-3)
-    spent = share @ samples["c[~]"]
-    assert failing(answer) == [REACH] and abs(has - right) < 1e-9
-    assert off(answer, REACH)[0] == pytest.approx(wasserstein_distance(points, longer(points), share, true) / spent, rel=1e-3) and off(answer, REACH)[0] > 5e-3
+    p, how = a_problem(which), {"pairs": pairs_of(which), "points": POINTS[which], **how}
+    points = how["points"]
+    samples, share = computed(p, rule, how.pop("pairs"), how.pop("points"), **how)
+    answer = trellis_histogram.hold(a_population(folder, samples, share))
+    right = [computed(p, rule, pairs_of(which), points, assets=assets)[1] for assets in (None, np.linspace(0, points[-1], len(points)))]
+    due = min(wasserstein_distance(points, points, share, one) for one in right) / (share @ samples["c[~]"])
+    assert answer["verdict"] == ("fails" if fails else "not judged") and failing(answer) == fails and not trellis_histogram.passes(answer)
+    assert [*why_not(answer)] == [GIVEN] and "with a mistake, and its numbers do not say which" in why_not(answer)[GIVEN]
+    assert off(answer, GIVEN)[0] == pytest.approx(due, rel=1e-6, abs=1e-12) and due > 1e-6
 
 
 def test_savings_that_are_not_what_is_left_fail(solved):
@@ -216,39 +198,43 @@ def test_savings_that_are_not_what_is_left_fail(solved):
     assert answer["verdict"] == "fails" and failing(answer) == [BUDGET] and answer["equations"][1]["at"]["m"] > 1.2
 
 
-def test_the_shocks_in_the_settings_are_seen_beside_the_solution_s(solved):
-    """Whatever their order. The run's numbers are right, and only the line on its settings says otherwise."""
+@pytest.mark.parametrize("times", [0.9, 160, 1 - 2e-6])
+def test_shares_that_do_not_sum_to_one_fail(solved, times):
     folder, rule = solved["restrained"]
-    of_the_run = computed(a_problem(), rule, pairs_of("restrained"), POINTS["restrained"])
+    samples, share = computed(a_problem(), rule, pairs_of("restrained"), POINTS["restrained"])
+    answer = trellis_histogram.hold(a_population(folder, samples, times * share))
+    assert answer["verdict"] == "fails" and failing(answer) == [WHOLE] and off(answer, WHOLE)[0] == pytest.approx(abs(times - 1), rel=1e-6)
 
-    def with_shocks(change):
-        def settings(problem):
-            held = problem["attached"][0]["settings"]["dp"]
-            held["nodes"], held["weights"] = (part.tolist() for part in change(np.array(held["nodes"]), np.array(held["weights"])))
-        run = a_population(folder, *of_the_run, name="shocks")
-        edited(run, "problem.json", settings)
-        return trellis_histogram.hold(run)
-    psi, xi, w = pairs_of("restrained", 4)
-    for change, by in ((lambda at, w: (at[::-1], w[::-1]), None), (lambda at, w: (at + 1e-6, w), 1e-6), (lambda *_: (np.stack([psi, xi], axis=1), w), 9),
-                       (lambda at, w: (at, w + 1e-6 * np.where(np.arange(25) % 2, 1, -1) * (np.arange(25) < 24)), 1e-6)):
-        answer = with_shocks(change)
-        assert failing(answer) == ([SHOCKS] if by else []) and off(answer, SHOCKS)[0] == pytest.approx(by or 0, rel=1e-6)
+
+def test_a_trace_of_rounding_below_zero_is_no_mistake(solved):
+    folder, rule = solved["restrained"]
+    samples, share = computed(a_problem(), rule, pairs_of("restrained"), POINTS["restrained"])
+    share[-1] = -1.6e-16
+    assert trellis_histogram.hold(a_population(folder, samples, share))["verdict"] == "holds"
+    share[-1] = -1e-9
+    with pytest.raises(Unread, match="one is below zero"):
+        trellis_histogram.hold(a_population(folder, samples, share))
+
+
+def test_households_can_be_put_on_a_point_where_nothing_can_be_consumed(solved):
+    """At the natural limit nobody ever is, but who has less than the second point is put on the first in part."""
+    folder, rule = solved["natural"]
+    samples, share = computed(a_problem("natural"), rule, pairs_of("natural"), np.linspace(0, 6, 31))
+    assert samples["c[~]"][0] == 0 and share[0] > 1e-4
+    answer = trellis_histogram.hold(a_population(folder, samples, share))
+    assert answer["verdict"] == "holds" and "share_left_with_the_least" not in answer
 
 
 # What can't be judged ----------------------------------------------------------------------------------------------------
 
-def test_what_the_run_does_not_say_is_not_judged(solved):
+def test_what_the_run_does_not_store_is_not_asked(solved):
     folder, rule = solved["restrained"]
     samples, share = computed(a_problem(), rule, pairs_of("restrained"), POINTS["restrained"])
-    run = a_population(folder, samples, share, name="no shocks")
-    edited(run, "problem.json", lambda problem: problem["attached"][0]["settings"].pop("dp"))
-    answer = trellis_histogram.hold(run)
-    assert answer["verdict"] == "holds" and why_not(answer) == {SHOCKS: "the settings of the simulation hold no values that are recognized"}
-    in_all = answer["mean_assets"]["in_the_run"]
+    in_all = trellis_histogram.hold(a_population(folder, samples, share))["mean_assets"]
     del samples["a"]
     answer = trellis_histogram.hold(a_population(folder, samples, share, name="no savings"))
-    assert answer["verdict"] == "not judged" and not trellis_histogram.passes(answer) and failing(answer) == []
-    assert why_not(answer) == {BUDGET: "the run stores no a"} and answer["mean_assets"]["in_the_run"] == pytest.approx(in_all, rel=1e-12)
+    assert answer["verdict"] == "holds" and why_not(answer) == {BUDGET: "the run stores no a"}
+    assert answer["mean_assets"].keys() == in_all.keys() and answer["mean_assets"]["in_the_run"] == pytest.approx(in_all["in_the_run"])
 
 
 def test_without_the_values_of_the_shocks_nothing_says_where_its_households_go(tmp_path):
@@ -256,8 +242,7 @@ def test_without_the_values_of_the_shocks_nothing_says_where_its_households_go(t
     edited(folder / "solutions/first", "problem.json", lambda problem: problem["attached"][0]["settings"].pop("dp"))
     answer = trellis_histogram.hold(a_population(folder, *computed(a_problem(), rule, pairs_of("restrained"), POINTS["restrained"])))
     assert answer["verdict"] == "not judged" and failing(answer) == [] and set(answer["mean_assets"]) == {"in_the_run", "on_its_own_points"}
-    assert [*why_not(answer).values()] == ["the settings of the solution hold no values that are recognized",
-                                           "the settings of the solution hold no values of the shocks that are recognized"]
+    assert why_not(answer) == {GIVEN: "the settings of the solution hold no values of the shocks that are recognized"}
 
 
 def test_a_rule_that_says_nothing_of_some_households_judges_no_population(tmp_path):
@@ -269,31 +254,32 @@ def test_a_rule_that_says_nothing_of_some_households_judges_no_population(tmp_pa
             last = int(np.searchsorted(held["x"], at))
             held.update(x=held["x"][:last], y=held["y"][:last], above="undefined")
         edited(folder / "solutions/first", "solution.json", change)
-    of_the_run = computed(a_problem(), rule, pairs_of("restrained"), np.linspace(0.85, 3, 160))
+    points = np.linspace(0.85, 3, 160)
+    found = [computed(a_problem(), rule, pairs_of("restrained"), points, assets=assets) for assets in (None, np.linspace(0, 3, 160))]
     cut(2.6)                                                                  # which is past everyone, and before the last of the points
-    assert trellis_histogram.hold(a_population(folder, *of_the_run))["verdict"] == "holds"
+    assert [trellis_histogram.hold(a_population(folder, *one))["verdict"] for one in found] == ["holds", "holds"]
     cut(1.3)
-    answer = trellis_histogram.hold(a_population(folder, *of_the_run))
+    answer = trellis_histogram.hold(a_population(folder, *found[0]))
     why = why_not(answer)
     assert answer["verdict"] == "not judged" and failing(answer) == [] and why[RULE] == "a household's resources are where the rule is not stored"
-    assert why[STILL] == why[REACH] == why[SPREAD] == why[KEEP] and why[KEEP].startswith("the stored rule says nothing of the resources that 0.")
+    assert why[GIVEN].startswith("the stored rule says nothing of the resources that 0.")
     assert "under_the_stored_rule" not in answer["mean_assets"] and "under_the_core_s_own" in answer["mean_assets"]
 
 
-def test_how_far_households_go_who_save_without_end_is_not_judged(tmp_path):
-    """They are growth patient, and no population of theirs comes to rest. On points that end it does, at the last."""
+def test_a_population_that_only_its_last_point_holds_is_not_judged(tmp_path):
+    """Its households are growth patient and save without end, so that none stays as it is. On points that end one does."""
     other = {"β": 0.98, "𝒢": 1.0}
     p, (folder, rule) = a_problem(**other), solution(tmp_path, **other)
     answer = trellis_histogram.hold(a_population(folder, *computed(p, rule, pairs_of("restrained"), np.linspace(0.85, 20, 160))))
-    assert p.thorn_R < 1 < p.thorn_G_mod and answer["verdict"] == "not judged" and [*why_not(answer)] == [REACH]
-    assert "save without end" in why_not(answer)[REACH] and set(answer["mean_assets"]) == {"in_the_run", "on_its_own_points"}
+    assert p.thorn_R < 1 < p.thorn_G_mod and answer["verdict"] == "not judged" and off(answer, GIVEN)[0] < 1e-10
+    assert why_not(answer)[GIVEN].startswith("without points no population was found: some households save without end")
+    assert set(answer["mean_assets"]) == {"in_the_run", "on_its_own_points"} and "without points" in "\n".join(trellis_histogram.table(answer))
 
 
 def test_a_population_in_which_some_die_is_not_judged(tmp_path):
     folder, rule = solution(tmp_path, **{"ℒ": 0.99})
     answer = trellis_histogram.hold(a_population(folder, *computed(a_problem(**{"ℒ": 0.99}), rule, pairs_of("restrained"), POINTS["restrained"])))
-    assert answer["verdict"] == "not judged" and failing(answer) == [] and [s["holds"] for s in answer["statements"]] == [True, None]
-    assert [*why_not(answer).values()] == ["the stage does not say who takes the place of those who die"]
+    assert answer["verdict"] == "not judged" and failing(answer) == [] and why_not(answer) == {GIVEN: "the stage does not say who takes the place of those who die"}
 
 
 # Which runs are asked these questions --------------------------------------------------------------------------------------
@@ -334,13 +320,13 @@ def test_the_command_takes_such_a_population_and_writes_its_answer_beside_the_ru
     said = capsys.readouterr().out
     assert said.count("at most 1e-06 asked") == len(EQUATIONS) and "FAILS" not in said and "?" not in said and trellis_histogram.SAYS["holds"] in said
     assert "160 points of resources in period 1, under the permanent-income-neutral measure  [BSM_0000061], each facing 25 pairs of shocks" in said
-    assert "The mean of the assets that they keep: 0.06722437 in the run; 0.06722437 on its own points" in said
-    assert "0.067154 ± 2e-08 under the stored rule, without its points" in said.replace("0.06715404", "0.067154")
+    assert "The mean of the assets that they keep: 0.06722437 in the run, 0.1% above the 0.06715404; 0.06722437 on its own points" in said
+    assert "0.06715404 ± 2e-08 without points, under the stored rule" in said and "The share of them left with the least assets: 0.2365" in said
     answer = canonical.load_strict((run / trellis.THEORY).read_text(encoding="utf-8"), booleans=True)
     assert answer["form"] == trellis_histogram.FORM and answer["verdict"] == "holds" and answer["solution"] == "first"
     assert answer["digests"]["simulation.json"] == trellis.sha256_file(run / "simulation.json") and answer["digests"]["the solution's"]
     assert answer["population"] == {"points": 160, "pairs_of_shocks": 25, "period": 1, "measure": NEUTRAL}
-    assert runner.main(["trellis-theory", str(run), str(few)]) == 1 and "FAILS  they keep as much on average" in capsys.readouterr().out
+    assert runner.main(["trellis-theory", str(run), str(few)]) == 1 and "not judged, since the two ways of going about it" in capsys.readouterr().out
     assert runner.main(["trellis-theory", "--equations-within", "0.05", str(few)]) == 0
 
 
@@ -350,7 +336,7 @@ def test_a_record_s_words_for_such_a_population(solved):
     ask = {"equations_within": 1e-6}
     said = trellis_theory.recorded(a_population(folder, samples, share, name="recorded"), trellis.SIMULATION, ask, folder)
     assert set(said) == {"test", "checked_by", "verdict", "equations", "fails", "not_judged"} and said["test"] == ask
-    assert (said["verdict"], said["fails"], said["not_judged"]) == ("fails", [STILL, SPREAD, KEEP], [])
+    assert (said["verdict"], said["fails"]) == ("not judged", []) and [line.split(": ")[0] for line in said["not_judged"]] == [GIVEN]
     said = trellis_theory.recorded(a_population(folder, {**samples, "c[~]": 0 * samples["m"]}, share, name="recorded"), trellis.SIMULATION, ask, folder)
     assert said["verdict"] is None and "every household of this model consumes something" in said["refused"]
 

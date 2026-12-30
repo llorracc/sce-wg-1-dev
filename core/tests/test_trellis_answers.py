@@ -190,6 +190,14 @@ def test_a_household_with_persistent_income_is_judged_on_the_runs_own_chain(tmp_
         assert same(one, other)["holds"] is False
 
 
+def test_the_core_s_own_solution_stands_beside_the_runs_only_where_it_is_known_to_be_near_the_true_one(tmp_path, monkeypatch):
+    test_trellis_theory.a_run(tmp_path)
+    solve, near = trellis_answers.buffer_stock.solve, 2 * trellis_answers.GOALS[0]
+    monkeypatch.setattr(trellis_answers.buffer_stock, "solve", lambda p, goal: (solve(p, goal)[0], near))
+    got = asked(tmp_path, ["first"], None)
+    assert got.own == "none, since none was found that is known to be near the true one" and [*got.found] == [*got.chosen] == ["first"]
+
+
 def test_a_buffer_stock_household_is_judged_by_the_assets_that_it_expects_to_keep(tmp_path):
     p, pairs = test_trellis_theory.a_problem(), test_trellis_theory.pairs_of("restrained")
     counts = (30, 60, 120)

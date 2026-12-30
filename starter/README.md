@@ -6,7 +6,8 @@ models by its author, an AI agent, and [what is not settled](#what-is-not-settle
 
 ## What you write
 
-The model stands once, in `model/`, and so does each program that runs a toolkit, in `executors/`. Each experiment has a folder of
+The model stands once, in `model/`, and so does each program that runs a toolkit, in `executors/`. (A repository with more than one
+model keeps each in `models/<name>/` instead, and each table of runs names its own by a path.) Each experiment has a folder of
 its own in `experiments/`, with its table of runs, its adapters, the runs themselves, a report, and what brings the runs back: a
 copy of each executor as it ran, and a Dockerfile. So a second question about the same model is a second folder there, and says
 nothing of the model again. And a finished experiment stays as it was, whatever becomes of the executors.

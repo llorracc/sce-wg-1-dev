@@ -12,6 +12,8 @@ trellis-experiment` command.
     experiments/<experiment>/   experiment.yml, which is its table, and adapters/<name>/; and what the command writes: runs/<run>/solution/,
                                 runs/<run>/simulation/, report.md, and what brings the runs back, executors/<name>/ and Dockerfile
 
+A repository with more than one model keeps each in models/<name>/, and has no model/. An experiment's table names its model by a path.
+
 Bellman's package reads a trellis folder, which holds all of these in places of its own. The command shows it one that is made of links to
 them, for as long as it takes, so that nothing is copied and no file says the same twice.
 
@@ -392,7 +394,8 @@ def against_the_theory(run: Path, kind: trellis.Kind, test: dict, folder: Path) 
     if kind is SIMULATION:
         said |= means_in(answer) | {"measure": (answer.get("population") or answer.get("sample") or {}).get("measure")}
         if answer["verdict"] == OPEN:
-            said["says"] = f"nothing fails, and {counted(len(short['not_judged']), 'line')} {'is' if len(short['not_judged']) == 1 else 'are'} not judged"
+            left = short["not_judged"]
+            said["says"] = f"nothing fails, and {counted(len(left), 'line')} {f'is not judged: {left[0]}' if len(left) == 1 else 'are not judged'}"
     return said
 
 

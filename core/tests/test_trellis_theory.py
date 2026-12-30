@@ -340,6 +340,16 @@ def test_the_solution_is_found_for_other_models():
     assert infinite                                               # human wealth, in at least one
 
 
+@pytest.mark.parametrize("beta, rho, R, growth, xi", [
+    (0.98, 3.6, 1.008, 1.022, [0.9, 1.0, 1.1]),
+    (0.9777332885874239, 3.641496636361045, 1.0081892461092399, 1.0218157952334181,       # in one of its steps the equations have no solution
+     [0.9079778741506385, 0.9965650083070048, 1.0954571175423564])])
+def test_where_no_solution_is_found_nothing_is_said_of_how_near_it_is(beta, rho, R, growth, xi):
+    """Of a patient household, whose income grows by more than it earns on its assets, and whose shocks are few."""
+    p = a_problem(**{"β": beta, "ϱ": rho, "R": R, "𝒢": growth}).on(np.ones(3), np.array(xi), np.full(3, 1 / 3))
+    assert p.thorn_R < 1 and [solve(p, goal)[1] for goal in (1e-5, 1e-6)] == [math.inf, math.inf]
+
+
 # The command -------------------------------------------------------------------------------------------------------------
 
 def stage_text(limits):

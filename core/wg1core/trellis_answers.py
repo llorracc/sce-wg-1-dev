@@ -197,11 +197,13 @@ def of_a_buffer_stock(runs: dict[str, Path]) -> Answers:
     if all(n and nodes and all(alike(n[k], nodes[k]) for k in ("psi", "xi", "weights")) for _, _, n, _ in held.values()):
         own = "none, since return impatience fails, on which its bound rests"
         if p.thorn_R < 1:
-            own = "of the same household with the runs' own nodes"
-            for name, goal in zip(TWICE, GOALS):
-                rule, _ = buffer_stock.solve(p.on(nodes["psi"], nodes["xi"], nodes["weights"]), goal)
-                chosen[name] = Choice(np.array([math.nan]), [rule.x], lambda _, m, rule=rule: rule(m))
-                at_the_target(name, p, rule, rule.corner)
+            solved = [buffer_stock.solve(p.on(nodes["psi"], nodes["xi"], nodes["weights"]), goal) for goal in GOALS]
+            own = "none, since none was found that is known to be near the true one"
+            if max(within for _, within in solved) <= GOALS[0]:
+                own = "of the same household with the runs' own nodes"
+                for name, (rule, _) in zip(TWICE, solved):
+                    chosen[name] = Choice(np.array([math.nan]), [rule.x], lambda _, m, rule=rule: rule(m))
+                    at_the_target(name, p, rule, rule.corner)
     return Answers("k̄, the assets that a household expects to end a period with when it begins it with them", CONSUMPTION, found, why, chosen,
                    np.array([max(most)]) if most else None, own)
 

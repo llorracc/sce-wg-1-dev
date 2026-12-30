@@ -676,76 +676,81 @@ equal weights they fail.
 The command also takes a population of a buffer-stock household that a toolkit computed, and of which it drew nobody
 (`core/wg1core/trellis_histogram.py`). Such a run of `trellis-simulate` stores points of resources that rise, m_1 < m_2 < …, for each
 the share q_i of the households that have these resources, and what one of them consumes and, if the run says so, keeps. That is the
-histogram method ([Young, 2010](https://doi.org/10.1016/j.jedc.2008.11.010)): what falls between two points goes to both, in the
-shares that keep its mean. All households follow the rule ĉ of a stored solution. The command knows such a run by these points and
-shares, and by its storing no k. There is no chance in these numbers, so the bounds of the section above say nothing of them. C is
-what the households consume on average, and what the lines find is measured in shares of it.
+histogram method ([Young, 2010](https://doi.org/10.1016/j.jedc.2008.11.010)): what falls between two points goes to both, in the shares
+that keep its mean. All households follow the rule ĉ of a stored solution. The command knows such a run by these points and shares, and
+by its storing no k. There is no chance in these numbers, so the bounds of the section above say nothing of them. C is what the
+households consume on average, and what the lines find is measured in shares of it.
 
-**Each point's numbers.** c = ĉ(m), a = m − c and c ≤ m − a_min. A right computation misses each by rounding. They are asked at every
-point that has more than a trillionth of the households. A point does not say what assets its households brought, so the transition
-is asked of all of them together, by the line on whether the population stands still.
+**Each point's numbers.** c = ĉ(m), a = m − c and c ≤ m − a_min, and the shares sum to one. A right computation misses each by rounding.
+The three equations are asked at every point that has more than a trillionth of the households. A miss is a share of C, and not of what
+that point's own household consumes, since on the lowest point there can be nothing to consume. Where a run stores no a, the second of
+the three does not apply. A point does not say what assets its households brought, so the transition is asked of all of them together,
+by the next line.
 
-**The shocks.** The settings of a simulation can hold values of the shocks too. Then these must be the ones that the solution was
-found with: as many, and none off by more than 1e-9, in its value or in its probability. Whoever faces others is another household
-than the one whose rule this is. Where the settings hold none that the check recognizes, this line does not apply, and the others
-still ask whether the households face the solution's.
+**Is it the population that the method gives?** With no chance in it, the method can be carried out again. The check does so for the
+stored rule and the solution's values of the shocks, period by period, until one moves less than 1e-13 of the households. It does so in
+the two ways of going about it that it knows. One puts the households on the run's points of resources in every period. The other puts
+them on points of assets in every period, and on the points of resources only once, at the end, to store them. Its points of assets are
+as many as the run's, evenly spaced from a_min to the last of these. The run is held to the nearer of the two, within the number that
+the asker names, a millionth where there is none.
 
-**Whether it stands still.** In a population that stays as it is, what the households have on average is what the assets they kept
-bring, and their income: Σ_i q_i m_i = Σ_i q_i E[ℛa_i/ψ + ξ], under the run's measure. That holds on any points, with what falls
-outside them counted as put at the nearest.
+How far apart two populations are is how much the households of one would have to gain or lose on average to be those of the other. That
+is the area between their two distribution functions. This one number is enough. Where consumption and savings each rise by no more than
+resources do, as they do under a right rule, what the households consume and keep on average can't be off by more.
 
-**The population that the rule leaves as it is.** The check finds it on the run's own points. Whoever has m_i keeps m_i − ĉ(m_i), and
-periods pass until one moves less than 1e-13 of the households. The run's population is held to that one twice: by how its households
-are spread, and by what they keep on average. How far apart two populations are spread is how much the households of one would have
-to gain or lose on average to be those of the other. That is the area between their two distribution functions.
+**One that is neither is not judged.** It can have been found in another way that is right too: on points of assets that stand closer
+together near the constraint, say, or on fewer of them than the run stores. It can also have been stopped before it had come to rest, or
+hold a mistake. Its numbers do not say which. The points on which it was found can move a right population as far as a mistake moves a
+wrong one, and the run does not store them. So no distance tells the two apart. The line says how far off the population is, and gives
+no verdict. A mistake then fails only where a point's own numbers show it, and otherwise keeps the run from holding.
 
-**Where the points end.** What a household would have beyond the last point is lost, in this period and in every later one, and
-whoever would have less than the first point is given more. So the check continues the points as far as anybody goes who follows
-the stored rule, and the line says how far that moves the households: what each would have to gain or lose, on average. The mean of
-what they have would not do. On points that begin too high and end too low, what some lose can be what others are given, and that
-mean is then right. What they keep on average is off by no more than the line says, since a household that has more keeps at most
-all of the difference. How far they go is found without the run's points. Where that can't be found, as where they save without
-end, the line is not judged.
+**How near it is to the truth is another question,** and no verdict rests on that. The points cost something. A household keeps more of
+each further unit of resources, so one that is put on two points keeps more on average than it would between them, and the mean of the
+assets is too high. What a household would have beyond the last point is lost, and whoever would have less than the first point is given
+more. In the core's tests, for a household that can't borrow and even points of resources from 0.85 to 2.5:
 
-**Within what.** Points cost something. A household keeps more of each further unit of resources, so one that is put on two points
-keeps more on average than it would between them, and the mean of the assets is too high. The cost falls with the square of the
-distance between the points. It is no mistake, and not all programs pay it once. One that finds its population on points of assets,
-and puts it on points of resources only to store it, puts its households on points twice. So the lines must let a run be off by about
-what its points cost, and how much that is depends on the points, so that no one number is right for all runs. Therefore the check
-also finds the population on every other one of the run's points. Three of the lines may be off by as much as that one is off the
-one on all of them, beyond the number that the asker names, a millionth where there is none: those on whether it stands still, how
-its households are spread, and what they keep. The line on where the points end may be off by that number alone.
+| points | mean of the assets, beside the one without points | left with the least assets; without points 23.3 percent |
+|---|---|---|
+| 160 | 0.1 percent too high | 23.7 percent |
+| 50 | 0.7 percent too high | 21.6 percent |
+| 25 | 3 percent too high | 17.8 percent |
+| 12 | 13 percent too high | 13.0 percent |
 
-So these lines are as sharp as the run's points are close. In the core's tests, with 160 points, what the households keep may be off
-by two ten-thousandths of C with an artificial limit, and by nine with the natural one. A mistake that does less than that can't be
-told from what the points cost, and passes. And a program that finds its population on far fewer points than it stores fails, since
-the points that it stores do not explain what it is off by.
+All four are what the method gives, so all four hold. The share left with the least assets can be far off where the mean is near, since
+who falls between the two points around the place where the constraint stops binding is put on both. Whether a population is near enough
+depends on what it is for, and the check does not know that.
 
-**What no verdict rests on.** The mean of the assets kept is printed five times: in the run; on its own points once nothing changes;
-and then three times without its points, for the stored rule with the run's values of the shocks, for the core's own solution with
-the same values, and for the true solution with the shocks' own distributions. The first two differ by what the program left undone
-or did in another way, the second and the third by what the run's points cost, the third and the fourth by the cost of the
-solution's grid and any mistake in it, and the last two by what it costs that the shocks have so few values. That can be the
-largest by far: for the restrained consumer in the core's tests, with five values of each shock, 160 points of resources cost a
-thousandth of the mean and the solution's 120 points about as much, and the five values a seventh.
+So the mean of the assets kept and, with an artificial limit, the share left with the least are each printed five times: in the run; as
+the method gives them on these points, once nothing changes; and then three times without points, for the stored rule with the
+solution's values of the shocks, for the core's own solution with the same values, and for the true solution with the shocks' own
+distributions. The first two differ by what the program left undone or did in another way, the second and the third by what the points
+cost, the third and the fourth by the cost of the solution's grid and any mistake in it, and the last two by what it costs that the
+shocks have so few values. That can be the largest by far: for the same household, with five values of each shock, 160 points of
+resources cost a thousandth of the mean and the solution's 120 points about as much, and the five values a seventh.
 
-*How they are found.* The two shocks are independent. So a period can be taken in two steps: what was kept grows by ℛ/ψ, and then
-income comes. The households stand on points after each step. That takes as many moves as there are points times the values of one
-shock, and not times all pairs of values, so the points can be close together: assets have 5,000 of them, and then 10,000, and a
-mean is known to what it moves by between the two. Where the run's pairs are not those of two independent shocks, all are held at
-once, as for a sample.
+*How they are found.* The two shocks are independent. So a period can be taken in two steps: what was kept grows by ℛ/ψ, and then income
+comes. The households stand on points after each step. That takes as many moves as there are points times the values of one shock, and
+not times all pairs of values, so the points can be close together: assets have 5,000 of them, and then 10,000. A number is known to
+what it moves by between the two. Under the shocks' own distributions the one of income is also cut into twice as many pieces the second
+time. Where the run's pairs are not those of two independent shocks, all are held at once, as for a sample. The core's own solution is
+left out where it is not known to be near the true one, as for some patient households.
 
-**What is not judged.** Where households die, the stage does not say who takes their place. And where the settings of the solution
-hold no values of the shocks that the check recognizes, nothing says what the households face. In both cases nothing is judged of
-how they are spread or of what they keep, so the check does not pass such a population.
+**What else is not judged.** Where households die, the stage does not say who takes their place. Where the settings of the solution hold
+no values of the shocks that the check recognizes, nothing says what the households face. The stored rule may say nothing of the
+resources that some have, and these be more than the number asked. And where no population is found without points, since some save
+without end or a few go too far, only the last of the points holds them, and the population is one that the points make and not the
+rule. In each case the line is not judged, with the reason, and so the check does not pass the population.
 
-**What this section rests on.** The arguments above, and experiments. Nobody but the author of these arguments, an AI agent, has read
-them yet. The core's tests find populations by another program, which writes the households' moves as one full matrix and the shares
-as the solution of a system of linear equations. They hold right ones to passing: under both measures, with an artificial limit at
-zero and below it and with the natural one, and found on points of resources or of assets. And they hold each of these mistakes to
-failing where it shows and nowhere else: too few periods, households who lose all they have, another interest rate, another rule,
-other values or other probabilities of the shocks, another measure, households who are put on the nearest point, savings that are
-not what is left, and points that end too low, begin too high, or both.
+**What this section rests on.** The arguments above, and experiments. Another AI agent, which had no part in it, read the first form of
+this check critically and held it to programs of its own. That form let a run be off by what half of its points would cost it. The agent
+found that this let the households be spread quite differently and still pass, that right populations failed on some numbers of points,
+and that the population could be held to the method itself, carried out again. It also found that shares with another sum passed. The
+form described here answers that. Nobody else has read it yet, and no person has read either. The core's tests find populations by
+another program, which writes the households' moves as one full matrix and the shares as the solution of a system of linear equations.
+They hold right ones to passing: under both measures, with an artificial limit at zero and below it and with the natural one, found on
+points of resources or of assets, and on two points as on 1,600. And they hold each of these mistakes to not passing: too few periods,
+households who lose all they have, another interest rate, another rule, other values or other probabilities of the shocks, another
+measure, households who are put on the nearest point, savings that are not what is left, and shares that do not sum to one.
 
 ## A population on a chain
 
@@ -759,8 +764,9 @@ Nothing grows in this model, so each household counts by its share, and a popula
 sample of households that were drawn: its lines would have to say what chance allows, as those of the section above do for
 another household. C is what the households consume on average, and what they bring and keep is measured in shares of it.
 
-**Each pair's numbers.** c = ĉ_i(m), a = m − c, c ≤ m − a_min and m = (1 + r)k + wℓ_i. A right computation misses each by
-rounding. They are asked at every pair that has more than a trillionth of the households.
+**Each pair's numbers.** c = ĉ_i(m), a = m − c, c ≤ m − a_min and m = (1 + r)k + wℓ_i, and the shares sum to one. A right
+computation misses each by rounding. The four equations are asked at every pair that has more than a trillionth of the
+households, and where a run stores no a, the second of them does not apply.
 
 **The chain.** The settings of a simulation can hold a chain too. Then it must be the one that the solution was found on, with
 as many states and no number off by more than 1e-9. Where they hold none that the check recognizes, this line does not apply,
@@ -786,13 +792,17 @@ share of C. So the check finds the population that no longer changes itself, for
 with periods until all later ones would move less than 1e-13 of the households. The run's is held to it twice: by the share of
 the households up to each point of each state, and by the mean of the assets.
 
-**Where the points end.** A household that would keep more than the last point is put there, and what it would keep beyond is
-lost. It is lost again in every later period, so the mean of the assets falls by far more than one period loses. At the values
-of Aiyagari's baseline, with points up to 20, one household in seven hundred stands at the last of them, and a six-thousandth
-of C is lost in a period. The mean of the assets is 1.8 percent too low, more than four hundred times that loss. So no verdict
-rests on what one period loses, or on how few households are at the end. The check continues the points as far as anybody goes
-who follows the stored rule, and down to a_min where they begin above it, and the line says by how much that changes the mean
-of the assets. Where the households save without end no points hold them, and the line fails.
+**Where the points end.** A household that would keep more than the last point is put there, and what it would keep beyond
+is lost. It is lost again in every later period, so the mean of the assets falls by far more than one period loses. At the
+values of Aiyagari's baseline, with points up to 20, one household in seven hundred stands at the last of them, and a
+six-thousandth of C is lost in a period. The mean of the assets is 1.8 percent too low, more than four hundred times that
+loss. So no verdict rests on what one period loses, or on how few households are at the end. The check continues the points
+as far as anybody goes who follows the stored rule, and down to a_min where they begin above it, and the line says how far
+that moves the households: what one would have to gain or lose on average, in its own state. The mean would not do. On
+points that begin too high and end too low, what some would lose can be what others are given. In one of the core's tests a
+household would have to move by 16 percent of C on average, and the mean is off by 0.2 percent. Where the households save
+without end no points hold them, and the line fails. The section above holds the population of a buffer-stock household to
+no such line. Here the few who are richest hold much of all there is, so an end that is too low can cost more than all else.
 
 **Within what.** The number that the asker names for the equations, a millionth where there is none, is also the most that the
 other lines may be off by, all but the chain's: a share of all households where they are counted, and of C where it is assets.
@@ -809,7 +819,7 @@ has read them yet. The core's tests find populations by another program, which w
 the shares as the solution of a system of linear equations. They hold right ones, with the borrowing limit at zero and below
 it, to passing. And they hold each of these mistakes to failing where it shows and nowhere else: the state of the period
 before, too few periods, households who lose all they have, another interest rate, another rule, another chain, savings that
-are not what is left, and points that end too low or begin too high.
+are not what is left, shares that do not sum to one, and points that end too low or begin too high.
 
 ## Which lines the ontology states
 
@@ -833,19 +843,20 @@ the RIC and the FHWC, and its other lines are this page's.
 
 The lines on a cross-section name the entries that define what is asked: the consumption function `BSM_0000052`, the budget
 constraint `BSM_0000059`, the borrowing constraint `BSM_0000014`, the two measures `BSM_0000060` and `BSM_0000061`, and the invariant distributions `BSM_0000100` and
-`BSM_0000101`. What chance allows is this page's. The lines on a population on points of resources name the same entries, but those on
-its shocks and on where its points end, which are this page's, as is what its points may cost.
+`BSM_0000101`. What chance allows is this page's. The lines on a population on points of resources name the same entries, but the one on
+the sum of its shares, which is this page's.
 
 ## The answer
 
 The answer is printed, and written into `theory.yml` beside the run: the hashes of the files read, the verdict, the
 conditions, each statement with the number found, where, the bound and the entry, the equations, the distances, and what the
 check cannot say. For a household with persistent income it also says what was found of the run's chain (`own_chain`), and
-every place is a point and a state. For one with perfect foresight it has the closed form (`closed_form`), and the distance from
-that alone. For a simulation it holds the verdict, the sample's size and measure, the equations, each
-statement with its bound on chance, and the means; for a population that a toolkit computed, the number of its points and that of its
-pairs of shocks or its states, the equations, each statement with the number found and what it is held to, and the means. The file is the command's own. No digest
-covers it, and it is written again whenever the command is run. Its form is provisional and has no schema yet.
+every place is a point and a state. For one with perfect foresight it has the closed form (`closed_form`), and the distance
+from that alone. For a simulation it holds the verdict, the sample's size and measure, the equations, each statement with
+its bound on chance, and the means; for a population that a toolkit computed, the number of its points and that of its pairs
+of shocks or its states, the equations, each statement with the number found and what it is held to, the means and, for one
+on points of resources with an artificial limit, the share left with the least assets. The file is the command's own. No
+digest covers it, and it is written again whenever the command is run. Its form is provisional and has no schema yet.
 
 **The verdict** is one of three, for a solution as for a simulation. A run `holds` where every line that applies was judged and
 holds, and `fails` where one fails. Where none fails and one could not be judged, it is `not judged`. A line whose condition
@@ -864,9 +875,8 @@ A trellis folder asks that each of its runs be held to the theory by a file `the
     equations_within: 1.0e-06
 
 The file holds this one number, for solutions and simulations alike, and comments. It is the most that a run's numbers may miss
-an equation of the stage by, as a share of consumption, and for a population on a chain also the most that its shares and what
-it holds may be off by. A population on points of resources may be off by that and by what half of its points would cost. (YAML
-reads 1e-06 as text, and 1.0e-06 as a number.)
+an equation of the stage by, as a share of consumption, and for a population that a toolkit computed also the most that its
+shares and what it holds may be off by. (YAML reads 1e-06 as text, and 1.0e-06 as a number.)
 
 `trellis-solve` and `trellis-simulate` then ask it of the run they have made, once Bellman's package has read it back and
 counts it. They write into the run's record what came of it ([the records' document](execution-record.md), `theory`): the

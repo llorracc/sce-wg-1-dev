@@ -604,7 +604,7 @@ def test_what_is_wrong_with_a_simulation_is_wrong_with_its_run(stored, capsys, w
 def test_what_is_said_of_several_runs_is_said_once_with_all_their_names(stored, capsys):
     for name in ("by-panel", "by-grid"):
         a_simulation(stored, name, verdict="not judged", mean=2.0)
-    said = "its simulation, against the theory: nothing fails, and 1 line is not judged"
+    said = "its simulation, against the theory: nothing fails, and 1 line is not judged: a line: a reason of its own"
     assert f"\n- by-panel, by-grid: {said}\n" in asked(stored, capsys, ALL, json=False)[1]
     a_simulation(stored, "by-grid", mean=2.0)
     for name in ("one-1", "one-2"):

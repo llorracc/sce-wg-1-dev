@@ -70,6 +70,7 @@ class Sample(NamedTuple):
     equal: bool
     measure: str
     time: int
+    total: float = 1.0            # what the weights came to in the file
 
 
 def documents(run: Path, folder: Path) -> tuple[dict, dict, Path]:
@@ -86,8 +87,8 @@ def documents(run: Path, folder: Path) -> tuple[dict, dict, Path]:
 
 
 def agents(problem: dict, held: dict, solution: Path, names: tuple[str, ...], needed: tuple[str, ...]) -> tuple[dict[str, np.ndarray], np.ndarray, dict]:
-    """What the simulation stored of its agents under these names, their weights, and the first of the samples as the file has it. The
-    solution has to be the one that the simulation started from, and the samples to be of the same agents."""
+    """What the simulation stored of its agents under these names, their weights, and the first of the samples as the file has it, with the
+    `total` of its weights. The solution has to be the one that the simulation started from, and the samples to be of the same agents."""
     solved = json.loads((solution / trellis.PROBLEM).read_text(encoding="utf-8"))["digests"]
     if problem["digests"].get("problem_sha256") != solved.get("problem_sha256"):
         raise Unread(f"the simulation and the solution {solution.name} are of two problems")
@@ -110,11 +111,16 @@ def agents(problem: dict, held: dict, solution: Path, names: tuple[str, ...], ne
     weights = np.full(count, 1.0) if first["weights"] == "equal" else np.array(first["weights"], dtype=float)
     if any(len(values) != count or not np.all(np.isfinite(values)) for values in (*of.values(), weights)):
         raise Unread("the samples are not of the same agents, or hold what is no number")
-    if np.any(weights < 0) or not weights.sum() > 0:
+    if not weights.sum() > 0 or np.any(weights < -NOBODY * weights.sum()):          # a trace of rounding below zero is nobody
         raise Unread("the agents' weights are not those of a sample: one is below zero, or all are zero")
+    first = {**first, "total": 1.0 if first["weights"] == "equal" else float(weights.sum())}
+    return of, weights / weights.sum(), first
+
+
+def all_consume(of: dict[str, np.ndarray], weights: np.ndarray) -> None:
+    """Refuses a run in which a household consumes nothing."""
     if np.any(some := (of[SPENT] <= 0) & (weights > 0)):
         raise Unread(f"the agent {int(some.argmax())} consumes {of[SPENT][some.argmax()]:g}, and every household of this model consumes something")
-    return of, weights / weights.sum(), first
 
 
 def what_was_read(run: Path, solution: Path, digests: dict) -> dict:
@@ -131,7 +137,7 @@ def read(run: Path, folder: Path) -> tuple[Problem, trellis_theory.Stored, dict 
     if first["measure"] not in MEASURES:
         raise Unread(f"a sample under the measure {first['measure']!r}: this check knows {' and '.join(MEASURES)}")
     equal = bool(np.all(weights == weights[0]))
-    return p, functions[SPENT], nodes and each_once(nodes), Sample(of, weights, equal, first["measure"], first["time"]), \
+    return p, functions[SPENT], nodes and each_once(nodes), Sample(of, weights, equal, first["measure"], first["time"], first["total"]), \
         what_was_read(run, solution, what["digests"])
 
 
@@ -169,13 +175,13 @@ class Drew(NamedTuple):
     xi_told: np.ndarray
 
 
-def missed(equation: str, entry: str | None, off: np.ndarray | None, c: np.ndarray, most: float, why: str) -> dict:
+def missed(equation: str, entry: str | None, off: np.ndarray | None, c: np.ndarray, most: float, why: str, applies: bool = True) -> dict:
     """By how much the agents' numbers miss an equation at most, as a share of what each consumes, or why it was not asked."""
     said = {"equation": equation, "entry": entry}
     with np.errstate(divide="ignore", invalid="ignore"):
         miss = None if off is None else np.abs(off / c)
     if miss is None or not np.all(np.isfinite(miss)):
-        return {**said, "missed_by": None, "not_asked": why, "holds": None}
+        return {**said, "missed_by": None, "not_asked": why, **({} if applies else {"applies": False}), "holds": None}
     return {**said, "missed_by": float(miss.max()), "at": {"the agent": int(miss.argmax())}, "points": len(c), "holds": bool(miss.max() <= most)}
 
 
@@ -184,11 +190,11 @@ def equations(p: Problem, rule, nodes: dict | None, sample: Sample, most: float)
     consumption; and the pairs of nodes the agents drew, where all are on one."""
     out, of, c, drew = [], sample.of, sample.of[SPENT], None
 
-    def state(equation, entry, off, why):
-        out.append(missed(equation, entry, off, c, most, why))
+    def state(equation, entry, off, why, applies=True):
+        out.append(missed(equation, entry, off, c, most, why, applies))
 
     state("c = the stored rule at m", "BSM_0000052", c - rule(of[RESOURCES]), "an agent's resources are where the rule is not stored")
-    state("a = m − c", "BSM_0000059", of[LEFT] - (of[RESOURCES] - c) if LEFT in of else None, f"the run stores no {LEFT}")
+    state("a = m − c", "BSM_0000059", of[LEFT] - (of[RESOURCES] - c) if LEFT in of else None, f"the run stores no {LEFT}", LEFT in of)
     # Asked of m and c, so also where no a is stored. Nothing else shows a rule that spends a little more than there is.
     state("c ≤ m − a_min", "BSM_0000014", np.maximum(c - (of[RESOURCES] - p.a_min), 0), "")
     near = None
@@ -415,11 +421,10 @@ def computed(p: Problem, rule, corner: float, neutral: bool) -> Computed | None:
 
 
 class Means(NamedTuple):
-    """What the households of a stationary distribution have on average, and the share of them left with the least assets; within
-    what each number is known; and the least and the most resources that any of them has."""
+    """What the households of a stationary distribution have on average, and the share of them left with the least assets; and within
+    what each number is known."""
     of: dict[str, float]
     known_to: dict[str, float]
-    between: tuple[float, float]
 
 
 KEPT: dict[tuple[str, str], Means | None] = {}
@@ -438,21 +443,20 @@ def means_of(p: Problem, rule, corner: float, neutral: bool) -> Means | None:
     in which what a household kept grows by R/(𝒢ψ), and then its income comes; and it stands on points after each. That is as many moves as
     there are points times the values of one shock, and not times all pairs, so that points can be close together. Where the pairs that the
     households face are not those of two independent shocks, `computed` finds them."""
-    if (alone := each_by_itself(p)) is None:
-        if (whole := computed(p, rule, corner, neutral)) is None:
-            return None
-        some = whole.settled.of[RESOURCES][whole.settled.share > NOBODY / 100]
-        return Means({**whole.settled.means, LEAST: whole.settled.least}, whole.known_to, (float(some.min()), float(some.max())))
-    first, (psi, xi) = stationary(p, rule, corner, neutral, points=400), alone
+    if each_by_itself(p) is None:
+        whole = computed(p, rule, corner, neutral)
+        return whole and Means({**whole.settled.means, LEAST: whole.settled.least}, whole.known_to)
+    first = stationary(p, rule, corner, neutral, points=400)
     if first is None:
         return None
-    grows, top = p.R / p.G / psi[0], 1.1 * max(1e-8, float(first.of[LEFT][first.share > NOBODY / 100].max()) - p.a_min)
-    likely = psi[1] * psi[0] if neutral else psi[1]
-    likely = likely / likely.sum()
-    up_to = np.concatenate([[0.0], np.cumsum(xi[1])])             # the probability of the lowest values of ξ, by how many there are
+    top = 1.1 * max(1e-8, float(first.of[LEFT][first.share > NOBODY / 100].max()) - p.a_min)
     reach = corner + 1e-12 * max(1, abs(corner)) if corner > -math.inf else corner
 
-    def found(many):
+    def found(many, pieces):
+        psi, xi = each_by_itself(p, pieces)
+        grows, likely = p.R / p.G / psi[0], psi[1] * psi[0] if neutral else psi[1]
+        likely = likely / likely.sum()
+        up_to = np.concatenate([[0.0], np.cumsum(xi[1])])         # the probability of the lowest values of ξ, by how many there are
         a = p.a_min + np.unique(np.concatenate([[0.0], np.geomspace(1e-8, top, many // 4), np.linspace(0, top, many - many // 4)]))
         grown = a[:, None] * grows
         y = np.unique(grown[:, [grows.argmin(), grows.argmax()]])
@@ -461,20 +465,18 @@ def means_of(p: Problem, rule, corner: float, neutral: bool) -> Means | None:
         by_growth, by_income = onto(y, grown, likely), onto(a, np.where(np.isfinite(c), m - c, a[-1]), xi[1])
         if (share := at_rest(by_growth, by_income)) is None:
             return None
-        there = y[(come := by_growth @ share) > NOBODY / 100]
-        has, keeps = float(come @ y + xi[0] @ xi[1]), float(share @ a)
+        has, keeps = float(by_growth @ share @ y + xi[0] @ xi[1]), float(share @ a)
         least = p.xi.below(corner - grown) if p.pairs is None else up_to[np.searchsorted(xi[0], reach - grown, side="right")]
-        return ({RESOURCES: has, SPENT: has - keeps, LEFT: keeps, ENTERING: keeps, LEAST: float(share @ (least @ likely))},
-                (float(there[0] + xi[0].min()), float(there[-1] + xi[0].max())))
-    once, again = found(5000), found(10000)
-    return again and once and Means(again[0], {name: abs(value - once[0][name]) for name, value in again[0].items()}, again[1])
+        return {RESOURCES: has, SPENT: has - keeps, LEFT: keeps, ENTERING: keeps, LEAST: float(share @ (least @ likely))}
+    once, again = found(5000, 24), found(10000, 48)
+    return again and once and Means(again, {name: abs(value - once[name]) for name, value in again.items()})
 
 
-def each_by_itself(p: Problem) -> tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]] | None:
-    """The values of ψ and those of ξ, each with their probabilities: of the problem's pairs, or nodes of the distributions if it has none.
-    None where the pairs are not those that two independent shocks draw."""
+def each_by_itself(p: Problem, pieces: int = 1) -> tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]] | None:
+    """The values of ψ and those of ξ, each with their probabilities: of the problem's pairs, or nodes of the distributions if it has none,
+    ξ's cut into `pieces`. None where the pairs are not those that two independent shocks draw."""
     if p.pairs is None:
-        return p.psi.nodes(10), p.xi.nodes(4, 48)
+        return p.psi.nodes(10), p.xi.nodes(4, pieces)
     (psi, i), (xi, j) = (np.unique(shock, return_inverse=True) for shock in p.pairs[:2])
     both = np.zeros((len(psi), len(xi)))
     np.add.at(both, (i, j), p.pairs[2] / p.pairs[2].sum())
@@ -484,10 +486,14 @@ def each_by_itself(p: Problem) -> tuple[tuple[np.ndarray, np.ndarray], tuple[np.
 
 def of_the_core_s_own(p: Problem, neutral: bool) -> Means | None:
     """Those of the households that follow the core's own solution, where they face the problem's pairs of shocks, or the shocks' own
-    distributions if it has none. What a mean moves by between the two solutions counts as unknown."""
+    distributions if it has none. What a mean moves by between the two solutions counts as unknown. None where these are not known to be
+    near the true one."""
     if p.thorn_R >= 1:                                            # the bound on its solution rests on the RIC
         return None
-    once, again = (means_of(p, rule, rule.corner, neutral) for rule, _ in (solve(p, goal) for goal in GOALS))
+    found = [solve(p, goal) for goal in GOALS]
+    if max(within for _, within in found) > GOALS[0]:
+        return None
+    once, again = (means_of(p, rule, rule.corner, neutral) for rule, _ in found)
     return again and once and again._replace(known_to={name: error + abs(again.of[name] - once.of[name]) for name, error in again.known_to.items()})
 
 
@@ -501,6 +507,7 @@ def hold(run: Path, most: float | None = None, folder: Path | None = None) -> di
     """A stored cross-section held to the theory: what theory.yml says of it. `folder` is the trellis folder, where the run is
     not among its stored ones."""
     p, rule, nodes, sample, what = read(run, folder or run.parents[1])
+    all_consume(sample.of, sample.weights)
     most = WITHIN if most is None else most
     asked, drew = equations(p, rule, nodes, sample, most)
     statements, means = chances(p, rule, nodes, sample, drew)

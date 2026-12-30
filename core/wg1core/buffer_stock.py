@@ -323,6 +323,7 @@ def farthest(problem: Problem, down: float, up: float) -> float:
     return max(down / (1 - t * (1 - down)), up / (1 - t * (1 + up))) if t * (1 + up) < 1 else math.inf
 
 
+@np.errstate(invalid="ignore")                                    # a rule on the way may go below zero, and then has no bound
 def solve(problem: Problem, goal: float, most: int = 3000) -> tuple[Rule, float]:
     """A computed solution, and how far the true one can be from it at any m: at most `goal`, unless no more can be done.
 
@@ -343,7 +344,10 @@ def solve(problem: Problem, goal: float, most: int = 3000) -> tuple[Rule, float]
             c, change, derivatives = step(p, rule, a, n, newton)
             gap = np.log(c / rule.y)
             if newton:
-                c = rule.y * np.exp(np.clip(splu(csc_matrix(np.eye(len(a)) - derivatives)).solve(gap), -0.7, 0.7))
+                try:
+                    c = rule.y * np.exp(np.clip(splu(csc_matrix(np.eye(len(a)) - derivatives)).solve(gap), -0.7, 0.7))
+                except RuntimeError:                              # the matrix has no inverse, so the step back stands as it is
+                    pass
             rule = Rule(p, a, c, change)
             if newton and np.abs(gap).max() < allowed / 30:
                 break

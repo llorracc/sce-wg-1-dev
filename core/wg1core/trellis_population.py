@@ -14,7 +14,7 @@ of the solution (trellis_persistent.py). That is asked where there are household
 
 **Do the points reach as far as they do?** What a household would keep past the last point is lost, in this period and in every later one,
 and the few who are that rich hold much of all there is. So the points are continued as far as anybody goes under the stored rule, and
-the line says by how much that changes the mean of the assets.
+the line says how far that moves the households.
 
 **Does the population stand still?** Each state has the share of the households that the chain leaves it. And those in a state bring on
 average what those who came to it kept, on any points, as long as what falls between two of them goes to both in the shares that keep
@@ -43,9 +43,10 @@ from .trellis_theory import CONSUMPTION, FAILS, HOLDS, OPEN, Unread, verdict
 
 __all__ = ["hold", "passes", "table"]
 
-FORM = "stored population of a household with persistent income held to the theory, provisional form of 29 December 2026"
+FORM = "stored population of a household with persistent income held to the theory, second provisional form of 30 December 2026"
 STATE = "z"
 NEEDED = (ENTERING, STATE, RESOURCES, SPENT)
+WHOLE = "its shares sum to one"
 MORE = 500                                                        # points between the last of a run's and as far as its households go
 SAYS = {HOLDS: "Every line that applies was judged and holds: this is the population that the stored rule leaves as it is, on the run's own "
                "points. How near it is to the true one rests on these points, whose cost the means show, and on that solution, which the check "
@@ -62,14 +63,15 @@ def hold(run: Path, most: float | None = None, folder: Path | None = None) -> di
     solved = trellis_persistent.Run(solution, folder)
     way, h = solved.way(), solved.chain["household"]
     of, weights, first = trellis_sample.agents(problem, held, solution, (*NEEDED, LEFT), NEEDED)
+    trellis_sample.all_consume(of, weights)
     if first["measure"] != "probability":
         raise Unread(f"a population under the measure {first['measure']!r}: here nothing grows, so each household counts by its share alone")
     points, of, share = by_state_and_point(of, weights, solved.z)
     stored = trellis_answers.choice_of(solved.functions[CONSUMPTION], solved.z)
     own = population.settled(way, stored.of, points, nobody=math.inf)
     asked = equations(of, share, points, stored.of, h, solved.z, most)
-    said = [on_the_chain(problem, solved), *stands(of, share, points, h, own, solved.z, most)]
-    said.insert(2, reaches(way, stored, points, own, float((share * of[SPENT]).sum()), most))
+    said = [on_the_chain(problem, solved), line(WHOLE, abs(first["total"] - 1), most, "off"), *stands(of, share, points, h, own, solved.z, most)]
+    said.insert(3, reaches(way, stored, points, own, float((share * of[SPENT]).sum()), most))
     found = verdict([*asked, *said])
     return {"form": FORM, "core_version": VERSION, "simulation": run.name, **trellis_sample.what_was_read(run, solution, solved.what["digests"]),
             "verdict": found, "population": {"states": len(solved.z), "points": len(points), "period": first["time"], "measure": first["measure"]},
@@ -98,14 +100,14 @@ def equations(of, share, points, rule, h, z, most: float) -> list[dict]:
     m, c, there = of[RESOURCES], of[SPENT], share > population.NOBODY
     due, where = np.stack([rule(i, row) for i, row in enumerate(m)]), np.argwhere(there)
 
-    def missed(equation, off, why=""):
-        said = trellis_sample.missed(equation, None, None if off is None else off[there], c[there], most, why)
+    def missed(equation, off, why="", applies=True):
+        said = trellis_sample.missed(equation, None, None if off is None else off[there], c[there], most, why, applies)
         if "at" not in said:
             return said
         i, j = where[said["at"]["the agent"]]
         return {**said, "at": {ENTERING: float(points[j]), STATE: float(z[i])}}
     return [missed("c = the stored rule at m, in the state z", c - due, "a household's resources are where the rule is not stored"),
-            missed("a = m − c", of[LEFT] - (m - c) if LEFT in of else None, f"the run stores no {LEFT}"),
+            missed("a = m − c", of[LEFT] - (m - c) if LEFT in of else None, f"the run stores no {LEFT}", LEFT in of),
             missed("c ≤ m − a_min", np.maximum(c - (m - h.a_min), 0)),
             missed("m = (1 + r) k + w ℓ(z), with the run's chain in the place of the AR(1)", m - (h.R * points + h.income[:, None]))]
 
@@ -152,8 +154,9 @@ def unknown(own: population.Settled | None, most: float) -> str | None:
 
 
 def reaches(way: population.Way, stored: trellis_answers.Choice, points: np.ndarray, own: population.Settled | None, spent: float, most: float) -> dict:
-    """The line on where the points end: what the mean of the assets would change by if they went on as far as anybody does who follows the
-    stored rule, down to the least assets that are allowed and up to the most that anybody comes to."""
+    """The line on where the points end: how far the households would move if they went on as far as anybody does who follows the stored rule,
+    down to the least assets that are allowed and up to the most that anybody comes to. A mean would not do, since what some would gain and
+    others lose can cancel in it."""
     says = "its points reach as far as its households do"
     if why := unknown(own, most):
         return line(says, None, most, "", not_asked=why)
@@ -166,7 +169,10 @@ def reaches(way: population.Way, stored: trellis_answers.Choice, points: np.ndar
     whole = own if len(all_of_them) == len(points) else population.settled(way, stored.of, all_of_them)
     if whole is None:
         return line(says, None, most, "", not_asked="no population was found on points that go further")
-    return line(says, abs(whole.mean - own.mean) / spent, most, "of mean consumption off in the mean of the assets, beside points that go as far as they do")
+    there, here = whole.comes.sum(0), np.zeros((len(way.chain), len(all_of_them)))
+    here[:, np.searchsorted(all_of_them, points)] = own.comes.sum(0)
+    return line(says, float((np.abs(np.cumsum(there - here, axis=1))[:, :-1] @ np.diff(all_of_them)).sum()) / spent, most,
+                "of mean consumption off in what a household brings, beside points that go as far as they do")
 
 
 def on_many_points(solution: Path) -> dict:
@@ -183,20 +189,30 @@ def on_many_points(solution: Path) -> dict:
 def table(answer: dict) -> list[str]:
     """The answer as the command prints it."""
     what = answer["population"]
-    return printed(answer, f"{what['points']} points of assets in {what['states']} states, in period {what['period']}", "that they bring", {
+    return printed(answer, f"{what['points']} points of assets in {what['states']} states, in period {what['period']}", "its consumption",
+                   {"mean_assets": "The mean of the assets that they bring"}, {
         "under_the_stored_rule": "on many points under the stored rule", "under_the_core_s_own": "on many points under the core's own solution on that chain"})
 
 
-def printed(answer: dict, what: str, assets: str, called: dict[str, str]) -> list[str]:
-    """An answer about a population as the command prints it: `what` the population is, which `assets` it has the mean of, and what each of
-    the means is `called` that no verdict rests on."""
-    mean = answer["mean_assets"]
+def printed(answer: dict, what: str, consumed: str, quantities: dict[str, str], called: dict[str, str]) -> list[str]:
+    """An answer about a population as the command prints it: `what` the population is, whose consumption its equations are measured in, and by
+    their names in the answer the `quantities` that no verdict rests on, with what each is beside the run's `called`."""
     lines = [f"    {trellis_theory.JUDGED[None]}  not asked  {s['statement']}: {s['not_asked']}  [{trellis_theory.source(s['entry'])}]" if "not_asked" in s else
              trellis_theory.statement_lines([s])[0] for s in answer["statements"]]
     return [f"  The population {answer['verdict'].upper() if answer['verdict'] == FAILS else answer['verdict']}: {what}; its households follow the "
             f"stored solution {answer['solution']}",
-            "  The stage's equations and its constraint for each of them: the most one is missed by, as a share of its consumption",
-            *trellis_theory.equation_lines(answer), "  Where the households are, and what they bring and keep", *lines,
-            f"  The mean of the assets {assets}: {mean['in_the_run']:.7g} in the run"
-            + (f"; {mean['on_its_own_points']:.7g} on its own points, once nothing changes" if mean["on_its_own_points"] is not None else "")
-            + "".join(f"; {mean[name]['mean']:.7g} ± {mean[name]['known_to']:.0e} {words}" for name, words in called.items() if name in mean)]
+            f"  The stage's equations and its constraint for each of them: the most one is missed by, as a share of {consumed}",
+            *trellis_theory.equation_lines(answer), "  Where the households are", *lines,
+            *(f"  {says}: {beside(answer[quantity], called, quantity == 'mean_assets')}" for quantity, says in quantities.items() if quantity in answer)]
+
+
+def beside(of: dict, called: dict[str, str], in_percent: bool) -> str:
+    """A number of the run's in words, and then what it is on the run's own points and elsewhere: `in_percent` also by how much the run's is
+    above or below the first of the numbers elsewhere, where that is above zero."""
+    out, first = f"{of['in_the_run']:.7g} in the run", of.get(next(iter(called)))
+    if in_percent and first and first["mean"] > 0:
+        off = 100 * (of["in_the_run"] / first["mean"] - 1)
+        out += f", {abs(off):.2g}% {'above' if off > 0 else 'below'} the {first['mean']:.7g}"
+    if of["on_its_own_points"] is not None:
+        out += f"; {of['on_its_own_points']:.7g} on its own points, once nothing changes"
+    return out + "".join(f"; {of[name]['mean']:.7g} ± {of[name]['known_to']:.0e} {words}" for name, words in called.items() if name in of)
