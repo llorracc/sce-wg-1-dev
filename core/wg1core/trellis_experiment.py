@@ -563,7 +563,9 @@ def compared(asked: Experiment, rows: dict[str, dict], folder: Path, checkout: s
                         name: trellis_answers.furthest(one, functions[b][name]) for name, one in functions[a].items() if name in functions[b]}})
             continue
         own = got.chosen.get(TWICE[1])
+        within = [max(trellis_answers.NEAR, abs(again - once)) for once, again in got.found.values() if math.isfinite(again)]
         judged[p] = {"by": got.by, "own": got.own, "own_found": [got.found[name][1] for name in TWICE] if own else None, "exact": got.exact,
+                     "within": max(within, default=None) if got.kept else None,
                      **({"up_to": float(got.up_to[0]), "ladders_not_asked": list(along)} if got.exact else {})}
         far = {name: own and trellis_answers.furthest(got.chosen[name], own, got.up_to, got.exact) for name in of.values()}
         for name, row in its.items():
@@ -734,8 +736,10 @@ def text(answer: dict) -> str:
                     "sets no tolerance." + (
                         f" So nothing is asked of the ladders: {', '.join(judged['ladders_not_asked'])}." if judged["ladders_not_asked"] else ""), ""]
             continue
-        out += [f"What judges{under}: {judged['by']}. That is the `number` of each run, found from its solution by one program. `differs` is by how much at most what "
-                f"it chooses is off {OWN}, as a share of it, where the households are.", ""] if judged["by"] else [
+        known = "" if judged.get("within") is None else (f" and known within {number(judged['within'])}. What it can still be off is nearly the same for every run, so the "
+                                                     "difference of two is known more closely")
+        out += [f"What judges{under}: {judged['by']}. That is the `number` of each run, found from its solution by one program{known}. `differs` is by how much at "
+                f"most what it chooses is off {OWN}, as a share of it, where the households are.", ""] if judged["by"] else [
                 f"Nothing judges the runs{under} beside each other: {judged['why_not']}.", ""]
         lines = []
         if judged["by"]:

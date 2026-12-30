@@ -14,7 +14,8 @@ the largest difference in consumption. That is an absolute one, since consumptio
 how wrong a run is, so no verdict on two answers is asked, and none on the distance, for which the theory sets no tolerance.
 
 Every run's number is found by one program, on the same points or nodes for all, and once more on half as many, which says what these
-cost. They cost every run nearly the same, and leave the difference of two.
+cost. They cost every run nearly the same, and leave the difference of two. From the mean of a population that cost is taken off, and the
+mean is taken to be known within as much (population.py).
 
 **A toolkit's answer is the limit to which its runs go as points are added.** They must go there steadily: each step has the direction
 of the one before it, and is shorter. With each a share q of the one before, what is still to come is q/(1 - q) times the last step.
@@ -65,8 +66,8 @@ class Choice(NamedTuple):
 
 class Answers(NamedTuple):
     """What judges the runs of a model under one parameterization: the number `by` which it does, of each run and of the core's own
-    solution where there is one, on half of the points and on all. It is infinite where households save without end, and no number where
-    a run's rule does not give one, and `why` says so of either."""
+    solution where there is one, found twice, the second time more exactly. It is infinite where households save without end, and no
+    number where a run's rule does not give one, and `why` says so of either."""
     by: str
     choice: str
     found: dict[Hashable, tuple[float, float]]
@@ -121,7 +122,7 @@ def of_populations(kept: str, choice: str, ways: dict[Hashable, population.Way],
     settled = dict(zip(chosen, population.side_by_side([(ways[name], one.of) for name, one in chosen.items()], list(tops.values()))))
     found, why, ends = {}, {}, []
     for name, both in settled.items():
-        found[name] = (math.inf, math.inf) if both is None else (both[0].mean, both[1].mean)
+        found[name] = (math.inf, math.inf) if both is None else population.mean_twice(*both)
         if both is None:
             why[name] = NO_END
             continue
@@ -240,12 +241,12 @@ def answers(runs: dict[str, Path], lines: Callable[[], dict]) -> Answers:
 def limit(found: list[tuple[float, float]]) -> tuple[float, float | None, bool | None]:
     """The number to which a toolkit's runs go, within what it is known, and whether they go there steadily. That is None where too few
     could show it, or where one gives no number. Where they don't, the number is the last run's, and nothing says within what."""
-    numbers = np.array([on_all for _, on_all in found])
+    numbers = np.array([again for _, again in found])
     last = float(numbers[-1])
     if len(numbers) < 3 or np.any(np.isnan(numbers)) or np.all(np.isinf(numbers)):
         return last, None, None
     with np.errstate(divide="ignore", invalid="ignore"):
-        steps, cost = np.diff(numbers), max(NEAR, *(abs(on_all - on_half) for on_half, on_all in found))
+        steps, cost = np.diff(numbers), max(NEAR, *(abs(again - once) for once, again in found))
         shares = steps[1:] / steps[:-1]
     if np.all(np.abs(steps) <= cost):
         return last, float(cost), True

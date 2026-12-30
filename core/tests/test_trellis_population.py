@@ -269,7 +269,8 @@ def test_the_command_takes_such_a_population_and_writes_its_answer_beside_the_ru
     assert runner.main(["trellis-theory", str(run)]) == 0
     said = capsys.readouterr().out
     assert said.count("at most 1e-06 asked") == len(EQUATIONS) and "FAILS" not in said and "?" not in said and trellis_population.SAYS["holds"] in said
-    assert "The mean of the assets that they bring: 1.267159 in the run, 0.24% above the 1.264099; 1.267159 on its own points" in said
+    assert ("The mean of the assets that they bring: 1.267159 in the run, 0.24% above the 1.264093; 1.267159 on its own points, once nothing changes; "
+            "1.264093 ± 6e-06 without points, under the stored rule; 1.259847 ± 6e-06 under the core's own solution on that chain") in said
     answer = canonical.load_strict((run / trellis.THEORY).read_text(encoding="utf-8"), booleans=True)
     assert answer["form"] == trellis_population.FORM and answer["verdict"] == "holds" and answer["solution"] == "first"
     assert answer["digests"]["simulation.json"] == trellis.sha256_file(run / "simulation.json") and answer["digests"]["the solution's"]

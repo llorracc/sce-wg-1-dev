@@ -174,9 +174,9 @@ VALUES = {**test_trellis_persistent.VALUES, "r": 0.02}
 
 
 @pytest.mark.parametrize("states", [(5, 5), (5, 3)])
-def test_a_household_with_persistent_income_is_judged_on_the_runs_own_chain(tmp_path, states):
+def test_a_household_with_persistent_income_is_judged_on_the_runs_own_chain(tmp_path, monkeypatch, states):
     """The stage's income is an AR(1), and each run holds the chain that it put in its place. Where these differ, so do the households that
-    the runs solve for, and no one solution of the core's own stands beside them."""
+    the runs solve for, and no one solution of the core's own stands beside them. A run's number is less what the points cost it."""
     counts = (40, 80, 160)
     for toolkit, n in zip(("one", "other"), states):
         chain = test_trellis_persistent.the_chain(VALUES, states=n)
@@ -193,6 +193,10 @@ def test_a_household_with_persistent_income_is_judged_on_the_runs_own_chain(tmp_
     else:
         assert got.own == "none, since the runs have different chains" and TWICE[0] not in got.found
         assert same(one, other)["holds"] is False
+    monkeypatch.setattr(population, "POINTS", 4801)
+    true = asked(tmp_path, ["one-160"], None).found["one-160"][1]
+    once, again = got.found["one-160"]
+    assert once > true and abs(again - true) < 0.1 * (once - true)             # with every point beside every other one, a fourth
 
 
 def test_the_core_s_own_solution_stands_beside_the_runs_only_where_it_is_known_to_be_near_the_true_one(tmp_path, monkeypatch):
