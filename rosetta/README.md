@@ -1,7 +1,8 @@
 # Rosetta Stones
 
-What a Rosetta Stone is and what it holds. The stones themselves live with each canonical model's repository; the first
-are the buffer-stock model's, for HARK, dolo and QuantEcon's endogenous-grid operator.
+What a Rosetta Stone is and what it holds. Each toolkit's default stone lives in Bellman's repository, and a model's
+repository can hold its own augmentation of it. The first stones are the buffer-stock model's, for HARK, dolo and
+QuantEcon's endogenous-grid operator.
 
 A Rosetta Stone says what one toolkit offers for solving and simulating a family's members as the family's stage file
 states them. It describes, and it never prescribes: which method, technique and setting a run uses is not the stone's to
