@@ -1,0 +1,12 @@
+# Put this in .github/workflows/. It needs no toolkit, no Docker and no Bellman: it asks what is stored.
+name: The comparison as stored
+on: [push, pull_request]
+permissions: {contents: read}
+jobs:
+  stored:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: for each in experiments/*/; do uv run wg1core trellis-experiment "$each"; done
+      - run: uv run pytest -q

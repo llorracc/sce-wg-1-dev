@@ -24,7 +24,7 @@ import math
 import numpy as np
 from numpy.polynomial.legendre import leggauss
 from scipy.optimize import brentq
-from scipy.sparse import coo_matrix, csc_matrix
+from scipy.sparse import coo_matrix, csc_matrix, csr_matrix
 from scipy.sparse.linalg import splu
 from scipy.special import ndtr
 
@@ -124,6 +124,15 @@ def number(argument) -> float:
                      "that are drawn independently of each other and of the household's state") from None
 
 
+def natural_limit(lowest_xi: float, lowest_psi: float, R_by_G: float) -> float:
+    """The natural limit on borrowing: the lowest assets from which a household can repay what it owes whatever shocks follow, so even
+    where every period to come brings the lowest ξ and the lowest ψ. It is zero where the lowest ξ is, and there is none where ψ never
+    falls below R/𝒢."""
+    if lowest_xi == 0:
+        return 0.0
+    return -lowest_xi * lowest_psi / (R_by_G - lowest_psi) if R_by_G > lowest_psi else -math.inf
+
+
 def between(low: float, high: float, n: int) -> tuple[np.ndarray, np.ndarray]:
     """The Gauss–Legendre nodes and weights on an interval."""
     x, w = leggauss(n)
@@ -131,18 +140,17 @@ def between(low: float, high: float, n: int) -> tuple[np.ndarray, np.ndarray]:
 
 
 class Problem:
-    """The parameters, the distributions, and what the theory builds from them. `binds` says that the constraint in force
-    is the artificial one. Where `pairs` holds nodes of the two shocks, `step` takes expectations over them, and the
-    problem is that of a household that faces these nodes."""
+    """The parameters, the distributions, and what the theory builds from them. `natural` is the natural limit on borrowing, and
+    `binds` says that the constraint in force is the artificial one, since `limit` is higher. Where `pairs` holds nodes of the
+    two shocks, `step` takes expectations over them, and the problem is that of a household that faces these nodes."""
 
     def __init__(self, beta, survival, rho, R, G, psi: Distribution, xi: Distribution, limit=None):
         self.rho, self.R, self.G, self.psi, self.xi, self.pairs = rho, R, G, psi, xi, None
         self.discount, self.immortal = beta * survival, survival == 1
-        natural = -xi.lowest * psi.lowest / (R / G - psi.lowest) if R / G > psi.lowest else -math.inf
-        natural = 0.0 if xi.lowest == 0 else natural
+        self.natural = natural_limit(xi.lowest, psi.lowest, R / G)
         if limit is not None and limit > 0:
             raise Unread(f"a borrowing limit above zero, {limit:g}")
-        self.binds = limit is not None and limit > natural
+        self.binds = limit is not None and limit > self.natural
         self.p_worst = 0.0 if self.binds else sum(q for q, x in xi.points if x == 0)
         if not self.binds and self.p_worst == 0:
             raise Unread("a natural borrowing limit that no zero-income event sets: this check knows the artificial "
@@ -183,48 +191,56 @@ class Problem:
 
 # One step back of the period ---------------------------------------------------------------------------------------------
 
+def outcomes(problem: Problem, a: np.ndarray, corners, n: int):
+    """What can follow the assets a: one block after another of the next period's resources, a row for each of the assets,
+    with the outcomes' weights and their ψ.
+
+    They are the problem's pairs of shocks where it has some. Otherwise their sums stand for expectations under the
+    distributions: n nodes over each part of ψ, and n/2 over each piece of a part of ξ. The pieces meet where next period's
+    resources pass one of the `corners` of the rule that is read there, a number or several, so that no piece holds one."""
+    p = problem
+    if p.pairs is not None:
+        psi, xi, w = p.pairs
+        yield a[:, None] * (p.R / p.G) / psi + xi, w, psi
+        return
+    psi, w_psi = p.psi.nodes(n)
+    before = a[:, None] * (p.R / p.G) / psi                       # next period's resources before income, for each a and ψ
+    for q, x in p.xi.points:
+        yield before + x, q * w_psi, psi
+    z0, w0 = leggauss(n // 2)
+    for part in p.xi.parts:
+        low, high = part["z"]
+        least, most = (before.min(), before.max()) + np.exp(part["mu"] + part["sigma"] * np.array([low, high]))
+        lo = low
+        for corner in (*(c for c in np.unique(corners) if least < c < most), math.inf):
+            room = corner - before
+            hi = np.where(room > 0, (np.log(np.where(room > 0, room, 1.0)) - part["mu"]) / part["sigma"], low)
+            hi = np.clip(hi, low, high)[..., None]
+            z = (lo + hi) / 2 + (hi - lo) / 2 * z0
+            w = part["weight"] / part["mass"] * w_psi[:, None] * (hi - lo) / 2 * w0 * np.exp(-z * z / 2)
+            yield before[..., None] + np.exp(part["mu"] + part["sigma"] * z), w, psi[:, None]
+            lo = hi
+
+
 def step(problem: Problem, rule, a: np.ndarray, n: int, derivatives: bool = False):
     """For a household that ends the period with the assets a and follows `rule` in the next: the consumption the Euler
     equation asks for, its slope in a, and, on request, its logarithm's derivatives in the logarithms of the rule's points.
-
-    The expectation is over the problem's pairs of shocks where it has some. Otherwise it is under the distributions: n
-    nodes over each part of ψ, and n over each part of ξ, in two halves that meet where next period's resources pass the
-    rule's corner, so that no half holds one."""
+    `outcomes` says what the expectation is over, and what the n nodes are."""
     p = problem
     total, slope = np.zeros(len(a)), np.zeros(len(a))
     count = len(rule.x) + 1 if derivatives else 0                 # the rule's segments, those below and above its points too
     left, right = np.zeros(len(a) * count), np.zeros(len(a) * count)
-
-    def add(m, w, psi):
+    for m, w, psi in outcomes(p, a, rule.corner, n):
         c, mpc, where, share = rule.read(m)
         term = w * (p.G * psi * c) ** -p.rho
         axes = tuple(range(1, m.ndim))
-        total[:] += term.sum(axes)
-        slope[:] += (term * mpc / c / psi).sum(axes) * (p.R / p.G)
+        total += term.sum(axes)
+        slope += (term * mpc / c / psi).sum(axes) * (p.R / p.G)
         if derivatives:
             at = (np.arange(len(a)).reshape((-1,) + (1,) * (m.ndim - 1)) * count + where).ravel()
             moved = term * (1 - mpc) / c
-            left[:] += np.bincount(at, (moved * (1 - share)).ravel(), len(left))
-            right[:] += np.bincount(at, (moved * share).ravel(), len(right))
-
-    if p.pairs is not None:
-        psi, xi, w = p.pairs
-        add(a[:, None] * (p.R / p.G) / psi + xi, w, psi)
-    else:
-        psi, w_psi = p.psi.nodes(n)
-        before = a[:, None] * (p.R / p.G) / psi                   # next period's resources before income, for each a and ψ
-        for q, x in p.xi.points:
-            add(before + x, q * w_psi, psi)
-        z0, w0 = leggauss(n // 2)
-        for part in p.xi.parts:
-            low, high = part["z"]
-            room = rule.corner - before
-            cut = np.where(room > 0, (np.log(np.where(room > 0, room, 1.0)) - part["mu"]) / part["sigma"], low)
-            cut = np.clip(cut, low, high)[..., None]
-            for lo, hi in ((low, cut), (cut, high)):
-                z = (lo + hi) / 2 + (hi - lo) / 2 * z0
-                w = part["weight"] / part["mass"] * w_psi[:, None] * (hi - lo) / 2 * w0 * np.exp(-z * z / 2)
-                add(before[..., None] + np.exp(part["mu"] + part["sigma"] * z), w, psi[:, None])
+            left += np.bincount(at, (moved * (1 - share)).ravel(), len(left))
+            right += np.bincount(at, (moved * share).ravel(), len(right))
     c = (p.discount * p.R * total) ** (-1 / p.rho)
     change = c * slope / total
     if not derivatives:
@@ -234,6 +250,32 @@ def step(problem: Problem, rule, a: np.ndarray, n: int, derivatives: bool = Fals
     return c, change, (left[:, 1:] * y[1:-1] + right[:, :-1] * y[1:-1]) / total[:, None]
 
 
+def pieces(a_min: float, x: np.ndarray, y: np.ndarray, change: np.ndarray, last: float):
+    """The pieces of a rule through the points (x, y), or of one in each row: below the first point a line from (a_min, 0), then
+    between two points the cubic that keeps the slope at each, and above the last point a line with the slope `last`. `change`
+    is dy/da at the points, where a = x − y. For each piece: where it starts, the value, the slope and the two further
+    coefficients there; and apart from these, its width."""
+    slopes = change / (1 + change)                                # from dy/da to dy/dx
+    one = np.ones(x.shape[:-1] + (1,))
+    h = np.diff(x)
+    chord = np.diff(y) / h
+    return ((np.concatenate([a_min * one, x], -1), np.concatenate([0 * one, y], -1),
+             np.concatenate([y[..., :1] / (x[..., :1] - a_min), slopes[..., :-1], last * one], -1),
+             np.concatenate([0 * one, (3 * chord - 2 * slopes[..., :-1] - slopes[..., 1:]) / h, 0 * one], -1),
+             np.concatenate([0 * one, (slopes[..., :-1] + slopes[..., 1:] - 2 * chord) / h**2, 0 * one], -1)),
+            np.concatenate([x[..., :1] - a_min, h, math.inf * one], -1))
+
+
+def proper(cubic, width) -> bool:
+    """Whether the slope is from zero to one on every piece. On a cubic it is least and greatest at the ends or where it turns."""
+    _, _, s, second, third = cubic
+    width = np.where(np.isfinite(width), width, 0.0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        turns = np.clip(np.nan_to_num(-second / (3 * third)), 0, width)
+    slopes = np.stack([s + t * (2 * second + 3 * third * t) for t in (0 * width, turns, width)])
+    return bool(slopes.min() >= 0 and slopes.max() <= 1 + 1e-12)
+
+
 class Rule:
     """A consumption rule through the points (a + c, c), with its slope at each: a cubic between two points that keeps
     both slopes. Below the first point it is the line from the lowest resources, which is the constraint where that binds;
@@ -241,17 +283,7 @@ class Rule:
 
     def __init__(self, problem: Problem, a: np.ndarray, c: np.ndarray, change: np.ndarray):
         self.a, self.x, self.y = a, a + c, c
-        slopes = change / (1 + change)                            # from dc/da to dc/dm
-        first = c[0] / (self.x[0] - problem.a_min)
-        x, y = np.concatenate([[problem.a_min], self.x]), np.concatenate([[0.0], c])
-        s = np.concatenate([[first], slopes[:-1], [problem.mpc_min]])
-        h = np.diff(self.x)
-        chord = np.diff(c) / h
-        second, third = np.zeros(len(x)), np.zeros(len(x))
-        second[1:-1] = (3 * chord - 2 * slopes[:-1] - slopes[1:]) / h
-        third[1:-1] = (slopes[:-1] + slopes[1:] - 2 * chord) / h**2
-        self.width = np.concatenate([[self.x[0] - problem.a_min], h, [math.inf]])
-        self.cubic = x, y, s, second, third
+        self.cubic, self.width = pieces(problem.a_min, self.x, c, change, problem.mpc_min)
         self.corner = self.x[0] if problem.binds else -math.inf
 
     def read(self, m: np.ndarray):
@@ -265,14 +297,8 @@ class Rule:
         return self.read(np.asarray(m, dtype=float))[0]
 
     def is_proper(self) -> bool:
-        """Whether the rule never falls and never spends more than there is, which the bound asks of a rule: its slope is
-        from zero to one on every piece. On a cubic the slope is least and greatest at the ends or where it turns."""
-        _, _, s, second, third = self.cubic
-        width = np.where(np.isfinite(self.width), self.width, 0.0)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            turns = np.clip(np.nan_to_num(-second / (3 * third)), 0, width)
-        slopes = np.stack([s + t * (2 * second + 3 * third * t) for t in (0 * width, turns, width)])
-        return bool(slopes.min() >= 0 and slopes.max() <= 1 + 1e-12)
+        """Whether the rule never falls and never spends more than there is, which the bound asks of a rule."""
+        return proper(self.cubic, self.width)
 
 
 def moves(problem: Problem, rule: Rule, at: np.ndarray, c: np.ndarray) -> tuple[np.ndarray, float]:
@@ -300,6 +326,7 @@ def farthest(problem: Problem, down: float, up: float) -> float:
     return max(down / (1 - t * (1 - down)), up / (1 - t * (1 + up))) if t * (1 + up) < 1 else math.inf
 
 
+@np.errstate(invalid="ignore")                                    # a rule on the way may go below zero, and then has no bound
 def solve(problem: Problem, goal: float, most: int = 3000) -> tuple[Rule, float]:
     """A computed solution, and how far the true one can be from it at any m: at most `goal`, unless no more can be done.
 
@@ -320,7 +347,10 @@ def solve(problem: Problem, goal: float, most: int = 3000) -> tuple[Rule, float]
             c, change, derivatives = step(p, rule, a, n, newton)
             gap = np.log(c / rule.y)
             if newton:
-                c = rule.y * np.exp(np.clip(splu(csc_matrix(np.eye(len(a)) - derivatives)).solve(gap), -0.7, 0.7))
+                try:
+                    c = rule.y * np.exp(np.clip(splu(csc_matrix(np.eye(len(a)) - derivatives)).solve(gap), -0.7, 0.7))
+                except RuntimeError:                              # the matrix has no inverse, so the step back stands as it is
+                    pass
             rule = Rule(p, a, c, change)
             if newton and np.abs(gap).max() < allowed / 30:
                 break
@@ -376,14 +406,40 @@ class Settled:
         return at[chosen], near[chosen]
 
 
+def onto(points: np.ndarray, goes: np.ndarray, likely: np.ndarray) -> csr_matrix:
+    """Where the members of a population go in a step, onto these points: whoever is in a row of `goes`, to the values in that row, with
+    the probabilities `likely`. What falls between two points goes to both, in the shares that keep its mean, and what is beyond them all to the
+    nearest. A column of the matrix says where those of a row are then."""
+    n, start = len(points), np.repeat(np.arange(len(goes)), len(likely))
+    to = np.clip(goes, points[0], points[-1]).ravel()
+    i = np.clip(np.searchsorted(points, to, side="right") - 1, 0, n - 2)
+    up, share = (to - points[i]) / (points[i + 1] - points[i]), np.tile(likely, len(goes))
+    return coo_matrix((np.concatenate([share * (1 - up), share * up]), (np.concatenate([i, i + 1]), np.concatenate([start, start]))),
+                      shape=(n, len(goes))).tocsr()
+
+
+def at_rest(*steps: csr_matrix) -> np.ndarray | None:
+    """The shares of a population that a period leaves as they are, which takes these steps one after the other. All begin on the first of
+    the points, and periods pass until one moves next to nobody. None where they never come to an end."""
+    now = np.zeros(steps[0].shape[1])
+    now[0] = 1.0
+    for _ in range(20000):
+        then = now
+        for step in steps:
+            then = step @ then
+        if np.abs(then - now).sum() < 1e-13:
+            return now
+        now = then
+    return None
+
+
 def stationary(problem: Problem, rule, corner: float, neutral: bool, points: int = 2000, pieces: int = 12) -> Settled | None:
     """The stationary distribution of a population whose members all follow a rule, where agents are left with the least
     assets who have resources of at most `corner`. Where `neutral` is true it is the distribution under the
     permanent-income-neutral measure, which gives a pair of shocks its probability times ψ.
 
-    Assets stand on points, and what falls between two goes to both, in the shares that keep its mean. Periods pass until
-    one moves next to nobody. A first pass on few points says how far up the population comes, and the points of the second
-    are where it is. Without pairs of shocks they are drawn from the distributions, with those of ξ cut into `pieces`, since
+    Assets stand on points (`onto`). A first pass on few points says how far up the population comes, and the points of the
+    second are where it is. Without pairs of shocks they are drawn from the distributions, with those of ξ cut into `pieces`, since
     what is left of resources has a corner in ξ. A household whose resources are where the rule cannot be read goes to the last
     point. None where the periods never come to an end, or where the last points hold anyone."""
     p = problem
@@ -399,21 +455,10 @@ def stationary(problem: Problem, rule, corner: float, neutral: bool, points: int
         m = a[:, None] * (p.R / p.G) / psi + xi
         c = np.asarray(rule(m))
         left = np.clip(np.where(np.isfinite(c), m - c, a[-1]), p.a_min, a[-1])
-        i = np.clip(np.searchsorted(a, left, side="right") - 1, 0, len(a) - 2).ravel()
-        up = (left.ravel() - a[i]) / (a[i + 1] - a[i])
-        start, share = np.repeat(np.arange(len(a)), len(w)), np.tile(w, len(a))
-        passes = coo_matrix((np.concatenate([share * (1 - up), share * up]), (np.concatenate([i, i + 1]), np.concatenate([start, start]))),
-                            shape=(len(a), len(a))).tocsr()
-        now = np.zeros(len(a))
-        now[0] = 1.0
-        for _ in range(20000):
-            then = passes @ now
-            if np.abs(then - now).sum() < 1e-13:
-                break
-            now = then
-        else:
+        now = at_rest(onto(a, left, w))
+        if now is None or now[-20:].sum() > 1e-12:
             return None
-        return None if now[-20:].sum() > 1e-12 else (m, np.where(np.isfinite(c), c, 0.0), left, now)     # nobody is where c is none
+        return m, np.where(np.isfinite(c), c, 0.0), left, now     # nobody is where c is none
 
     far = np.geomspace(1e-8, 1e4, 500)
     first = settle(p.a_min + np.concatenate([[0.0], far]))
@@ -440,3 +485,31 @@ def target(problem: Problem, rule: Rule) -> float | None:
     change = problem.expected_change(rule.x, rule.y)
     i = np.flatnonzero((change[:-1] > 0) != (change[1:] > 0))
     return float(brentq(lambda m: problem.expected_change(m, rule(m)), rule.x[i[0]], rule.x[i[0] + 1])) if len(i) == 1 else None
+
+
+def target_assets(problem: Problem, rule, corner: float, points: np.ndarray, n: int) -> float | None:
+    """k̄, the assets that a household which begins a period with them expects to end it with, E[a | k̄] = k̄, by a rule whose constraint
+    binds up to the resources `corner`, and whose slope can jump at its `points`. The expectation is that of `outcomes`, over n nodes or
+    over the problem's pairs of shocks. None where no assets are such, or more than one are."""
+    def gained(k, corners):
+        total = np.zeros(len(k))
+        for m, w, _ in outcomes(problem, k, corners, n):
+            total += np.sum(w * (m - rule(m)), axis=tuple(range(1, m.ndim)))
+        return total - k
+
+    def exactly(k):
+        return gained(np.array([k]), np.append(points, corner))[0]
+
+    at = problem.a_min + np.concatenate([[0.0], np.geomspace(1e-6, 1e4, 200)])
+    more = gained(at, corner) > 0                                 # without the points, of which a rule can have thousands
+    if not more.any():
+        return problem.a_min                                      # which is all that a household with the least assets then keeps
+    i = np.flatnonzero(more[:-1] != more[1:])
+    if len(i) != 1:
+        return None
+    low, high = i[0], i[0] + 1
+    while low > 0 and exactly(at[low]) <= 0:                      # with the points it can be further down, or further up
+        low -= 1
+    while high < len(at) - 1 and exactly(at[high]) > 0:
+        high += 1
+    return float(brentq(exactly, at[low], at[high], xtol=1e-14))

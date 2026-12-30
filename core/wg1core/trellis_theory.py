@@ -3,7 +3,11 @@
     wg1core trellis-theory <trellis folder>/solutions/<solution> ... [--equations-within 1e-6]
 
 It also takes a run of `trellis-simulate`, <trellis folder>/simulations/<simulation>: trellis_sample.py says what it asks of
-one. What follows is of a solution.
+one that drew its households, and trellis_histogram.py of one that computed what share of them has the resources of each point. It
+takes a run of an experiment too, <experiment>/runs/<run>/solution or .../simulation (trellis_experiment.py). And it takes a
+solution of two other households, one with persistent income and one with perfect foresight: trellis_persistent.py and
+trellis_perfect_foresight.py say what it asks of these, and trellis_population.py of a computed population of the first. What
+follows is of a solution of a buffer-stock model.
 
 The command reads a run of `trellis-solve`: the problem it solved, problem.json, and the functions it stored,
 solution.json. It asks three things, with nothing of the toolkit's and no other solution beside it.
@@ -37,13 +41,15 @@ record holds the answer in short, which `recorded` gives.
 
 **What it cannot say.** A solution inside every bound need not be the right one; the equations and the distances say more,
 and none of them says that the stage file states the model its author meant. The equations the module knows are those of
-`EQUATIONS`, word for word, and it refuses a stage file that has others.
+`EQUATIONS` and, for the limits on borrowing, one of the three sets of `CONSTRAINT`, word for word, and it refuses a stage file
+that has others.
 """
 
 from __future__ import annotations
 
 import json
 import math
+import re
 import sys
 import traceback
 from pathlib import Path
@@ -52,12 +58,13 @@ import numpy as np
 import yaml
 
 from . import VERSION, trellis
-from .buffer_stock import Distribution, Problem, Unread, solve, step, target
+from .buffer_stock import Distribution, Problem, Unread, natural_limit, solve, step, target
 
 FORM = "stored solution held to the theory, second provisional form of 23 December 2026"
 PROBLEM_FORMS = ("stated problem, provisional form of 19 December 2026",
                  "stated problem, provisional form of 22 December 2026")
-SOLUTION_FORM = "stored solution, provisional form of 19 December 2026"
+SOLUTION_FORMS = ("stored solution, provisional form of 19 December 2026",
+                  "stored solution, provisional form of 29 December 2026")   # in which a function may be stored through another
 EQUATIONS = {  # the stage's equations as its file writes them, without their notes
     "market resources": "m = R*k/(𝒢*ψ) + ξ",
     "end-of-period assets": "a = m - c",
@@ -65,11 +72,15 @@ EQUATIONS = {  # the stage's equations as its file writes them, without their no
     "the choice": "c = argmax_{cp : 𝒞(m)}(𝑢(cp) + β*ℒ*V[>])",
     "the value of a decision": "V = 𝑢(c) + β*ℒ*V[>]",
     "the value on arrival": "V[<] = E_{ψ,ξ}((𝒢*ψ)^(1-ϱ) * V)"}
-CONSTRAINT = {  # by whether the stage has an artificial limit
-    True: {"the feasible set": "𝒞(x : Xm) := (0, x - a_Art]"},
-    False: {"the feasible set": "𝒞(x : Xm) := (0, x + h_min[>])", "the least income ahead": "h_min = ξ_u + h_min[>]",
-            "the least income ahead, on arrival": "h_min[<] = (𝒢*ψ_min/R)*h_min"}}
+CONSTRAINT = {  # by the limits on borrowing that the stage states, which its line for the feasible set tells
+    "artificial": {"the feasible set": "𝒞(x : Xm) := (0, x - a_Art]"},
+    "natural": {"the feasible set": "𝒞(x : Xm) := (0, x + h_min[>])", "the least income ahead": "h_min = ξ_u + h_min[>]",
+                "the least income ahead, on arrival": "h_min[<] = (𝒢*ψ_min/R)*h_min"},
+    "both": {"the feasible set": "𝒞(x : Xm) := {c : ℝ₊₊ | x - c >= a_Art, x - c >= -h_min[>]}",
+             "the least income ahead": "h_min = ξ_min + h_min[>]", "the least income ahead, on arrival": "h_min[<] = (𝒢*ψ_min/R)*h_min"}}
+LEAST_INCOME = {"natural": "ξ_u", "both": "ξ_min"}               # the parameter that holds it, where the stage states the natural limit
 CONSUMPTION, ENDING, ARRIVING = "c[~]", "D_{a}V[>]", "D_{k}V[<]"
+POWER = r"(\w+)\((\w+) : ℝ₊₊\) := \2\^\(-(\w+)\)"             # a function that is a power of its argument, as marginal utility is
 ROUNDING = 16 * np.finfo(float).eps
 HOLDS, FAILS, OPEN = "holds", "fails", "not judged"
 
@@ -77,78 +88,158 @@ HOLDS, FAILS, OPEN = "holds", "fails", "not judged"
 # What a run holds --------------------------------------------------------------------------------------------------------
 
 class Stored:
-    """A function a solution holds, linear between its points, and beyond them what its file says."""
+    """A function a solution holds, linear between its points, and beyond them what its file says. Where it is stored `through`
+    a power (`documents`), the line is that of an inner function x, and the stored one is x^(-power): as a marginal value is
+    marginal utility of consumption. It is infinite where x is zero, and it is undefined below that."""
 
     def __init__(self, name: str, held: dict):
         if held.get("form") not in ("linear-interpolation", "point-slope"):
             raise Unread(f"{name} is stored in the form {held.get('form')!r}: this check reads the two that are linear "
                          "between points")
-        self.x, self.y = np.array(held["x"], dtype=float), np.array(held["y"], dtype=float)
+        self.x, self.line, self.power = np.array(held["x"], dtype=float), np.array(held["y"], dtype=float), held.get("through")
         if not np.all(np.diff(self.x) > 0):
             raise Unread(f"{name} has two values at one point, or points out of order")
+        if self.power is not None and np.any(self.line < 0):
+            raise Unread(f"{name} is stored through a power of a number below zero, {self.line.min():g}, which has none")
+        self.y = self.of(self.line)
         self.below, self.above = held["below"], held["above"]
-        self.slopes = np.diff(self.y) / np.diff(self.x)
-        size = np.maximum(np.abs(self.x), np.abs(self.y))
+        self.slopes = np.diff(self.line) / np.diff(self.x)
+        size = np.maximum(np.abs(self.x), np.abs(self.line))
         self.rounding = ROUNDING * (size[1:] + size[:-1]) / np.diff(self.x)       # how far rounded points can put a slope off
         self.limit = self.above["slope"] if isinstance(self.above, dict) else self.slopes[-1] if self.above == "extend" else None
 
+    def of(self, line):
+        """The stored function's value where its line has this one."""
+        if self.power is None:
+            return line
+        with np.errstate(divide="ignore", invalid="ignore"):
+            return np.where(line >= 0, np.abs(line) ** -self.power, np.nan)
+
+    def changes(self) -> np.ndarray:
+        """By what share it changes from each point to the next. From where it is infinite it falls by all of it."""
+        with np.errstate(invalid="ignore"):
+            change = np.diff(self.y) / np.abs(self.y[:-1])
+        return np.where(np.isinf(self.y[:-1]), np.where(np.isfinite(self.y[1:]), -1.0, 0.0), change)
+
     def __call__(self, at):
-        at, (x, y) = np.asarray(at, dtype=float), (self.x, self.y)
+        at, (x, y) = np.asarray(at, dtype=float), (self.x, self.line)
         low = y[0] + self.slopes[0] * (at - x[0]) if self.below == "extend" else np.nan
         if isinstance(self.above, dict):
             high = (self.above["intercept"] + self.above["slope"] * at
                     - self.above["gap"] * np.exp(-self.above["decay"] * np.maximum(at - x[-1], 0)))
         else:
             high = y[-1] + self.slopes[-1] * (at - x[-1]) if self.above == "extend" else np.nan
-        return np.where(at < x[0], low, np.where(at > x[-1], high, np.interp(at, x, y)))
+        return self.of(np.where(at < x[0], low, np.where(at > x[-1], high, np.interp(at, x, y))))
+
+
+def documents(run: Path, folder: Path | None = None) -> tuple[dict, dict]:
+    """The problem a run solved and the solution it stored, as their files say them, in forms this check reads. Where a function
+    is stored through another, `through` is no longer that one's name here and is its power."""
+    try:
+        problem, solution = (json.loads((run / name).read_text(encoding="utf-8")) for name in (trellis.PROBLEM, trellis.SOLVED))
+    except (OSError, ValueError) as e:
+        raise Unread(f"no run of a solution: {e}") from None
+    if problem.get("form") not in PROBLEM_FORMS or solution.get("form") not in SOLUTION_FORMS:
+        raise Unread(f"{trellis.PROBLEM} is in the form {problem.get('form')!r} and {trellis.SOLVED} in the form "
+                     f"{solution.get('form')!r}, which this check does not read")
+    if problem.get("parameterization") != solution.get("parameterization"):
+        raise Unread("the problem and the solution are of two parameterizations")
+    for i, period in enumerate(solution["periods"]):
+        for key, stage in period["stages"].items():
+            for name, held in stage["functions"].items():
+                for part in (part for part in held.get("each", [held]) if "through" in part):
+                    if name == CONSUMPTION or solution["form"] == SOLUTION_FORMS[0]:
+                        raise Unread(f"{name} is stored through {part['through']}, which " + (
+                            "this check does not read of consumption" if name == CONSUMPTION else f"no file in the form {SOLUTION_FORMS[0]!r} can say"))
+                    part["through"] = power_of(part["through"], name, problem["digests"].get("files", {}),
+                                               problem["periods"][i]["stages"][key]["parameters"], folder or run.parents[1])
+    return problem, solution
+
+
+def power_of(through: str, name: str, files: dict, parameters: dict, folder: Path) -> float:
+    """The power of the function that a stored one goes through, as a file of the stage's defines it that the run was made
+    from: p, where that has the line `f(x : ℝ₊₊) := x^(-p)`."""
+    for file, digest in files.items():
+        path = folder / file
+        for line in lines_in(path):
+            said = re.fullmatch(POWER, line)
+            if said and said[1] == through and said[3] in parameters:
+                if trellis.sha256_file(path) != digest:
+                    raise Unread(f"{file} has changed since the run")
+                return float(parameters[said[3]])
+    raise Unread(f"{name} is stored through {through}, which no file of the stage's defines as a power of its argument, as in "
+                 "`𝑑𝑢(c : ℝ₊₊) := c^(-ρ)`: this check reads no other")
+
+
+def lines_in(path: Path) -> list[str]:
+    """The lines of a stage file or of a methods file, without their notes, and none of a file that is not there."""
+    text = path.read_text(encoding="utf-8") if path.suffix == ".bl" and path.is_file() else ""
+    return [" ".join(line.split("::")[0].split("#")[0].split()) for line in text.splitlines()]
 
 
 def read(run: Path, folder: Path) -> tuple[Problem, dict[str, Stored], dict | None, dict]:
     """The problem a run of a trellis folder solved, the functions it stored, the nodes it gave the shocks where its settings
     hold them, and what was read: the hashes of the files, and the functions the check leaves aside."""
-    try:
-        problem, solution = (json.loads((run / name).read_text(encoding="utf-8")) for name in (trellis.PROBLEM, trellis.SOLVED))
-    except (OSError, ValueError) as e:
-        raise Unread(f"no run of a solution: {e}") from None
-    if problem.get("form") not in PROBLEM_FORMS or solution.get("form") != SOLUTION_FORM:
-        raise Unread(f"{trellis.PROBLEM} is in the form {problem.get('form')!r} and {trellis.SOLVED} in the form "
-                     f"{solution.get('form')!r}, which this check does not read")
-    if problem.get("parameterization") != solution.get("parameterization"):
-        raise Unread("the problem and the solution are of two parameterizations")
+    problem, solution = documents(run, folder)
     periods = problem["periods"]
     if len(periods) != 1 or len(periods[0]["stages"]) != 1 or periods[0].get("stationary") != {"a": "k"}:
-        raise Unread("the trellis is not one stationary period of one stage whose assets a are the next period's k")
+        raise Unread("the trellis is not one stationary period of one stage that hands its assets a, and nothing else, to the next "
+                     "period as its k")
     (key, stage), = periods[0]["stages"].items()
-    of, shocks = stage["parameters"], stage["distributions"]
-    known = stage_file(folder, problem["digests"]["files"], "a_Art" in of)
+    of, shocks, files = stage["parameters"], stage["distributions"], problem["digests"]["files"]
+    limits = stated_as(folder, files, "the feasible set", CONSTRAINT)
+    known = stage_file(folder, files, {**EQUATIONS, **CONSTRAINT[limits]})
     if set(shocks) != {"ψ", "ξ"}:
-        raise Unread(f"the stage's shocks are {', '.join(sorted(shocks))}, not ψ and ξ")
+        raise Unread(f"the stage's shocks are {', '.join(sorted(shocks)) or 'none'}, not ψ and ξ")
     stated = Problem(*(float(of[name]) for name in ("β", "ℒ", "ϱ", "R", "𝒢")), Distribution(shocks["ψ"]),
-                     Distribution(shocks["ξ"]), float(of["a_Art"]) if "a_Art" in of else None)
+                     Distribution(shocks["ξ"]), None if limits == "natural" else float(of["a_Art"]))
+    if limits in LEAST_INCOME:
+        own = natural_limit(float(of[LEAST_INCOME[limits]]), float(of["ψ_min"]), stated.R / stated.G)
+        if not math.isclose(own, stated.natural, rel_tol=1e-9, abs_tol=1e-12):
+            raise Unread(f"the stage's {LEAST_INCOME[limits]} and ψ_min set the natural borrowing limit {own:.7g}, and the lowest values "
+                         f"of its shocks set {stated.natural:.7g}, which is the one that this check knows")
     held = solution["periods"][0]["stages"][key]["functions"]
     functions = {name: Stored(name, held[name]) for name in (CONSUMPTION, ENDING, ARRIVING) if name in held}
     if CONSUMPTION not in functions:
         raise Unread(f"the solution holds no {CONSUMPTION}")
-    aside = sorted(set(held) - set(functions))
-    return stated, functions, own_nodes(problem.get("attached") or [], stated), {
-        "digests": {**{name: trellis.sha256_file(run / name) for name in (trellis.PROBLEM, trellis.SOLVED)}, **known},
-        **({"not_read": aside} if aside else {})}
+    return stated, functions, own_nodes(problem.get("attached") or [], stated), what_was_read(run, known, set(held) - set(functions))
 
 
-def stage_file(folder: Path, files: dict, artificial: bool) -> dict:
+def what_was_read(run: Path, stage: dict, aside: set[str]) -> dict:
+    """The hashes of the files a check read, that of the stage file among them, and the functions it leaves aside."""
+    return {"digests": {**{name: trellis.sha256_file(run / name) for name in (trellis.PROBLEM, trellis.SOLVED)}, **stage},
+            **({"not_read": sorted(aside)} if aside else {})}
+
+
+def stage_file(folder: Path, files: dict, equations: dict[str, str]) -> dict:
     """The stage file the problem was stated from, by its hash, once its equations are found to be, word for word, those
-    the theory here is of."""
+    the theory is of."""
+    name, lines = the_stage(folder, files)
+    for what, equation in equations.items():
+        if equation not in lines:
+            raise Unread(f"{name} has no line `{equation}`: its equation for {what} is not the one this check knows")
+    return {name: files[name]}
+
+
+def stated_as(folder: Path, files: dict, what: str, ways: dict[str, dict[str, str]]) -> str:
+    """In which of the known `ways` the stage states something: the one whose line for it the file has."""
+    name, lines = the_stage(folder, files)
+    for way, states in ways.items():
+        if states[what] in lines:
+            return way
+    known = ", ".join(f"`{states[what]}`" for states in ways.values())
+    raise Unread(f"{name} has none of the lines {known}: its equation for {what} is not one that this check knows")
+
+
+def the_stage(folder: Path, files: dict) -> tuple[str, set[str]]:
+    """The stage file the problem was stated from, which has to be as it was then, and its lines."""
     for name, digest in files.items():
         path = folder / name
-        text = path.read_text(encoding="utf-8") if name.endswith(".bl") and path.is_file() else ""
-        if any(line.startswith("@stage:") for line in text.splitlines()):
+        lines = set(lines_in(path))
+        if any(line.startswith("@stage:") for line in lines):
             if trellis.sha256_file(path) != digest:
                 raise Unread(f"{name} has changed since the run")
-            lines = {" ".join(line.split("::")[0].split("#")[0].split()) for line in text.splitlines()}
-            for what, equation in {**EQUATIONS, **CONSTRAINT[artificial]}.items():
-                if equation not in lines:
-                    raise Unread(f"{name} has no line `{equation}`: its equation for {what} is not the one this check knows")
-            return {name: digest}
+            return name, lines
     raise Unread("the trellis folder no longer holds the stage file the problem was stated from")
 
 
@@ -210,6 +301,7 @@ ENTRIES = {
     "BSM_0000083": ("ric", None, ()), "BSM_0000084": ("wric", None, ()), "BSM_0000085": ("fhwc", None, ()),
     "BSM_0000087": ("fvac", None, ()), "BSM_0000089": ("gic-mod", None, ()), "BSM_0000199": ("discounted-return", None, ()),
     "BSM_0000108": ("mpc-bounds-of-the-limit", "bst-model", ("WRIC", "RIC")),
+    "BSM_0000115": ("pf-unconstrained", "perfect-foresight-benchmark", ("FHWC", "RIC")),
     "BSM_0000109": ("target", "bst-model", ("WRIC", "FVAC", "GIC-Mod")),
     "BSM_0000192": ("natural-constraint-never-binds", "natural-with-point-mass", ()),
     "BSM_0000193": ("artificial-constraint-binds", "with-artificial-constraint", ()),
@@ -311,7 +403,7 @@ def statements(p: Problem, functions: dict[str, Stored], given: dict[str, dict])
     for name in (ENDING, ARRIVING):
         if name in functions:
             v = functions[name]
-            change = np.diff(v.y) / np.abs(v.y[:-1])
+            change = v.changes()
             i = np.argmax(change)
             state(f"{name} is positive and falls", "Marginal values", float(change[i]),
                   "a change below 0 from each point to the next, as a share", max(change[i], -np.min(v.y)), -1e-300, v.x[i])
@@ -320,51 +412,56 @@ def statements(p: Problem, functions: dict[str, Stored], given: dict[str, dict])
 
 # The stage's equations among the stored functions ------------------------------------------------------------------------
 
+def an_equation(equation: str, entry: str | None, why: list[str], misses, most: float | None) -> dict:
+    """What is said of one equation: the most that it is missed by, and where, over the points at which its two sides can be read
+    together, or `why` it is not asked. `misses` gives by how much it is missed at each point, and the points by the name of each of
+    their coordinates."""
+    said = {"equation": equation, "entry": entry}
+    if not why:
+        with np.errstate(divide="ignore", invalid="ignore"):
+            miss, places = misses()
+        kept = np.flatnonzero(np.isfinite(miss))
+        if len(kept):
+            i = kept[np.argmax(np.abs(miss[kept]))]
+            said.update(missed_by=float(abs(miss[i])), at={name: float(at[i]) for name, at in places.items()}, points=len(kept))
+        else:
+            why = ["its two sides can be read together at no stored point"]
+    if why:
+        said.update(missed_by=None, not_asked="; ".join(why))
+    return {**said, "holds": None if most is None or why else said["missed_by"] <= most}
+
+
 def equations(p: Problem, functions: dict[str, Stored], nodes: dict | None, most: float | None = None) -> list[dict]:
     """By how much the stored functions miss each of the stage's equations, at most over the stored points at which it can
     be asked, as a share of the consumption the equation asks for; or why it cannot be asked at any. Where the asker gives
     the most a miss may be, each says whether it holds by that."""
-    out, c, v, w = [], functions[CONSUMPTION], functions.get(ENDING), functions.get(ARRIVING)
+    c, v, w = functions[CONSUMPTION], functions.get(ENDING), functions.get(ARRIVING)
     lacks = {name: f"the run stores no {name}" for name, f in ((ENDING, v), (ARRIVING, w)) if f is None}
     if not nodes:
         lacks["nodes"] = "the run's settings hold no nodes that this check recognizes"
 
     def state(equation, entry, needs, misses):
-        said = {"equation": equation, "entry": entry}
-        why = [lacks[name] for name in needs if name in lacks]
-        if not why:
-            with np.errstate(divide="ignore", invalid="ignore"):
-                miss, at, where = misses()
-            kept = np.isfinite(miss)
-            if kept.any():
-                i = np.argmax(np.abs(miss[kept]))
-                said.update(missed_by=float(np.abs(miss[kept])[i]), at={where: float(at[kept][i])}, points=int(kept.sum()))
-            else:
-                why = ["its two sides can be read together at no stored point"]
-        if why:
-            said.update(missed_by=None, not_asked="; ".join(why))
-        out.append({**said, "holds": None if most is None or why else said["missed_by"] <= most})
+        return an_equation(equation, entry, [lacks[name] for name in needs if name in lacks], misses, most)
 
     def euler():
         a = c.x - c.y
         within = (c.y > 0) & (a >= v.x[0]) & (a <= v.x[-1])
         miss = c.y[within] / p.worth(v(a[within])) - 1
         held = a[within] - p.a_min <= ROUNDING * np.maximum(1, np.abs(c.x[within])) if p.binds else np.zeros(len(miss), bool)
-        return np.where(held, np.maximum(miss, 0), miss), c.x[within], "m"
+        return np.where(held, np.maximum(miss, 0), miss), {"m": c.x[within]}
 
     def arrival():
         m = w.x[:, None] * (p.R / p.G) / nodes["psi"] + nodes["xi"]
         value = p.R * ((p.G * nodes["psi"] * c(m)) ** -p.rho) @ nodes["weights"]
-        return p.worth(w.y) / p.worth(value) - 1, w.x, "k"
+        return p.worth(w.y) / p.worth(value) - 1, {"k": w.x}
 
     def connector():
         within = (v.x >= w.x[0]) & (v.x <= w.x[-1])
-        return p.worth(v.y[within]) / p.worth(w(v.x[within])) - 1, v.x[within], "a"
+        return p.worth(v.y[within]) / p.worth(w(v.x[within])) - 1, {"a": v.x[within]}
 
-    state("u′(c) = β̊ D_{a}V[>], and at least that where the constraint binds", "BSM_0000054", (ENDING,), euler)
-    state("D_{k}V[<] = E[R(𝒢ψ)^(−ϱ) u′(c)], on the run's own nodes", "BSM_0000168", (ARRIVING, "nodes"), arrival)
-    state("D_{a}V[>] = D_{k}V[<] at k = a", "BSM_0000169", (ENDING, ARRIVING), connector)
-    return out
+    return [state("u′(c) = β̊ D_{a}V[>], and at least that where the constraint binds", "BSM_0000054", (ENDING,), euler),
+            state("D_{k}V[<] = E[R(𝒢ψ)^(−ϱ) u′(c)], on the run's own nodes", "BSM_0000168", (ARRIVING, "nodes"), arrival),
+            state("D_{a}V[>] = D_{k}V[<] at k = a", "BSM_0000169", (ENDING, ARRIVING), connector)]
 
 
 def spreads(p: Problem, nodes: dict) -> dict:
@@ -399,7 +496,7 @@ def apart(p: Problem, functions: dict[str, Stored], goal: float) -> dict:
     out[CONSUMPTION] = extremes(c(m), rule(m), m, "m")
     for name, where in ((ENDING, "a"), (ARRIVING, "k")):
         if name in functions:
-            x = functions[name].x
+            x = functions[name].x[np.isfinite(functions[name].y)]        # one that is infinite is no share above the true one
             x = x[x >= p.a_min if p.binds else x > p.a_min]
             between = (x[:-1, None] + np.diff(x)[:, None] * np.array([0.25, 0.5, 0.75])).ravel()
             at_them, off_them = (extremes(functions[name](at), step(p, rule, at, 48)[0] ** -p.rho / p.discount, at, where)
@@ -478,18 +575,48 @@ def rounded(value):
     return float(f"{value:.7g}") if isinstance(value, float) else value
 
 
-def table(answer: dict) -> list[str]:
-    """The answer as the command prints it."""
-    judged, source = {True: "holds", False: "FAILS", None: "  ?  "}, lambda e: e or "schemas/theory-check.md"
-    out = [f"  {IN_ALL[answer['verdict']]}", "  Its model's conditions, from the parameters and the distributions alone"]
-    out += [f"    {judged[c['holds']]}  {name}, {c['called']}: the {c['factor']} is {c['found']:.6g}, {c['held_to']}  [{c['entry']}]"
-            for name, c in answer["conditions"].items()]
-    out.append("  What every correct solution has, from the stored one's first point to its last")
-    for s in answer["statements"]:
-        at, by = f" at {s['at']:.6g}" if "at" in s else "", f", missed by {s['missed_by']:.2g}" if "missed_by" in s else ""
+JUDGED = {True: "holds", False: "FAILS", None: "  ?  "}
+
+
+def source(entry: str | None) -> str:
+    """Where a line's argument stands: the ontology's entry, or this repository's own page."""
+    return entry or "schemas/theory-check.md"
+
+
+def condition_lines(answer: dict) -> list[str]:
+    return ["  Its model's conditions, from the parameters and the distributions alone",
+            *(f"    {JUDGED[c['holds']]}  {name}, {c['called']}: the {c['factor']} is {c['found']:.6g}, {c['held_to']}  [{source(c['entry'])}]"
+              for name, c in answer["conditions"].items())]
+
+
+def statement_lines(statements: list[dict]) -> list[str]:
+    """A line for each statement: what was found and where, what it is held to, and whether it holds."""
+    out = []
+    for s in statements:
+        at = "" if "at" not in s else f" at {place(s['at']) if isinstance(s['at'], dict) else format(s['at'], '.6g')}"
+        by = f", missed by {s['missed_by']:.2g}" if "missed_by" in s else ""
         why = (f"; not judged, since {s['not_judged']}" if "not_judged" in s else
                "" if s.get("applies", True) else f"; not asked, since it assumes the {' and the '.join(s['assumes'])}")
-        out.append(f"    {judged[s['holds']]}  {s['statement']}: {s['found']:.6g}{at}, {s['held_to']}{by}{why}  [{source(s['entry'])}]")
+        out.append(f"    {JUDGED[s['holds']]}  {s['statement']}: {s['found']:.6g}{at}, {s['held_to']}{by}{why}  [{source(s['entry'])}]")
+    return out
+
+
+def distance_lines(called: str, held: dict) -> list[str]:
+    """How far the stored functions are from a solution computed here, a line for each."""
+    within = held["known_within"]
+    known = "with no bound on its own distance from it" if within is None else f"within {within:.0e} of it"
+    out = [f"  How far it is from {called}, measured against one computed here, {known}"]
+    for f, d in held["functions"].items():
+        more = f"; at the target {d['at_the_target']:+.2g}" if "at_the_target" in d else ""
+        more = f"; between its points at most {off_by(d['between_its_points'])}" if "between_its_points" in d else more
+        out.append(f"    {f}: at most {off_by(d)}{more}")
+    return out
+
+
+def table(answer: dict) -> list[str]:
+    """The answer as the command prints it."""
+    out = [f"  {IN_ALL[answer['verdict']]}", *condition_lines(answer)]
+    out += ["  What every correct solution has, from the stored one's first point to its last", *statement_lines(answer["statements"])]
     nodes = answer["own_nodes"]
     out.append("  The stage's equations among the stored functions, at their own points: the most each is missed by, as a share "
                "of consumption")
@@ -509,13 +636,7 @@ def table(answer: dict) -> list[str]:
         for name, called in (("from_the_true_solution", "the true solution"),
                              ("from_the_solution_on_its_own_nodes", "the solution of the same problem on its own nodes")):
             if held[name]:
-                within = held[name]["known_within"]
-                known = "with no bound on its own distance from it" if within is None else f"within {within:.0e} of it"
-                out.append(f"  How far it is from {called}, measured against one computed here, {known}")
-                for f, d in held[name]["functions"].items():
-                    more = f"; at the target {d['at_the_target']:+.2g}" if "at_the_target" in d else ""
-                    more = f"; between its points at most {off_by(d['between_its_points'])}" if "between_its_points" in d else more
-                    out.append(f"    {f}: at most {off_by(d)}{more}")
+                out += distance_lines(called, held[name])
                 for k in held["stored"]:
                     known = f", known to {held[name][f'{k}_known_within']:.0e}" if f"{k}_known_within" in held[name] else ""
                     out.append(f"    the {k.replace('_', ' ')}: {number(held['stored'][k])}, there {number(held[name][k])}{known}")
@@ -535,10 +656,10 @@ def equation_lines(answer: dict) -> list[str]:
     for e in answer["equations"]:
         held = "" if most is None else judged[e["holds"]]
         if e["missed_by"] is None:
-            out.append(f"    {held}not asked  {e['equation']}: {e['not_asked']}  [{e['entry']}]")
+            out.append(f"    {held}not asked  {e['equation']}: {e['not_asked']}  [{source(e['entry'])}]")
         else:
             asked = "" if most is None else f", at most {most:g} asked"
-            out.append(f"    {held}{e['missed_by']:.1e}  {e['equation']}: at {place(e['at'])}, of {e['points']}{asked}  [{e['entry']}]")
+            out.append(f"    {held}{e['missed_by']:.1e}  {e['equation']}: at {place(e['at'])}, of {e['points']}{asked}  [{source(e['entry'])}]")
     return out
 
 
@@ -561,35 +682,44 @@ def passes(answer: dict) -> bool:
     return answer["verdict"] == HOLDS or ("equations_asked_within" not in answer and answer["verdict"] != FAILS)
 
 
-def asked_of(kind: trellis.Kind):
-    """The module that asks a run of its kind: this one of a solution, trellis_sample.py of a simulation."""
-    from . import trellis_sample
+def asked_of(kind: trellis.Kind, run: Path):
+    """The module that asks a run of its kind: this one of a solution, and trellis_sample.py of a simulation that drew its households, or
+    trellis_histogram.py of one that computed what share of them has the resources of each point; where the household has persistent
+    income, trellis_persistent.py and trellis_population.py; and of the solution of one with perfect foresight, trellis_perfect_foresight.py."""
+    from . import trellis_histogram, trellis_perfect_foresight, trellis_persistent, trellis_population, trellis_sample
 
-    return trellis_sample if kind is trellis.SIMULATION else sys.modules[__name__]
+    if trellis_persistent.has_persistent_income(run):
+        return trellis_population if kind is trellis.SIMULATION else trellis_persistent
+    if kind is trellis.SOLUTION and trellis_perfect_foresight.has_perfect_foresight(run):
+        return trellis_perfect_foresight
+    if kind is trellis.SIMULATION:
+        return trellis_histogram if trellis_histogram.is_one(run) else trellis_sample
+    return sys.modules[__name__]
 
 
 def answered(run: Path, kind: trellis.Kind, most: float | None, folder: Path) -> dict:
     """A run of a trellis folder held to the theory: the answer, which is written into theory.yml beside the run."""
-    answer = rounded(asked_of(kind).hold(run, most, folder))
+    answer = rounded(asked_of(kind, run).hold(run, most, folder))
     answer = json.loads(json.dumps(answer))                           # each block apart: the strict YAML subset has no anchors
     (run / trellis.THEORY).write_text(yaml.safe_dump(answer, allow_unicode=True, sort_keys=False, width=120), encoding="utf-8")
     return answer
 
 
 def command(args) -> int:
+    from . import trellis_experiment
+
     failed = False
     if args.equations_within is not None and not 0 < args.equations_within < math.inf:
         raise SystemExit("--equations-within is a share of consumption above zero, such as 1e-6")
     for path in args.runs:
-        run = Path(path).resolve()
-        kind, folder = trellis.SIMULATION if run.parent.name == trellis.SIMULATION.runs else trellis.SOLUTION, run.parents[1]
-        most = args.equations_within or (trellis.theory_test_for(folder) or {}).get("equations_within")
-        try:
-            answer = answered(run, kind, most, folder)
-        except Unread as e:
-            raise SystemExit(f"{path}: {e}") from None
-        print(path, *asked_of(kind).table(answer), f"  {answer['says']}", f"  Written into {trellis.THEORY} beside the run.", sep="\n")
-        failed = failed or not asked_of(kind).passes(answer)
+        with trellis_experiment.around(Path(path).resolve()) as (kind, run, folder):
+            most = args.equations_within or (trellis.theory_test_for(folder) or {}).get("equations_within")
+            try:
+                answer = answered(run, kind, most, folder)
+            except Unread as e:
+                raise SystemExit(f"{path}: {e}") from None
+            print(path, *asked_of(kind, run).table(answer), f"  {answer['says']}", f"  Written into {trellis.THEORY} beside the run.", sep="\n")
+            failed = failed or not asked_of(kind, run).passes(answer)
     return int(failed)
 
 
@@ -604,14 +734,21 @@ def recorded(run: Path, kind: trellis.Kind, test: dict, folder: Path) -> dict:
         if not isinstance(e, Unread):
             traceback.print_exc()
         return {**entry, "verdict": None, "refused": why.replace(f"{run}/", "").replace(f"{folder}/", "")}
-    lines = [*answer["equations"], *answer["statements"]]
-    out = {**entry, "verdict": answer["verdict"],
+    return {**entry, **in_short(answer, kind)}
+
+
+def in_short(answer: dict, kind: trellis.Kind) -> dict:
+    """The verdict of an answer, what each equation is missed by, what fails and what was not judged, and a solution's distance: none
+    where it has none that is a share of consumption, as the record's is."""
+    said = [*(answer.get("own_chain") or {}).get("statements", []), *answer["statements"]]
+    lines = [*answer["equations"], *said]
+    out = {"verdict": answer["verdict"],
            "equations": [{"equation": e["equation"], "missed_by": e["missed_by"]} for e in answer["equations"]],
-           "fails": [s["statement"] for s in answer["statements"] if s["holds"] is False],
+           "fails": [s["statement"] for s in said if s["holds"] is False],
            "not_judged": [f"{s.get('equation') or s['statement']}: {s.get('not_asked') or s['not_judged']}"
                           for s in lines if s["holds"] is None and s.get("applies", True)]}
     if kind is trellis.SOLUTION:
-        true = answer["distances"] and answer["distances"]["from_the_true_solution"]
+        true = answer["distances"] and answer["distances"].get("from_the_true_solution")
         out["distance"] = true and {**{way: true["functions"][CONSUMPTION][way]["share"] for way in ("above", "below")},
                                     "known_within": true["known_within"]}
     return out

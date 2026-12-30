@@ -5,9 +5,13 @@
 The command holds a stored solution of a buffer-stock model to what the theory says of every correct solution of that
 model, and says how far it is from the true one. It needs no other solution beside it, and nothing of the toolkit's. This
 page gives the reason for each line it prints. The arithmetic is in `core/wg1core/buffer_stock.py`, and the command in
-`core/wg1core/trellis_theory.py`. It also takes a stored simulation, `<trellis folder>/simulations/<simulation>`, which the
-section "A stored cross-section" is about (`core/wg1core/trellis_sample.py`). A trellis folder can ask that each of its runs
-be held to the theory when it is made ("A trellis folder that asks for it").
+`core/wg1core/trellis_theory.py`. It also takes a solution of two other households: one whose income is persistent ("A
+household with persistent income") and one with perfect foresight ("A household with perfect foresight"). And it takes a stored
+simulation, `<trellis folder>/simulations/<simulation>`: of a buffer-stock model, which the section "A stored cross-section" is
+about where the toolkit drew its households (`core/wg1core/trellis_sample.py`), and "A population on points of resources" where it
+computed what share of them has the resources of each point (`core/wg1core/trellis_histogram.py`); and of a household whose income
+is persistent ("A population on a chain"). A trellis folder can ask that each of its runs be held to the theory when it is made
+("A trellis folder that asks for it").
 
 **What it holds, and what it cannot.** It asks three questions, each sharper than the one before.
 
@@ -29,10 +33,17 @@ the period with a = m − c, at least a_min. It enters the next one with m′ = 
 u(c) = c^(1−ϱ)/(1−ϱ) with ϱ > 1, and the future is discounted at β̊ = βℒ. The shocks ψ and ξ are independent of each other
 and over time, and each has mean one. A stage says that they are independent by giving each a distribution of its own, with
 numbers for its arguments. The check refuses a stage that draws the two together, or one of them given the other or given
-the household's state. Two constraints are known here:
+the household's state. Two limits on borrowing are known here, and the higher one is in force, as a_min:
 
-- an **artificial** one, a ≥ a_Art, at or below zero and above the natural limit;
-- the **natural** one where income is zero with a positive probability p, so that a_min = 0.
+- an **artificial** one, a ≥ a_Art, at or below zero;
+- the **natural** one, from which a household can repay what it owes whatever shocks follow. The check knows it where
+  income is zero with a positive probability p, so that it is a ≥ 0.
+
+A stage may state either of them, or both, and where this page speaks of an artificial limit, that one is in force. Nobody
+ends a period at the natural one, since a period without income could follow, with nothing to consume in it. So the problem
+is the same whether a stage's feasible set includes that end or leaves it out. The check takes the natural limit from the
+shocks' distributions. A stage that states it does so by its own numbers for the least income and for the lowest ψ, and the
+check refuses the stage where these set another limit.
 
 The patience factors are the ontology's: the absolute one Þ̊ = (β̊R)^(1/ϱ), the return patience factor Þ̊_R = Þ̊/R, and the
 growth patience factor Þ̊_𝒢 = Þ̊/𝒢. The limiting MPC as resources grow is κ_min = 1 − Þ̊_R under return impatience (the RIC,
@@ -174,6 +185,13 @@ A run whose settings hold neither form is not asked the second equation. As the 
 they say nothing of nodes that stand for another distribution than the stage's. So the mean and the standard deviation of
 each shock on the nodes are given beside its distribution's.
 
+**A marginal value may be stored through marginal utility,** in the form of 29 December 2026. The file then holds the consumption
+whose marginal utility the value is, linear between its points, and names the function that turns one into the other: `through:
+𝑑𝑢`, where the stage's methods file has the line `𝑑𝑢(c : ℝ₊₊) := c^(-ϱ)`. That is how an endogenous grid method reads it, and
+between its points it is nearer the true one than a line through the marginal values themselves. Where that consumption is zero
+the value is infinite, and higher than any other. The check looks the name up in the files that the run was made from, and
+reads no function but a power of its argument. This holds for every household on this page.
+
 ## How far a rule can be from the true one
 
 The distance of two rules is measured here in shares of consumption: it is how much c/d or d/c exceeds one, at the resources
@@ -290,7 +308,7 @@ thousands of pairs of rules the factor was reached and never exceeded.
 | paper | where it was read |
 |---|---|
 | Coleman, "Equilibrium in a production economy with an income tax", Econometrica, 1991 | [the working paper of 1989](https://www.federalreserve.gov/pubs/ifdp/1989/366/ifdp366.pdf) |
-| Li and Stachurski, "Solving the income fluctuation problem with unbounded rewards", Journal of Economic Dynamics and Control, 2014 | [the authors' version](https://julia.quantecon.org/_static/pdfs/pi2.pdf) |
+| Li and Stachurski, "Solving the income fluctuation problem with unbounded rewards", Journal of Economic Dynamics and Control, 2014 | the authors' version, at an address that no longer answers; [the article](https://doi.org/10.1016/j.jedc.2014.06.003) |
 | Ma, Stachurski and Toda, "The income fluctuation problem and the evolution of wealth", Journal of Economic Theory, 2020 | [arXiv:1905.13045](https://arxiv.org/abs/1905.13045) |
 
 **The check's own solution.** It solves the problem from the parameters and the distributions, with expectations by
@@ -336,6 +354,212 @@ cost and any mistake; what the distance from the true solution has beyond it is 
 What a stored function is there is what its reading makes it. The command says what that comes to, and judges none of it: the
 limiting MPC beside the true one, from where the rule exceeds that of perfect foresight, and from where a marginal value
 read along its last segment turns negative.
+
+## A household with persistent income
+
+The command also takes a stored solution of the household of Aiyagari (1994), at a given interest rate and wage
+(`core/wg1core/trellis_persistent.py`; the arithmetic is in `core/wg1core/persistent_income.py`). It knows that stage's
+equations word for word too. What makes a price an equilibrium is no part of the household's problem, and nothing here
+asks it.
+
+**The problem.** One stationary period of one stage, in which nothing grows. A household with the resources m and the log
+labor endowment z consumes c and ends the period with a = m − c, at least a_min ≤ 0. It enters the next one with m′ = Ra +
+wℓ(z′), where R = 1 + r, ℓ(z) = exp(z − σ²/2) and z′ = ρz + ε, an AR(1) with a normal ε. Its relative risk aversion is μ
+and it discounts at β. The patience factors are Þ = (βR)^(1/μ) and Þ_R = Þ/R, and κ_min = 1 − Þ_R under the RIC.
+
+**The limit on borrowing.** The check knows two files that state this household. One gives the least assets themselves, as
+a_min. The other states the paper's own limit, its equation (2): a ≥ −ϕ, with ϕ = min{b, wℓ_min/r} at an interest rate above
+zero and ϕ = b at any other. Here b is a limit set from outside, and wℓ_min/r is the debt whose interest the least endowment
+can pay for ever. With a normal z the endowment comes as near to zero as one likes, so ℓ_min is zero. Then nobody can owe
+anything at an interest rate above zero, whatever b is, and at any other everybody can owe b. The check works ϕ out itself by
+that line, and in what follows a_min stands for −ϕ. It refuses a file whose ℓ_min is not that of its own endowment, and a
+problem that holds another ϕ than the line gives. The second file also writes utility as the paper does, with a −1 that is in
+what a choice is worth and in no choice. Nothing here asks how high a value is.
+
+**The chain is a method.** A method that works with finitely many incomes puts a chain in the place of the AR(1): values
+z₁ < … < z_n, the labor endowment ℓ_i at each, and the probabilities P_ij of going from one to another. That is a setting
+of the run, and no line of the stage. The solution then holds each of its functions once for each state. So the check
+keeps three questions apart, and gives an answer to each:
+
+1. Has the solution, with the run's chain in the place of the AR(1), what every correct one has, and do the stage's
+   equations hold among its functions? That is what a toolkit can be held to.
+2. Is the chain the one its method gives?
+3. What do the grid and the chain cost?
+
+**What a run has to hold, and under which names.** The consumption rule c[~] by m, given `z`. For the equations also the
+marginal values: D_{a}V[>] by a, given `z_a`, and D_{k}V[<] by k, given `z_k`. All are stored at the chain's values of z, in
+rising order. These are the stage's own names, which the solution's file writes as `given`. Another name is refused, since the
+marginal value on arrival is a function of last period's z, and by this period's it would be another one. Then the chain, in
+one setting that holds `log_labor` (the z_i, in rising order), `labor` (the ℓ_i) and `transitions` (the P_ij, a row for each
+state i). That setting can also say which method gave the chain, in `discretization`, and how many standard deviations of z
+Tauchen's values reach either way, in `bound`. Where the run stores no marginal value, or no setting holds a chain, or more
+than one does, the equations that need it are not asked, and the run is not judged as a whole.
+
+**One step back.** Let c_j be next period's rule in the state j. One step turns these into Kc_i, one for each state i,
+where y = Kc_i(m) is the one number with
+
+    y = min{ m − a_min, Φ_i(m − y) },   Φ_i(a) = N_i(X(a))/Þ,   X_j(a) = c_j(Ra + wℓ_j),   N_i(X) = (Σ_j P_ij X_j^(−μ))^(−1/μ).
+
+N_i has the four properties of N above, which hold for every distribution. With the AR(1) itself there is a rule for every
+z, and an integral over z′ in the place of the sum.
+
+**What carries over.** The arguments above use those four properties, and that resources next period rise by R with each
+unit of assets. So the same lines, with 𝒢 = ψ = 1 and with "every state's rule" in the place of "the rule", give:
+
+- *what a household may spend:* c_i ≤ m − a_min;
+- *the least slope:* where every c_j has slopes of at least κ ≤ 1 − Þ_R, each X_j(a) is higher by at least κR(1 − κ)h, and
+  so is N_i;
+- *the greatest slope:* at most one in every state, and nothing tighter, since no income is zero;
+- *concavity:* where every c_j is concave, so is every Kc_i;
+- *marginal values:* D_{k}V[<] = E[(1 + r)u′(c)] is positive and falls as k rises, and D_{a}V[>] is the same function;
+- *how far a rule can be from the true one:* with the distance of two sets of rules the largest over their states, a step
+  makes it at most Þ_R times what it was, and one step from any set bounds how far it is from the true one.
+
+The other lines need arguments of their own.
+
+**Where a household can be.** One in the state i has the income wℓ_i and entered with at least a_min. So it has at least
+(1 + r)a_min + wℓ_i, the least resources of its state, and what a stored rule says of less is no household's. A program
+can store anything there, such as a straight line from its first point to nothing. So every line asks a rule from the
+least resources up, and what the stored one says below them is measured by itself, printed and not judged. Where the rule
+has no point at the least resources, its value there is read off the line between two of its points, and the Euler
+equation, which is asked at stored points, is not asked there.
+
+**What a higher income does.** Call a chain *monotone* if a higher state makes higher states likelier: Σ_{l≥j} P_il does
+not fall as i rises, for any j. *If no c_j is anywhere above c_{j+1}, then no Kc_i is above Kc_{i+1}.* For X_j(a) does not
+fall as j rises, since neither the income nor the rule does. So u′(X_j(a)) does not rise with j, and its expectation from
+the state i does not rise with i. Hence Φ_i does not fall with i, and nor does Kc_i(m). The last period's rule is one for
+all states. So at the same m, a household with a higher income now does not consume less. Both chains that the check knows
+are monotone where ρ is not negative. Where a run's is not, this line does not apply, nor does the next.
+
+**Where the constraint binds.** In each state it binds up to some m, as above. (With the AR(1) itself the marginal value
+of ending the period with nothing is finite too, since a lognormal has every negative moment.) But that m can be below the
+least resources, so that no household in the state is ever constrained. For one household it binds for certain: with the
+lowest income and the least assets, under the AIC (Þ < 1, so βR < 1) and with a monotone chain. Suppose it did not. Let m
+= Ra_min + wℓ₁, y = c₁(m) and a = m − y > a_min. Then u′(y) = βR Σ_j P_1j u′(c_j(Ra + wℓ_j)). Each Ra + wℓ_j is at least
+m, and no c_j is below c₁, so each of these consumptions is at least y. That gives u′(y) ≤ βR u′(y) < u′(y), which cannot
+be. A rule whose first point is above m says nothing of that household, and is not judged on this line.
+
+**Perfect foresight is the most.** *If c_j(m) ≤ κ(m + H_j) in every state, then Kc_i(m) ≤ κ̂(m + Ĥ_i), with 1/κ̂ = 1 +
+Þ_R/κ and Ĥ_i = Σ_j P_ij(wℓ_j + H_j)/R.* For N_i(X) ≤ Σ_j P_ij X_j gives
+
+    Φ_i(a) ≤ κ(Ra + Σ_j P_ij(wℓ_j + H_j))/Þ = (κ/Þ_R)(a + Ĥ_i),
+
+and a = m − y does the rest. The last period's rule is c = m − a_min. Under the RIC and with finite human wealth (the
+FHWC, here 1/R < 1) the two recursions go to κ_min and to the H with H_i = Σ_j P_ij(wℓ_j + H_j)/R: what income from the
+next period on is worth to a household in the state i, if it is what the chain expects. So c_i(m) ≤ κ_min(m + H_i).
+
+**The chain in the place of the AR(1).** The equation D_{k}V[<] = E[(1 + r)u′(c)] is asked with the run's chain. So a
+solution on a chain with a wrong probability misses no equation: it is the right solution of another household. In the
+check's tests a millionth of probability on the wrong state shows in no equation. So the chain itself is held to its
+method: to the one that Tauchen's or Rouwenhorst's gives for the stage's ρ and σ and as many states. No value of z and no
+probability may be off by more than 1e-9. The labor endowments have to be ℓ(z_i), or these divided by their mean on the
+chain, which makes the mean endowment one again.
+
+Which of the two methods it is, the settings say, by the name `tauchen` or `rouwenhorst`. Under any other name, or none, the
+numbers decide. A chain that one of the two gives is that method's, whatever it is called. Of any other nothing says what it
+should be: that line is not judged, and so neither is the solution as a whole. Where the settings give no `bound`, Tauchen's
+values are taken to reach as far as the chain's own, and the answer says how far that is. Whether that is as far as they
+were meant to reach, the check cannot know.
+
+How z varies on the chain is given beside how it does in the AR(1): its standard deviation, its correlation with last
+period's, and the standard deviation of ℓ(z). That is reported and not judged, since it is what the method gives.
+
+**What the grid costs, and what the chain costs.** The check solves the household's problem twice, each time with a bound
+on how far its own answer is from the true one.
+
+- *With the run's chain.* The distance from that solution has in it what the grid costs, and any mistake.
+- *With the AR(1) itself.* The distance from that one, which is the true solution, has in it what the chain costs besides.
+  That is no fault of a toolkit's, and with few states it can be far more than the rest.
+
+No verdict rests on either. The second is not given where a_min is below zero. The endowment of the AR(1) can come as near
+to zero as one likes, so at an interest rate above zero nobody in debt could be certain to repay, and only a chain allows
+such a limit. At any other rate a debt costs nothing to carry and the AR(1) allows it too, but the check solves the AR(1)'s
+problem only where nobody may owe anything.
+
+*What in the bounds is an estimate.* For a chain the expectation is a sum, and one estimate remains of those above: the
+largest move of a step is taken over some hundreds or thousands of points. For the AR(1) the expectation is a sum over
+evenly spaced values of z, up to eight standard deviations either way, with the normal density for weights. For a smooth
+function that dies out at both ends such a sum is far more exact than its spacing suggests. It is not smooth in two
+places, and each has a correction: at the last values of z, from which the density is not small where it is cut off, and
+at the income where next period's constraint starts or ceases to bind. What is left is taken to be what half the spacing
+changes, and is added to the move. That is an estimate too. What the cut at eight standard deviations leaves out is in no
+bound.
+
+Where return impatience nearly fails, the steps can take too long to settle. Then the answer gives no distance and says
+why.
+
+**What this section rests on.** The arguments above, and experiments. Nobody but the author of these arguments, an AI
+agent, has read them yet, and the literature was not searched for them. The core's tests draw households and rules at
+random, and find that one step keeps each property and leaves at most the share Þ_R of the distance of two sets of rules.
+They hold the computed solutions to an endogenous grid method, the AR(1)'s to chains with more and more states, and rough
+solutions to their own bounds. They hold right solutions, with either chain, to passing, and each of these mistakes to
+failing where it is: a wrong probability, another persistence, a matrix read by its columns, wrong endowments, another
+discount factor, the return left out of the marginal value, two states mixed up, a household that consumes nothing though
+it could, and rules that break one property. The ontology of buffer-stock models does not have this household, so no line
+names an entry of it.
+
+## A household with perfect foresight
+
+The command also takes a stored solution of a household whose income is certain
+(`core/wg1core/trellis_perfect_foresight.py`). It knows that stage's equations word for word too. The true solution of its problem
+is known exactly, so the check needs no computed one to measure from, and no bound.
+
+**The problem.** One stationary period of one stage, in which nothing is random. Income grows by the factor Γ, and every quantity
+is a ratio to it, so that income itself is one. A household that enters with the assets k has the resources m = Rk/Γ + 1. It
+consumes c and ends the period with a = m − c, with which it enters the next one. Its relative risk aversion is ρ, other than one,
+and it discounts at β. Nothing limits what it may owe but that it must be able to repay. Its human wealth is h = 1 + h′Γ/R: this
+period's income, and what next period's human wealth h′ is worth now. So it can spend less than m + h − 1, and ends the period
+with more than 1 − h. The return patience factor is Þ_R = (βR)^(1/ρ)/R.
+
+**One step back keeps a line a line.** Let next period's rule be c = κ′(m − 1 + h′). The Euler equation, u′(c) = βR(Γc′)^(−ρ) with
+c′ = κ′(Ra/Γ + h′), gives
+
+    c = (βR)^(−1/ρ) Γκ′(Ra/Γ + h′) = (κ′/Þ_R)(a + h − 1),
+
+and a = m − c does the rest: c = κ(m − 1 + h), with 1/κ = 1 + Þ_R/κ′. The last period's rule is c = m, so κ = 1 and h = 1. Hence
+after n steps back
+
+    1/κ_n = 1 + Þ_R + … + Þ_R^n,   h_n = 1 + Γ/R + … + (Γ/R)^n.
+
+Under return impatience (the RIC, Þ_R < 1) and with finite human wealth (the FHWC, Γ/R < 1), κ_n falls to 1 − Þ_R and h_n rises
+to 1/(1 − Γ/R). So the true solution is
+
+    c(m) = κ(m − 1 + h),   κ = 1 − Þ_R,   h = 1/(1 − Γ/R).
+
+Without the first κ_n goes to zero, and without the second h_n has no end. Neither leaves a rule that a run could be held to, so
+the check refuses a problem in which one fails.
+
+**What every correct solution has,** after any number of steps:
+
+- *what a household may spend:* since κ_n is at most one, a = m − κ_n(m − 1 + h_n) is at least 1 − h_n, and so at least 1 − h. No
+  household ends a period with more debt than can be repaid;
+- *the slope:* κ ≤ κ_n ≤ 1.
+
+**The stage's equations among the stored functions** are three, as above, and nothing in them is an expectation:
+
+    u′(c) = β D_{a}V[>] at a = m − c,   D_{k}V[<] = RΓ^(−ρ) u′(c) at m = Rk/Γ + 1,   D_{a}V[>] = D_{k}V[<] at k = a.
+
+Both sides are read as consumption, which for a marginal value v is (βv)^(−1/ρ). By how much they differ is a share of κh, *what a
+household without assets consumes,* and not of consumption where the equation is asked. Consumption goes to zero with what can
+still be borrowed. There a right solution of a method that has not finished is off by all of it, which says nothing. Each equation
+is asked at the stored points and at one place more, m = 1 + h, since the two ends of a line can be all the points that a rule has.
+That is where a household enters with as much as it could have owed at most.
+
+**How far it is from the closed form** is the largest difference in consumption, from the stored rule's first point to m = 1 + h. It
+is no share, for the reason just given: income is one, so it is in units of a period's income. Two lines that differ in slope part
+without end, so some end has to be chosen, and this one depends on the parameters alone. Both rules are straight between the stored
+points, so the largest difference is at one of these or at that end, and is found exactly. No verdict rests on it, since the theory
+sets no tolerance.
+
+*What a right one is off by.* An endogenous grid method that goes by marginal utility makes no error between its points here, since
+the rule is a line at every step. What is left is the steps that it did not take. After n of them it is off by κh(Γ/R)^(n+1) at its
+own least resources, and by 2κh − κ_n(h + h_n) at m = 1 + h.
+
+**What this section rests on.** The closed form is known, and the ontology names it, with its two conditions (`BSM_0000115`, the
+unconstrained perfect-foresight solution). Nobody but the author of the other arguments, an AI agent, has read them yet. The core's
+tests hold an endogenous grid method to passing after many steps, and after few to missing exactly what is left. They hold each of
+these mistakes to failing where it is: a slightly wrong value of each parameter, a marginal value of another step, a rule that owes
+more than can be repaid, and slopes outside the two bounds.
 
 ## A stored cross-section
 
@@ -402,7 +626,8 @@ population that started elsewhere and has had too few periods still moves. The r
 mean while it changes.
 
 **Whether it stands where it should.** The check computes the stationary distribution of ĉ on the run's nodes. Assets stand
-on 20,000 points, most of them where the population is. What falls between two goes to both, in the shares that keep its mean,
+on 20,000 points, most of them where the population is, or on fewer where the run has more than 250 pairs of nodes: no more than
+five million points times pairs are held at once. What falls between two goes to both, in the shares that keep its mean,
 and periods pass until one moves less than 1e-13 of the population. The sample's means of m, c and a are held to that
 distribution's, and so is the number of agents left with the least assets where the constraint is artificial.
 
@@ -431,13 +656,16 @@ Where households die, the stage does not say who takes their place. Then these l
 **Agents with weights of their own.** Permanent incomes spread further with each period where nobody dies, until a few agents
 hold most of the weight. The bounds are for agents who count the same, so nothing is judged by chance for such a sample, and
 no bound is given. Its weighted means are printed, with how many standard errors √(Σw²(x − x̄)²) they are off, where the weights
-w sum to one, and with the number of agents of equal weight that it is worth, 1/Σw².
+w sum to one, and with the number of agents of equal weight that it is worth, 1/Σw². The shares of a population that a toolkit
+computed on points are no such weights, and the next section is about them.
 
-**The three means.** Beside the sample's stand those of the stationary distribution of the stored rule, and of the true rule
-under the shocks' own distributions, where the RIC holds, on which the check's own solution rests. The first two differ by
-chance, by the error of the computed one, and by what the population still lacks of being stationary. The last two differ by
-the cost of the solution, its nodes and its grid, and by any mistake. A small error in consumption can be a large one in
-assets, which are the little that a household near its target leaves. No tolerance is set for it.
+**The four means.** Beside the sample's stand those of three stationary distributions: of the stored rule on the run's nodes, of
+the core's own solution on the same nodes, and of the true rule under the shocks' own distributions. The last two are given where
+the RIC holds, on which the check's own solution rests. The first two of the four differ by chance, by the error of the computed
+one, and by what the population still lacks of being stationary. The second and the third differ by the cost of the solution's
+grid and by any mistake in it, and the last two by what it costs that the shocks have so few values. A small error in consumption
+can be a large one in assets, which are the little that a household near its target leaves. No tolerance is set for it. Where the
+nodes are not known, the second is under the shocks' own distributions, and there is no third.
 
 **What this section rests on.** The arguments above, and experiments. Two AI agents that had no part in it read it with the
 code, one after the other, and held both to simulations of their own. The first found nine faults in the first form, among
@@ -454,6 +682,156 @@ transition, another rule, a rule that spends more than there is, another measure
 on k, and the right means with another spread. They also hold the change of measure to numbers: agents who live under the
 ordinary measure and are weighted by their permanent income have the means of the permanent-income-neutral one, and with
 equal weights they fail.
+
+## A population on points of resources
+
+The command also takes a population of a buffer-stock household that a toolkit computed, and of which it drew nobody
+(`core/wg1core/trellis_histogram.py`). Such a run of `trellis-simulate` stores points of resources that rise, m_1 < m_2 < …, for each
+the share q_i of the households that have these resources, and what one of them consumes and, if the run says so, keeps. That is the
+histogram method ([Young, 2010](https://doi.org/10.1016/j.jedc.2008.11.010)): what falls between two points goes to both, in the shares
+that keep its mean. All households follow the rule ĉ of a stored solution. The command knows such a run by these points and shares, and
+by its storing no k. There is no chance in these numbers, so the bounds of the section above say nothing of them. C is what the
+households consume on average, and what the lines find is measured in shares of it.
+
+**Each point's numbers.** c = ĉ(m), a = m − c and c ≤ m − a_min, and the shares sum to one. A right computation misses each by rounding.
+The three equations are asked at every point that has more than a trillionth of the households. A miss is a share of C, and not of what
+that point's own household consumes, since on the lowest point there can be nothing to consume. Where a run stores no a, the second of
+the three does not apply. A point does not say what assets its households brought, so the transition is asked of all of them together,
+by the next line.
+
+**Is it the population that the method gives?** With no chance in it, the method can be carried out again. The check does so for the
+stored rule and the solution's values of the shocks, period by period, until one moves less than 1e-13 of the households. It does so in
+the two ways of going about it that it knows. One puts the households on the run's points of resources in every period. The other puts
+them on points of assets in every period, and on the points of resources only once, at the end, to store them. Its points of assets are
+as many as the run's, evenly spaced from a_min to the last of these. The run is held to the nearer of the two, within the number that
+the asker names, a millionth where there is none.
+
+How far apart two populations are is how much the households of one would have to gain or lose on average to be those of the other. That
+is the area between their two distribution functions. This one number is enough. Where consumption and savings each rise by no more than
+resources do, as they do under a right rule, what the households consume and keep on average can't be off by more.
+
+**One that is neither is not judged.** It can have been found in another way that is right too: on points of assets that stand closer
+together near the constraint, say, or on fewer of them than the run stores. It can also have been stopped before it had come to rest, or
+hold a mistake. Its numbers do not say which. The points on which it was found can move a right population as far as a mistake moves a
+wrong one, and the run does not store them. So no distance tells the two apart. The line says how far off the population is, and gives
+no verdict. A mistake then fails only where a point's own numbers show it, and otherwise keeps the run from holding.
+
+**How near it is to the truth is another question,** and no verdict rests on that. The points cost something. A household keeps more of
+each further unit of resources, so one that is put on two points keeps more on average than it would between them, and the mean of the
+assets is too high. What a household would have beyond the last point is lost, and whoever would have less than the first point is given
+more. In the core's tests, for a household that can't borrow and even points of resources from 0.85 to 2.5:
+
+| points | mean of the assets, beside the one without points | left with the least assets; without points 23.3 percent |
+|---|---|---|
+| 160 | 0.1 percent too high | 23.7 percent |
+| 50 | 0.7 percent too high | 21.6 percent |
+| 25 | 3 percent too high | 17.8 percent |
+| 12 | 13 percent too high | 13.0 percent |
+
+All four are what the method gives, so all four hold. The share left with the least assets can be far off where the mean is near, since
+who falls between the two points around the place where the constraint stops binding is put on both. Whether a population is near enough
+depends on what it is for, and the check does not know that.
+
+So the mean of the assets kept and, with an artificial limit, the share left with the least are each printed five times: in the run; as
+the method gives them on these points, once nothing changes; and then three times without points, for the stored rule with the
+solution's values of the shocks, for the core's own solution with the same values, and for the true solution with the shocks' own
+distributions. The first two differ by what the program left undone or did in another way, the second and the third by what the points
+cost, the third and the fourth by the cost of the solution's grid and any mistake in it, and the last two by what it costs that the
+shocks have so few values. That can be the largest by far: for the same household, with five values of each shock, 160 points of
+resources cost a thousandth of the mean and the solution's 120 points about as much, and the five values a seventh.
+
+*How they are found.* The two shocks are independent. So a period can be taken in two steps: what was kept grows by ℛ/ψ, and then income
+comes. The households stand on points after each step. That takes as many moves as there are points times the values of one shock, and
+not times all pairs of values, so the points can be close together: assets have 5,000 of them, and then 10,000. A number is known to
+what it moves by between the two. Under the shocks' own distributions the one of income is also cut into twice as many pieces the second
+time. Where the run's pairs are not those of two independent shocks, all are held at once, as for a sample. The core's own solution is
+left out where it is not known to be near the true one, as for some patient households.
+
+**What else is not judged.** Where households die, the stage does not say who takes their place. Where the settings of the solution hold
+no values of the shocks that the check recognizes, nothing says what the households face. The stored rule may say nothing of the
+resources that some have, and these be more than the number asked. And where no population is found without points, since some save
+without end or a few go too far, only the last of the points holds them, and the population is one that the points make and not the
+rule. In each case the line is not judged, with the reason, and so the check does not pass the population.
+
+**What this section rests on.** The arguments above, and experiments. Another AI agent, which had no part in it, read the first form of
+this check critically and held it to programs of its own. That form let a run be off by what half of its points would cost it. The agent
+found that this let the households be spread quite differently and still pass, that right populations failed on some numbers of points,
+and that the population could be held to the method itself, carried out again. It also found that shares with another sum passed. The
+form described here answers that. Nobody else has read it yet, and no person has read either. The core's tests find populations by
+another program, which writes the households' moves as one full matrix and the shares as the solution of a system of linear equations.
+They hold right ones to passing: under both measures, with an artificial limit at zero and below it and with the natural one, found on
+points of resources or of assets, and on two points as on 1,600. And they hold each of these mistakes to not passing: too few periods,
+households who lose all they have, another interest rate, another rule, other values or other probabilities of the shocks, another
+measure, households who are put on the nearest point, savings that are not what is left, and shares that do not sum to one.
+
+## A population on a chain
+
+The command also takes a stored population of the household with persistent income, where the toolkit computes it and draws
+nobody (`core/wg1core/trellis_population.py`). Such a run of `trellis-simulate` stores a share of the households for each
+pair of a state i of the chain and a point k of assets: q_i(k), those who earn wℓ_i in the period and brought k into it. With
+each pair it stores z_i and what a household there has: its resources m, its consumption c and, if it says so, its savings a.
+All follow the rule ĉ of a stored solution.
+
+Nothing grows in this model, so each household counts by its share, and a population under another measure is refused. So is a
+sample of households that were drawn: its lines would have to say what chance allows, as those of the section above do for
+another household. C is what the households consume on average, and what they bring and keep is measured in shares of it.
+
+**Each pair's numbers.** c = ĉ_i(m), a = m − c, c ≤ m − a_min and m = (1 + r)k + wℓ_i, and the shares sum to one. A right
+computation misses each by rounding. The four equations are asked at every pair that has more than a trillionth of the
+households, and where a run stores no a, the second of them does not apply.
+
+**The chain.** The settings of a simulation can hold a chain too. Then it must be the one that the solution was found on, with
+as many states and no number off by more than 1e-9. Where they hold none that the check recognizes, this line does not apply,
+and the others still ask whether the households live on the solution's chain.
+
+**The states.** Whatever the households choose, a population that stays as it is has in each state the chain's own stationary
+share, π_j = Σ_i π_i P_ij.
+
+**What they bring, and what was kept.** Whoever is in the state j came from the state i with the probability P_ij. So in a
+population that stays as it is, those in each state bring what those who came to it kept:
+
+    Σ_k q_j(k) k = Σ_i P_ij Σ_k q_i(k) a_i(k)
+
+That holds on any points, as long as what falls between two of them goes to both in the shares that keep the mean, as in the
+histogram method ([Young, 2010](https://doi.org/10.1016/j.jedc.2008.11.010)). What falls outside them counts as put at the
+nearest. A population sorted by the state of the period before fails this line, although its households bring as much on
+average as they should.
+
+**The population that the rule leaves as it is.** How little a population changes does not say how near it is to staying as it
+is, since the richest change their assets slowly. In one of the core's tests no share moves by more than three in a hundred
+million from one period to the next, and what the households bring is still off by more than five hundred times that, as a
+share of C. So the check finds the population that no longer changes itself, for the stored rule and on the run's own points,
+with periods until all later ones would move less than 1e-13 of the households. The run's is held to it twice: by the share of
+the households up to each point of each state, and by the mean of the assets.
+
+**Where the points end.** A household that would keep more than the last point is put there, and what it would keep beyond
+is lost. It is lost again in every later period, so the mean of the assets falls by far more than one period loses. At the
+values of Aiyagari's baseline, with points up to 20, one household in seven hundred stands at the last of them, and a
+six-thousandth of C is lost in a period. The mean of the assets is 1.8 percent too low, more than four hundred times that
+loss. So no verdict rests on what one period loses, or on how few households are at the end. The check continues the points
+as far as anybody goes who follows the stored rule, and down to a_min where they begin above it, and the line says how far
+that moves the households: what one would have to gain or lose on average, in its own state. The mean would not do. On
+points that begin too high and end too low, what some would lose can be what others are given. In one of the core's tests a
+household would have to move by 16 percent of C on average, and the mean is off by 0.2 percent. Where the households save
+without end no points hold them, and the line fails. The section above holds the population of a buffer-stock household to
+no such line. Here the few who are richest hold much of all there is, so an end that is too low can cost more than all else.
+
+**Within what.** The number that the asker names for the equations, a millionth where there is none, is also the most that the
+other lines may be off by, all but the chain's: a share of all households where they are counted, and of C where it is assets.
+
+**What no verdict rests on.** The mean of the assets is printed four times: in the run; on its own points once nothing changes;
+on 2,001 points for the stored rule; and on as many for the core's own solution with the run's chain. The first two differ by
+what the program left undone, the second and the third by what the run's points cost, and the last two by the cost of the
+solution's grid and any mistake in it. What the points cost is no mistake, but it can be more than all the rest. At the values
+of Aiyagari's baseline, with 401 points up to 60, the mean is 0.8 percent too high where they are evenly spaced, and 0.3
+percent where they stand closer together toward a_min.
+
+**What this section rests on.** The arguments above, and experiments. Nobody but the author of these arguments, an AI agent,
+has read them yet. The core's tests find populations by another program, which writes the households' moves as one matrix and
+the shares as the solution of a system of linear equations. They hold right ones, with the borrowing limit at zero and below
+it, to passing. And they hold each of these mistakes to failing where it shows and nowhere else: the state of the period
+before, too few periods, households who lose all they have, another interest rate, another rule, another chain, savings that
+are not what is left, shares that do not sum to one, and points that end too low or begin too high.
 
 ## Which lines the ontology states
 
@@ -472,17 +850,25 @@ zero-income event alone, infinite lives and bounded shocks, which is the paper's
 | concavity, perfect foresight, marginal values | none | this page | this page |
 | the three equations | `BSM_0000054`, `BSM_0000168`, `BSM_0000169`, every buffer-stock model | the entry | the entry |
 
+A household with perfect foresight is no buffer-stock model but the benchmark beside them. Its closed form is `BSM_0000115`, under
+the RIC and the FHWC, and its other lines are this page's.
+
 The lines on a cross-section name the entries that define what is asked: the consumption function `BSM_0000052`, the budget
 constraint `BSM_0000059`, the borrowing constraint `BSM_0000014`, the two measures `BSM_0000060` and `BSM_0000061`, and the invariant distributions `BSM_0000100` and
-`BSM_0000101`. What chance allows is this page's.
+`BSM_0000101`. What chance allows is this page's. The lines on a population on points of resources name the same entries, but the one on
+the sum of its shares, which is this page's.
 
 ## The answer
 
 The answer is printed, and written into `theory.yml` beside the run: the hashes of the files read, the verdict, the
 conditions, each statement with the number found, where, the bound and the entry, the equations, the distances, and what the
-check cannot say. For a simulation it holds the verdict, the sample's size and measure, the equations, each statement with its
-bound on chance, and the means. The file is the command's own. No digest covers it, and it is written again whenever the
-command is run. Its form is provisional and has no schema yet.
+check cannot say. For a household with persistent income it also says what was found of the run's chain (`own_chain`), and
+every place is a point and a state. For one with perfect foresight it has the closed form (`closed_form`), and the distance
+from that alone. For a simulation it holds the verdict, the sample's size and measure, the equations, each statement with
+its bound on chance, and the means; for a population that a toolkit computed, the number of its points and that of its pairs
+of shocks or its states, the equations, each statement with the number found and what it is held to, the means and, for one
+on points of resources with an artificial limit, the share left with the least assets. The file is the command's own. No
+digest covers it, and it is written again whenever the command is run. Its form is provisional and has no schema yet.
 
 **The verdict** is one of three, for a solution as for a simulation. A run `holds` where every line that applies was judged and
 holds, and `fails` where one fails. Where none fails and one could not be judged, it is `not judged`. A line whose condition
@@ -490,7 +876,7 @@ fails does not apply. A solution's equations are judged only where the asker say
 holds. No verdict rests on a distance.
 
 For a solution the exit status is one where a line fails, and, where the asker says within what an equation should hold, also
-where a line could not be judged; it is zero otherwise. For a simulation it is zero only where the sample holds. A run the
+where a line could not be judged; it is zero otherwise. For a simulation it is zero only where the run holds. A run the
 check does not read, or a stage it does not know the theory of, is refused with the reason, and nothing is written.
 
 ## A trellis folder that asks for it
@@ -501,13 +887,15 @@ A trellis folder asks that each of its runs be held to the theory by a file `the
     equations_within: 1.0e-06
 
 The file holds this one number, for solutions and simulations alike, and comments. It is the most that a run's numbers may miss
-an equation of the stage by, as a share of consumption. (YAML reads 1e-06 as text, and 1.0e-06 as a number.)
+an equation of the stage by, as a share of consumption, and for a population that a toolkit computed also the most that its
+shares and what it holds may be off by. (YAML reads 1e-06 as text, and 1.0e-06 as a number.)
 
 `trellis-solve` and `trellis-simulate` then ask it of the run they have made, once Bellman's package has read it back and
 counts it. They write into the run's record what came of it ([the records' document](execution-record.md), `theory`): the
 number asked, the program that answered with its version, the verdict, by how much each equation is missed, the lines that
 fail or could not be judged, and for a solution how far its consumption is from the true one. `trellis-status` prints this for every stored run,
-and says so where none was asked.
+and says so where none was asked. The record's distance is a share of consumption. So it gives none for a household with perfect
+foresight, whose distance is an absolute one and stands in `theory.yml`.
 
 It is a question asked of stored numbers and no setting. So it changes neither a run's identifier nor its key, and it changes
 no status: a trellis can be solved by a run that fails it. That a run fails is an answer, and the command that made it exits

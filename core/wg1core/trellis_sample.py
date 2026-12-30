@@ -18,8 +18,8 @@ with each other.
 **Does the cross-section stand still?** In a stationary population assets do not change on average over a period.
 
 **Does it stand where it should?** The module computes the stationary distribution of the stored rule (buffer_stock.py),
-and holds the sample's means to it, and how its assets are spread. The means of the true rule under the shocks' own
-distributions stand beside both.
+and holds the sample's means to it, and how its assets are spread. Beside both stand the means of the core's own solution on
+the same nodes, and those of the true rule under the shocks' own distributions.
 
 The last three are asked of a random sample. So each comes with a bound on chance: a right sample is as far off at most that
 often, whatever the number of its agents. A line whose bound is below `CHANCE` fails. The sample holds where every line that
@@ -28,8 +28,11 @@ applies was judged and holds, and only then does the command exit with zero. The
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
+import pickle
+from collections.abc import Callable
 from pathlib import Path
 from typing import NamedTuple
 
@@ -37,10 +40,11 @@ import numpy as np
 from scipy.special import bdtr, bdtrc
 
 from . import VERSION, trellis, trellis_theory
-from .buffer_stock import Problem, Settled, Unread, solve, stationary
+from .buffer_stock import Problem, Settled, Unread, at_rest, onto, solve, stationary
+from .population import NOBODY
 from .trellis_theory import FAILS, HOLDS, OPEN, verdict
 
-FORM = "stored simulation held to the theory, third provisional form of 23 December 2026"
+FORM = "stored simulation held to the theory, fourth provisional form of 30 December 2026"
 SAMPLED, SAMPLE_FORM = "simulation.json", "stored simulation, provisional form of 19 December 2026"
 MEASURES = {"probability": ("the ordinary measure", "BSM_0000060", "BSM_0000100"),        # its entry, and the invariant
             "permanent-income-neutral": ("the permanent-income-neutral measure", "BSM_0000061", "BSM_0000101")}   # distribution's
@@ -49,6 +53,8 @@ LEAST = "share left with the least assets"
 CHANCE = 1e-6           # a line fails where a right sample is as far off less often than this
 WITHIN = 1e-6           # the most an agent's numbers may miss an equation by, as a share of its consumption
 CELLS = 10              # of about equal shares, for the agents left with more than the least assets
+AT_ONCE = 5_000_000     # points of assets times pairs of shocks, which a stationary distribution is found on
+GOALS = (1e-5, 1e-6)    # within what the core's own solution is found, as a share of consumption: twice, to see what it moves
 SAYS = {HOLDS: "Every line that applies was judged and holds: as far as chance lets it be told, the sample is one of the "
                "population that follows the stored rule. How near its means are to the true ones rests on that solution too, which "
                "the check of the solution is for.",
@@ -64,11 +70,12 @@ class Sample(NamedTuple):
     equal: bool
     measure: str
     time: int
+    total: float = 1.0            # what the weights came to in the file
 
 
-def read(run: Path, folder: Path) -> tuple[Problem, trellis_theory.Stored, dict | None, Sample, dict]:
-    """The household, the stored rule its agents follow, which is a solution's of the trellis folder, the nodes of that
-    solution's run, the sample, and what was read."""
+def documents(run: Path, folder: Path) -> tuple[dict, dict, Path]:
+    """The problem that a run was given and the simulation it stored, as their files say them, in forms this check reads; and the
+    folder of the stored solution whose rule its agents follow."""
     try:
         problem, held = (json.loads((run / name).read_text(encoding="utf-8")) for name in (trellis.PROBLEM, SAMPLED))
     except (OSError, ValueError) as e:
@@ -76,9 +83,12 @@ def read(run: Path, folder: Path) -> tuple[Problem, trellis_theory.Stored, dict 
     if problem.get("form") not in trellis_theory.PROBLEM_FORMS or held.get("form") != SAMPLE_FORM:
         raise Unread(f"{trellis.PROBLEM} is in the form {problem.get('form')!r} and {SAMPLED} in the form {held.get('form')!r}, "
                      "which this check does not read")
-    solution = folder / trellis.SOLUTION.runs / str(held.get("solution"))
-    p, functions, nodes, what = trellis_theory.read(solution, folder)
-    nodes = nodes and each_once(nodes)
+    return problem, held, folder / trellis.SOLUTION.runs / str(held.get("solution"))
+
+
+def agents(problem: dict, held: dict, solution: Path, names: tuple[str, ...], needed: tuple[str, ...]) -> tuple[dict[str, np.ndarray], np.ndarray, dict]:
+    """What the simulation stored of its agents under these names, their weights, and the first of the samples as the file has it, with the
+    `total` of its weights. The solution has to be the one that the simulation started from, and the samples to be of the same agents."""
     solved = json.loads((solution / trellis.PROBLEM).read_text(encoding="utf-8"))["digests"]
     if problem["digests"].get("problem_sha256") != solved.get("problem_sha256"):
         raise Unread(f"the simulation and the solution {solution.name} are of two problems")
@@ -89,28 +99,46 @@ def read(run: Path, folder: Path) -> tuple[Problem, trellis_theory.Stored, dict 
     if len(stages) != 1:
         raise Unread(f"a simulation of {len(stages)} stages over its periods: this check reads one stage of one period")
     stage, = stages
-    found = {name: stage["samples"][name] for name in (ENTERING, RESOURCES, SPENT, LEFT) if name in stage["samples"]}
-    if RESOURCES not in found or SPENT not in found:
-        raise Unread(f"the simulation holds no {RESOURCES} or no {SPENT}")
-    for what_of in ("time", "measure", "weights"):
-        if any(s[what_of] != found[RESOURCES][what_of] for s in found.values()):
-            raise Unread(f"the samples differ in their {what_of}")
+    found = {name: stage["samples"][name] for name in names if name in stage["samples"]}
+    if any(name not in found for name in needed):
+        raise Unread(f"the simulation holds no {' or no '.join(needed)}")
     first = found[RESOURCES]
-    if first["measure"] not in MEASURES:
-        raise Unread(f"a sample under the measure {first['measure']!r}: this check knows {' and '.join(MEASURES)}")
+    for what_of in ("time", "measure", "weights"):
+        if any(s[what_of] != first[what_of] for s in found.values()):
+            raise Unread(f"the samples differ in their {what_of}")
     of = {name: np.array(s["values"], dtype=float) for name, s in found.items()}
     count = len(of[RESOURCES])
     weights = np.full(count, 1.0) if first["weights"] == "equal" else np.array(first["weights"], dtype=float)
     if any(len(values) != count or not np.all(np.isfinite(values)) for values in (*of.values(), weights)):
         raise Unread("the samples are not of the same agents, or hold what is no number")
-    if np.any(weights < 0) or not weights.sum() > 0:
+    if not weights.sum() > 0 or np.any(weights < -NOBODY * weights.sum()):          # a trace of rounding below zero is nobody
         raise Unread("the agents' weights are not those of a sample: one is below zero, or all are zero")
-    if np.any(of[SPENT] <= 0):
-        raise Unread(f"the agent {int(of[SPENT].argmin())} consumes {of[SPENT].min():g}, and every household of this model consumes something")
+    first = {**first, "total": 1.0 if first["weights"] == "equal" else float(weights.sum())}
+    return of, weights / weights.sum(), first
+
+
+def all_consume(of: dict[str, np.ndarray], weights: np.ndarray) -> None:
+    """Refuses a run in which a household consumes nothing."""
+    if np.any(some := (of[SPENT] <= 0) & (weights > 0)):
+        raise Unread(f"the agent {int(some.argmax())} consumes {of[SPENT][some.argmax()]:g}, and every household of this model consumes something")
+
+
+def what_was_read(run: Path, solution: Path, digests: dict) -> dict:
+    return {"solution": solution.name, "digests": {**{name: trellis.sha256_file(run / name) for name in (trellis.PROBLEM, SAMPLED)},
+                                                   "the solution's": digests}}
+
+
+def read(run: Path, folder: Path) -> tuple[Problem, trellis_theory.Stored, dict | None, Sample, dict]:
+    """The household, the stored rule its agents follow, which is a solution's of the trellis folder, the nodes of that
+    solution's run, the sample, and what was read."""
+    problem, held, solution = documents(run, folder)
+    p, functions, nodes, what = trellis_theory.read(solution, folder)
+    of, weights, first = agents(problem, held, solution, (ENTERING, RESOURCES, SPENT, LEFT), (RESOURCES, SPENT))
+    if first["measure"] not in MEASURES:
+        raise Unread(f"a sample under the measure {first['measure']!r}: this check knows {' and '.join(MEASURES)}")
     equal = bool(np.all(weights == weights[0]))
-    return p, functions[SPENT], nodes, Sample(of, weights / weights.sum(), equal, first["measure"], first["time"]), {
-        "solution": solution.name, "digests": {**{name: trellis.sha256_file(run / name) for name in (trellis.PROBLEM, SAMPLED)},
-                                               "the solution's": what["digests"]}}
+    return p, functions[SPENT], nodes and each_once(nodes), Sample(of, weights, equal, first["measure"], first["time"], first["total"]), \
+        what_was_read(run, solution, what["digests"])
 
 
 def each_once(nodes: dict) -> dict:
@@ -147,23 +175,26 @@ class Drew(NamedTuple):
     xi_told: np.ndarray
 
 
+def missed(equation: str, entry: str | None, off: np.ndarray | None, c: np.ndarray, most: float, why: str, applies: bool = True) -> dict:
+    """By how much the agents' numbers miss an equation at most, as a share of what each consumes, or why it was not asked."""
+    said = {"equation": equation, "entry": entry}
+    with np.errstate(divide="ignore", invalid="ignore"):
+        miss = None if off is None else np.abs(off / c)
+    if miss is None or not np.all(np.isfinite(miss)):
+        return {**said, "missed_by": None, "not_asked": why, **({} if applies else {"applies": False}), "holds": None}
+    return {**said, "missed_by": float(miss.max()), "at": {"the agent": int(miss.argmax())}, "points": len(c), "holds": bool(miss.max() <= most)}
+
+
 def equations(p: Problem, rule, nodes: dict | None, sample: Sample, most: float) -> tuple[list[dict], Drew | None]:
     """By how much an agent's numbers miss each of the stage's equations and its constraint at most, as a share of its
     consumption; and the pairs of nodes the agents drew, where all are on one."""
     out, of, c, drew = [], sample.of, sample.of[SPENT], None
 
-    def state(equation, entry, off, why):
-        said = {"equation": equation, "entry": entry}
-        with np.errstate(divide="ignore", invalid="ignore"):
-            miss = None if off is None else np.abs(off / c)
-        if miss is None or not np.all(np.isfinite(miss)):
-            said.update(missed_by=None, not_asked=why)
-        else:
-            said.update(missed_by=float(miss.max()), at={"the agent": int(miss.argmax())}, points=len(c))
-        out.append({**said, "holds": None if said["missed_by"] is None else said["missed_by"] <= most})
+    def state(equation, entry, off, why, applies=True):
+        out.append(missed(equation, entry, off, c, most, why, applies))
 
     state("c = the stored rule at m", "BSM_0000052", c - rule(of[RESOURCES]), "an agent's resources are where the rule is not stored")
-    state("a = m − c", "BSM_0000059", of[LEFT] - (of[RESOURCES] - c) if LEFT in of else None, f"the run stores no {LEFT}")
+    state("a = m − c", "BSM_0000059", of[LEFT] - (of[RESOURCES] - c) if LEFT in of else None, f"the run stores no {LEFT}", LEFT in of)
     # Asked of m and c, so also where no a is stored. Nothing else shows a rule that spends a little more than there is.
     state("c ≤ m − a_min", "BSM_0000014", np.maximum(c - (of[RESOURCES] - p.a_min), 0), "")
     near = None
@@ -323,16 +354,18 @@ def chances(p: Problem, rule, nodes: dict | None, sample: Sample, drew: Drew | N
     if ENTERING in of and LEFT in of:
         mean("assets do not change on average over the period", invariant, of[LEFT] - of[ENTERING], settled.of[LEFT] - settled.of[ENTERING],
              settled.share, due=0.0)
-    true = None
-    if p.thorn_R < 1:                                             # the module's own solution rests on the RIC
-        rule_of_theirs = solve(p, 1e-6)[0]
-        true = computed(p, rule_of_theirs, rule_of_theirs.corner, neutral)
+    core_s, true = (kept(of_the_core_s_own, household, neutral) if there else None for household, there in ((where, known), (p, True)))
+
+    def beside(quantity):
+        """The same of the core's own solution on the nodes, where they are known, and under the shocks' own distributions."""
+        return {name: value for one, called in ((core_s, "core_s_own"), (true, "true")) if one
+                for name, value in ((f"{called}_rule", one.of[quantity]), (f"{called}_known_to", one.known_to[quantity]))}
     means = {}
     for quantity in (q for q in (RESOURCES, SPENT, LEFT) if q in of):
         mean(f"the mean of {quantity} is the stationary distribution's", invariant, of[quantity], settled.of[quantity], settled.share,
              own.known_to[quantity])
         means[quantity] = {"sample": float(w @ of[quantity]), "stored_rule": settled.means[quantity], "known_to": own.known_to[quantity],
-                           **({"true_rule": true.settled.means[quantity], "true_known_to": true.known_to[quantity]} if true else {})}
+                           **beside(quantity)}
     at_the_least = of[RESOURCES] <= corner + 1e-12 * max(1, abs(corner)) if p.binds else np.zeros(len(w), dtype=bool)
     if p.binds:
         says = f"the {LEAST} is the stationary distribution's"
@@ -340,8 +373,7 @@ def chances(p: Problem, rule, nodes: dict | None, sample: Sample, drew: Drew | N
             classes(says, invariant, [LEAST], np.array([at_the_least.sum()]), len(w), np.array([settled.least]), own.known_to[LEAST])
         else:
             missing(says, invariant, unequal)
-        means[LEAST] = {"sample": float(w @ at_the_least), "stored_rule": settled.least, "known_to": own.known_to[LEAST],
-                        **({"true_rule": true.settled.least, "true_known_to": true.known_to[LEAST]} if true else {})}
+        means[LEAST] = {"sample": float(w @ at_the_least), "stored_rule": settled.least, "known_to": own.known_to[LEAST], **beside(LEAST)}
     says = f"the assets a are spread as the stationary distribution's, over {len(own.edges) + 1 + p.binds} cells"
     if LEFT in of and sample.equal and known:
         cells = np.bincount(np.searchsorted(own.edges, of[LEFT][~at_the_least], side="left"), minlength=len(own.edges) + 1)
@@ -371,8 +403,10 @@ class Computed(NamedTuple):
 
 def computed(p: Problem, rule, corner: float, neutral: bool) -> Computed | None:
     """The stationary distribution of a rule, computed twice: how well a number is known is what it moves by where there are
-    half as many points, and half as many pieces. For a share it is also the share of agents near its edges."""
-    fine = ({"points": 20000}, {"points": 10000}) if p.pairs is not None else ({"points": 2000, "pieces": 12}, {"points": 1000, "pieces": 6})
+    half as many points, and half as many pieces. For a share it is also the share of agents near its edges. On nodes there are
+    20,000 points, or as many as can be held at once with so many pairs of shocks."""
+    many = 20000 if p.pairs is None else min(20000, AT_ONCE // len(p.pairs[0]))
+    fine = ({"points": many}, {"points": many // 2}) if p.pairs is not None else ({"points": 2000, "pieces": 12}, {"points": 1000, "pieces": 6})
     best, other = (stationary(p, rule, corner, neutral, **how) for how in fine)
     if best is None or other is None:
         return None
@@ -386,6 +420,83 @@ def computed(p: Problem, rule, corner: float, neutral: bool) -> Computed | None:
     return Computed(best, moved, edges, (shares, np.abs(shares - in_classes(other)) + np.concatenate([beside[:-1] + beside[1:], near])))
 
 
+class Means(NamedTuple):
+    """What the households of a stationary distribution have on average, and the share of them left with the least assets; and within
+    what each number is known."""
+    of: dict[str, float]
+    known_to: dict[str, float]
+
+
+KEPT: dict[tuple[str, str], Means | None] = {}
+
+
+def kept(find: Callable[..., Means | None], *of) -> Means | None:
+    """What `find` gives for these, found once: many runs follow one rule, and more are of one household."""
+    key = find.__name__, hashlib.sha256(pickle.dumps(of)).hexdigest()
+    if key not in KEPT:
+        KEPT[key] = find(*of)
+    return KEPT[key]
+
+
+def means_of(p: Problem, rule, corner: float, neutral: bool) -> Means | None:
+    """Those of the households that follow a rule, found twice as in `computed`. The two shocks are independent. So a period can be two steps,
+    in which what a household kept grows by R/(𝒢ψ), and then its income comes; and it stands on points after each. That is as many moves as
+    there are points times the values of one shock, and not times all pairs, so that points can be close together. Where the pairs that the
+    households face are not those of two independent shocks, `computed` finds them."""
+    if each_by_itself(p) is None:
+        whole = computed(p, rule, corner, neutral)
+        return whole and Means({**whole.settled.means, LEAST: whole.settled.least}, whole.known_to)
+    first = stationary(p, rule, corner, neutral, points=400)
+    if first is None:
+        return None
+    top = 1.1 * max(1e-8, float(first.of[LEFT][first.share > NOBODY / 100].max()) - p.a_min)
+    reach = corner + 1e-12 * max(1, abs(corner)) if corner > -math.inf else corner
+
+    def found(many, pieces):
+        psi, xi = each_by_itself(p, pieces)
+        grows, likely = p.R / p.G / psi[0], psi[1] * psi[0] if neutral else psi[1]
+        likely = likely / likely.sum()
+        up_to = np.concatenate([[0.0], np.cumsum(xi[1])])         # the probability of the lowest values of ξ, by how many there are
+        a = p.a_min + np.unique(np.concatenate([[0.0], np.geomspace(1e-8, top, many // 4), np.linspace(0, top, many - many // 4)]))
+        grown = a[:, None] * grows
+        y = np.unique(grown[:, [grows.argmin(), grows.argmax()]])
+        m = y[:, None] + xi[0]
+        c = rule(m)
+        by_growth, by_income = onto(y, grown, likely), onto(a, np.where(np.isfinite(c), m - c, a[-1]), xi[1])
+        if (share := at_rest(by_growth, by_income)) is None:
+            return None
+        has, keeps = float(by_growth @ share @ y + xi[0] @ xi[1]), float(share @ a)
+        least = p.xi.below(corner - grown) if p.pairs is None else up_to[np.searchsorted(xi[0], reach - grown, side="right")]
+        return {RESOURCES: has, SPENT: has - keeps, LEFT: keeps, ENTERING: keeps, LEAST: float(share @ (least @ likely))}
+    once, again = found(5000, 24), found(10000, 48)
+    return again and once and Means(again, {name: abs(value - once[name]) for name, value in again.items()})
+
+
+def each_by_itself(p: Problem, pieces: int = 1) -> tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]] | None:
+    """The values of ψ and those of ξ, each with their probabilities: of the problem's pairs, or nodes of the distributions if it has none,
+    ξ's cut into `pieces`. None where the pairs are not those that two independent shocks draw."""
+    if p.pairs is None:
+        return p.psi.nodes(10), p.xi.nodes(4, pieces)
+    (psi, i), (xi, j) = (np.unique(shock, return_inverse=True) for shock in p.pairs[:2])
+    both = np.zeros((len(psi), len(xi)))
+    np.add.at(both, (i, j), p.pairs[2] / p.pairs[2].sum())
+    likely = both.sum(axis=1), both.sum(axis=0)
+    return ((psi, likely[0]), (xi, likely[1])) if np.abs(both - np.outer(*likely)).max() < 1e-12 else None
+
+
+def of_the_core_s_own(p: Problem, neutral: bool) -> Means | None:
+    """Those of the households that follow the core's own solution, where they face the problem's pairs of shocks, or the shocks' own
+    distributions if it has none. What a mean moves by between the two solutions counts as unknown. None where these are not known to be
+    near the true one."""
+    if p.thorn_R >= 1:                                            # the bound on its solution rests on the RIC
+        return None
+    found = [solve(p, goal) for goal in GOALS]
+    if max(within for _, within in found) > GOALS[0]:
+        return None
+    once, again = (means_of(p, rule, rule.corner, neutral) for rule, _ in found)
+    return again and once and again._replace(known_to={name: error + abs(again.of[name] - once.of[name]) for name, error in again.known_to.items()})
+
+
 # The answer --------------------------------------------------------------------------------------------------------------
 
 def passes(answer: dict) -> bool:
@@ -396,6 +507,7 @@ def hold(run: Path, most: float | None = None, folder: Path | None = None) -> di
     """A stored cross-section held to the theory: what theory.yml says of it. `folder` is the trellis folder, where the run is
     not among its stored ones."""
     p, rule, nodes, sample, what = read(run, folder or run.parents[1])
+    all_consume(sample.of, sample.weights)
     most = WITHIN if most is None else most
     asked, drew = equations(p, rule, nodes, sample, most)
     statements, means = chances(p, rule, nodes, sample, drew)
@@ -431,9 +543,12 @@ def table(answer: dict) -> list[str]:
         chance = f"{s['chance_at_most']:.2g}" if "chance_at_most" in s else "-"
         out.append(f"    {judged[s['holds']]}  {chance}  {s['statement']}: {found}{unjudged}  [{s['entry']}]")
     if answer["means"]:
-        out.append("  The means: in the sample; in the stationary distribution of the stored rule, on its nodes where they are known; "
-                   "and in that of the true rule, under the shocks' own distributions")
+        on_the_nodes, true = (any(f"{of}_rule" in held for held in answer["means"].values()) for of in ("core_s_own", "true"))
+        out.append("  The means: in the sample; in the stationary distribution of the stored rule, on its nodes where they are known"
+                   + "; in that of the core's own solution on the same nodes" * on_the_nodes
+                   + "; and in that of the true rule, under the shocks' own distributions" * true)
         for quantity, held in answer["means"].items():
-            true = f"; {held['true_rule']:.5g} ± {held['true_known_to']:.0e}" if "true_rule" in held else ""
-            out.append(f"    {quantity}: {held['sample']:.5g}; {held['stored_rule']:.5g} ± {held['known_to']:.0e}{true}")
+            out.append(f"    {quantity}: {held['sample']:.5g}" + "".join(
+                f"; {held[value]:.5g} ± {held[known_to]:.0e}" for value, known_to in (
+                    ("stored_rule", "known_to"), ("core_s_own_rule", "core_s_own_known_to"), ("true_rule", "true_known_to")) if value in held))
     return out

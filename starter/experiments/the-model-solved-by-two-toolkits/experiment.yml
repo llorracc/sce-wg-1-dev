@@ -1,0 +1,22 @@
+# The runs of an experiment, each with a name and with what it is made. An adapter holds its settings in its own code, and another
+# setting is another adapter, so this file names adapters and never a setting. Its form is in the core's trellis_experiment.py, and is a
+# trial.
+name: the-model-solved-by-two-toolkits      # this folder's name
+asks: Do the two solve the model alike?
+model: ../../model
+executors: ../../executors
+fixed:      # what every run has in common
+  parameterization: baseline      # a name in trellis.yml, and so is the next
+  methods_sol: egm
+runs:
+  one-100: {adapter_sol: one-100-points}
+  one-200: {adapter_sol: one-200-points, made_from: one-100}
+  one-400: {adapter_sol: one-400-points, made_from: one-200}
+  other-100: {adapter_sol: other-100-points}
+  other-200: {adapter_sol: other-200-points, made_from: other-100}
+  other-400: {adapter_sol: other-400-points, made_from: other-200}
+  # A run can simulate too, by another toolkit than the one that solved:
+  # one-then-other: {adapter_sol: one-400-points, adapter_sim: other-panel}
+ladders:      # the runs of a toolkit, or of your own code, from the coarsest to the finest
+  one: [one-100, one-200, one-400]
+  other: [other-100, other-200, other-400]

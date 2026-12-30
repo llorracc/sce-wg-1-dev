@@ -325,8 +325,8 @@ def read_cell(cell: tuple, named: dict | None, runs: dict, exps: dict, toolkits:
 
 # The report ------------------------------------------------------------------------------------------------------------
 
-def counted(n: int, noun: str) -> str:
-    return f"{n} {noun}{'' if n == 1 else 's'}"
+def counted(n: int, noun: str, plural: str | None = None) -> str:
+    return f"{n} {noun if n == 1 else plural or f'{noun}s'}"
 
 
 def _cell(text) -> str:

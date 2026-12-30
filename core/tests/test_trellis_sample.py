@@ -16,7 +16,7 @@ from scipy.optimize import linprog
 from scipy.stats import binom
 from test_trellis_theory import STAGES, a_problem, a_run, edited, egm, lists_of, pairs_of, unlike
 
-from wg1core import canonical, runner, trellis, trellis_sample, trellis_theory
+from wg1core import canonical, runner, trellis, trellis_experiment, trellis_sample, trellis_theory
 from wg1core.buffer_stock import Unread, stationary
 
 NEUTRAL, ORDINARY = "permanent-income-neutral", "probability"
@@ -113,28 +113,33 @@ def test_a_right_cross_section_holds(solved, which, measure):
     for name, held in answer["means"].items():
         assert held["sample"] == pytest.approx(held["stored_rule"], rel=0.05), name
         assert held["true_rule"] == pytest.approx(held["stored_rule"], rel=0.25)
-        assert max(held["known_to"], held["true_known_to"]) < 5e-3 * held["true_rule"], name
+        assert held["core_s_own_rule"] == pytest.approx(held["stored_rule"], rel=0.01), name                          # both on the nodes
+        assert max(held["known_to"], held["core_s_own_known_to"], held["true_known_to"]) < 5e-3 * held["true_rule"], name
+    of_a = answer["means"]["a"]
+    assert [*trellis_experiment.means_in(answer).values()] == [of_a[of] for of in ("sample", "stored_rule", "core_s_own_rule", "true_rule")]
+    said = "\n".join(trellis_sample.table(answer))
+    assert "; in that of the core's own solution on the same nodes; and in that of the true rule, under the shocks' own distributions" in said
 
 
 @pytest.mark.parametrize("which, neutral, agents", [("restrained", True, 200), ("natural", False, 2000)])
 def test_a_right_sample_is_as_far_off_at_most_as_often_as_a_line_says(solved, monkeypatch, which, neutral, agents):
     """Over many right samples a line's bound is below one half in at most half of them, and below 0.1 in at most a tenth, as
-    far as so many can tell. The stationary distributions are the same for each sample. They are computed once, and on fewer
-    points than the command takes."""
+    far as so many can tell. The stationary distribution is the same for each sample. It is computed once, and on fewer
+    points than the command takes. No bound rests on the means of the core's own solution, which are left out."""
     p, pairs, points = a_problem(which), pairs_of(which), solved[which][1]["c[~]"]
-    own, true, kept, found = trellis_sample.computed, trellis_sample.solve(p, 1e-6), {}, {}
+    own, kept, found = trellis_sample.computed, [], {}
 
-    def once(problem, *given):
-        of_nodes = problem.pairs is not None
-        return kept[of_nodes] if of_nodes in kept else kept.setdefault(of_nodes, own(problem, *given))
+    def once(*given):
+        kept.extend([] if kept else [own(*given)])
+        return kept[0]
     monkeypatch.setattr(trellis_sample, "stationary", lambda *given, points, **how: stationary(*given, points=points // 5, **how))
     monkeypatch.setattr(trellis_sample, "computed", once)
-    monkeypatch.setattr(trellis_sample, "solve", lambda *_: true)
+    monkeypatch.setattr(trellis_sample, "of_the_core_s_own", lambda *_: None)
     for seed in range(300):
         of = simulated(p, points, pairs, neutral, agents=agents, periods=60, seed=seed)
         for s in asked(p, points, pairs, of, NEUTRAL if neutral else ORDINARY)[1]:
             found.setdefault(s["statement"], []).append(s["chance_at_most"])
-    assert len(kept) == 2 and len(found) == (10 if which == "restrained" else 9)
+    assert len(found) == (10 if which == "restrained" else 9)
     for statement, bounds in found.items():
         for level in (0.5, 0.1, 0.01):
             assert binom.sf((np.array(bounds) <= level).sum() - 1, 300, level) > 1e-3, statement
@@ -327,6 +332,8 @@ def test_without_the_nodes_nothing_that_rests_on_them_is_judged(tmp_path):
     assert unasked(answer) == [TRANSITION] and lines[STILL]["chance_at_most"] > 1e-3
     assert not any(s["holds"] is not None for s in lines.values())
     assert any("not judged, since the nodes the agents drew from are not known" in line for line in trellis_sample.table(answer))
+    means = trellis_experiment.means_in(answer)                       # the stored rule's is then under the shocks' own distributions, not on the nodes
+    assert (means["rule_mean"], means["own_mean"]) == (None, None) and means["mean"] > 0 < means["true_mean"] and "on the same nodes" not in "".join(trellis_sample.table(answer))
 
 
 def test_what_is_not_stored_is_not_asked(solved):
@@ -334,6 +341,7 @@ def test_what_is_not_stored_is_not_asked(solved):
     sample = simulated(a_problem(), functions["c[~]"], pairs_of("restrained"))
     answer = trellis_sample.hold(a_simulation(folder, {q: sample[q] for q in ("m", "c[~]")}, name="two"))
     assert unasked(answer) == [BUDGET, TRANSITION] and max(missed(answer, BUDGET, TRANSITION)) < 1e-12 and answer["verdict"] == "not judged"
+    assert [e["equation"] for e in answer["equations"] if not e.get("applies", True)] == [BUDGET]
     assert set(answer["means"]) == {"m", "c[~]", trellis_sample.LEAST}
     said = "\n".join(trellis_sample.table(answer))
     assert "the run stores no k" in said and "not judged, since the run stores no k, without which nobody's pair of nodes can be told" in said
@@ -460,6 +468,38 @@ def test_the_stationary_distribution_balances(which, neutral):
     assert len(edges) == 9 and 0.04 < shares.min() / (1 - settled.least) and shares.max() / (1 - settled.least) < 0.16
     assert np.all(near < 3e-3) and np.all(settled.reached(edges + 1e-4) - settled.reached(edges - 1e-4) < 3e-3)   # few are near
     assert settled.reached(p.a_min + 1e-9) == pytest.approx(settled.least, abs=1e-6)
+
+
+@pytest.mark.parametrize("which", STAGES)
+@pytest.mark.parametrize("neutral", [True, False])
+def test_the_means_are_the_same_where_a_period_is_taken_in_two_steps(which, neutral):
+    """First what was kept grows, and then income comes, as two shocks that are independent allow: on pairs of nodes, and under the shocks'
+    own distributions. Where the shocks hang together all pairs are held at once."""
+    p, (psi, xi, w), (x, y) = a_problem(which), pairs_of(which), egm(a_problem(which), pairs_of(which))["c[~]"]
+    rule = trellis_theory.Stored("c[~]", {"form": "linear-interpolation", "x": x, "y": y, "below": "extend", "above": "extend"})
+    corner, together = x[1] if which == "restrained" else -math.inf, w * (1 + 0.5 * np.sign(psi - np.median(psi)) * np.sign(xi - np.median(xi)))
+    order = np.random.default_rng(1).permutation(len(w))
+    for household, alone in ((p.on(psi, xi, w), True), (p.on(psi[order], xi[order], w[order]), True), (p, True), (p.on(psi, xi, together / together.sum()), False)):
+        assert (trellis_sample.each_by_itself(household) is not None) == alone
+        found, whole = trellis_sample.means_of(household, rule, corner, neutral), trellis_sample.computed(household, rule, corner, neutral)
+        for name, value in {**whole.settled.means, trellis_sample.LEAST: whole.settled.least}.items():
+            assert abs(found.of[name] - value) <= 1.5 * (found.known_to[name] + whole.known_to[name]) + 1e-12, name
+        assert found.known_to["a"] < (4e-7 if household.pairs is not None and alone else 4e-6)
+
+
+def test_a_mean_is_known_no_better_than_it_is():
+    """Under the shocks' own distributions, beside what it is on many more nodes of them."""
+    p, (x, y) = a_problem(), egm(a_problem(), pairs_of("restrained"))["c[~]"]
+    rule = trellis_theory.Stored("c[~]", {"form": "linear-interpolation", "x": x, "y": y, "below": "extend", "above": "extend"})
+    (psi, i), (xi, j) = trellis_sample.each_by_itself(p, 150)
+    many = p.on(np.repeat(psi, len(xi)), np.tile(xi, len(psi)), np.outer(i, j).ravel())
+    found, near = trellis_sample.means_of(p, rule, x[1], True), trellis_sample.means_of(many, rule, x[1], True)
+    assert 5e-7 < abs(found.of["a"] - near.of["a"]) < found.known_to["a"] and near.known_to["a"] < 1e-7
+
+
+def test_no_means_are_given_of_a_solution_that_is_not_known_to_be_near_the_true_one():
+    p = a_problem(**{"β": 0.98, "ϱ": 3.6, "R": 1.008, "𝒢": 1.022}).on(np.ones(3), np.array([0.9, 1.0, 1.1]), np.full(3, 1 / 3))
+    assert trellis_sample.of_the_core_s_own(p, True) is None and trellis_sample.of_the_core_s_own(a_problem().on(*pairs_of("restrained")), True)
 
 
 def test_a_rule_that_ends_above_everyone_is_enough_for_the_stationary_distribution():

@@ -1,10 +1,10 @@
 """A run of a trellis folder: the third contract, the commands `wg1core trellis-solve` and `wg1core trellis-simulate`.
 
     wg1core trellis-solve <trellis folder> <solution> --adapter <name> --bellman <checkout of Bellman>
-        [--executor <name>] [--parameterization <name>] [--convergence <file>] [--out <run folder>] [--replace]
-        [--cpus 2] [--memory 4g] [--threads 2] [--wall-seconds <seconds>]
+        [--executor <name>] [--parameterization <name>] [--methods-sol <name>] [--convergence <file>] [--out <run folder>]
+        [--replace] [--cpus 2] [--memory 4g] [--threads 2] [--wall-seconds <seconds>]
     wg1core trellis-simulate <trellis folder> <simulation> --solution <stored solution> --adapter <name>
-        --bellman <checkout of Bellman> [...]
+        --bellman <checkout of Bellman> [--methods-sim <name>] [...]
 
 A trellis folder holds a model's trellis file, its stage files, its prompts, and a copy of each adapter and of each
 executor that was used, in the form of Bellman's working proposal of 22 December 2026 (its adapters/README.md). One run
@@ -28,11 +28,20 @@ A step that fails is the last. After the executor the command asks Bellman's pac
 does, and prints what keeps the run from counting, if anything does; and, where the trellis folder keeps a test of its
 stationary period, stationary-period.yml, or `--convergence` names another, whether the stored solution passes it.
 
+**A trellis file may give its methods files names,** at its top: under `methods_sol` those of a solution, and under
+`methods_sim` those of a simulation, each name with the file of every stage. A run is made under one, which the command is
+told only where the file has several. An adapter is written for one, and names it in its own code. The check is told the
+command's, as `--methods-sol <name>` or `--methods-sim <name>` after its other words, and fails where the adapter took another.
+A simulation has the name of the solution that it starts from. The run's own problem.json states the names, and no hash covers a
+name. The test of a stationary period may differ by the methods, whose functions it names, so a folder can keep one for each:
+stationary-period.<name>.yml goes before stationary-period.yml.
+
 Where the trellis folder keeps theory-check.yml, the command then holds the run's numbers to the theory, as `trellis-theory`
 does (trellis_theory.py). That file has one entry, `equations_within`: the most that the numbers of a solution, or of a
-simulation, may miss an equation of the stage by, as a share of consumption, such as 1.0e-06. The record holds the verdict and
-what it rests on, and theory.yml beside it the whole answer. It is asked only of a run that Bellman's package counts, and it
-knows the theory of buffer-stock models alone.
+simulation, may miss an equation of the stage by, as a share of consumption, such as 1.0e-06; and the most that the shares and
+the means of a population may be off by, where a toolkit computed one. The record holds the verdict and what it rests on, and
+theory.yml beside it the whole answer. It is asked only of a run that Bellman's package counts, and it knows the theory of
+buffer-stock models, and of a household with persistent income, alone.
 
 Each of the two is a question asked of stored numbers, no setting: the record holds it with its answer, and neither the
 run's key nor its identifier covers it. An answer of no is an answer, and the command exits with zero; where a question is
@@ -101,6 +110,7 @@ CHECK_SCRIPT, CHECK_THERE = "check_problem.py", "/opt/step/check_problem.py"
 DIFFERS = "problem.json differs from the package's statement in: "  # what that script prints before each key
 QUESTIONS, QUESTIONS_THERE = Path(__file__).with_name("trellis_questions.py"), "/opt/step/trellis_questions.py"
 TRELLIS = "trellis.yml"
+METHODS = ("methods_sol", "methods_sim")   # what a trellis file's top gives the names of a solution's methods files under, and a simulation's
 PROBLEM, RECORD, REPORT = "problem.json", "record.yml", "report.yml"
 ARGUMENTS = "arguments.yml"                # of a run in the form of 19 December 2026, and of no run made here
 SOLVED = "solution.json"                   # what a stored solution holds, and a simulation starts from
@@ -110,6 +120,7 @@ THEORY = "theory.yml"                      # what trellis-theory writes beside a
 STEPS = ("adapter", "check", "executor")
 LOGS = {step: f"{step}.log" for step in STEPS}
 BUILD_LOGS = {image: f"build-{image}.log" for image in ("package", "adapter", "executor")}
+EXECUTOR_THERE, SOLUTION_THERE = "/executor", "/solution"  # where a run's container has its executor, and what it starts from
 OWN = {RECORD, THEORY, *LOGS.values(), *BUILD_LOGS.values()}  # the commands' own files in a run's folder, never a result
 
 
@@ -157,9 +168,19 @@ def repository(root: Path) -> dict:
     return repo
 
 
+def placed(command: list[str], folder: Path, there: str) -> list[str]:
+    """The words of a program's command, each that names a file of its folder rewritten to that file's place in the container, `there`."""
+    return [f"{there}/{w}" if (folder / w).is_file() else w for w in command]
+
+
+def given_to_an_executor(kind: Kind) -> list[str]:
+    """The arguments with which an executor is started, after the words of its command."""
+    return ["--problem", f"/out/{PROBLEM}", "--out", "/out", *(["--solution", SOLUTION_THERE] if kind is SIMULATION else [])]
+
+
 def program(folder: Path, which: str, name: str, kind: Kind, there: str) -> Program:
-    """An adapter's or an executor's copy in a trellis folder, refused where it is none for a run of this kind. Each
-    word of its command that names a file of its folder is rewritten to that file's place in the container, `there`."""
+    """An adapter's or an executor's copy in a trellis folder, refused where it is none for a run of this kind. The words of
+    its command are those for its container, where its folder is `there`."""
     copy, file = folder / f"{which}s" / name, f"{which}s/{name}/{which}.yml"
     if Path(name).name != name or not (copy / f"{which}.yml").is_file():
         raise SystemExit(f"{folder}: it holds no {file}")
@@ -173,9 +194,22 @@ def program(folder: Path, which: str, name: str, kind: Kind, there: str) -> Prog
     command = said.get("command")
     if not (isinstance(command, list) and command and all(isinstance(w, str) for w in command)):
         raise SystemExit(f"{file}: `command` must be a list of words")
-    files = [w for w in command if (copy / w).is_file()]
-    return Program(which, name, copy, said, [f"{there}/{w}" if w in files else w for w in command],
-                   files[0] if files else None)
+    return Program(which, name, copy, said, placed(command, copy, there), next((w for w in command if (copy / w).is_file()), None))
+
+
+def executor_of(folder: Path, adapter: Program, kind: Kind, named: str | None = None) -> Program:
+    """The executor whose settings an adapter attaches, or the one named instead, refused where it can't take them."""
+    named = named or adapter.said.get("executor")
+    if not isinstance(named, str):
+        raise SystemExit(f"adapters/{adapter.name}/adapter.yml: it names no executor under `executor`, the one whose settings "
+                         "it attaches, and --executor names none")
+    executor = program(folder, "executor", named, kind, EXECUTOR_THERE)
+    if not (executor.folder / "Dockerfile").is_file():
+        raise SystemExit(f"executors/{executor.name}: it holds no Dockerfile, its container's")
+    if adapter.said.get("toolkit") != executor.said.get("toolkit"):
+        raise SystemExit(f"the adapter {adapter.name} is for the toolkit {adapter.said.get('toolkit')!r}, and the executor "
+                         f"{executor.name} for {executor.said.get('toolkit')!r}")
+    return executor
 
 
 class _AnyTag(yaml.SafeLoader):
@@ -186,13 +220,19 @@ _AnyTag.add_multi_constructor("!", lambda loader, tag, node: loader.construct_ma
                               if isinstance(node, yaml.MappingNode) else None)
 
 
-def parameterizations(folder: Path) -> list:
-    """The names of a trellis file's parameterizations, in its order. Where it holds none, or is not read here, the one
-    question without a name, which the package answers or refuses."""
+def named_in(folder: Path, what: str) -> list[str]:
+    """The names that a trellis file gives at its top, of its `parameterizations` or of the methods files of one of the two
+    kinds, in its order: none where it holds none, or is not read here, for then the package says what is wrong with it."""
     try:
-        return list(yaml.load((folder / TRELLIS).read_text(encoding="utf-8"), _AnyTag)["parameterizations"]) or [None]
+        return list(yaml.load((folder / TRELLIS).read_text(encoding="utf-8"), _AnyTag)[what])
     except (yaml.YAMLError, KeyError, TypeError):
-        return [None]
+        return []
+
+
+def parameterizations(folder: Path) -> list:
+    """The names of a trellis file's parameterizations. Where there are none, the one question without a name, which the package
+    answers or refuses."""
+    return named_in(folder, "parameterizations") or [None]
 
 
 def parameterization_of(folder: Path, given: str | None) -> str:
@@ -203,6 +243,31 @@ def parameterization_of(folder: Path, given: str | None) -> str:
     raise SystemExit(f"{folder / TRELLIS} holds " + (f"no parameterization {given!r}" if given else "more than one"
                      if names else "no parameterization") + f"; it holds {', '.join(names) or 'none'}"
                      + ("" if given else "; --parameterization names one"))
+
+
+def methods_in(run: Path) -> dict[str, str]:
+    """The names of the methods files that a stored run was made under, by the trellis file's keys, as its problem.json states
+    them."""
+    try:
+        problem = json.loads((run / PROBLEM).read_text(encoding="utf-8"))
+        return {key: problem[key] for key in METHODS if isinstance(problem.get(key), str)}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def methods_of(folder: Path, args, start: Path | None) -> dict[str, str | None]:
+    """The names of the methods files that a run is made under, by the trellis file's keys: the one given, or the only one, and none
+    where the file has no names of that kind. A simulation has the name of the solution that it starts from, and one of its own."""
+    out = {}
+    for key in METHODS if start else METHODS[:1]:
+        names, inherited = named_in(folder, key), start and key == METHODS[0]
+        name = methods_in(start).get(key) if inherited else getattr(args, key)
+        if name not in names and (name or len(names) > (0 if inherited else 1)):
+            raise SystemExit((f"{start.relative_to(folder)} was made under {repr(name) if name else 'no name'} of {key}, and {TRELLIS} has " if inherited else
+                              f"{folder / TRELLIS} has " + (f"no {name!r}" if name else "more than one name") + f" under {key}; it has ")
+                             + (", ".join(names) or "none") + ("" if name or inherited else f"; --{key.replace('_', '-')} names one"))
+        out[key] = name or (names[0] if names else None)
+    return out
 
 
 def stored_solution(folder: Path, name: str) -> Path:
@@ -222,10 +287,12 @@ def asked_in(path: Path):
         raise SystemExit(f"{path}: {e}") from None
 
 
-def test_for(folder: Path, named: str | None) -> dict | None:
+def test_for(folder: Path, named: str | None, methods_sol: str | None = None) -> dict | None:
     """The test of a stationary period that is asked of a trellis folder's stored solutions: the one `--convergence`
-    names, or else the folder's own where it keeps one. What a test must hold is Bellman's package's to say."""
-    path = Path(named) if named else folder / TEST
+    names, or else the folder's own where it keeps one, for the methods files of this name before the one for all. What a
+    test must hold is Bellman's package's to say."""
+    of_these = folder / TEST.replace(".", f".{methods_sol}.")
+    path = Path(named) if named else of_these if of_these.is_file() else folder / TEST
     if not path.is_file():
         if named:
             raise SystemExit(f"--convergence {named}: no such file")
@@ -430,24 +497,38 @@ def build_package(bellman: Path, root: Path, state: dict, out: Path, where: dict
             for k, v in {**record, "$schema": f"{SCHEMA_ID}#/$defs/BuildByContent"}.items()}
 
 
+def variables(threads: int | str | None) -> dict[str, str]:
+    """The environment variables of every container: the number of threads, where one is given, and folders that the calling user can write."""
+    return {**(dict.fromkeys(THREAD_VARIABLES, str(threads)) if threads else {}),
+            "HOME": "/tmp", "NUMBA_CACHE_DIR": "/tmp/numba", "MPLCONFIGDIR": "/tmp/mpl"}
+
+
 def container(name: str, image: str, mounts: list[tuple[Path, str, bool]], words: list[str], caps: dict) -> list[str]:
     cmd = ["docker", "run", "--init", "--name", name, "--user", f"{os.getuid()}:{os.getgid()}",
-           "--network", "none", "--cpus", str(caps["cpus"])]
+           "--network", "none", "--cpus", str(caps["cpus"]), "--tmpfs", "/tmp"]
     if caps.get("memory"):
         cmd += ["--memory", caps["memory"]]
-    for v in THREAD_VARIABLES:
-        cmd += ["--env", f"{v}={caps['threads']}"]
-    cmd += ["--tmpfs", "/tmp", "--env", "HOME=/tmp", "--env", "NUMBA_CACHE_DIR=/tmp/numba", "--env", "MPLCONFIGDIR=/tmp/mpl"]
+    for variable, value in variables(caps["threads"]).items():
+        cmd += ["--env", f"{variable}={value}"]
     for source, target, readonly in mounts:
-        cmd += ["--mount", f"type=bind,source={source},target={target}" + (",readonly" if readonly else "")]
+        cmd += ["--mount", f"type=bind,source={source.resolve()},target={target}" + (",readonly" if readonly else "")]
     return cmd + [image] + words
+
+
+def shown(folder: Path) -> list[tuple[Path, str, bool]]:
+    """The mounts that show a container a trellis folder at /trellis, to be read alone. A folder of links to what stands elsewhere
+    (trellis_experiment.py) is shown link by link, since in a container a link leads nowhere."""
+    if not (folder / TRELLIS).is_symlink():
+        return [(folder, "/trellis", True)]
+    links = [p for top in sorted(folder.iterdir()) for p in ([top] if top.is_symlink() else sorted(top.iterdir()))]
+    return [(link, f"/trellis/{link.relative_to(folder)}", True) for link in links]
 
 
 def ask(folder: Path, image: str, questions: dict, caps: dict, run: Path | None = None) -> dict:
     """The answers of Bellman's package, in its image, to questions on one trellis folder (trellis_questions.py), with
     no network and everything read-only. `run` is a run's folder the questions are about, wherever it is."""
     name = re.sub(r"[^A-Za-z0-9_.-]", "-", f"wg1-ask-{os.getpid()}-{time.monotonic_ns()}")
-    command = container(name, image, [(folder, "/trellis", True), (QUESTIONS, QUESTIONS_THERE, True),
+    command = container(name, image, [*shown(folder), (QUESTIONS, QUESTIONS_THERE, True),
                                       *([(run, "/run", True)] if run else [])], ["python", QUESTIONS_THERE, "/trellis"], caps)
     command[2:2] = ["--rm", "--interactive"]
     done = subprocess.run(command, input=json.dumps(questions, ensure_ascii=False), capture_output=True, text=True)
@@ -541,19 +622,12 @@ def run(kind: Kind, args) -> int:
     if not (folder / TRELLIS).is_file():
         raise SystemExit(f"{folder}: no {TRELLIS}")
     adapter = program(folder, "adapter", args.adapter, kind, f"/trellis/adapters/{args.adapter}")
-    named = args.executor or adapter.said.get("executor")
-    if not isinstance(named, str):
-        raise SystemExit(f"adapters/{adapter.name}/adapter.yml: it names no executor under `executor`, the one whose settings "
-                         "it attaches, and --executor names none")
-    executor = program(folder, "executor", named, kind, "/executor")
-    if not (executor.folder / "Dockerfile").is_file():
-        raise SystemExit(f"executors/{executor.name}: it holds no Dockerfile, its container's")
-    if adapter.said.get("toolkit") != executor.said.get("toolkit"):
-        raise SystemExit(f"the adapter {adapter.name} is for the toolkit {adapter.said.get('toolkit')!r}, and the executor "
-                         f"{executor.name} for {executor.said.get('toolkit')!r}")
+    executor = executor_of(folder, adapter, kind, args.executor)
     parameterization = parameterization_of(folder, args.parameterization)
     start = stored_solution(folder, args.solution) if kind is SIMULATION else None
-    test, theory = test_for(folder, args.convergence) if kind is SOLUTION else None, theory_test_for(folder)
+    methods = methods_of(folder, args, start)
+    test = test_for(folder, args.convergence, methods["methods_sol"]) if kind is SOLUTION else None
+    theory = theory_test_for(folder)
     bellman = checkout_of_bellman(args.bellman)
     if args.bellman_remote and not records.remote_is_named(records.https_remote(args.bellman_remote)):
         raise SystemExit(f"--bellman-remote {args.bellman_remote}: not an https address a record can name")
@@ -565,7 +639,7 @@ def run(kind: Kind, args) -> int:
         raise SystemExit(f"{out} is the folder of the stored solution it starts from; --out names the simulation's own")
 
     # The states of the two repositories, read before anything is built or written.
-    root, bellman_root = git_root(folder), git_root(bellman)
+    root, bellman_root = git_root((folder / TRELLIS).resolve().parent), git_root(bellman)
     repo, bellman_state = repository(root), checkout_state(bellman_root)
     prepare(out, args.replace)
     caps = {"cpus": args.cpus, "memory": args.memory, "memory_bytes": memory_bytes(args.memory),
@@ -596,7 +670,7 @@ def run(kind: Kind, args) -> int:
     steps, held = {}, {"problem_sha256": None, "toolkit": None, "settingized_sha256": None}
     answers = {"check": None}
     record = {"$schema": SCHEMA_ID, "run_key": None, "extensions": None, "builds": builds, "steps": steps}
-    shown = out.relative_to(root) if out.is_relative_to(root) else out
+    place = out.relative_to(root) if out.is_relative_to(root) else out
 
     def step(name, image, environment, script, words, arguments, mounts, own=None) -> bool:
         """Runs one step and records it; whether it ended cleanly."""
@@ -610,7 +684,7 @@ def run(kind: Kind, args) -> int:
                                 {"step": name, "core_version": VERSION, "log_sha256": sha256_file(out / log),
                                  "interpreter": interpreter(image), **(own or {})})
         if code:
-            print(f"the {name}'s step failed ({termination}, exit {code}); see {shown / log}")
+            print(f"the {name}'s step failed ({termination}, exit {code}); see {place / log}")
         return code == 0
 
     def described(which: Program, sha256: str, *states: str) -> dict:
@@ -627,9 +701,9 @@ def run(kind: Kind, args) -> int:
         return rel(which.folder / which.script) if which.script else rel(which.folder)
 
     # The adapter.
-    trellis, writable = (folder, "/trellis", True), (out, "/out", False)
+    trellis, writable = shown(folder), (out, "/out", False)
     ran = step("adapter", adapter_image, adapter_env, script_of(adapter), adapter.words,
-               ["/trellis", parameterization, "/out", *([start.name] if start else [])], [trellis, writable],
+               ["/trellis", parameterization, "/out", *([start.name] if start else [])], [*trellis, writable],
                described(adapter, adapter_sha256, "toolkit", "method", "executor"))
     problem = settingized(out) if ran else {}
     if (out / PROBLEM).is_file():
@@ -640,13 +714,14 @@ def run(kind: Kind, args) -> int:
     if not problem:
         keep()
         if ran:
-            print(f"the adapter wrote no settingized {PROBLEM}; see {shown}")
+            print(f"the adapter wrote no settingized {PROBLEM}; see {place}")
         return 1
 
     # The check of what it wrote.
+    by_name = [word for key, name in methods.items() if len(named_in(folder, key)) > 1 for word in (f"--{key.replace('_', '-')}", name)]
     passed = step("check", package_id, package["environment"], f"{PACKAGE_STEP}/{CHECK_SCRIPT}", ["python", CHECK_THERE],
-                  ["/trellis", parameterization, f"/out/{PROBLEM}", f"/trellis/adapters/{adapter.name}"],
-                  [trellis, (out, "/out", True), (bellman / PACKAGE_STEP / CHECK_SCRIPT, CHECK_THERE, True)])
+                  ["/trellis", parameterization, f"/out/{PROBLEM}", f"/trellis/adapters/{adapter.name}", *by_name],
+                  [*trellis, (out, "/out", True), (bellman / PACKAGE_STEP / CHECK_SCRIPT, CHECK_THERE, True)])
     differences = [line.removeprefix(DIFFERS) for line in (out / LOGS["check"]).read_text(encoding="utf-8").splitlines()
                    if line.startswith(DIFFERS)]
     if passed or differences:
@@ -669,9 +744,8 @@ def run(kind: Kind, args) -> int:
             return 1
 
     # The executor.
-    ran = step("executor", executor_image, executor_env, script_of(executor), executor.words,
-               ["--problem", f"/out/{PROBLEM}", "--out", "/out", *(["--solution", "/solution"] if start else [])],
-               [(executor.folder, "/executor", True), writable, *([(start, "/solution", True)] if start else [])],
+    ran = step("executor", executor_image, executor_env, script_of(executor), executor.words, given_to_an_executor(kind),
+               [(executor.folder, EXECUTOR_THERE, True), writable, *([(start, SOLUTION_THERE, True)] if start else [])],
                {**described(executor, executor_sha256, "toolkit", "routine", "method"), "report": None,
                 **({"solution_run_key": its_key} if start else {})})
     steps["executor"]["extensions"]["trellis"]["report"] = report_of(out)
@@ -681,11 +755,11 @@ def run(kind: Kind, args) -> int:
     if not ran:
         return 1
     # not "solved", which is a status of the trellis, read from what its folder holds (trellis_status.py)
-    print(f"ran: {shown}; identifier {held['settingized_sha256'][:12]}; run key {key[:12]}; {RECORD} written")
+    print(f"ran: {place}; identifier {held['settingized_sha256'][:12]}; run key {key[:12]}; {RECORD} written")
 
     # The run read back by Bellman's package.
     said = ask(folder, package_id, {"read_back": {"kind": kind.runs, "name": args.run, "parameterization": parameterization,
-                                                  "test": test}}, caps, out)["read_back"]
+                                                  **methods, "test": test}}, caps, out)["read_back"]
     if test is not None and "refusal" not in said:
         answer = said["convergence"]
         answers["convergence"] = {"test": test, "converged": answer.get("converged"),
@@ -712,7 +786,8 @@ def run(kind: Kind, args) -> int:
 
 
 def add_parser(sub) -> None:
-    """The parsers of the commands on trellis folders: this module's two, trellis_status.py's and trellis_theory.py's."""
+    """The parsers of the commands on trellis folders: this module's two, and those of trellis_status.py, trellis_theory.py,
+    trellis_accuracy.py and trellis_experiment.py."""
     test = ("a file that holds a test of a stationary period, in the form of Bellman's working proposal: a question asked "
             f"of a stored solution, and no setting. Without it, the trellis folder's own, {TEST}, where it keeps one")
     q = sub.add_parser("trellis-status", help="the statuses of trellis folders, as Bellman's package reads them, and "
@@ -723,12 +798,21 @@ def add_parser(sub) -> None:
     q.add_argument("--json", action="store_true", help="print the same as data")
     y = sub.add_parser("trellis-theory", help="a stored solution or simulation held to what the theory says of every right one")
     y.add_argument("runs", nargs="+", help="a run of trellis-solve, <trellis folder>/solutions/<solution>, or of trellis-simulate, "
-                                           "<trellis folder>/simulations/<simulation>")
+                                           "<trellis folder>/simulations/<simulation>, or one of an experiment, "
+                                           "experiments/<experiment>/runs/<run>/solution or .../simulation")
     y.add_argument("--equations-within", type=float, metavar="SHARE",
                    help="the most the stored numbers may miss an equation of the stage by, as a share of consumption, such "
                         "as 1e-6: one missed by more, or that cannot be asked, makes the exit status 1 (default: what the trellis "
                         f"folder's own {THEORY_TEST} asks, where it keeps one; otherwise not judged for a solution, and 1e-6 for a "
                         "simulation, which has no iteration to leave anything over)")
+    z = sub.add_parser("trellis-accuracy", help="stored solutions side by side, by their Euler-equation errors at the same points: "
+                                                "a trial")
+    z.add_argument("runs", nargs="+", help="a run of trellis-solve, <trellis folder>/solutions/<solution>")
+    z.add_argument("--points", type=int, default=1000, help="how many points to ask at (default: 1000)")
+    z.add_argument("--lognormal", nargs=3, type=float, metavar=("MEAN", "DEVIATION", "TOP"),
+                   help="where to ask: the mean and the standard deviation of the logarithm of resources, and the most resources "
+                        "(default: those of the model's own population)")
+    z.add_argument("--json", action="store_true", help="print the same as data")
     for kind, what in ((SOLUTION, "one run that solves a trellis: an adapter, the check of what it wrote, an executor"),
                        (SIMULATION, "one run that simulates a trellis from a stored solution, in the same three steps")):
         t = sub.add_parser(f"trellis-{kind.verb}", help=what)
@@ -740,15 +824,36 @@ def add_parser(sub) -> None:
         t.add_argument("--executor", help="the executor's copy in <trellis folder>/executors/<name>/ (default: the one the "
                                           "adapter's adapter.yml names)")
         t.add_argument("--parameterization", help="the parameterization's name in trellis.yml (default: its only one)")
-        t.add_argument("--bellman", required=True, help="a checkout of Bellman: its package states and checks the problem, "
-                                                        "in the image built from its adapters/package-step/")
-        t.add_argument("--bellman-remote", help="a public repository of Bellman to name in the record, beside the trees "
-                                                "that were built; whether they are in its history is not checked")
+        t.add_argument(f"--methods-{kind.name[:3]}", help=f"the name in trellis.yml of the methods files by which it is {kind.verb}d "
+                                                          "(default: the only one, where the file gives them names)")
+        _package(t, required=True)
         if kind is SOLUTION:
             t.add_argument("--convergence", help=f"{test}. The record holds it with its answer")
         t.add_argument("--out", help=f"the run's folder (default: <trellis folder>/{kind.runs}/<{kind.name}>/)")
         t.add_argument("--replace", action="store_true", help="empty the run's folder first, where it holds an earlier run")
-        t.add_argument("--cpus", type=float, default=2.0, help="the CPU cap of each container")
-        t.add_argument("--memory", default="4g", help="the memory cap of each container, such as 4g")
-        t.add_argument("--threads", type=int, default=2, help="the thread variables' value in each container")
-        t.add_argument("--wall-seconds", type=float, help="the wall-time cap of each step; a step past it is a timeout")
+        _caps(t)
+    e = sub.add_parser("trellis-experiment", help="the runs that an experiment's table lists, made where they are missing, and what they "
+                                                  "show side by side: a trial")
+    e.add_argument("experiment", help="the experiment's folder, whose experiment.yml lists the runs and whose adapters/ make them")
+    _package(e, required=False)
+    e.add_argument("--again", metavar="FOLDER", help="make every stored run anew under this folder, and say how nearly its numbers "
+                                                     "came out again")
+    e.add_argument("--bring-back", action="store_true", help="start each executor that the experiment keeps on each stored run's problem.json "
+                                                             "alone, with no adapter and no --bellman, and compare what it writes with "
+                                                             "what is stored")
+    e.add_argument("--json", action="store_true", help="print the same as data")
+    _caps(e)
+
+
+def _package(parser, required: bool) -> None:
+    parser.add_argument("--bellman", required=required, help="a checkout of Bellman: its package states and checks the problem, in the "
+                                                             "image built from its adapters/package-step/")
+    parser.add_argument("--bellman-remote", help="a public repository of Bellman to name in the record, beside the trees "
+                                                 "that were built; whether they are in its history is not checked")
+
+
+def _caps(parser) -> None:
+    parser.add_argument("--cpus", type=float, default=2.0, help="the CPU cap of each container")
+    parser.add_argument("--memory", default="4g", help="the memory cap of each container, such as 4g")
+    parser.add_argument("--threads", type=int, default=2, help="the thread variables' value in each container")
+    parser.add_argument("--wall-seconds", type=float, help="the wall-time cap of each step; a step past it is a timeout")

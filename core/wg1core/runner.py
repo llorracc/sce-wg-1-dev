@@ -17,6 +17,10 @@ registry's records. The `wg1core` command.
         --bellman <checkout of Bellman> ...
     wg1core trellis-status <trellis folder> ... --bellman <checkout of Bellman> [--convergence <file>] [--json]
     wg1core trellis-theory <trellis folder>/{solutions,simulations}/<run> ... [--equations-within 1e-6]
+    wg1core trellis-theory experiments/<experiment>/runs/<run>/{solution,simulation} ... [--equations-within 1e-6]
+    wg1core trellis-accuracy <trellis folder>/solutions/<solution> ... [--points 1000] [--lognormal MEAN DEVIATION TOP] [--json]
+    wg1core trellis-experiment experiments/<experiment> [--bellman <checkout of Bellman>] [--again <folder>] [--json]
+    wg1core trellis-experiment experiments/<experiment> --bring-back [--json]
 
 Every command reads a model repository's registry file, `--registry`, `harness/toolkits.yaml` under the current
 directory by default. The file names the toolkits, each with its adapter, the command that starts it where that is
@@ -71,9 +75,17 @@ toolkit/member/level name, running nothing.
 simulates it from a stored solution: an adapter, the check of what it attached, and an executor, each in a container of
 its own, with the run's record, record.yml, beside the results (trellis.py). `trellis-status` prints the statuses of trellis folders, as Bellman's
 package reads them from what the folders hold, and what the records of their stored runs say (trellis_status.py).
-`trellis-theory` holds a stored solution to what the theory says of every correct solution of its model, and says how far
-it is from the true one (trellis_theory.py); and a stored simulation to what it says of a sample of agents who follow that
-solution (trellis_sample.py). None of them needs a registry file.
+`trellis-theory` holds a stored solution to what the theory says of every correct solution of its model, and says how
+far it is from the true one (trellis_theory.py; trellis_persistent.py where income is persistent;
+trellis_perfect_foresight.py where nothing is random); and a stored simulation to what it says of a sample of agents who
+follow that solution (trellis_sample.py), or, where the toolkit computed it and drew nobody, of the population that does
+(trellis_histogram.py; trellis_population.py where income is persistent). `trellis-accuracy`, a trial, sets stored
+solutions of one model side by side by their Euler-equation errors at the same points (trellis_accuracy.py).
+`trellis-experiment`, a trial, makes the runs that an experiment's table lists and that are missing, solutions and
+simulations, holds each to the theory, and says whether the toolkits give the same answer, among them the core's own
+solution where it can find one, or how far each run is from the truth where that is known exactly
+(trellis_experiment.py; trellis_answers.py). With `--bring-back` it makes each stored run again from its problem.json
+alone, by the executor that the experiment keeps (trellis_kept.py). None of them needs a registry file.
 """
 
 from __future__ import annotations
@@ -1519,6 +1531,20 @@ def cmd_trellis_theory(args) -> int:
     return trellis_theory.command(args)
 
 
+def cmd_trellis_accuracy(args) -> int:
+    """Stored solutions side by side, by their Euler-equation errors at the same points: a trial."""
+    from . import trellis_accuracy
+
+    return trellis_accuracy.command(args)
+
+
+def cmd_trellis_experiment(args) -> int:
+    """The runs that an experiment lists, made where they are missing, and side by side: a trial."""
+    from . import trellis_experiment
+
+    return trellis_experiment.command(args)
+
+
 def default_registry() -> str:
     for candidate in REGISTRY_FILES:
         if Path(candidate).is_file():
@@ -1580,7 +1606,8 @@ def main(argv=None) -> int:
     return {"list": cmd_list, "run": cmd_run, "verify": cmd_verify, "compare": cmd_compare, "register": cmd_register,
             "status": cmd_status, "plan": cmd_plan, "solve": cmd_solve, "find": cmd_find,
             "trellis-solve": trellis.cmd_trellis_solve, "trellis-simulate": trellis.cmd_trellis_simulate,
-            "trellis-status": cmd_trellis_status, "trellis-theory": cmd_trellis_theory}[args.command](args)
+            "trellis-status": cmd_trellis_status, "trellis-theory": cmd_trellis_theory,
+            "trellis-accuracy": cmd_trellis_accuracy, "trellis-experiment": cmd_trellis_experiment}[args.command](args)
 
 
 if __name__ == "__main__":
