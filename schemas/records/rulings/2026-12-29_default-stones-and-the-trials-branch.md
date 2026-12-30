@@ -1,4 +1,4 @@
-# Rulings of 2026-12-29, evening: the default stones, and the trials' branch made public
+# Rulings of 2026-12-29, evening: the default stones and their form, and the trials' branch made public
 
 The owner's decisions, in substance and by time (EST). Each entry says where he gave it. Those he gave in Bellman's
 session were checked here, where he gave them. His words are kept outside this public repository.
@@ -34,20 +34,52 @@ So others can read the trials, and a model's repository can fetch the commit tha
 There is no pull request, main has nothing of them, and what is adopted stays his to decide
 ([the deferred list](../deferred.md)).
 
-## What is open
+## When a stored run counts as brought back, and the form of a stone
 
-Both were put to him at 21:29, each with what speaks for and against the alternatives.
+Both questions were put to him at 21:29, each with what speaks for and against the alternatives. **21:35:48, typed
+here:** yes to what the session suggested for each.
 
-- **When a stored run counts as brought back.** Three rules: only with the same bytes; with the same bytes where the
-  toolkit repeats itself exactly, and otherwise within the tolerance of the run's own test of convergence; or within
-  that tolerance, with a statement whether the bytes are the same. The session suggests the third, which the trial's
-  command follows. A single run can't show whether a toolkit repeats itself.
-- **The form of a stone.** Three forms: a page written by hand, as the convention here has it; a file of entries, each
-  for a term of an ontology, from which a program writes the page; or a page written by hand, with marked entries that a
-  program copies out. The session suggests the second, with two additions:
+- **A stored run counts as brought back** when its numbers agree with the stored ones within the tolerance of the run's
+  own test of convergence. The command says each time whether the bytes are the same too. The two alternatives asked for
+  the same bytes, one of them always, and the other wherever a toolkit repeats itself exactly, which a single run can't
+  show. The trial's command follows the rule already.
+- **A stone is a file of entries,** each for one term of an ontology, and a program writes the page for a reader from
+  it. The alternatives were a page written by hand, as the convention here had it, and such a page with marked entries
+  that a program copies out. The yes covers two additions:
   - Before a stone becomes a toolkit's default, an AI that has seen no adapter builds one from it. In
     [the test of 6 November](../findings/2026-11-06_stone-regeneration-test/README.md) this found 24 wrong or stale
     statements in two stones, and 25 facts that they lacked.
   - Each routine is described as a whole: its timing, the order of its steps, and what it does when it fails.
+
+**22:09:54, typed here:** yes to the documents that say so, to the push, and to the merge once the checks passed. **Done
+by [#60 [form-of-a-stone]](https://github.com/llorracc/sce-wg-1-dev/pull/60),** merged at 22:12:49: main at 87dedb8. It
+changes `rosetta/README.md`, `apparatus.md` and `vocabulary.md`, and no code. Some of it goes beyond his yes of
+21:35:48. He was told of that before he answered:
+
+- A stone maps a toolkit to the ontologies, and no longer to one model's stage file.
+- It names the commits of the toolkit at which its statements were read, and the versions of the ontologies. Which
+  version runs is stated by the environment of the executor's container alone.
+- What no ontology names stays in the stone under the toolkit's own name, and is reported here, where a term can be
+  added. The convention had said, by his decision of 22 December, that no form for settings is required.
+- Each statement cites the toolkit's source or documentation: a recorded run alone is no longer enough. An entry also
+  names the experiments whose runs used it and passed their checks.
+
+## One name at every level, and one text on what a stone is
+
+Both were typed in Bellman's session and checked here.
+
+- **22:03:42:** `rosetta` is the name at every level, in Bellman, here and in a model's repository: the folder
+  `rosetta/`, a toolkit's stone `rosetta/<toolkit>.yaml` and its page `rosetta/<toolkit>.md`, with the toolkit's name as
+  one lowercase word.
+- **22:08:41:** yes to that session's plan for bringing the stones into the form. The default stones come first, in
+  Bellman, and each model's repository then takes a copy. Bellman's page is to say what a stone is. This repository's
+  page is to keep the working group's own procedure and to point there ([the deferred list](../deferred.md)).
+
+## What is open
+
+- What is adopted of the trials, and in what form ([the deferred list](../deferred.md)).
+- When this repository's page gives way to Bellman's. The plan of 22:08:41 has it at once. This session suggests waiting
+  for Bellman's next public export, which is put off, since this repository's readers can't see Bellman's page before
+  it.
 
 What he decided that evening that reaches only Bellman or a private repository stands in their records.

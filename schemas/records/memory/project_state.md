@@ -1,9 +1,22 @@
 ---
 name: project_state
-description: "What the schema project holds, what is settled and what is open, as of the twenty-second memorial, 2026-12-29, 21:33: all three parts of the next shared work merged; main at 6577c76, the core's 0.21.2; each toolkit's default stone in Bellman, a model's own augmentation of it with the model; what judges two solutions of one model settled, the target or the population's aggregates; the trials of 28 and 29 December public on the branch cdc/experiments, none adopted: an accuracy measure, checks for persistent income and for perfect foresight, and comparisons stated as tables of runs; the form of a stone, and when a stored run counts as brought back, with the owner; Bellman's next public export put off, and its unpublished version used until then; a block for each earlier memorial below"
+description: "What the schema project holds, what is settled and what is open, as of the twenty-third memorial, 2026-12-29, 22:20: all three parts of the next shared work merged; main at 87dedb8, the core's 0.21.2; each toolkit's default stone in Bellman, a model's own augmentation of it with the model, and a stone's form settled, entries for the ontologies' terms and a page written from them; what judges two solutions of one model settled, the target or the population's aggregates; a stored run brought back within its own test of convergence; the trials of 28 and 29 December public on the branch cdc/experiments, none adopted: an accuracy measure, checks for persistent income and for perfect foresight, and comparisons stated as tables of runs; Bellman's next public export put off, and its unpublished version used until then; a block for each earlier memorial below"
 metadata:
   type: project
 ---
+
+**As of the twenty-third memorial, 2026-12-29, 22:20**, what has changed since the blocks below
+([the journal](../journal/2026-12-29_session-record.md), "After the twenty-second memorial";
+[the rulings](../rulings/2026-12-29_default-stones-and-the-trials-branch.md)):
+- **Main is at 87dedb8,** by #60 [form-of-a-stone], on the owner's word of 22:09:54: a stone is a file of entries for
+  the ontologies' terms, a program writes its page, and a reader who has seen no adapter tests it before it becomes a
+  default ([the rule](feedback_default-stones.md)). Documents only: the core is still 0.21.2. No pull request is open.
+- **Settled at 21:35:48:** that form, and that a stored run counts as brought back when its numbers agree with the
+  stored ones within the tolerance of its own test of convergence.
+- **To come:** this repository's page on stones is to keep the working group's procedure and to point to Bellman's page
+  for what a stone is. When is with the owner ([the deferred list](../deferred.md)).
+- **The trials are as they were,** public and not adopted.
+- **The nudge's sixteenth reading:** unchanged, 12 of 21 spellings read and 5 of 17 heads to migrate.
 
 **As of the twenty-second memorial, 2026-12-29, 21:33**, what has changed since the blocks below
 ([the journal](../journal/2026-12-29_session-record.md), "After the twenty-first memorial";

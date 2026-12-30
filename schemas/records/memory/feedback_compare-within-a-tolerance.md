@@ -33,5 +33,8 @@ last digits from one run to the next.
 - Check a tolerance by planting a mistake that it must still find.
 - To make a stored run again, give it the number of threads that its record names. Equal bytes can be asked for only
   then, and not of every toolkit.
+- So a stored run counts as brought back when its numbers agree with the stored ones within the tolerance of its own
+  test of convergence. Say each time whether the bytes are the same too (the owner, 2026-12-29, 21:35:48;
+  [the rulings](../rulings/2026-12-29_default-stones-and-the-trials-branch.md)).
 
 Repaired before the merge of #58 [nodes-and-images], by 7990bc9 ([defects](../defects.md)).

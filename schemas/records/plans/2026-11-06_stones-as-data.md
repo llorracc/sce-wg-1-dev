@@ -1,5 +1,10 @@
 # What a Rosetta Stone holds: desiderata for a competent reader, and the record of each realization
 
+**SUPERSEDED in what a stone holds and in its form:** a stone prescribes nothing since 2026-12-22, and since 2026-12-29
+it is a file of entries for the ontologies' terms, from which a program writes its page
+([the rulings](../rulings/2026-12-29_default-stones-and-the-trials-branch.md)). The amendment named below was merged on
+2026-11-13, by #17.
+
 **Status: ACCEPTED on 2026-11-06 at 18:46:34 EST, all nine decisions as recommended; proposed at 17:40 on the owner's
 request of 16:01:18 and revised at 18:45 on his direction of 18:36:57.** The convention's text was drafted on the fork's
 branch `stone-convention` at 359fb78, merged to the fork's main on his word at 19:13 (7a4889f) and pushed on his word of

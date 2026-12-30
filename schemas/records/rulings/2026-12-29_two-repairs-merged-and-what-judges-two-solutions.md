@@ -98,6 +98,7 @@ of them is on main. The plan that they follow is kept outside these records.
 
 - Which of the trials are adopted, in what form, and what is published of them; and which version of Krusell and Smith's
   model would come first ([the deferred list](../deferred.md)).
-- Whether a stored run must come back byte for byte, or may differ within its own test of convergence where a toolkit's
-  last digits do ([the evening's rulings](2026-12-29_default-stones-and-the-trials-branch.md), "What is open").
+- Whether a stored run must come back byte for byte. That was settled the same evening: its numbers have to agree with
+  the stored ones within its own test of convergence
+  ([the evening's rulings](2026-12-29_default-stones-and-the-trials-branch.md)).
 - What he decided in these two days that reaches only Bellman or a private repository stands in their records.

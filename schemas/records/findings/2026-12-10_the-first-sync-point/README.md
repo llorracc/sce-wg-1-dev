@@ -164,6 +164,11 @@ changed two documents and no file of the core or of an ontology, and the buffer-
 unmoved. Bellman's newest public export and its newest unpublished state, of 20:17 that day, read the forms: 6 passed
 with each. The seventh test went as at 19:52.
 
+**Read again at 22:17 the same day,** at the twenty-third memorial: the fork's main is at 87dedb8, by a merge that
+changed three documents and no file of the core or of an ontology. The buffer-stock repository's pin of the core is
+unmoved, and so are Bellman's newest public export and its newest unpublished state. Both read the forms: 6 passed with
+each. The seventh test went as at 19:52.
+
 ## What it establishes, and what it does not
 
 - **Established:** at S0, Bellman's public package at its pin and its development main at its row's commit both read

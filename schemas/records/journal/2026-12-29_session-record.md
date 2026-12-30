@@ -159,7 +159,7 @@ are given in substance.
   push the messages of its eighteen commits and the lines that they add were searched and read for anything that may not
   be public. There was nothing.
 - **21:20:54 and 21:21:41.** He asked for more on when a stored run counts as brought back, and for the forms that a
-  stone could have. Both were answered at 21:29, and both are open (the same rulings, "What is open").
+  stone could have. Both were answered at 21:29, and both were open until 21:35:48 (the same rulings).
 
 ## The twenty-second memorial
 
@@ -176,5 +176,38 @@ are given in substance.
 - **The fork:** main at 6577c76, by #59 [default-stones], with no pull request open. The core there is unchanged, at
   0.21.2. The trials' branch is on GitHub, at 860243d. The first of the two local branches of that afternoon is
   contained in it. Nothing is uncommitted in any worktree.
+- **Read again and unchanged:** Bellman's newest public export, the working group's main and its #38
+  [ontology-pointers], HARK's #1953 [parameter-grid], and the buffer-stock repository's pin of the core.
+
+## After the twenty-second memorial
+
+- **21:35:48.** The owner's yes to both suggestions of 21:29
+  ([the rulings](../rulings/2026-12-29_default-stones-and-the-trials-branch.md)). Bellman's session was told at
+  21:39:17.
+- **21:45 to 22:12:49, the documents on stones.** They were brought to the form he had approved, by two commits. At
+  21:46:37 he was told of one change in the first that went beyond his yes. That was incomplete. Rereading the commit
+  showed three more, and he was told of them at 21:50:34, before he decided. The second lets a stone hold additions read
+  at different commits of its toolkit, and asks it for the versions of the ontologies. The session's own full checks
+  passed on it by 21:56:30. #60 [form-of-a-stone] was opened at 22:10:26 and merged at 22:12:49, at the commit that he
+  had approved (3ee988a).
+- **22:03:42 and 22:08:41.** Two decisions of his in Bellman's session reach this repository: one name at every level,
+  and one text on what a stone is (the same rulings).
+- **22:14:38.** GitHub's jobs for the site had passed on main after the merge. A change of documents runs no others.
+
+## The twenty-third memorial
+
+- **22:15:09.** The owner asked for a memorial and its push.
+- **The nudge's sixteenth reading:** unchanged
+  ([the finding](../findings/2026-12-04_bellmans-spellings-against-the-ontology/README.md)).
+- **The fork's row was read again** ([the finding](../findings/2026-12-10_the-first-sync-point/README.md)).
+- **Two deferred items on stones are closed:** the change of the three documents to a stone's form, in which the old
+  word for a stone went too, and the release at which a stone's statements were read
+  ([the deferred list](../deferred.md)). What is left is this repository's page, which is to point to Bellman's, and
+  whether the trial's command copies a stone and names what it lacks.
+
+**State at the twenty-third memorial, 22:20:** as at the twenty-second, above, but for this.
+- **The fork:** main at 87dedb8, by #60 [form-of-a-stone], with no pull request open. The core there is unchanged, at
+  0.21.2. The trials' branch is unmoved, at 860243d, and still merges into main without a conflict. Nothing is
+  uncommitted in any worktree.
 - **Read again and unchanged:** Bellman's newest public export, the working group's main and its #38
   [ontology-pointers], HARK's #1953 [parameter-grid], and the buffer-stock repository's pin of the core.
