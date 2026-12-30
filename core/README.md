@@ -30,6 +30,13 @@ was synchronized.
 
 ## Versions
 
+- **0.35.2**, 2026-12-30: where the core finds a population on points, what these points cost is now taken off its mean assets. Such a
+  mean is the `number` by which `trellis-experiment`, still a trial, judges the solutions of a household that has no target, and
+  `trellis-theory` prints two of them beside a computed population with persistent income. On the 2,001 points they were too high, by at
+  most 0.024 percent in the 52 populations tried, and by nearly the same for every run of a comparison. The report now also says within
+  what the number is known. That is a third of what the points were taken to cost until now. So two toolkits whose runs have come that
+  near to their limits are allowed to differ by a third of what they were. No other answer, no record's form and no run's key changes
+  ([the check's document](../schemas/theory-check.md), "A population on a chain").
 - **0.35.1**, 2026-12-30: `trellis-experiment --bring-back`, still a trial, holds a number that stands by itself in a result, such as the
   slope with which a rule goes on beyond its last point, to the tolerance of the run's own test of convergence, as it holds the numbers
   of a list. Until now such a number had to come back exactly. Its last digit can depend on the processor, so a sound run could fail on
@@ -808,7 +815,7 @@ and this package offers the reader for that kind, `wg1core.status:read`, as an e
 | `trellis_experiment` | a trial: the table of runs of an experiment, solutions and simulations, made where they are missing, held to the theory and set side by side, for any model |
 | `trellis_kept` | a trial: what an experiment keeps so that its runs come back from their `problem.json` alone, a copy of each executor and a Dockerfile, and what `--bring-back` does with it |
 | `trellis_answers` | a trial: the number of each stored solution that judges it, the limit to which a toolkit's runs go, and whether two toolkits give the same answer, with the core's own solution among them; and how far each is from a true solution that is known exactly |
-| `population` | a trial: the population of households that all follow one rule, their state moved by a finite chain, found by one program for every toolkit's rule, with what its points cost |
+| `population` | a trial: the population of households that all follow one rule, their state moved by a finite chain, found by one program for every toolkit's rule, and its mean assets less what its points cost |
 | `stage_lines` | a trial: a household's problem solved from the lines of its own stage, a reference that no toolkit made, which `trellis_answers` sets beside theirs |
 | `schemas/` | `experiment.schema.json`, `execution-record.schema.json`, `runs.registry.schema.json`, `study.schema.json`, `trellis-record.schema.json` |
 

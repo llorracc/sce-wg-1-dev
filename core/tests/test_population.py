@@ -5,8 +5,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from wg1core import population
-from wg1core.population import Way
+from wg1core import persistent_income, population
+from wg1core.population import Way, mean_twice
 
 CHAIN, INCOME, R = np.array([[0.7, 0.3], [0.2, 0.8]]), np.array([0.5, 1.2]), 1.03
 SHARES = np.array([0.4, 0.6])                                                 # of the two states, which this chain leaves as they are
@@ -43,7 +43,8 @@ def test_where_nothing_is_kept_everybody_has_the_least():
 
 def test_a_household_whose_state_goes_round_is_followed_by_hand():
     """Three states, each followed by the next: a household then comes to one round of assets, which a loop over periods finds. Its rule keeps
-    a rising share of its resources, so where a household between two points is put costs something, and less on more points."""
+    a rising share of its resources, so where a household between two points is put costs something, and less on more points. What is left
+    of that, once it is taken off as halving the points tells it, is less than what was taken off."""
     income = np.array([0.4, 1.0, 1.6])
     way = a_way(chain=np.roll(np.eye(3), 1, axis=1), income=income)
 
@@ -57,6 +58,25 @@ def test_a_household_whose_state_goes_round_is_followed_by_hand():
     found, half = alone(way, rule)
     off, more = found.mean - np.mean(last), half.mean - np.mean(last)
     assert 0 < off < more < 1e-7
+    once, again = mean_twice(half, found)
+    assert once == found.mean and abs(again - np.mean(last)) < 0.5 * (once - again) < 0.5 * off
+
+
+@pytest.mark.parametrize("rho", [0.0, 0.6, 0.9])
+def test_the_mean_less_what_the_points_cost_is_nearly_that_on_many_more(monkeypatch, rho):
+    """Of a household with persistent income that follows the core's own rule, on 601 points and on eight times as many. The last are off by a
+    sixty-fourth of what the first are."""
+    z, moves = persistent_income.tauchen(rho, 0.2, 5, 3.0)
+    h = persistent_income.Household(0.96, 3.0, R, 0.0, 1.2 * np.exp(z), moves)
+    way, rule = Way(0.0, moves, lambda k: (R * k + h.income[:, None])[None], lambda m, c: m - c), persistent_income.solved(h, 1e-4)[1].of
+    top, means = population.reach(way, rule, 4000.0), {}
+    for points in (601, 4801):
+        monkeypatch.setattr(population, "POINTS", points)
+        [both] = population.side_by_side([(way, rule)], [top])
+        means[points] = mean_twice(*both)
+    (once, again), (_, true) = means[601], means[4801]
+    assert once > true and abs(again - true) < 0.5 * abs(once - again) and abs(again - true) < 0.4 * abs(once - true)
+    assert 40 < (once - true) / (means[4801][0] - true) < 90
 
 
 def test_where_households_save_without_end_there_is_none():

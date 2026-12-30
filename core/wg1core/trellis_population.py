@@ -24,7 +24,7 @@ the mean.
 hundreds of times that, since the richest change their assets slowly. So the population that no longer changes is found here, on the
 run's own points (population.py), and the run's is held to it: how its households are spread, and what they bring on average.
 
-What the points themselves cost is no mistake. So no verdict rests on it: the mean of the assets is printed beside those on many points
+What the points themselves cost is no mistake. So no verdict rests on it: the mean of the assets is printed beside those without points,
 under the stored rule and under the core's own. The arguments are in schemas/theory-check.md, under "A population on a chain".
 """
 
@@ -76,7 +76,7 @@ def hold(run: Path, most: float | None = None, folder: Path | None = None) -> di
     return {"form": FORM, "core_version": VERSION, "simulation": run.name, **trellis_sample.what_was_read(run, solution, solved.what["digests"]),
             "verdict": found, "population": {"states": len(solved.z), "points": len(points), "period": first["time"], "measure": first["measure"]},
             "equations_asked_within": most, "equations": asked, "statements": said,
-            "mean_assets": {"in_the_run": float(share.sum(0) @ points), "on_its_own_points": own and own.mean, **on_many_points(solution)},
+            "mean_assets": {"in_the_run": float(share.sum(0) @ points), "on_its_own_points": own and own.mean, **without_points(solution)},
             "says": SAYS[found]}
 
 
@@ -175,14 +175,14 @@ def reaches(way: population.Way, stored: trellis_answers.Choice, points: np.ndar
                 "of mean consumption off in what a household brings, beside points that go as far as they do")
 
 
-def on_many_points(solution: Path) -> dict:
-    """The mean of the assets on many points for all, under the stored rule and under the core's own: what the run's points cost, and what
-    the solution does besides. Nothing is judged by them."""
+def without_points(solution: Path) -> dict:
+    """The mean of the assets without points, as nearly as many of them tell it, under the stored rule and under the core's own: what the
+    run's points cost, and what the solution does besides. Nothing is judged by them."""
     found, out = trellis_answers.of_persistent_income({None: solution}).found, {}
     for name, runs in (("under_the_stored_rule", (None,)), ("under_the_core_s_own", trellis_answers.TWICE)):
         if all(run in found and math.isfinite(found[run][1]) for run in runs):
-            half, on_all = found[runs[-1]]
-            out[name] = {"mean": on_all, "known_to": abs(on_all - half) + abs(on_all - found[runs[0]][1])}
+            once, again = found[runs[-1]]
+            out[name] = {"mean": again, "known_to": abs(again - once) + abs(again - found[runs[0]][1])}
     return out
 
 
@@ -191,7 +191,7 @@ def table(answer: dict) -> list[str]:
     what = answer["population"]
     return printed(answer, f"{what['points']} points of assets in {what['states']} states, in period {what['period']}", "its consumption",
                    {"mean_assets": "The mean of the assets that they bring"}, {
-        "under_the_stored_rule": "on many points under the stored rule", "under_the_core_s_own": "on many points under the core's own solution on that chain"})
+        "under_the_stored_rule": "without points, under the stored rule", "under_the_core_s_own": "under the core's own solution on that chain"})
 
 
 def printed(answer: dict, what: str, consumed: str, quantities: dict[str, str], called: dict[str, str]) -> list[str]:

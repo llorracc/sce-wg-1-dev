@@ -4,8 +4,11 @@
 **One program for every toolkit's rule.** Each toolkit's own program for a population has errors of its own, and two of them can lie
 further apart than two solutions do. Here only the rules differ. The households move as the model says, their state along one finite
 chain, and their assets stand on the same points for every rule. What a household keeps between two points goes to both, in the shares
-that keep the mean. So what the points cost is nearly the same for all, and leaves the difference of two. It is measured: everything is
-found on half of the points too.
+that keep the mean. So what the points cost is nearly the same for all, and leaves the difference of two.
+
+**What the points cost is taken off the mean.** Households that are put on two points, and not between them, are spread a little. They keep
+more of each further unit of resources, so on average they then keep a little too much. That falls with the square of the points' distance.
+So everything is found on half of the points too, which changes the mean by three times what it is off (`mean_twice`).
 
 **The points are where the households are.** A first pass, on few points that reach far, says how far up anybody comes under any of the
 rules, and the points end there. They are closer together toward the least assets, where a rule changes most.
@@ -98,6 +101,12 @@ def reach(way: Way, rule: Rule, far: float) -> float | None:
         there = np.flatnonzero(found.share.sum(0) > NOBODY / 100)[-1]
         top = float(found.assets[min(there + 2, FEW - 1)])
     return top
+
+
+def mean_twice(half: Settled, whole: Settled) -> tuple[float, float]:
+    """The mean assets on all of the points, and that less what they cost, by what halving them changes. The second is taken to be known
+    within what was taken off. That is an estimate and no bound: in 52 populations it was off by at most 0.4 of that."""
+    return whole.mean, whole.mean - (half.mean - whole.mean) / 3
 
 
 def side_by_side(ways: list[tuple[Way, Rule]], tops: list[float | None]) -> list[tuple[Settled, Settled] | None]:

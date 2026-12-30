@@ -820,11 +820,17 @@ no such line. Here the few who are richest hold much of all there is, so an end 
 other lines may be off by, all but the chain's: a share of all households where they are counted, and of C where it is assets.
 
 **What no verdict rests on.** The mean of the assets is printed four times: in the run; on its own points once nothing changes;
-on 2,001 points for the stored rule; and on as many for the core's own solution with the run's chain. The first two differ by
+and then twice without points, for the stored rule and for the core's own solution with the run's chain. The first two differ by
 what the program left undone, the second and the third by what the run's points cost, and the last two by the cost of the
 solution's grid and any mistake in it. What the points cost is no mistake, but it can be more than all the rest. At the values
 of Aiyagari's baseline, with 401 points up to 60, the mean is 0.8 percent too high where they are evenly spaced, and 0.3
 percent where they stand closer together toward a_min.
+
+*How those without points are found.* The population is found on 2,001 points, where the mean is still a little too high. What it
+is off falls with the square of the points' distance. So with half as many the mean is off by four times as much, and a third of
+the change is taken off. The mean is then taken to be known within what was taken off, which is an estimate and not a bound. In
+52 populations that were found to try this, at μ of 2, 3 and 5, ρ from 0 to 0.9 and σ of 0.2 and 0.4, the mean on 2,001 points
+was too high by 0.0008 to 0.024 percent, and what was left was at most 0.4 of what had been taken off.
 
 **What this section rests on.** The arguments above, and experiments. Nobody but the author of these arguments, an AI agent,
 has read them yet. The core's tests find populations by another program, which writes the households' moves as one matrix and

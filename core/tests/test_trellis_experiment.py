@@ -150,7 +150,7 @@ def the_check(monkeypatch):
 @pytest.fixture(autouse=True)
 def judge(monkeypatch):
     """Finds of each run the number that it was given, and of the core's own solution `own`; or reads no household, and says `unread`."""
-    held = SimpleNamespace(own=(1.001, 1.0), unread=None, asked=[], lines=None)
+    held = SimpleNamespace(own=(1.001, 1.0), unread=None, asked=[], lines=None, kept="a", cost=1e-9)
 
     def answers(runs, lines):
         held.asked.append([*runs])
@@ -164,8 +164,8 @@ def judge(monkeypatch):
             numbers |= dict(zip(TWICE, held.own))
             chosen[TWICE[1]] = Choice(np.array(STATES), [np.array([1.0, 5.0])] * 2, lambda j, m: (0.5 + STATES[j]) * m)
         why = {name: "a reason" for name, n in numbers.items() if not math.isfinite(n)}
-        return Answers("a mean", "c[~]", {name: (n + 1e-9, n) for name, n in numbers.items()}, why, chosen, np.array([4.0, 4.0]),
-                       "of the same household", "a")
+        return Answers("a mean", "c[~]", {name: (n * (1 + held.cost), n) for name, n in numbers.items()}, why, chosen, np.array([4.0, 4.0]),
+                       "of the same household", held.kept)
     monkeypatch.setattr(trellis_answers, "answers", answers)
     return held
 
@@ -226,7 +226,8 @@ def table_in(text, number=0):
 def test_two_toolkits_and_the_core_s_own_solution_side_by_side(stored, capsys):
     code, answer = asked(stored, capsys)
     assert code == 0 and not any(r["wrong"] or r["notes"] for r in answer["runs"])
-    assert answer["judged"] == {"p": {"by": "a mean", "own": "of the same household", "own_found": [1.001, 1.0], "exact": False}}
+    assert answer["judged"] == {"p": {"by": "a mean", "own": "of the same household", "own_found": [1.001, 1.0], "exact": False,
+                                      "within": pytest.approx(1.32e-9, rel=1e-5)}}                          # the most that was taken off a run's
     assert [(x["ladder"], x["runs"], x["holds"]) for x in answer["ladders"]] == [("one", LADDERS["one"], True), ("other", LADDERS["other"], True)]
     assert [x["limit"] for x in answer["ladders"]] == pytest.approx([1.0, 1.0]) and [x["within"] for x in answer["ladders"]] == pytest.approx([0.03, 0.06])
     assert [(x["between"], x["holds"]) for x in answer["pairs"]] == [(["one", "other"], True), (["one", OWN], True), (["other", OWN], True)]
@@ -236,7 +237,20 @@ def test_two_toolkits_and_the_core_s_own_solution_side_by_side(stored, capsys):
     text = asked(stored, capsys, json=False)[1]
     assert [row[-1] for row in table_in(text)] == ["stands", *["holds"] * 6] and text.count("\n- holds: ") == 2 + 3
     assert "FAILS" not in text and "\nWhat judges: a mean. " in text and "\n- holds: one goes to 1, within 0.03\n" in text
+    assert " by one program and known within 1.3e-09. What it can still be off is nearly the same for every run, so the difference of two is" in text
     assert "\n- holds: one and other: apart by" in text and "and 0.09 is allowed; c[~] differs by at most 0.001 of it, at" in text
+
+
+def test_a_number_is_said_to_be_known_within_something_only_where_it_is_the_mean_of_a_population(stored, capsys, judge):
+    """The others are found as exactly as rounding lets them. And of runs that all save without end no number is known within anything."""
+    judge.cost = 0.0
+    assert asked(stored, capsys)[1]["judged"]["p"]["within"] == trellis_answers.NEAR
+    judge.kept = None
+    assert asked(stored, capsys)[1]["judged"]["p"]["within"] is None and " by one program. `differs` is " in asked(stored, capsys, json=False)[1]
+    judge.kept, judge.own = "a", None
+    for name in FOUND:
+        write(stored / "runs" / name / "solution/said.json", json.dumps({"found": math.inf}))
+    assert asked(stored, capsys)[1]["judged"]["p"]["within"] is None and " by one program. `differs` is " in asked(stored, capsys, json=False)[1]
 
 
 def test_each_run_has_its_five_columns_and_the_table_shows_those_that_are_not_the_same_for_all(stored, capsys):
