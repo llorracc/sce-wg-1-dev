@@ -1,9 +1,26 @@
 ---
 name: project_state
-description: "What the schema project holds, what is settled and what is open, as of the twentieth memorial, 2026-12-29: all three parts of the next shared work merged; main at d29f914, the core's 0.21.2, by two repairs; what judges two solutions of one model settled, the target or the population's aggregates; trials on a local branch that nobody has adopted, of an accuracy measure, a check for persistent income and a common start for comparisons; an inventory of Krusell and Smith's model; Bellman's next public export put off, and its unpublished version used until then; a block for each earlier memorial below"
+description: "What the schema project holds, what is settled and what is open, as of the twenty-first memorial, 2026-12-29, evening: all three parts of the next shared work merged; main at d29f914, the core's 0.21.2; what judges two solutions of one model settled, the target or the population's aggregates; trials on two local branches that nobody has adopted, of an accuracy measure, of checks for persistent income and for perfect foresight, and of comparisons stated as tables of runs, each with what brings its runs back; an inventory of Krusell and Smith's model; Bellman's next public export put off, and its unpublished version used until then; a block for each earlier memorial below"
 metadata:
   type: project
 ---
+
+**As of the twenty-first memorial, 2026-12-29, 19:57**, what has changed since the blocks below
+([the journal](../journal/2026-12-29_session-record.md), "After the twentieth memorial";
+[the rulings](../rulings/2026-12-29_two-repairs-merged-and-what-judges-two-solutions.md), "The afternoon"):
+- **Main is unmoved, at d29f914,** and no pull request is open. All that follows is on local branches, and the owner has
+  adopted none of it.
+- **The trial's command was rebuilt,** on his word of 14:43:07. A comparison is now a folder with a table of runs that
+  have names, beside its model and the executors. The command makes what is missing and says in what a run differs from
+  the one it was made from. It also keeps what brings a run back, a copy of each executor as it ran and a Dockerfile.
+- **The check against the theory takes a household with perfect foresight,** whose true solution is known exactly.
+- **A new rule:** a trial's departures from its plan are repaired, not listed, and the plan is then changed
+  ([carrying a plan through](feedback_carry-the-plan-through.md)).
+- **Not established by any of this:** as before, only the session that wrote the trials' checks has read their
+  arguments. And the new form has been tried on a few small comparisons only.
+- **The nudge's fourteenth reading:** unchanged, 12 of 21 spellings read and 5 of 17 heads to migrate.
+- **The index of these records is shorter:** the lines of older rulings, journals, findings and plans are in four files
+  beside it.
 
 **As of the twentieth memorial, 2026-12-29, 13:17**, what has changed since the blocks below
 ([the journal](../journal/2026-12-29_session-record.md),

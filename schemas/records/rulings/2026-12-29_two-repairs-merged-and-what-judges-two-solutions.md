@@ -68,8 +68,34 @@ All three are in [the rule on adapters](../memory/feedback_the-adapter-makes-the
 
 All four were done that night ([the journal](../journal/2026-12-29_session-record.md)). He has adopted none of them.
 
+## The afternoon: a comparison as a table of runs, and what a trial owes its plan
+
+All of this concerns the trials on local branches. He has adopted none of them, and nothing of them is on main. The plan
+that they follow is kept outside these records.
+
+- **14:43:07, typed here:** yes to a change of the trial's command that makes and judges the runs of a comparison. Its
+  file is now a table of runs with names. Five things state a run: the parameters, the methods of the solution, the
+  adapter that solves, the methods of the simulation, and the adapter that simulates. So one of them can be changed
+  while the others are held fixed.
+- **15:07:00, typed in Bellman's session and checked here:** where a trial departs from its plan, the departures are
+  repaired before the next step, on the session's own initiative. He had been given a list of them instead.
+- **16:06:32, typed there and checked here:** each comparison has a Dockerfile of its own, which brings its runs back.
+  And once a trial is done, its plan is changed, so that whoever followed it would have built the final form to start
+  with. With the decision above, this is
+  [the rule on carrying a plan through](../memory/feedback_carry-the-plan-through.md).
+- **16:24:24 and 16:30:00, typed there and checked here:** Rosetta stones grow. A comparison starts from the stone as
+  Bellman has it, adds what it needed and didn't find there, and offers the addition back, so that the next one starts
+  from more. What follows for the convention in this repository waits ([the deferred list](../deferred.md)).
+- **16:45:23, typed there and checked here:**
+  - An executor has to work with the adapter and the prompt gone. Both stay in the repository all the same: they had
+    been taken away only to test that.
+  - A comparison's report shows how many periods a solution took. It leaves out the limit and the slope of the stored
+    rule beside the true ones.
+
 ## What is open
 
 - Which of the trials are adopted, in what form, and what is published of them; and which version of Krusell and Smith's
   model would come first ([the deferred list](../deferred.md)).
+- Whether a stored run must come back byte for byte, or may differ within its own test of convergence where a toolkit's
+  last digits do. Bellman's session has put it to him.
 - What he decided in these two days that reaches only Bellman or a private repository stands in their records.

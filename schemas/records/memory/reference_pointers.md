@@ -11,7 +11,7 @@ metadata:
   `cdc/nodes-of-each-shock` (7990bc9). Any other branch of the fork named below is gone from GitHub; the 19 deleted on
   2026-12-23 are listed with their tips in
   [the rulings](../rulings/2026-12-23_the-finished-branches-deleted-and-the-next-shared-work-held.md).
-- The fork's pull requests as of the twentieth memorial, 2026-12-29, none open:
+- The fork's pull requests as of the twenty-first memorial, 2026-12-29, evening, none open:
   - #58 [nodes-and-images], https://github.com/llorracc/sce-wg-1-dev/pull/58, merged at 10:49:16 on 2026-12-29 (main at
     d29f914): the check against the theory reads a run's nodes in a second form, and a run in containers keeps its
     images; the core's 0.21.2;

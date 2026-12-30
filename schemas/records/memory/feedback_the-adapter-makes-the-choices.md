@@ -21,6 +21,8 @@ metadata:
 - **What a comparison holds fixed for every toolkit is said once, in the prompt, in words.** Each adapter then holds it
   in its own code, and a test checks that the adapters agree.
 - **A prompt's length has no limit.**
+- **An executor has to work with the adapter and the prompt gone, and both stay in the repository all the same.** Taking
+  them away is a test, and no way to keep a run.
 
 **Why,** in substance, as the owner gave it on 2026-12-27: one model is run under many configurations. A file among the
 model's own that changed with each of them would keep changing what is said to be solved.

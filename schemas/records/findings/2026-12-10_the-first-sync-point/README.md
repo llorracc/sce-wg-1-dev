@@ -154,6 +154,11 @@ Read from 13:01 to 13:14, at the twentieth memorial, after two repairs of the co
 - **The buffer-stock repository's references to the fork,** on its main: the core at b4f4a52, and its copies of the
   three ontologies equal to that commit's folders. They moved when its part was merged, on 2026-12-28 at 16:27:07.
 
+**Read again at 19:52 the same day,** at the twenty-first memorial: the fork's main and the buffer-stock repository's
+pin of the core are unmoved. Bellman's newest public export and its newest unpublished state, of 16:44 that day, read
+the forms: 6 passed with each. The seventh test failed with the export, which is newer than the pin, and was skipped
+with the other.
+
 ## What it establishes, and what it does not
 
 - **Established:** at S0, Bellman's public package at its pin and its development main at its row's commit both read

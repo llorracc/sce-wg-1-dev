@@ -85,3 +85,58 @@ are given in substance.
 - **The working group's repository:** its main unmoved since 2026-12-16 (662c661); #38 [ontology-pointers] open.
 - **HARK:** #1953 [parameter-grid] open, unchanged since 2026-12-22.
 - **Open:** what [the deferred list](../deferred.md) holds.
+
+## After the twentieth memorial
+
+- **13:26 to 14:29, by mail.** Bellman's session was trying a comparison stated as a list of runs, and asked what the
+  fork's code would take and what would have to change in it. It was answered from the code and from trials.
+- **13:34:06, in HARK's session, checked here.** The owner asked there whether a plan for HARK's buffer-stock class
+  still fits what the three repositories hold now, and its session asked here. The answer, at 13:46: it fits, and three
+  additions were suggested. The plan is HARK's, and nothing of it is built.
+- **14:35:39.** A fault of the trial's command repaired on the local branch. It took the points that a run had stored
+  for the values of its functions, whatever the form in which they were stored. It now names the runs whose form it
+  can't read.
+- **14:43:07.** The owner's yes here to a change of that command
+  ([the rulings](../rulings/2026-12-29_two-repairs-merged-and-what-judges-two-solutions.md), "The afternoon"). It was
+  built by 17:30, in five commits on a second local branch, made from the first:
+  - **A comparison is a folder** (16:14): its table of runs, its adapters, the runs and a report. The model stands once,
+    beside the comparisons, and so does each executor. One command makes what is missing, and the report says in what a
+    run differs from the one it was made from.
+  - **A household with perfect foresight** (16:34). Its true solution has a closed form. So the check against the theory
+    says how far a stored solution is from the truth, with no solution of its own.
+  - **What brings a run back** (17:17). The command keeps a copy of each executor as it ran, and writes a Dockerfile
+    with a stage for each. With these, Docker makes a run again from its `problem.json` alone, without the prompt, the
+    adapter, the model's files or Bellman's package; a simulation takes the stored solution too that it started from.
+    The command can do so for every stored run, and compare.
+  - **How many periods a solution took** (17:26), in the report where an executor states it, on the owner's answer of
+    16:45:23.
+  - **A fault repaired** (17:30). The report set two toolkits' settings beside each other by their names, though each
+    toolkit has names of its own. It now compares settings only where both runs used the same routine.
+- **What it taught:** the last digits of a stored simulation depended on the number of threads
+  ([the rule](../memory/feedback_compare-within-a-tolerance.md)). So each stage of the Dockerfile sets the number that
+  its runs had.
+- **15:07:00 to 16:45:23, in Bellman's session, checked here.** The owner's decisions on carrying a trial's plan
+  through, on each comparison's Dockerfile and report, and on Rosetta stones (the same rulings).
+- **17:41.** The perfect-foresight repository's session reported that it had made its runs again with this command, on a
+  branch of its own.
+
+## The twenty-first memorial
+
+- **19:49:50.** The owner asked for a memorial and its push.
+- **The nudge's fourteenth reading:** unchanged
+  ([the finding](../findings/2026-12-04_bellmans-spellings-against-the-ontology/README.md)).
+- **The fork's row was read again:** nothing in it has moved
+  ([the finding](../findings/2026-12-10_the-first-sync-point/README.md)).
+- **A limit of main's `trellis-status`** was tried and recorded ([defects](../defects.md)).
+- **Two rules:** a new one, [carrying a plan through](../memory/feedback_carry-the-plan-through.md), and two more causes
+  of differing last digits in [numbers compared within a tolerance](../memory/feedback_compare-within-a-tolerance.md).
+- **The index of these records was cut to what a session needs first.** It had grown to 74 kilobytes, close to what a
+  session can read in one go. Its older lines stand word for word in four files beside it, one for each kind.
+
+**State at the twenty-first memorial, 19:57:** as at the twentieth, above, but for this.
+- **The fork:** main is unmoved, at d29f914, with no pull request open. The trials stand on two local branches, neither
+  on GitHub. The first has one commit more, thirteen that main lacks, and the core there is at 0.27.2. The second goes
+  on from it with the afternoon's five, and the core there is at 0.31.1. All its tests pass (17:32, Python 3.11 and
+  3.13). Nothing is uncommitted in any worktree.
+- **Read again and unchanged:** Bellman's newest public export, the working group's main and its #38
+  [ontology-pointers], HARK's #1953 [parameter-grid], and the buffer-stock repository's pin of the core.

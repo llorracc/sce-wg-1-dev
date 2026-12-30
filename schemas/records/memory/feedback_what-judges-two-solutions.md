@@ -21,6 +21,8 @@ on how the shocks are discretized.
 - Never report that two toolkits disagree, or agree, on the strength of a largest pointwise difference.
 - Run each toolkit at three refinements or more before giving a verdict. That number is the session's proposal, from a
   trial he has not adopted: with two, nothing shows whether the steps shrink.
+- Where the true solution is known exactly, as for a household with perfect foresight, set each solution beside it, and
+  ask no ladder. That too is the session's proposal, from a trial he has not adopted.
 - One program finds the population for every toolkit's rule, on the same points. The points of a simulation can cost
   more than the choice of toolkit does.
 - Agreement is not correctness. In a trial on 2026-12-29 three toolkits agreed on a wrong answer, since the mistake was

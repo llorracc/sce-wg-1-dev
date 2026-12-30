@@ -562,3 +562,9 @@ Faults found in this project's own work, with their status.
   Python 3.13, one number lay at the edge between two roundings, and the test failed at 10:24:24 on 2026-12-29; nothing
   was wrong in what it tested ([the rule](memory/feedback_compare-within-a-tolerance.md)). **Status:** repaired before
   the merge of #58 [nodes-and-images] (7990bc9).
+- **`trellis-status` doesn't notice a change in a file whose name begins with a dot.** It compares the digests that a
+  run's record gives for its adapter and its executor, and these leave such files out, as Bellman's package does. Tried
+  on 2026-12-29 with main's own functions: an executor's `.python-version` was changed, and its digests stayed as they
+  were. The record as a whole isn't blind to it: the hash that it gives for the executor's folder, under `environment`,
+  covers every file that git holds, and that one changed. **Status:** open on main at d29f914; what the digests cover is
+  to be put to the owner before it changes.
