@@ -21,8 +21,9 @@ it, with what it is (`why_not`).
 
 **`--bring-back` shows that they come back.** For each stored run it builds the stage, starts it on the run's problem.json in an empty folder,
 with no network and under the caps that the run's record names, and compares each file that it writes with the stored one. The last digits of a
-number are not the same in every run of every toolkit. So where the bytes differ the command says by how much the numbers do, and only more than
-the tolerance of the run's own test of convergence is a fault.
+number are not the same in every run of every toolkit, nor on every processor. So where the bytes of a result differ the command says by how much
+the numbers do, and where they differ most. Only more than the tolerance of the run's own test of convergence is a fault. A number's difference is
+taken as a share of its size, and that of a list of numbers as a share of its largest. A difference in anything else is a fault, as in a count.
 """
 
 from __future__ import annotations
@@ -231,15 +232,37 @@ def lacking(folder: Path, runs: list[Path]) -> list[str]:
 # Back again ------------------------------------------------------------------------------------------------------------
 
 def difference(one, other) -> float:
-    """The largest difference between two files' numbers, each list's as a share of its largest; infinite where they differ in more."""
-    if isinstance(one, dict) and isinstance(other, dict) and one.keys() == other.keys():
-        return max((difference(one[k], other[k]) for k in one), default=0.0)
-    if isinstance(one, list) and isinstance(other, list) and len(one) == len(other):
-        if one and all(type(x) in (int, float) for x in [*one, *other]):
-            x, y = np.array(one, dtype=float), np.array(other, dtype=float)
-            return 0.0 if np.array_equal(x, y) else float(np.max(np.abs(x - y)) / max(np.max(np.abs(x)), np.max(np.abs(y))))
-        return max(map(difference, one, other), default=0.0)
-    return 0.0 if one == other else math.inf
+    """The largest difference between two files' numbers: of a number as a share of its size, and of a list of numbers as a share of its
+    largest. It is infinite where the files differ in more, as in a count or in a value that is no number."""
+    return furthest(one, other)[0]
+
+
+def furthest(one, other) -> tuple[float, str | None]:
+    """That difference, and where in the files it is, or nowhere where they are the same."""
+    return max(differences(one, other), key=lambda found: found[0], default=(0.0, None))
+
+
+def differences(one, other, at: tuple = ()) -> Iterator[tuple[float, str]]:
+    """Every place where two files differ, and by how much."""
+    x, y = numbers(one), numbers(other)
+    if one == other:
+        return
+    if x is not None and y is not None and x.shape == y.shape and not type(one) is type(other) is int:
+        yield float(np.max(np.abs(x - y)) / max(np.max(np.abs(x)), np.max(np.abs(y)))), "/".join(at)
+    elif isinstance(one, dict) and isinstance(other, dict) and one.keys() == other.keys():
+        for k in one:
+            yield from differences(one[k], other[k], (*at, k))
+    elif isinstance(one, list) and isinstance(other, list) and len(one) == len(other):
+        for i, pair in enumerate(zip(one, other)):
+            yield from differences(*pair, (*at, str(i)))
+    else:
+        yield math.inf, "/".join(at)
+
+
+def numbers(held) -> np.ndarray | None:
+    """A finite number, or a list of nothing else, as an array; none of anything else."""
+    every = held if isinstance(held, list) else [held]
+    return np.array(held, dtype=float) if all(type(x) in (int, float) and math.isfinite(x) for x in every) else None
 
 
 def image_of(folder: Path, name: str) -> str:
@@ -292,10 +315,10 @@ def again_from_its_problem(folder: Path, run: Path) -> dict:
         names = {*held["digests"]["results"], *(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file())} - {trellis.PROBLEM}
         bytes_of = {name: [(at / name).read_bytes() if (at / name).is_file() else None for at in (run, out)] for name in sorted(names)}
     said = {"executor": name, "same": [n for n, (stored, back) in bytes_of.items() if stored == back],
-            "other": [n for n, (stored, back) in bytes_of.items() if stored != back], "apart": None, "allowed": None}
+            "other": [n for n, (stored, back) in bytes_of.items() if stored != back], "apart": None, "at": None, "allowed": None}
     if RESULTS[kind] in said["other"]:
         stored, back = bytes_of[RESULTS[kind]]
-        said["apart"] = difference(json.loads(stored), json.loads(back)) if stored and back else math.inf
+        said["apart"], said["at"] = furthest(json.loads(stored), json.loads(back)) if stored and back else (math.inf, None)
         said["allowed"] = tolerance_of(start or run)
     return said
 
@@ -310,16 +333,21 @@ def bring_back(folder: Path, runs: list[Path]) -> list[dict]:
         raise SystemExit(f"{folder}: it holds no {DOCKERFILE}. `wg1core trellis-experiment` with --bellman writes it, beside the runs")
     rows = []
     for run in runs:
-        row = {"run": run.parent.name, "kind": run.name, "executor": None, "same": [], "other": [], "apart": None, "allowed": None, "wrong": None}
+        row = {"run": run.parent.name, "kind": run.name, "executor": None, "same": [], "other": [], "apart": None, "at": None, "allowed": None, "wrong": None}
         try:
             row |= again_from_its_problem(folder, run)
         except Lost as e:
             row["wrong"] = str(e)
         if row["apart"] is not None and not row["apart"] <= (row["allowed"] or 0.0):
-            row["wrong"] = "its result is another" if math.isinf(row["apart"]) else f"its numbers came back within {row['apart']:.1e}, and " + (
-                f"{row['allowed']:.1e} is allowed" if row["allowed"] else "no test of convergence says how much is allowed")
+            row["wrong"] = f"its result is another{', in ' + row['at'] if row['at'] else ''}" if math.isinf(row["apart"]) else (
+                f"its numbers came back {within(row)}, and " + (
+                    f"{row['allowed']:.1e} is allowed" if row["allowed"] else "no test of convergence says how much is allowed"))
         rows.append(row)
     return rows
+
+
+def within(row: dict) -> str:
+    return f"within {row['apart']:.1e}, the furthest in {row['at']}"
 
 
 def in_words(row: dict) -> str:
@@ -329,6 +357,6 @@ def in_words(row: dict) -> str:
         return f"- {run} FAILS: {row['wrong']}"
     said = f"- {run} came back from its {trellis.PROBLEM} by {row['executor']}: "
     if row["apart"] is not None:
-        said += f"its numbers within {row['apart']:.1e}, where {row['allowed']:.1e} is allowed; " if row["apart"] else "its numbers the same; "
+        said += f"its numbers {within(row)}, where {row['allowed']:.1e} is allowed; " if row["apart"] else "its numbers the same; "
     return said + (f"byte for byte, {', '.join(row['same'])}" if row["same"] else "") + ("; " if row["same"] and row["other"] else "") + (
         f"with other bytes, {', '.join(row['other'])}" if row["other"] else "")

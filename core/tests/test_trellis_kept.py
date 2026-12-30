@@ -4,6 +4,7 @@ builds nothing and has an executor write what the test says; that a real run com
 from __future__ import annotations
 
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -278,6 +279,9 @@ def back(folder, capsys, docker, **given):
     return code, {f"{row['run']}/{row['kind']}": row for row in json.loads(printed)} if args["json"] else printed
 
 
+WHERE = "periods/0/stages/x/functions/c[~]/each/0"                # of the first list of numbers in a result
+
+
 def factor(by):
     """A change of a result: its first list of numbers, `by` times what it was."""
     def change(text):
@@ -304,10 +308,28 @@ def test_each_stored_run_comes_back_with_the_table_the_adapters_and_the_model_go
     assert "- one-1/solution came back from its problem.json by e: byte for byte, solution.json; with other bytes, report.yml\n" in printed
 
 
+@pytest.mark.parametrize("one, other, by, at", [
+    ({"above": {"gap": 2.5, "decay": 0.004}}, {"above": {"gap": 2.5, "decay": 0.004 * (1 + 1e-12)}}, 1e-12, "above/decay"),  # a number, by its own size
+    ({"x": [0.0, 1.0, 20.0], "n": 3}, {"x": [0.0, 1.0 + 2e-9, 20.0], "n": 3}, 1e-10, "x"),                     # a list, by its largest number
+    ({"each": [{"y": [1, 2]}, {"y": [1, 2], "k": 4.0}]}, {"each": [{"y": [1, 2]}, {"y": [1, 2], "k": 5}]}, 0.2, "each/1/k"),
+    ({"a": [1.0], "time": 3000}, {"a": [1.5], "time": 3001}, math.inf, "time"),                                # a count is the same or another
+    ({"a": [1.0, 2.0], "b": 1.0}, {"a": [1.0, math.nan], "b": 1.5}, math.inf, "a/1"), ({"a": 1.0, "b": 1.0}, {"a": 1.5, "b": math.inf}, math.inf, "b"),
+    ({"a": 1e-9, "b": [1.0]}, {"a": -1e-9, "b": [1.0]}, 2.0, "a"), ({"a": 0.0, "b": 1.0}, {"a": 1e-300, "b": 1.0}, 1.0, "a"),
+    ({"a": 1, "b": [], "c": {}, "d": None, "e": [None, 0]}, {"a": 1.0, "b": [], "c": {}, "d": None, "e": [None, 0]}, 0.0, None),
+    ({"a": {"b": 1.0}}, {"a": {"c": 1.0}}, math.inf, "a"), ({"a": "extend"}, {"a": "undefined"}, math.inf, "a"), ({"a": [1, 2]}, {"a": [1]}, math.inf, "a"),
+    ({"a": [1.0]}, {"a": 1.0}, math.inf, "a"), ({"a": 1.0}, {"a": None}, math.inf, "a"), ({"a": 1.0}, {"a": {"b": 1.0}}, math.inf, "a"),
+    ({"a": [1.0, 2.0], "b": "x"}, {"a": [1.0, 2.1], "b": "y"}, math.inf, "b"), ([[1.0], [2.0]], [[1.0], [2.2]], 0.2 / 2.2, "1"), ([1.0], [1.0, 2.0], math.inf, "")])
+def test_how_far_apart_two_results_are_and_where(one, other, by, at):
+    for pair in ((one, other), (other, one)):
+        assert kept.furthest(*pair) == (pytest.approx(by, rel=1e-3) if 0 < by < math.inf else by, at)
+        assert kept.difference(*pair) == kept.furthest(*pair)[0]
+
+
 @pytest.mark.parametrize("change, apart, wrong, words", [
-    (lambda text: text + "\n", 0.0, None, "its numbers the same; with other bytes, "), (factor(1 + 1e-9), 1e-9, None, "its numbers within 1.0e-09, where 1.0e-06 is allowed; "),
-    (factor(1 + 1e-4), 1e-4, "its numbers came back within 1.0e-04, and 1.0e-06 is allowed", "FAILS: its numbers came back"),
-    (lambda text: text.replace("extend", "undefined"), None, "its result is another", "FAILS: its result is another"),
+    (lambda text: text + "\n", 0.0, None, "its numbers the same; with other bytes, "),
+    (factor(1 + 1e-9), 1e-9, None, f"its numbers within 1.0e-09, the furthest in {WHERE}/y, where 1.0e-06 is allowed; "),
+    (factor(1 + 1e-4), 1e-4, f"its numbers came back within 1.0e-04, the furthest in {WHERE}/y, and 1.0e-06 is allowed", "FAILS: its numbers came back"),
+    (lambda text: text.replace("extend", "undefined"), None, f"its result is another, in {WHERE}/above", "FAILS: its result is another"),
     (lambda text: None, None, "its executor did not end cleanly (exited, exit code 1): refused: a reason", "FAILS: its executor did not end cleanly")])
 def test_what_does_not_come_back_byte_for_byte_is_held_to_the_tolerance_of_the_run_s_own_test(stored, docker, capsys, change, apart, wrong, words):
     docker.change["one-1/solution"] = change
@@ -315,6 +337,7 @@ def test_what_does_not_come_back_byte_for_byte_is_held_to_the_tolerance_of_the_r
     row = rows.pop("one-1/solution")
     assert code == int(wrong is not None) and row["wrong"] == wrong and not any(r["wrong"] for r in rows.values())
     assert row["apart"] == (pytest.approx(apart, rel=1e-3) if apart else apart) and words in back(stored, capsys, docker, json=False)[1]
+    assert (row["at"] is None) == (not apart and "another" not in (wrong or ""))
 
 
 def test_a_run_that_was_asked_no_test_of_convergence_comes_back_byte_for_byte_or_fails(stored, docker, capsys):

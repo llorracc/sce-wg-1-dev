@@ -30,6 +30,11 @@ was synchronized.
 
 ## Versions
 
+- **0.35.1**, 2026-12-30: `trellis-experiment --bring-back`, still a trial, holds a number that stands by itself in a result, such as the
+  slope with which a rule goes on beyond its last point, to the tolerance of the run's own test of convergence, as it holds the numbers
+  of a list. Until now such a number had to come back exactly. Its last digit can depend on the processor, so a sound run could fail on
+  another computer. Where the numbers differ, the command now also says where they differ most, with `--again` too. A count that
+  differs is still a fault, and so is a value that is no finite number. No other answer, no record's form and no run's key changes.
 - **0.35.0**, 2026-12-30: `trellis-theory` also reads a stage of Aiyagari's household that states his own limit on borrowing, with the
   feasible set `𝒞(x : Xm) := {c : ℝ₊₊ | x - c >= -ϕ}` and a line for ϕ. Until now it knew only one that gives the least assets
   themselves, and it still reads that. By the line, ϕ at an interest rate above zero depends on the least labor endowment. The log of the
@@ -734,9 +739,9 @@ commands refuse it, naming the files they need.
 
   Beside the runs the command writes a copy of each executor that made one, and a `Dockerfile` with a stage for each. From these and a
   run's `problem.json` Docker alone brings the run back, as the top of that file says. With `--bring-back` the command does so for
-  every stored run. It then reads neither the table nor an adapter, and asks nothing of Bellman's package. A result whose bytes differ
-  is a fault where its numbers differ by more than the tolerance of the run's own test of convergence
-  (`wg1core/trellis_kept.py`).
+  every stored run. It then reads neither the table nor an adapter, and asks nothing of Bellman's package. Where a result's bytes
+  differ, it says by how much the numbers do and where they differ most. That is a fault where it is more than the tolerance of the
+  run's own test of convergence, and so is a difference in anything but numbers (`wg1core/trellis_kept.py`).
 
 ## The runs of record and the status table
 

@@ -782,12 +782,5 @@ def test_the_numbers_are_made_again_and_held_to_the_stored_ones(folder, solving,
     solving.factors.update({"one-few": 1 + 1e-9, "one-more": 1 + 1e-4, "other-few": None, "panel": 1 + 1e-3})
     code, answer = asked(folder, capsys, said, bellman="a checkout", again=tmp_path / "once-more")
     assert code == 1 and faulty(answer) == ["one-2", "other-1", "by-panel"]
-    assert of(answer, "one-1", "solution")["again"] == pytest.approx(1e-9, rel=1e-3) and "differ by 1.0e-04" in of(answer, "one-2")[0]
-    assert of(answer, "by-panel") == ["its simulation: made again, its numbers differ by 1.0e-03"]
-
-
-@pytest.mark.parametrize("one, other, far", [
-    ({"x": [0.0, 1.0], "n": "a"}, {"x": [0.0, 1.0], "n": "a"}, 0.0), ({"x": [0.0, 2.0]}, {"x": [1e-9, 2.0]}, 5e-10),
-    ({"x": [1.0]}, {"x": [1.0, 2.0]}, np.inf), ({"x": [1.0]}, {"y": [1.0]}, np.inf), ({"n": "a"}, {"n": "b"}, np.inf), ([[1.0], [2.0]], [[1.0], [2.2]], 0.2 / 2.2)])
-def test_how_far_two_files_numbers_are_apart(one, other, far):
-    assert experiment.difference(one, other) == pytest.approx(far)
+    assert of(answer, "one-1", "solution")["again"] == pytest.approx(1e-9, rel=1e-3) and "differ by 1.0e-04, in periods/0/" in of(answer, "one-2")[0]
+    assert of(answer, "by-panel")[0].startswith("its simulation: made again, its numbers differ by 1.0e-03, in ")

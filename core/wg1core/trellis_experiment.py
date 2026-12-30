@@ -598,10 +598,10 @@ def again(args, asked: Experiment, parts: dict, folder: Path) -> None:
         run, out, result = asked.runs[name], Path(args.again).resolve() / name / kind.name, RESULTS[kind]
         code, tolerance = made(args, kind, run, asked.start(run), folder, out), (trellis.test_for(folder, None, run.methods_sol) or {}).get("tolerance")
         numbers = [json.loads((run / result).read_text(encoding="utf-8")) for run in (row["run"], out) if (run / result).is_file()]
-        row["again"] = difference(*numbers) if len(numbers) == 2 else None
+        row["again"], at = trellis_kept.furthest(*numbers) if len(numbers) == 2 else (None, None)
         if code or row["again"] is None or (tolerance is not None and row["again"] > tolerance):
             row["wrong"].append("made again, it did not run through" if code or row["again"] is None else
-                                f"made again, its numbers differ by {row['again']:.1e}")
+                                f"made again, its numbers differ by {row['again']:.1e}, in {at}")
 
 
 # What it prints --------------------------------------------------------------------------------------------------------
