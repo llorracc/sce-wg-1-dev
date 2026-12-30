@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -16,7 +17,7 @@ import pytest
 from test_trellis_theory import edited, failing, through_marginal_utility, unlike
 from wg1core import canonical, runner, trellis, trellis_persistent, trellis_theory
 from wg1core.buffer_stock import Unread
-from wg1core.persistent_income import CHAINS, stationary
+from wg1core.persistent_income import CHAINS, Parameters, stationary
 
 VALUES = {"β": 0.96, "μ": 3.0, "r": 0.04, "w": 1.18, "ρ": 0.6, "σ": 0.2, "a_min": 0.0}
 CHAIN = ("tauchen", 7, 3.0)
@@ -27,8 +28,15 @@ THE_CHAIN, THE_LABOR = ("the chain is the one that Tauchen's method gives for it
                         "the labor endowments are ℓ(z) at the chain's values of z, or these divided by their mean")
 
 
-def stage_text():
-    return "# a stage\n@stage: x\n" + "".join(f"    {line}    :: [id=x]\n" for line in trellis_persistent.EQUATIONS.values())
+def stage_text(limit="a_min"):
+    lines = {**trellis_persistent.EQUATIONS, **trellis_persistent.WRITTEN[limit]}
+    return "# a stage\n@stage: x\n" + "".join(f"    {line}    :: [id=x]\n" for line in lines.values())
+
+
+def as_in_the_paper(**other):
+    """The household's values where its stage states Aiyagari's own limit on borrowing, with ϕ as the stage's line for it gives it."""
+    of = {**{k: v for k, v in VALUES.items() if k != "a_min"}, "b": 0.0, "ℓ_min": 0.0, **other}
+    return {"ϕ": min(of["b"], of["w"] * of["ℓ_min"] / of["r"]) if of["r"] > 0 else of["b"], **of}
 
 
 def the_chain(of=VALUES, method="tauchen", states=7, bound=3.0, divided=True):
@@ -43,7 +51,7 @@ def egm(of=VALUES, chain=None, count=150, top=60.0, growth=1.0):
     """The endogenous grid method on a chain, with straight lines between its points and past the last: what it stores of each function,
     a pair of lists for each state. With `growth` other than one a translator's mistake is in the marginal value on arrival."""
     chain = chain or the_chain(of)
-    R, a_min, mu = 1 + of["r"], of["a_min"], of["μ"]
+    R, a_min, mu = 1 + of["r"], of["a_min"] if "a_min" in of else -of["ϕ"], of["μ"]
     income, moves = of["w"] * np.array(chain["labor"]), np.array(chain["transitions"])
     a = a_min + np.append(0.0, np.geomspace(1e-5, top, count))
     m, c = np.tile([a_min, a_min + 1], (len(income), 1)), np.tile([0.0, 0.5], (len(income), 1))
@@ -72,7 +80,7 @@ def a_run(folder, functions=None, of=VALUES, chain=None, name="first", settings=
     chain = chain or the_chain(of)
     functions = functions or egm(of, chain)
     (folder / "stages").mkdir(parents=True, exist_ok=True)
-    (folder / "stages" / "x.bl").write_text(stage_text(), encoding="utf-8")
+    (folder / "stages" / "x.bl").write_text(stage_text("a_min" if "a_min" in of else "ϕ"), encoding="utf-8")
     run = folder / "solutions" / name
     run.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha256((folder / "stages" / "x.bl").read_bytes()).hexdigest()
@@ -159,6 +167,63 @@ def test_a_limit_below_zero_has_no_distance_from_the_ar1(tmp_path):
     assert answer["distances"]["from_the_true_solution"] is None
     assert trellis_theory.recorded(tmp_path / "solutions/first", trellis.SOLUTION, {"equations_within": 1e-6}, tmp_path)["distance"] is None
     assert "  No distance from the true solution, that of the AR(1) itself: its endowment can come as near to zero" in "\n".join(trellis_persistent.table(answer))
+
+
+# Aiyagari's own limit on borrowing ----------------------------------------------------------------------------------------
+
+def test_a_stage_that_states_the_paper_s_own_limit_gets_the_same_answer(tmp_path, right):
+    """At b = 0, as in the paper's table, nobody may owe anything, whichever of the two files says so."""
+    one, other = (trellis_persistent.hold(a_run(tmp_path / name, right, of), 1e-6) for name, of in (("one", VALUES), ("other", as_in_the_paper())))
+    assert one["verdict"] == other["verdict"] == "holds" and one["digests"].pop("stages/x.bl") != other["digests"].pop("stages/x.bl")
+    for answer in (one, other):
+        del answer["digests"]["problem.json"]
+    assert one == other
+
+
+def test_at_an_interest_rate_above_zero_nobody_may_owe_whatever_b_is(tmp_path, right):
+    """The least endowment is zero, and nobody can pay interest out of that."""
+    of = as_in_the_paper(b=2.0)
+    assert of["ϕ"] == 0 and trellis_persistent.hold(a_run(tmp_path, right, of), 1e-6)["verdict"] == "holds"
+    owing = trellis_persistent.hold(a_run(tmp_path, egm({**VALUES, "a_min": -2.0}), of, name="owing"), 1e-6)
+    assert owing["verdict"] == "fails" and "consumption leaves the least assets allowed, or more" in amiss(owing)
+
+
+@pytest.mark.parametrize("r", [0.0, -0.01])
+def test_at_no_interest_rate_above_zero_everybody_may_owe_b(tmp_path, r):
+    of = as_in_the_paper(b=1.0, r=r)
+    answer = trellis_persistent.hold(a_run(tmp_path, egm(of, count=300), of), 1e-6)
+    assert of["ϕ"] == 1 and answer["verdict"] == "holds" and answer["owes"] and max(off(answer)) < 2e-3
+    said = "\n".join(trellis_persistent.table(answer))
+    assert "No distance from the true solution, that of the AR(1) itself: a household may owe something" in said and "certain to repay" not in said
+
+
+@pytest.mark.parametrize("r, less_than_the_least", [(0.0, True), (-0.01, True), (-0.05, False)])           # the last without return impatience
+def test_a_solution_in_which_nobody_owes_what_they_may_fails(tmp_path, r, less_than_the_least):
+    """A household with nothing to its name consumes nothing in it, though it could owe for that."""
+    lending = trellis_persistent.hold(a_run(tmp_path, egm({**VALUES, "r": r}), as_in_the_paper(b=1.0, r=r)), 1e-6)
+    assert lending["verdict"] == "fails" and amiss(lending) == [
+        *["consumption is at least the limiting MPC times the resources above the lowest"] * less_than_the_least,
+        "u′(c) = β D_{a}V[>], and at least that where the constraint binds"]
+    assert lending["equations"][0]["missed_by"] == 1
+
+
+@pytest.mark.parametrize("other, says", [
+    ({"ℓ_min": 0.1}, "ℓ_min is 0.1, and the labor endowment of a normal z comes as near to zero as one likes"),
+    ({"b": 1.0, "ϕ": 1.0}, "holds ϕ = 1, and the stage's line for it gives 0"),
+    ({"b": 1.0, "r": -0.01, "ϕ": 0.0}, "holds ϕ = 0, and the stage's line for it gives 1")])
+def test_a_limit_that_is_not_the_one_its_own_numbers_set_is_refused(tmp_path, right, other, says):
+    with pytest.raises(Unread, match=says):
+        trellis_persistent.hold(a_run(tmp_path, right, as_in_the_paper(**other)))
+
+
+def test_nothing_is_asked_where_nothing_can_be_consumed():
+    """What a household there would give for a little more may have no limit, and then its share of nothing is no number."""
+    c = np.array([0.0, 0.5, 0.9])
+    held = {"form": "linear-interpolation", "below": "undefined", "above": "extend"}
+    rule = trellis_theory.Stored("c[~]", {**held, "x": [0.0, 1.0, 2.0], "y": c})
+    value = trellis_theory.Stored("D_{a}V[>]", {**held, "x": rule.x - c, "y": 0.96 ** (1 / 3) * c, "through": 3.0})
+    run = SimpleNamespace(p=Parameters(0.96, 3.0, 1.04, 0.0), functions={"c[~]": [rule], "D_{a}V[>]": [value]}, z=[0.0], whole=[rule], chain=None)
+    assert value.y[0] == math.inf and trellis_persistent.equations(run, 1e-9)[0]["holds"]
 
 
 # Mistakes ----------------------------------------------------------------------------------------------------------------
@@ -368,12 +433,19 @@ def test_a_run_the_check_does_not_read(tmp_path, right, file, change, says):
     assert not (run / trellis.THEORY).exists()
 
 
-def test_a_stage_with_another_equation_is_refused(tmp_path, right):
-    run = a_run(tmp_path, right)
+@pytest.mark.parametrize("of, line, other, says", [
+    (VALUES, "exp(z - σ^2/2)", "exp(z)", "its equation for the labor endowment is not the one this check knows"),
+    (VALUES, "c^(1-μ)/(1-μ)", "(c^(1-μ) - 1)/(1-μ)", "its equation for utility is not the one this check knows"),
+    (VALUES, "(0, x - a_min]", "(0, x]", r"none of the lines `𝒞\(x : ℝ\) := .*a_min\]`, `𝒞\(x : Xm\) := .*-ϕ}`: its equation for the feasible set"),
+    (as_in_the_paper(), "else b", "else 0", "its equation for the limit in force is not the one this check knows")])
+def test_a_stage_with_another_equation_is_refused(tmp_path, right, of, line, other, says):
+    run = a_run(tmp_path, right, of)
     stage = tmp_path / "stages" / "x.bl"
-    stage.write_text(stage.read_text(encoding="utf-8").replace("exp(z - σ^2/2) ", "exp(z) "), encoding="utf-8")
+    text = stage.read_text(encoding="utf-8")
+    assert text.count(line + " ") == 1
+    stage.write_text(text.replace(line + " ", other + " "), encoding="utf-8")
     edited(run, "problem.json", lambda p: p["digests"]["files"].update({"stages/x.bl": trellis.sha256_file(stage)}))
-    with pytest.raises(Unread, match="its equation for the labor endowment is not the one this check knows"):
+    with pytest.raises(Unread, match=says):
         trellis_persistent.hold(run)
 
 

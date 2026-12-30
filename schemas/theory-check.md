@@ -367,6 +367,15 @@ labor endowment z consumes c and ends the period with a = m − c, at least a_mi
 wℓ(z′), where R = 1 + r, ℓ(z) = exp(z − σ²/2) and z′ = ρz + ε, an AR(1) with a normal ε. Its relative risk aversion is μ
 and it discounts at β. The patience factors are Þ = (βR)^(1/μ) and Þ_R = Þ/R, and κ_min = 1 − Þ_R under the RIC.
 
+**The limit on borrowing.** The check knows two files that state this household. One gives the least assets themselves, as
+a_min. The other states the paper's own limit, its equation (2): a ≥ −ϕ, with ϕ = min{b, wℓ_min/r} at an interest rate above
+zero and ϕ = b at any other. Here b is a limit set from outside, and wℓ_min/r is the debt whose interest the least endowment
+can pay for ever. With a normal z the endowment comes as near to zero as one likes, so ℓ_min is zero. Then nobody can owe
+anything at an interest rate above zero, whatever b is, and at any other everybody can owe b. The check works ϕ out itself by
+that line, and in what follows a_min stands for −ϕ. It refuses a file whose ℓ_min is not that of its own endowment, and a
+problem that holds another ϕ than the line gives. The second file also writes utility as the paper does, with a −1 that is in
+what a choice is worth and in no choice. Nothing here asks how high a value is.
+
 **The chain is a method.** A method that works with finitely many incomes puts a chain in the place of the AR(1): values
 z₁ < … < z_n, the labor endowment ℓ_i at each, and the probabilities P_ij of going from one to another. That is a setting
 of the run, and no line of the stage. The solution then holds each of its functions once for each state. So the check
@@ -463,7 +472,9 @@ on how far its own answer is from the true one.
   That is no fault of a toolkit's, and with few states it can be far more than the rest.
 
 No verdict rests on either. The second is not given where a_min is below zero. The endowment of the AR(1) can come as near
-to zero as one likes, so nobody in debt could be certain to repay, and only a chain allows such a limit.
+to zero as one likes, so at an interest rate above zero nobody in debt could be certain to repay, and only a chain allows
+such a limit. At any other rate a debt costs nothing to carry and the AR(1) allows it too, but the check solves the AR(1)'s
+problem only where nobody may owe anything.
 
 *What in the bounds is an estimate.* For a chain the expectation is a sum, and one estimate remains of those above: the
 largest move of a step is taken over some hundreds or thousands of points. For the AR(1) the expectation is a sum over
@@ -483,8 +494,9 @@ random, and find that one step keeps each property and leaves at most the share 
 They hold the computed solutions to an endogenous grid method, the AR(1)'s to chains with more and more states, and rough
 solutions to their own bounds. They hold right solutions, with either chain, to passing, and each of these mistakes to
 failing where it is: a wrong probability, another persistence, a matrix read by its columns, wrong endowments, another
-discount factor, the return left out of the marginal value, two states mixed up, and rules that break one property. The
-ontology of buffer-stock models does not have this household, so no line names an entry of it.
+discount factor, the return left out of the marginal value, two states mixed up, a household that consumes nothing though
+it could, and rules that break one property. The ontology of buffer-stock models does not have this household, so no line
+names an entry of it.
 
 ## A household with perfect foresight
 

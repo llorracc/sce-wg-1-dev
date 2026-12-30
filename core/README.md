@@ -30,6 +30,15 @@ was synchronized.
 
 ## Versions
 
+- **0.35.0**, 2026-12-30: `trellis-theory` also reads a stage of Aiyagari's household that states his own limit on borrowing, with the
+  feasible set `𝒞(x : Xm) := {c : ℝ₊₊ | x - c >= -ϕ}` and a line for ϕ. Until now it knew only one that gives the least assets
+  themselves, and it still reads that. By the line, ϕ at an interest rate above zero depends on the least labor endowment. The log of the
+  endowment is normal, so its least is zero, and nobody can owe anything. At any other rate everybody can owe the limit b that is set from
+  outside. The check works ϕ out itself, and refuses a stage with another least endowment and a problem with another ϕ
+  ([the check's document](../schemas/theory-check.md), "A household with persistent income"). A solution gets the same numbers under
+  either stage. And a stored rule by which a household consumes nothing though it could is now said to miss the Euler equation by all of
+  it. Until now that equation was not asked there, and another line failed on a division of zero by zero. No record's form and no run's
+  key changes.
 - **0.34.1**, 2026-12-30: the assets that a buffer-stock household expects to keep, k̄, by which `trellis-experiment` holds the solutions of
   its model to each other, are found more exactly. A rule of straight lines has a corner at each of its points, and the expectation under
   the shocks' own distributions ran across all of them but the one where the constraint stops binding. The fewer points a rule had, the more

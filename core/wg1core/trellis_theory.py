@@ -187,7 +187,7 @@ def read(run: Path, folder: Path) -> tuple[Problem, dict[str, Stored], dict | No
                      "period as its k")
     (key, stage), = periods[0]["stages"].items()
     of, shocks, files = stage["parameters"], stage["distributions"], problem["digests"]["files"]
-    limits = limits_stated(folder, files)
+    limits = stated_as(folder, files, "the feasible set", CONSTRAINT)
     known = stage_file(folder, files, {**EQUATIONS, **CONSTRAINT[limits]})
     if set(shocks) != {"ψ", "ξ"}:
         raise Unread(f"the stage's shocks are {', '.join(sorted(shocks)) or 'none'}, not ψ and ξ")
@@ -221,14 +221,14 @@ def stage_file(folder: Path, files: dict, equations: dict[str, str]) -> dict:
     return {name: files[name]}
 
 
-def limits_stated(folder: Path, files: dict) -> str:
-    """Which limits on borrowing the stage states, as `CONSTRAINT` names them."""
+def stated_as(folder: Path, files: dict, what: str, ways: dict[str, dict[str, str]]) -> str:
+    """In which of the known `ways` the stage states something: the one whose line for it the file has."""
     name, lines = the_stage(folder, files)
-    for limits, states in CONSTRAINT.items():
-        if states["the feasible set"] in lines:
-            return limits
-    known = ", ".join(f"`{states['the feasible set']}`" for states in CONSTRAINT.values())
-    raise Unread(f"{name} has none of the lines {known}: its equation for the feasible set is not one that this check knows")
+    for way, states in ways.items():
+        if states[what] in lines:
+            return way
+    known = ", ".join(f"`{states[what]}`" for states in ways.values())
+    raise Unread(f"{name} has none of the lines {known}: its equation for {what} is not one that this check knows")
 
 
 def the_stage(folder: Path, files: dict) -> tuple[str, set[str]]:

@@ -11,7 +11,7 @@ import json
 
 import numpy as np
 import pytest
-from test_trellis_persistent import VALUES, a_run, egm, the_chain, turned
+from test_trellis_persistent import VALUES, a_run, as_in_the_paper, egm, the_chain, turned
 from test_trellis_theory import edited
 
 from wg1core import canonical, runner, trellis, trellis_experiment, trellis_population, trellis_sample, trellis_theory
@@ -92,6 +92,15 @@ def off(answer, *lines):
 
 
 # Right populations -------------------------------------------------------------------------------------------------------
+
+def test_a_population_of_a_stage_that_states_the_paper_s_own_limit_gets_the_same_answer(tmp_path):
+    answers = []
+    for name, of in (("one", OF), ("other", as_in_the_paper(**{k: v for k, v in OF.items() if k != "a_min"}))):
+        folder, rule = solution(tmp_path / name, of)
+        answers.append(trellis_population.hold(a_population(folder, *computed(rule, of=of)), 1e-6))
+        del answers[-1]["digests"]
+    assert answers[0] == answers[1] and answers[0]["verdict"] == "holds"
+
 
 @pytest.mark.parametrize("a_min", [0.0, -1.0])
 def test_a_right_population_holds(tmp_path, a_min):

@@ -50,11 +50,13 @@ EQUATIONS = {  # the stage's, as its file writes them, without their notes
     "market resources": "m = (1 + r)*k + w*ℓ(z)",
     "end-of-period assets": "a = m - c",
     "what is carried on of the endowment": "z_a = z",
-    "utility": "𝑢(c : ℝ₊₊) := c^(1-μ)/(1-μ)",
-    "the feasible set": "𝒞(x : ℝ) := (0, x - a_min]",
     "the choice": "c = argmax_{cp : 𝒞(m)}(𝑢(cp) + β*V[>])",
     "the value of a decision": "V = 𝑢(c) + β*V[>]",
     "the value on arrival": "V[<] = E_{ε}(V)"}
+WRITTEN = {  # what the two files that are known write differently, by the name of what says how much a household may owe
+    "a_min": {"the feasible set": "𝒞(x : ℝ) := (0, x - a_min]", "utility": "𝑢(c : ℝ₊₊) := c^(1-μ)/(1-μ)"},
+    "ϕ": {"the feasible set": "𝒞(x : Xm) := {c : ℝ₊₊ | x - c >= -ϕ}", "the limit in force": "ϕ : ℝ₊ := if r > 0 then min(b, w*ℓ_min/r) else b",
+          "utility": "𝑢(c : ℝ₊₊) := (c^(1-μ) - 1)/(1-μ)"}}          # the −1 is in what a choice is worth, and in no choice
 GIVEN = {CONSUMPTION: "z", ENDING: "z_a", ARRIVING: "z_k"}        # what the second argument of each function is called
 PASSED_ON = {"a": "k", "z_a": "z_k"}                              # what a period hands to the next, by its name there
 CHAIN = {"log_labor", "labor", "transitions"}                     # what the setting holds that is the run's chain
@@ -84,9 +86,11 @@ class Run:
         if len(stages) != 1:
             raise Unread("the period has more than one stage")
         (key, stage), = stages.items()
-        stage_file = theory.stage_file(folder, problem["digests"]["files"], EQUATIONS)
-        self.stated = {name: float(stage["parameters"][name]) for name in ("β", "μ", "r", "w", "ρ", "σ", "a_min")}
-        of = self.stated
+        files, numbers = problem["digests"]["files"], stage["parameters"]
+        limit = theory.stated_as(folder, files, "the feasible set", WRITTEN)
+        stage_file = theory.stage_file(folder, files, {**EQUATIONS, **WRITTEN[limit]})
+        of = self.stated = {name: float(numbers[name]) for name in ("β", "μ", "r", "w", "ρ", "σ")}
+        of["a_min"] = float(numbers["a_min"]) if limit == "a_min" else least_assets(numbers)
         self.p = Parameters(of["β"], of["μ"], 1 + of["r"], of["a_min"])
         held = solution["periods"][0]["stages"][key]["functions"]
         if CONSUMPTION not in held:
@@ -114,6 +118,17 @@ class Run:
             raise Unread("the run's settings hold no chain that is recognized, so nothing says how its households move")
         h = self.chain["household"]
         return Way(h.a_min, h.moves, lambda k: (h.R * k + h.income[:, None])[None], lambda m, c: m - c)
+
+
+def least_assets(numbers: dict) -> float:
+    """−ϕ, the least assets where a stage states Aiyagari's limit, by its line for ϕ and with the least labor endowment that its normal
+    z allows. That is zero, so at an interest rate above zero nobody can owe anything, and at any other everybody can owe b."""
+    if abs(least := float(numbers["ℓ_min"])) > NEAR:
+        raise Unread(f"the stage's ℓ_min is {least:.7g}, and the labor endowment of a normal z comes as near to zero as one likes")
+    own = 0.0 if float(numbers["r"]) > 0 else float(numbers["b"])
+    if not math.isclose(float(numbers["ϕ"]), own, rel_tol=SAME, abs_tol=NEAR):
+        raise Unread(f"the problem holds ϕ = {float(numbers['ϕ']):.7g}, and the stage's line for it gives {own:.7g}")
+    return -own
 
 
 def by_state(name: str, held: dict) -> tuple[np.ndarray, list[Stored]]:
@@ -279,7 +294,7 @@ def statements(run: Run, given: dict[str, dict]) -> list[dict]:
         def rise(i):
             low, high = rules[i], rules[i + 1]
             m = np.unique(np.concatenate([low.x, high.x]))
-            m = m[(m >= max(low.x[0], high.x[0])) & (m <= min(low.x[-1], high.x[-1])) & (m > p.a_min)]
+            m = m[(m >= max(low.x[0], high.x[0])) & (m <= min(low.x[-1], high.x[-1])) & (low(m) > 0)]
             return high(m) / low(m) - 1, 1 - high(m) / low(m), 1e-12, m
         state("a household with a higher income now does not consume less at the same m", "What a higher income does",
               "a change of at least 0 from each state to the next, as a share", [(rise(i), run.z[i + 1]) for i in range(len(rules) - 1)],
@@ -316,10 +331,10 @@ def equations(run: Run, most: float | None = None) -> list[dict]:
 
     def euler(i):
         m, y, f = c[i].x, c[i].y, v[i]
-        a = m - y
-        within = np.isin(m, run.whole[i].x) & (y > 0) & (a >= f.x[0]) & (a <= f.x[-1])      # and not where the rule was read off a line
-        miss = y[within] / p.worth(f(a[within])) - 1
-        held = a[within] - p.a_min <= ROUNDING * np.maximum(1, np.abs(m[within]))
+        a, near = m - y, ROUNDING * np.maximum(1, np.abs(m))
+        spends = (y > 0) | (m - p.a_min > near)                   # or could, and then a rule by which it does not misses all of it
+        within = np.isin(m, run.whole[i].x) & spends & (a >= f.x[0]) & (a <= f.x[-1])      # and not where the rule was read off a line
+        miss, held = y[within] / p.worth(f(a[within])) - 1, (a - p.a_min <= near)[within]
         return np.where(held, np.maximum(miss, 0), miss), m[within]
 
     def arrival(i):
@@ -400,8 +415,10 @@ def beyond(run: Run) -> dict:
 SAYS = ("A solution inside every bound need not be the right one: what the equations and the distances say is how wrong it can be. The "
         "distance from the AR(1)'s own solution has in it what the run's chain costs, beside the cost of its grid and any mistake, and no "
         "verdict rests on it. Nothing here says that the stage file states the model its author meant.")
-OWES = ("its endowment can come as near to zero as one likes, so nobody could be certain to repay a debt, and a limit below zero is one that "
-        "only a chain allows")
+OWES = {True: "its endowment can come as near to zero as one likes, so nobody could be certain to repay a debt, and a limit below zero is one "
+              "that only a chain allows",                          # by whether the interest rate is above zero
+        False: "a household may owe something, since at such an interest rate a debt never has to be repaid, and this check solves the "
+               "AR(1)'s problem only for one that may not"}
 UNFOUND = "this check's own method does not settle for these parameters"
 
 
@@ -441,7 +458,8 @@ def table(answer: dict) -> list[str]:
         out.append("  What the chain costs is not told apart from what the grid costs, since the chain is not known")
     if held := answer["distances"]:
         true, own = held["from_the_true_solution"], held["from_the_solution_on_its_own_chain"]
-        for called, there, why in (("the true solution, that of the AR(1) itself", true, OWES if answer["owes"] else UNFOUND),
+        why_not = OWES[answer["conditions"]["FHWC"]["holds"]] if answer["owes"] else UNFOUND
+        for called, there, why in (("the true solution, that of the AR(1) itself", true, why_not),
                                    ("the solution of the same problem with its own chain", own, UNFOUND)):
             out += (theory.distance_lines(called, there) if there else
                     [f"  No distance from {called}: {why}"] if chain or there is true else [])
