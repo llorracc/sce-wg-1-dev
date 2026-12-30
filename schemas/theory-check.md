@@ -33,10 +33,17 @@ the period with a = m − c, at least a_min. It enters the next one with m′ = 
 u(c) = c^(1−ϱ)/(1−ϱ) with ϱ > 1, and the future is discounted at β̊ = βℒ. The shocks ψ and ξ are independent of each other
 and over time, and each has mean one. A stage says that they are independent by giving each a distribution of its own, with
 numbers for its arguments. The check refuses a stage that draws the two together, or one of them given the other or given
-the household's state. Two constraints are known here:
+the household's state. Two limits on borrowing are known here, and the higher one is in force, as a_min:
 
-- an **artificial** one, a ≥ a_Art, at or below zero and above the natural limit;
-- the **natural** one where income is zero with a positive probability p, so that a_min = 0.
+- an **artificial** one, a ≥ a_Art, at or below zero;
+- the **natural** one, from which a household can repay what it owes whatever shocks follow. The check knows it where
+  income is zero with a positive probability p, so that it is a ≥ 0.
+
+A stage may state either of them, or both, and where this page speaks of an artificial limit, that one is in force. Nobody
+ends a period at the natural one, since a period without income could follow, with nothing to consume in it. So the problem
+is the same whether a stage's feasible set includes that end or leaves it out. The check takes the natural limit from the
+shocks' distributions. A stage that states it does so by its own numbers for the least income and for the lowest ψ, and the
+check refuses the stage where these set another limit.
 
 The patience factors are the ontology's: the absolute one Þ̊ = (β̊R)^(1/ϱ), the return patience factor Þ̊_R = Þ̊/R, and the
 growth patience factor Þ̊_𝒢 = Þ̊/𝒢. The limiting MPC as resources grow is κ_min = 1 − Þ̊_R under return impatience (the RIC,

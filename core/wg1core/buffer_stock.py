@@ -124,6 +124,15 @@ def number(argument) -> float:
                      "that are drawn independently of each other and of the household's state") from None
 
 
+def natural_limit(lowest_xi: float, lowest_psi: float, R_by_G: float) -> float:
+    """The natural limit on borrowing: the lowest assets from which a household can repay what it owes whatever shocks follow, so even
+    where every period to come brings the lowest ξ and the lowest ψ. It is zero where the lowest ξ is, and there is none where ψ never
+    falls below R/𝒢."""
+    if lowest_xi == 0:
+        return 0.0
+    return -lowest_xi * lowest_psi / (R_by_G - lowest_psi) if R_by_G > lowest_psi else -math.inf
+
+
 def between(low: float, high: float, n: int) -> tuple[np.ndarray, np.ndarray]:
     """The Gauss–Legendre nodes and weights on an interval."""
     x, w = leggauss(n)
@@ -131,18 +140,17 @@ def between(low: float, high: float, n: int) -> tuple[np.ndarray, np.ndarray]:
 
 
 class Problem:
-    """The parameters, the distributions, and what the theory builds from them. `binds` says that the constraint in force
-    is the artificial one. Where `pairs` holds nodes of the two shocks, `step` takes expectations over them, and the
-    problem is that of a household that faces these nodes."""
+    """The parameters, the distributions, and what the theory builds from them. `natural` is the natural limit on borrowing, and
+    `binds` says that the constraint in force is the artificial one, since `limit` is higher. Where `pairs` holds nodes of the
+    two shocks, `step` takes expectations over them, and the problem is that of a household that faces these nodes."""
 
     def __init__(self, beta, survival, rho, R, G, psi: Distribution, xi: Distribution, limit=None):
         self.rho, self.R, self.G, self.psi, self.xi, self.pairs = rho, R, G, psi, xi, None
         self.discount, self.immortal = beta * survival, survival == 1
-        natural = -xi.lowest * psi.lowest / (R / G - psi.lowest) if R / G > psi.lowest else -math.inf
-        natural = 0.0 if xi.lowest == 0 else natural
+        self.natural = natural_limit(xi.lowest, psi.lowest, R / G)
         if limit is not None and limit > 0:
             raise Unread(f"a borrowing limit above zero, {limit:g}")
-        self.binds = limit is not None and limit > natural
+        self.binds = limit is not None and limit > self.natural
         self.p_worst = 0.0 if self.binds else sum(q for q, x in xi.points if x == 0)
         if not self.binds and self.p_worst == 0:
             raise Unread("a natural borrowing limit that no zero-income event sets: this check knows the artificial "

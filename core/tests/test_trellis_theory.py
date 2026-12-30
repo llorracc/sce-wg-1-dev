@@ -20,7 +20,7 @@ import yaml
 from scipy.special import ndtr, ndtri
 
 from wg1core import canonical, laws, runner, trellis, trellis_theory
-from wg1core.buffer_stock import Distribution, Problem, Rule, Unread, farthest, moves, solve, step
+from wg1core.buffer_stock import Distribution, Problem, Rule, Unread, farthest, moves, natural_limit, solve, step
 
 ONTOLOGIES = Path(__file__).parents[2] / "ontologies"
 beside_the_ontology = pytest.mark.skipif(not ONTOLOGIES.is_dir(), reason="the package's tests run outside the repository")
@@ -35,8 +35,9 @@ EMPLOYED = {"family": "Truncated", "arguments": [{"family": "LogNormal", "argume
                                                  math.exp(MU + LOW) / (1 - P_ZERO), math.exp(MU + HIGH) / (1 - P_ZERO)]}
 WITH_ZERO_INCOME = {"family": "Mixture", "arguments": [[P_ZERO, {"family": "PointMass", "arguments": [0.0]}], [1 - P_ZERO, EMPLOYED]]}
 VALUES = {"β": 0.96, "ℒ": 1.0, "ϱ": 2.0, "R": 1.04, "𝒢": 1.03}
-STAGES = {"restrained": {**VALUES, "a_Art": 0.0}, "natural": VALUES}
+STAGES = {"restrained": {**VALUES, "a_Art": 0.0}, "natural": {**VALUES, "ξ_u": 0.0, "ψ_min": math.exp(MU + LOW)}}
 INCOMES = {"restrained": LOGNORMAL, "natural": WITH_ZERO_INCOME}
+LIMITS = {"restrained": "artificial", "natural": "natural"}       # the one limit on borrowing that each one's stage file states
 
 
 def a_problem(which="restrained", **other):
@@ -109,6 +110,7 @@ def test_a_limit_the_check_does_not_know():
     with pytest.raises(Unread, match="no zero-income event sets"):
         a_problem(a_Art=None)
     assert a_problem(a_Art=-0.5).a_min == -0.5 and a_problem("natural").a_min == 0
+    assert [natural_limit(*lowest, 1.01) for lowest in ((0.0, 0.7), (0.0, 1.2), (0.7, 1.2))] == [0, 0, -math.inf]
 
 
 @beside_the_ontology
@@ -129,7 +131,8 @@ def test_the_numbers_are_the_ontology_s_formulas(which):
         except ZeroDivisionError:
             env[q["symbol"]] = math.inf
     ours = {name: name for name in ("thorn", "thorn_R", "thorn_G_mod", "wrp", "fhw", "h", "vaf", "g_beta_R", "mpc_min", "mpc_max")}
-    assert {k: getattr(p, k) for k in ours} == pytest.approx({k: env[k] for k in ours}, rel=1e-12)
+    ours["natural"] = "a_Nat_value"
+    assert {k: getattr(p, k) for k in ours} == pytest.approx({k: env[theirs] for k, theirs in ours.items()}, rel=1e-12)
 
     held = {e["id"]: e for part in source.values() if isinstance(part, list) for e in part if isinstance(e, dict) and "id" in e}
     short = {e["name"]: e["short"] for e in source["conditions"]}
@@ -339,8 +342,8 @@ def test_the_solution_is_found_for_other_models():
 
 # The command -------------------------------------------------------------------------------------------------------------
 
-def stage_text(which):
-    lines = [*trellis_theory.EQUATIONS.values(), *trellis_theory.CONSTRAINT[which == "restrained"].values()]
+def stage_text(limits):
+    lines = [*trellis_theory.EQUATIONS.values(), *trellis_theory.CONSTRAINT[limits].values()]
     return "# a stage\n@stage: x\n" + "".join(f"    {line}    :: [id=x]\n" for line in lines)
 
 
@@ -350,7 +353,7 @@ def a_run(folder, which="restrained", functions=None, nodes=True, name="first", 
     pairs = pairs or pairs_of(which)
     functions = functions or egm(a_problem(which), pairs)
     (folder / "stages").mkdir(parents=True, exist_ok=True)
-    (folder / "stages" / "x.bl").write_text(stage_text(which), encoding="utf-8")
+    (folder / "stages" / "x.bl").write_text(stage_text(LIMITS[which]), encoding="utf-8")
     run = folder / "solutions" / name
     run.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha256((folder / "stages" / "x.bl").read_bytes()).hexdigest()
@@ -751,7 +754,7 @@ def test_the_command_writes_its_answer_beside_the_run_and_exits_by_it(tmp_path, 
 
 
 @pytest.mark.parametrize("change, says", [
-    (lambda run: (run.parents[1] / "stages/x.bl").write_text(stage_text("restrained") + "\n", encoding="utf-8"), "has changed since the run"),
+    (lambda run: (run.parents[1] / "stages/x.bl").write_text(stage_text("artificial") + "\n", encoding="utf-8"), "has changed since the run"),
     (lambda run: (run.parents[1] / "stages/x.bl").unlink(), "no longer holds the stage file"),
     (lambda run: (run / "solution.json").unlink(), "no run of a solution"),
     (lambda run: edited(run, "problem.json", lambda p: p.update(form="another")), "does not read"),
@@ -766,14 +769,63 @@ def test_a_run_the_check_does_not_read(tmp_path, right, change, says):
     assert not (run / trellis.THEORY).exists()
 
 
-@pytest.mark.parametrize("line, other", [("V = 𝑢(c) + β*ℒ*V[>]", "V = 𝑢(c) + β*V[>]"), ("m = R*k/(𝒢*ψ) + ξ", "m = R*k/𝒢 + ξ")])
-def test_a_stage_with_another_equation_is_refused(tmp_path, right, line, other):
-    run = a_run(tmp_path, functions=right["restrained"])
-    stage = tmp_path / "stages" / "x.bl"
-    stage.write_text(stage.read_text(encoding="utf-8").replace(line + " ", other + " "), encoding="utf-8")
-    edited(run, "problem.json", lambda p: p["digests"]["files"].update({"stages/x.bl": trellis.sha256_file(stage)}))
-    with pytest.raises(Unread, match="is not the one this check knows"):
+def stating(run, text, **values):
+    """The same run, of a stage whose file is this text and has these parameters too."""
+    stage = run.parents[1] / "stages" / "x.bl"
+    stage.write_text(text, encoding="utf-8")
+
+    def change(problem):
+        problem["digests"]["files"]["stages/x.bl"] = trellis.sha256_file(stage)
+        problem["periods"][0]["stages"]["x"]["parameters"].update(values)
+    edited(run, "problem.json", change)
+    return run
+
+
+@pytest.mark.parametrize("limits, line, other, says", [
+    ("artificial", "V = 𝑢(c) + β*ℒ*V[>]", "V = 𝑢(c) + β*V[>]", "the value of a decision is not the one this check knows"),
+    ("artificial", "m = R*k/(𝒢*ψ) + ξ", "m = R*k/𝒢 + ξ", "market resources is not the one this check knows"),
+    ("artificial", "𝒞(x : Xm) := (0, x - a_Art]", "𝒞(x : Xm) := (0, x - a_Art)", "the feasible set is not one that this check knows"),
+    ("both", "𝒞(x : Xm) := {c : ℝ₊₊ | x - c >= a_Art, x - c >= -h_min[>]}", "𝒞(x : Xm) := {c : ℝ₊₊ | x - c >= a_Art, x - c > -h_min[>]}",
+     "the feasible set is not one that this check knows"),
+    ("both", "h_min = ξ_min + h_min[>]", "h_min = ξ_u + h_min[>]", "the least income ahead is not the one this check knows"),
+    ("both", "h_min[<] = (𝒢*ψ_min/R)*h_min", "h_min[<] = (𝒢/R)*h_min", "the least income ahead, on arrival is not the one this check knows")])
+def test_a_stage_with_another_equation_is_refused(tmp_path, right, limits, line, other, says):
+    run = stating(a_run(tmp_path, functions=right["restrained"]), stage_text(limits).replace(line + " ", other + " "))
+    with pytest.raises(Unread, match=says):
         trellis_theory.hold(run)
+
+
+@pytest.mark.parametrize("which, limit", [("restrained", 0.0), ("restrained", -0.3), ("natural", 0.0), ("natural", -0.3), ("natural", "-inf")])
+def test_a_stage_that_states_both_limits_is_read_by_the_higher(tmp_path, right, which, limit):
+    """The answer is that on the same run of the stage that states the one in force. An artificial limit no higher than the natural one
+    adds nothing, and a file writes one that is not there as -inf."""
+    functions = right[which] if limit != -0.3 or which == "natural" else egm(a_problem(a_Art=limit), pairs_of(which))
+    run = stating(a_run(tmp_path, which, functions), stage_text(LIMITS[which]), a_Art=limit)
+    one = trellis_theory.hold(run)
+    both = trellis_theory.hold(stating(run, stage_text("both"), ψ_min=math.exp(MU + LOW), ξ_min=Distribution(INCOMES[which]).lowest))
+    assert {k for k in one if both[k] != one[k]} == {"digests"} and failing(both) == [] and max(missed(both).values()) < 1e-10
+    assert ("with-artificial-constraint" in both["classes"]) == (which == "restrained")
+
+
+@pytest.mark.parametrize("which, limits, values, says", [
+    ("restrained", "both", {"a_Art": "-inf"}, "no zero-income event sets"),
+    ("restrained", "both", {"a_Art": 0.1}, "above zero"),
+    ("restrained", "both", {"ξ_min": 0.0}, "ξ_min and ψ_min set the natural borrowing limit 0, and .* set -1.9"),
+    ("restrained", "both", {"ψ_min": 0.5}, "ξ_min and ψ_min set the natural borrowing limit -0.7"),
+    ("natural", "both", {"ξ_min": 0.5}, "ξ_min and ψ_min set .* set 0, which"),
+    ("natural", "natural", {"ξ_u": 0.1}, "ξ_u and ψ_min set .* set 0, which")])
+def test_a_natural_limit_other_than_that_of_the_shocks_is_refused(tmp_path, right, which, limits, values, says):
+    """The stage's own numbers set it, and nothing else would show that the household which the file states faces another one."""
+    agree = {"a_Art": 0.0, "ψ_min": math.exp(MU + LOW), "ξ_u": 0.0, "ξ_min": Distribution(INCOMES[which]).lowest}
+    run = stating(a_run(tmp_path, which, right[which]), stage_text(limits), **agree)
+    trellis_theory.read(run, tmp_path)
+    with pytest.raises(Unread, match=says):
+        trellis_theory.read(stating(run, stage_text(limits), **values), tmp_path)
+
+
+def test_where_income_can_be_zero_the_natural_limit_is_zero_whatever_the_lowest_permanent_shock(tmp_path, right):
+    run = stating(a_run(tmp_path, "natural", right["natural"]), stage_text("both"), a_Art=0.0, ξ_min=0.0, ψ_min=0.5)
+    assert trellis_theory.read(run, tmp_path)[0].a_min == 0
 
 
 def test_a_grid_that_ends_too_low_passes_what_is_judged_and_is_far_off(tmp_path):

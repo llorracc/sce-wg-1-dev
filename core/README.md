@@ -30,6 +30,12 @@ was synchronized.
 
 ## Versions
 
+- **0.33.0**, 2026-12-30: `trellis-theory` also reads a buffer-stock stage that states both limits on borrowing, the artificial and the
+  natural one, with the feasible set `𝒞(x : Xm) := {c : ℝ₊₊ | x - c >= a_Art, x - c >= -h_min[>]}`. So one stage file can serve every
+  household of the model: the higher limit is in force, and an `a_Art` of `-inf` says that there is no artificial one. Until now the check
+  knew a stage only with one of the two limits, and it still reads those. The natural limit follows from the least income and the lowest
+  permanent shock that can come. The check takes these from the shocks' distributions, and now refuses a stage whose own numbers for them
+  set another limit. No verdict on a stage without such a contradiction changes, no record's form and no run's key.
 - **0.32.0**, 2026-12-30: `trellis-theory` also judges a population of a buffer-stock household that a toolkit computed, as the share of
   the households that has the resources of each point. Until now the command left such a run not judged, since it held a simulation only
   to bounds on chance, and here nobody was drawn. It asks whether each point's numbers satisfy the stage's equations, whether the shocks

@@ -41,7 +41,8 @@ record holds the answer in short, which `recorded` gives.
 
 **What it cannot say.** A solution inside every bound need not be the right one; the equations and the distances say more,
 and none of them says that the stage file states the model its author meant. The equations the module knows are those of
-`EQUATIONS`, word for word, and it refuses a stage file that has others.
+`EQUATIONS` and, for the limits on borrowing, one of the three sets of `CONSTRAINT`, word for word, and it refuses a stage file
+that has others.
 """
 
 from __future__ import annotations
@@ -57,7 +58,7 @@ import numpy as np
 import yaml
 
 from . import VERSION, trellis
-from .buffer_stock import Distribution, Problem, Unread, solve, step, target
+from .buffer_stock import Distribution, Problem, Unread, natural_limit, solve, step, target
 
 FORM = "stored solution held to the theory, second provisional form of 23 December 2026"
 PROBLEM_FORMS = ("stated problem, provisional form of 19 December 2026",
@@ -71,10 +72,13 @@ EQUATIONS = {  # the stage's equations as its file writes them, without their no
     "the choice": "c = argmax_{cp : 𝒞(m)}(𝑢(cp) + β*ℒ*V[>])",
     "the value of a decision": "V = 𝑢(c) + β*ℒ*V[>]",
     "the value on arrival": "V[<] = E_{ψ,ξ}((𝒢*ψ)^(1-ϱ) * V)"}
-CONSTRAINT = {  # by whether the stage has an artificial limit
-    True: {"the feasible set": "𝒞(x : Xm) := (0, x - a_Art]"},
-    False: {"the feasible set": "𝒞(x : Xm) := (0, x + h_min[>])", "the least income ahead": "h_min = ξ_u + h_min[>]",
-            "the least income ahead, on arrival": "h_min[<] = (𝒢*ψ_min/R)*h_min"}}
+CONSTRAINT = {  # by the limits on borrowing that the stage states, which its line for the feasible set tells
+    "artificial": {"the feasible set": "𝒞(x : Xm) := (0, x - a_Art]"},
+    "natural": {"the feasible set": "𝒞(x : Xm) := (0, x + h_min[>])", "the least income ahead": "h_min = ξ_u + h_min[>]",
+                "the least income ahead, on arrival": "h_min[<] = (𝒢*ψ_min/R)*h_min"},
+    "both": {"the feasible set": "𝒞(x : Xm) := {c : ℝ₊₊ | x - c >= a_Art, x - c >= -h_min[>]}",
+             "the least income ahead": "h_min = ξ_min + h_min[>]", "the least income ahead, on arrival": "h_min[<] = (𝒢*ψ_min/R)*h_min"}}
+LEAST_INCOME = {"natural": "ξ_u", "both": "ξ_min"}               # the parameter that holds it, where the stage states the natural limit
 CONSUMPTION, ENDING, ARRIVING = "c[~]", "D_{a}V[>]", "D_{k}V[<]"
 POWER = r"(\w+)\((\w+) : ℝ₊₊\) := \2\^\(-(\w+)\)"             # a function that is a power of its argument, as marginal utility is
 ROUNDING = 16 * np.finfo(float).eps
@@ -182,12 +186,18 @@ def read(run: Path, folder: Path) -> tuple[Problem, dict[str, Stored], dict | No
         raise Unread("the trellis is not one stationary period of one stage that hands its assets a, and nothing else, to the next "
                      "period as its k")
     (key, stage), = periods[0]["stages"].items()
-    of, shocks = stage["parameters"], stage["distributions"]
-    known = stage_file(folder, problem["digests"]["files"], {**EQUATIONS, **CONSTRAINT["a_Art" in of]})
+    of, shocks, files = stage["parameters"], stage["distributions"], problem["digests"]["files"]
+    limits = limits_stated(folder, files)
+    known = stage_file(folder, files, {**EQUATIONS, **CONSTRAINT[limits]})
     if set(shocks) != {"ψ", "ξ"}:
         raise Unread(f"the stage's shocks are {', '.join(sorted(shocks)) or 'none'}, not ψ and ξ")
     stated = Problem(*(float(of[name]) for name in ("β", "ℒ", "ϱ", "R", "𝒢")), Distribution(shocks["ψ"]),
-                     Distribution(shocks["ξ"]), float(of["a_Art"]) if "a_Art" in of else None)
+                     Distribution(shocks["ξ"]), None if limits == "natural" else float(of["a_Art"]))
+    if limits in LEAST_INCOME:
+        own = natural_limit(float(of[LEAST_INCOME[limits]]), float(of["ψ_min"]), stated.R / stated.G)
+        if not math.isclose(own, stated.natural, rel_tol=1e-9, abs_tol=1e-12):
+            raise Unread(f"the stage's {LEAST_INCOME[limits]} and ψ_min set the natural borrowing limit {own:.7g}, and the lowest values "
+                         f"of its shocks set {stated.natural:.7g}, which is the one that this check knows")
     held = solution["periods"][0]["stages"][key]["functions"]
     functions = {name: Stored(name, held[name]) for name in (CONSUMPTION, ENDING, ARRIVING) if name in held}
     if CONSUMPTION not in functions:
@@ -204,16 +214,32 @@ def what_was_read(run: Path, stage: dict, aside: set[str]) -> dict:
 def stage_file(folder: Path, files: dict, equations: dict[str, str]) -> dict:
     """The stage file the problem was stated from, by its hash, once its equations are found to be, word for word, those
     the theory is of."""
+    name, lines = the_stage(folder, files)
+    for what, equation in equations.items():
+        if equation not in lines:
+            raise Unread(f"{name} has no line `{equation}`: its equation for {what} is not the one this check knows")
+    return {name: files[name]}
+
+
+def limits_stated(folder: Path, files: dict) -> str:
+    """Which limits on borrowing the stage states, as `CONSTRAINT` names them."""
+    name, lines = the_stage(folder, files)
+    for limits, states in CONSTRAINT.items():
+        if states["the feasible set"] in lines:
+            return limits
+    known = ", ".join(f"`{states['the feasible set']}`" for states in CONSTRAINT.values())
+    raise Unread(f"{name} has none of the lines {known}: its equation for the feasible set is not one that this check knows")
+
+
+def the_stage(folder: Path, files: dict) -> tuple[str, set[str]]:
+    """The stage file the problem was stated from, which has to be as it was then, and its lines."""
     for name, digest in files.items():
         path = folder / name
         lines = set(lines_in(path))
         if any(line.startswith("@stage:") for line in lines):
             if trellis.sha256_file(path) != digest:
                 raise Unread(f"{name} has changed since the run")
-            for what, equation in equations.items():
-                if equation not in lines:
-                    raise Unread(f"{name} has no line `{equation}`: its equation for {what} is not the one this check knows")
-            return {name: digest}
+            return name, lines
     raise Unread("the trellis folder no longer holds the stage file the problem was stated from")
 
 
