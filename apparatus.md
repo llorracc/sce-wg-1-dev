@@ -19,11 +19,18 @@ apparatus exists to make that test cheap to run, hard to get wrong, and honest a
 - **A canonical model's repository.** One repository per model, holding the definition: the families'
   [stage files](https://bellman.io/wiki/stage/),
   the parameter and results schemas, the members and their conditions, the syntax of the model class's ontology; the
-  experiments; the references; the toolkits' stones and adapters; the runs of record and their registry. It
+  experiments; the references; the toolkits' adapters, and its own augmentations of their Rosetta Stones, if any; the
+  runs of record and their registry. It
   is a REMARK, a reproducible project in econ-ark's sense: its reproduce script builds each toolkit's image, runs every
   experiment, verifies every results file, compares against the reference, registers the records, and exits nonzero on
   any failure. A tagged release with a DOI is a results of record. The first such repository is the buffer-stock
   model's.
+- **The toolkits' Rosetta Stones.** Each toolkit's default stone is kept in
+  [Bellman's repository](https://github.com/econ-ark/bellman), for every model to use. When a model needs a translation
+  between the ontology and the toolkit that the default stone lacks, the model's repository can make its own
+  augmentation of the stone, with that translation added. An augmented stone from which a working adapter has been
+  built can be offered to Bellman as the new default. Where Bellman has no stone for a toolkit, a model's repository
+  writes the first.
 - **The core, this repository's.** What every model shares: the vocabulary and the conventions; the semantic
   ontologies, of the model classes and of the probability distributions the laws are written on; the convention for a
   Rosetta Stone; the schemas of an experiment and of an execution record; the harness's generic parts, the runner that
@@ -63,7 +70,8 @@ apparatus exists to make that test cheap to run, hard to get wrong, and honest a
 | the purpose, the apparatus, the vocabulary, the conventions | this repository |
 | the semantic ontologies | this repository, `ontologies/` |
 | the stone convention, the experiment and record schemas, the harness's core, the rules of participation | this repository |
-| a canonical model: its definition, experiments, references, stones, adapters, runs and records | the model's own repository, a REMARK; the first is the buffer-stock model's |
+| a toolkit's default Rosetta Stone | Bellman's repository |
+| a canonical model: its definition, experiments, references, adapters, augmentations of the default stones, runs and records | the model's own repository, a REMARK; the first is the buffer-stock model's |
 | the tool that pulls, builds, executes and lints a REMARK, and the catalog | econ-ark/REMARK |
 | a toolkit's own code | the toolkit's repository, pinned by its adapter's lock file |
 
@@ -84,7 +92,8 @@ apparatus exists to make that test cheap to run, hard to get wrong, and honest a
    compares it with the reference, and registers the records.
 4. **The stone:** the card, filled out with what the adapter's builder needed to know about the toolkit and did not
    find in it: the model's objects in the toolkit's terms, what the toolkit offers at each task, and the evidence for
-   each statement, a place in the toolkit's documentation or source, or a recorded run.
+   each statement, a place in the toolkit's documentation or source, or a recorded run. It stays in the
+   model's repository, and becomes the toolkit's default stone once Bellman takes it.
 
 A toolkit whose authors cannot provide an environment submits results files, which are verified and shown as
 submitted rather than reproduced; only a reproduced run becomes a finding.
