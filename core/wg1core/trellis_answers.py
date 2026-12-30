@@ -2,7 +2,8 @@
 
 **One number of each solution judges, and never the largest difference between two rules,** which depends on where their points are:
 - for a model with a target, k̄: the assets that a household which begins a period with them expects to end it with, under the shocks'
-  own distributions. This module finds it for a buffer-stock household;
+  own distributions. This module finds it for a buffer-stock household. The expectation is taken in pieces that meet at the rule's points,
+  where its slope can jump;
 - for a model without one, what its population holds on average at the given prices, once it no longer changes (population.py). This
   module finds it for a household whose state moves along a finite chain: that of Aiyagari (1994), with the chain that the run put in
   the place of the AR(1), and any other whose stage's lines stage_lines.py reads.
@@ -18,8 +19,8 @@ cost. They cost every run nearly the same, and leave the difference of two.
 **A toolkit's answer is the limit to which its runs go as points are added.** They must go there steadily: each step has the direction
 of the one before it, and is shorter. With each a share q of the one before, what is still to come is q/(1 - q) times the last step.
 That much is added to the last run's number, and the limit is taken to be known within the last step, or within what was added where
-that is more. Runs that no step moves by more than the points cost are there already, and their limit is known within that. Fewer than
-three can't show how they go, and give no verdict.
+that is more. Runs that no step moves by more than the points cost, or than rounding, are there already, and their limit is known
+within that. Fewer than three can't show how they go, and give no verdict.
 
 **Two toolkits give the same answer** when their limits differ by no more than the two are known within. That is the owner's rule of 20
 December 2026, and that the population's mean judges a model without a target is the owner's decision of the 29th. How far a limit is
@@ -179,8 +180,8 @@ def of_a_buffer_stock(runs: dict[str, Path]) -> Answers:
     chosen = {name: choice_of([functions[CONSUMPTION]]) for name, (_, functions, *_) in held.items()}
     found, why, most = {}, {}, []
 
-    def at_the_target(name, p, rule, corner):
-        found[name] = tuple(buffer_stock.target_assets(p, rule, corner, n) for n in NODES)
+    def at_the_target(name, p, rule, corner, points):
+        found[name] = tuple(buffer_stock.target_assets(p, rule, corner, points, n) for n in NODES)
         if None in found[name]:
             found[name], why[name] = (math.nan, math.nan), "there are no assets that its household expects to keep, or more than one are such"
         else:
@@ -191,7 +192,7 @@ def of_a_buffer_stock(runs: dict[str, Path]) -> Answers:
 
         def rule(m, c=c):                                          # past the last point of one that says nothing there, as it keeps at it
             return np.where((m > c.x[-1]) & np.isnan(c(m)), m - (c.x[-1] - c.y[-1]), c(m))
-        at_the_target(name, p, rule, trellis_theory.spends_all_up_to(p, c) if p.binds else -math.inf)
+        at_the_target(name, p, rule, trellis_theory.spends_all_up_to(p, c) if p.binds else -math.inf, c.x)
     p, _, nodes, _ = next(iter(held.values()))
     own = "none, since the runs' settings hold no nodes that are recognized, or not the same ones"
     if all(n and nodes and all(alike(n[k], nodes[k]) for k in ("psi", "xi", "weights")) for _, _, n, _ in held.values()):
@@ -203,7 +204,7 @@ def of_a_buffer_stock(runs: dict[str, Path]) -> Answers:
                 own = "of the same household with the runs' own nodes"
                 for name, (rule, _) in zip(TWICE, solved):
                     chosen[name] = Choice(np.array([math.nan]), [rule.x], lambda _, m, rule=rule: rule(m))
-                    at_the_target(name, p, rule, rule.corner)
+                    at_the_target(name, p, rule, rule.corner, rule.x)
     return Answers("k̄, the assets that a household expects to end a period with when it begins it with them", CONSUMPTION, found, why, chosen,
                    np.array([max(most)]) if most else None, own)
 
@@ -244,7 +245,7 @@ def limit(found: list[tuple[float, float]]) -> tuple[float, float | None, bool |
     if len(numbers) < 3 or np.any(np.isnan(numbers)) or np.all(np.isinf(numbers)):
         return last, None, None
     with np.errstate(divide="ignore", invalid="ignore"):
-        steps, cost = np.diff(numbers), max(abs(on_all - on_half) for on_half, on_all in found)
+        steps, cost = np.diff(numbers), max(NEAR, *(abs(on_all - on_half) for on_half, on_all in found))
         shares = steps[1:] / steps[:-1]
     if np.all(np.abs(steps) <= cost):
         return last, float(cost), True

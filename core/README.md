@@ -30,6 +30,15 @@ was synchronized.
 
 ## Versions
 
+- **0.34.1**, 2026-12-30: the assets that a buffer-stock household expects to keep, k̄, by which `trellis-experiment` holds the solutions of
+  its model to each other, are found more exactly. A rule of straight lines has a corner at each of its points, and the expectation under
+  the shocks' own distributions ran across all of them but the one where the constraint stops binding. The fewer points a rule had, the more
+  that cost, so it was not the same for the runs that were compared. In the core's tests k̄ was off by 5e-6 for a rule with 20 points, where
+  it is 0.061, and by 3e-7 for one with 120. Now both are right to rounding, and where income can be zero to a millionth. The same holds for
+  the core's own solution. In a report the last digits of k̄ change, and of what it is known within. That error was also what a ladder's
+  steps were held to: runs that differed by less were taken to be at their limit, and now they too must go there steadily. Ladders of 20 to
+  1,600 points still do, also where each run is solved only to a millionth. One that raises the last point and adds none may not. No form
+  and no run's key changes.
 - **0.34.0**, 2026-12-30: a population of a buffer-stock household on points of resources is held to the histogram method itself, carried out
   again, and no longer to what half of its points would cost. That allowance let its households be spread quite differently and still pass,
   and on some numbers of points it was so small that right populations failed. Now the check finds the population that the method gives for

@@ -191,13 +191,13 @@ class Problem:
 
 # One step back of the period ---------------------------------------------------------------------------------------------
 
-def outcomes(problem: Problem, a: np.ndarray, corner: float, n: int):
+def outcomes(problem: Problem, a: np.ndarray, corners, n: int):
     """What can follow the assets a: one block after another of the next period's resources, a row for each of the assets,
     with the outcomes' weights and their ψ.
 
     They are the problem's pairs of shocks where it has some. Otherwise their sums stand for expectations under the
-    distributions: n nodes over each part of ψ, and n over each part of ξ, in two halves that meet where next period's resources
-    pass the `corner` of the rule that is read there, so that no half holds one."""
+    distributions: n nodes over each part of ψ, and n/2 over each piece of a part of ξ. The pieces meet where next period's
+    resources pass one of the `corners` of the rule that is read there, a number or several, so that no piece holds one."""
     p = problem
     if p.pairs is not None:
         psi, xi, w = p.pairs
@@ -210,13 +210,16 @@ def outcomes(problem: Problem, a: np.ndarray, corner: float, n: int):
     z0, w0 = leggauss(n // 2)
     for part in p.xi.parts:
         low, high = part["z"]
-        room = corner - before
-        cut = np.where(room > 0, (np.log(np.where(room > 0, room, 1.0)) - part["mu"]) / part["sigma"], low)
-        cut = np.clip(cut, low, high)[..., None]
-        for lo, hi in ((low, cut), (cut, high)):
+        least, most = (before.min(), before.max()) + np.exp(part["mu"] + part["sigma"] * np.array([low, high]))
+        lo = low
+        for corner in (*(c for c in np.unique(corners) if least < c < most), math.inf):
+            room = corner - before
+            hi = np.where(room > 0, (np.log(np.where(room > 0, room, 1.0)) - part["mu"]) / part["sigma"], low)
+            hi = np.clip(hi, low, high)[..., None]
             z = (lo + hi) / 2 + (hi - lo) / 2 * z0
             w = part["weight"] / part["mass"] * w_psi[:, None] * (hi - lo) / 2 * w0 * np.exp(-z * z / 2)
             yield before[..., None] + np.exp(part["mu"] + part["sigma"] * z), w, psi[:, None]
+            lo = hi
 
 
 def step(problem: Problem, rule, a: np.ndarray, n: int, derivatives: bool = False):
@@ -484,19 +487,29 @@ def target(problem: Problem, rule: Rule) -> float | None:
     return float(brentq(lambda m: problem.expected_change(m, rule(m)), rule.x[i[0]], rule.x[i[0] + 1])) if len(i) == 1 else None
 
 
-def target_assets(problem: Problem, rule, corner: float, n: int) -> float | None:
+def target_assets(problem: Problem, rule, corner: float, points: np.ndarray, n: int) -> float | None:
     """k̄, the assets that a household which begins a period with them expects to end it with, E[a | k̄] = k̄, by a rule whose constraint
-    binds up to the resources `corner`. The expectation is that of `outcomes`, over n nodes or over the problem's pairs of shocks.
-    None where no assets are such, or more than one are."""
-    def gained(k):
+    binds up to the resources `corner`, and whose slope can jump at its `points`. The expectation is that of `outcomes`, over n nodes or
+    over the problem's pairs of shocks. None where no assets are such, or more than one are."""
+    def gained(k, corners):
         total = np.zeros(len(k))
-        for m, w, _ in outcomes(problem, k, corner, n):
+        for m, w, _ in outcomes(problem, k, corners, n):
             total += np.sum(w * (m - rule(m)), axis=tuple(range(1, m.ndim)))
         return total - k
 
+    def exactly(k):
+        return gained(np.array([k]), np.append(points, corner))[0]
+
     at = problem.a_min + np.concatenate([[0.0], np.geomspace(1e-6, 1e4, 200)])
-    more = gained(at) > 0
+    more = gained(at, corner) > 0                                 # without the points, of which a rule can have thousands
     if not more.any():
         return problem.a_min                                      # which is all that a household with the least assets then keeps
     i = np.flatnonzero(more[:-1] != more[1:])
-    return float(brentq(lambda k: gained(np.array([k]))[0], at[i[0]], at[i[0] + 1], xtol=1e-14)) if len(i) == 1 else None
+    if len(i) != 1:
+        return None
+    low, high = i[0], i[0] + 1
+    while low > 0 and exactly(at[low]) <= 0:                      # with the points it can be further down, or further up
+        low -= 1
+    while high < len(at) - 1 and exactly(at[high]) > 0:
+        high += 1
+    return float(brentq(exactly, at[low], at[high], xtol=1e-14))

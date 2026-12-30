@@ -11,8 +11,11 @@ import pytest
 import test_stage_lines
 import test_trellis_persistent
 import test_trellis_theory
+from scipy.optimize import brentq
+from scipy.special import ndtr
 
 from wg1core import population, stage_lines, trellis_answers, trellis_theory
+from wg1core.buffer_stock import target_assets
 from wg1core.trellis_answers import TWICE, Choice, Unread, furthest, known, limit, same
 
 HUGGETT, held = test_stage_lines.HUGGETT, test_stage_lines.held
@@ -41,6 +44,8 @@ def test_where_runs_do_not_go_steadily_or_are_too_few_their_limit_is_not_known(n
 
 def test_runs_that_move_by_less_than_the_points_of_a_population_cost_are_at_their_limit():
     assert limit(on_all(1.0, 1.0 + 1e-9, 1.0 - 1e-9, cost=1e-6)) == (1.0 - 1e-9, pytest.approx(1e-6), True)
+    assert limit(on_all(1.0, 1.0 + 1e-14, 1.0 - 1e-14)) == (1.0 - 1e-14, trellis_answers.NEAR, True)        # by rounding
+    assert limit(on_all(1.0, 1.0 + 1e-9, 1.0 - 1e-9))[1:] == (None, False)
 
 
 def test_two_answers_are_the_same_where_they_differ_by_no_more_than_both_are_known_within():
@@ -198,6 +203,55 @@ def test_the_core_s_own_solution_stands_beside_the_runs_only_where_it_is_known_t
     assert got.own == "none, since none was found that is known to be near the true one" and [*got.found] == [*got.chosen] == ["first"]
 
 
+def expects_to_keep(p, x, y, k):
+    """What a household that comes with the assets k expects to keep, by a rule that is straight between its points (x, y), by another
+    program: exactly in ξ, whose lognormal part has its moments between two points in closed form, and in ψ by many nodes on pieces that
+    meet where what was kept has grown to one of the points."""
+    (over_psi,), (over_xi,), z, w = p.psi.parts, p.xi.parts, *np.polynomial.legendre.leggauss(10)
+    at = (np.log(k * p.R / p.G / x[x > 0]) - over_psi["mu"]) / over_psi["sigma"]
+    ends = np.unique(np.clip(np.concatenate([np.linspace(*over_psi["z"], 33), at]), *over_psi["z"]))
+    z, w = ((ends[1:] + ends[:-1] + np.outer(z, np.diff(ends))) / 2).ravel(), np.outer(w, np.diff(ends)).ravel()
+    likely, grown = w * np.exp(-z**2 / 2), k * p.R / p.G / np.exp(over_psi["mu"] + over_psi["sigma"] * z)
+
+    s, rise = over_xi["sigma"], np.diff(y) / np.diff(x)
+    with np.errstate(divide="ignore"):
+        cut = np.clip((np.log(np.maximum(x[1:-1] - grown[:, None], 0)) - over_xi["mu"]) / s, *over_xi["z"])
+    cut = np.column_stack([np.full(len(cut), over_xi["z"][0]), cut, np.full(len(cut), over_xi["z"][1])])
+    there, income = np.diff(ndtr(cut)), math.exp(over_xi["mu"] + s**2 / 2) * np.diff(ndtr(cut - s))
+    kept = (rise * x[:-1] - y[:-1]) * there + (1 - rise) * (grown[:, None] * there + income)
+    kept = over_xi["weight"] * kept.sum(axis=1) / np.diff(ndtr(over_xi["z"]))
+    for q, value in p.xi.points:
+        kept += q * (grown + value - np.interp(grown + value, x, y))
+    return likely @ kept / likely.sum()
+
+
+def straight(which, count, **other):
+    """A household, the points of a rule of its own that is straight between so many of them, that rule, and k̄ by the program above."""
+    p = test_trellis_theory.a_problem(which, **other)
+    x, y = (np.array(v) for v in test_trellis_theory.egm(p, test_trellis_theory.pairs_of(which), count)["c[~]"])
+    rule = trellis_theory.Stored("c[~]", {"form": "linear-interpolation", "x": x, "y": y, "below": "extend", "above": "extend"})
+    return p, x, rule, brentq(lambda k: expects_to_keep(p, x, y, k) - k, 1e-3, 2, xtol=1e-15)
+
+
+@pytest.mark.parametrize("count", [20, 120])
+@pytest.mark.parametrize("which, within", [("restrained", 1e-12), ("natural", 1e-6)])
+def test_the_assets_that_a_household_expects_to_keep_are_found_as_exactly_for_few_points_as_for_many(which, within, count):
+    """Where income can be zero it is less exact, since the pieces are pieces of the lognormal part of ξ."""
+    p, x, rule, k = straight(which, count)
+    corner = x[1] if p.binds else -math.inf
+    for n in trellis_answers.NODES:
+        assert target_assets(p, rule, corner, x, n) == pytest.approx(k, rel=within)
+    assert not p.binds or abs(target_assets(p, rule, corner, x[:0], n) / k - 1) > 1e-6
+
+
+@pytest.mark.parametrize("n, begins", [(8, 1.42), (16, 0.84)])
+def test_the_search_for_them_goes_on_where_it_begins_too_far_up_or_down(n, begins):
+    """It begins where they are without the points. That is far off on few nodes, where nothing says up to what the constraint binds."""
+    p, x, rule, k = straight("restrained", 120, **{"β": 0.84})
+    assert target_assets(p, rule, -math.inf, x[:0], n) / k == pytest.approx(begins, abs=0.01)
+    assert target_assets(p, rule, -math.inf, x, n) == pytest.approx(k, rel=1e-4)
+
+
 def test_a_buffer_stock_household_is_judged_by_the_assets_that_it_expects_to_keep(tmp_path):
     p, pairs = test_trellis_theory.a_problem(), test_trellis_theory.pairs_of("restrained")
     counts = (30, 60, 120)
@@ -210,6 +264,7 @@ def test_a_buffer_stock_household_is_judged_by_the_assets_that_it_expects_to_kee
     one, other = (limit([got.found[f"{toolkit}-{count}"] for count in counts]) for toolkit in ("one", "other"))
     own = known([got.found[k] for k in TWICE])
     assert all(same(a, b)["holds"] for a in (one, other) for b in (one, other, own)) and own[1] < 1e-6
+    assert max(abs(half - whole) for half, whole in got.found.values()) < 1e-9                      # so the nodes cost no rule more than another
 
     # k̄ is where a household that draws both shocks from their distributions, and follows the rule, keeps on average what it came with
     rng, k = np.random.default_rng(5), own[0]
