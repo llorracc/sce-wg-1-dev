@@ -100,7 +100,7 @@
       "properties": {
         "exact_object": { "$ref": "#/$defs/Text" },
         "bellman_kind": {
-          "description": "The kind of task Bellman's published stage.places() gives, as a cross-reference only.",
+          "description": "The kind of task Bellman's published stage.tasks() gives, as a cross-reference only.",
           "type": "string",
           "pattern": "^(builder|node|statement|definition|operator [A-Za-z_]+)$"
         }

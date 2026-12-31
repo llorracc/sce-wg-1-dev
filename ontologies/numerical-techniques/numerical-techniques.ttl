@@ -13,8 +13,8 @@
     owl:versionInfo "0.1.0-draft.6" ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     owl:imports <https://example.org/provisional/ontologies/probability-distributions> ;
-    rdfs:seeAlso <https://github.com/econ-ark/bellman/blob/d0aef6b/docs/Bellman-Sym/04-methodization.md> ;
-    nt:sourceDigest "sha256:3b26676d68ba5e86502d98f77150d38163208605553aa92495ec7596b47b6759" .
+    rdfs:seeAlso <https://github.com/econ-ark/bellman/blob/a05e7bd/docs/Bellman-Sym/04-methodization.md> ;
+    nt:sourceDigest "sha256:64f026c2d972f591ba4355a7fd6b9d08d7b11826fce79ab7e269b8d2502c2a89" .
 
 skos:definition a owl:AnnotationProperty .
 skos:notation a owl:AnnotationProperty .

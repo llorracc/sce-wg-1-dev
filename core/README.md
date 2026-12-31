@@ -30,6 +30,9 @@ was synchronized.
 
 ## Versions
 
+- **0.35.3**, 2026-12-31: the source of the database of numerical techniques has a new reference to Bellman's documentation, and the
+  package's copy of the database carries that source's new fingerprint. No technique, task or argument changes, and no answer, no
+  record's form and no run's key does.
 - **0.35.2**, 2026-12-30: where the core finds a population on points, what these points cost is now taken off its mean assets. Such a
   mean is the `number` by which `trellis-experiment`, still a trial, judges the solutions of a household that has no target, and
   `trellis-theory` prints two of them beside a computed population with persistent income. On the 2,001 points they were too high, by at

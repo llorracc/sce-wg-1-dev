@@ -17,12 +17,12 @@
   "cross_references": [
    {
     "name": "Bellman-SYM's tasks a methods file names",
-    "version": "the documentation at the public repository's commit d0aef6b, the export of 2026-11-18",
-    "iri": "https://github.com/econ-ark/bellman/blob/d0aef6b/docs/Bellman-Sym/04-methodization.md",
-    "note": "Bellman lists the tasks of a stage that a methods file can name with `stage.places()`, each with its kind. A kind of task here names the Bellman kind it corresponds to, where one does, as a cross-reference only: each kind here is defined by its exact object and stands without Bellman."
+    "version": "the documentation at the public repository's commit a05e7bd, the export of 2026-12-26",
+    "iri": "https://github.com/econ-ark/bellman/blob/a05e7bd/docs/Bellman-Sym/04-methodization.md",
+    "note": "Bellman lists the tasks of a stage that a methods file can name with `stage.tasks()`, each with its kind. A kind of task here names the Bellman kind it corresponds to, where one does, as a cross-reference only: each kind here is defined by its exact object and stands without Bellman."
    }
   ],
-  "source_sha256": "3b26676d68ba5e86502d98f77150d38163208605553aa92495ec7596b47b6759"
+  "source_sha256": "64f026c2d972f591ba4355a7fd6b9d08d7b11826fce79ab7e269b8d2502c2a89"
  },
  "retired": [],
  "rows": [
