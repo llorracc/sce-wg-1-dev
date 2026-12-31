@@ -12,8 +12,9 @@
 - `metrics`: the distance between two files' numbers: the core's three metrics by name, and those an experiment
   defines, a pointwise distance with an aggregate or a function of the model's repository.
 - `comparator`: the experiment's checks evaluated on a run, and every job's distance from its member's reference.
-- `status`: what a model repository holds, its runs of record with what their records say, read without running
-  anything; the reader REMARK's status table finds for the kind `canonical-model`, and the `wg1core status` command.
+- `status`: what a model repository holds, read without running anything: its runs of record with what their records
+  say, and the runs of its experiments in folders of their own, with whether each still stands; the reader REMARK's
+  status table finds for the kind `canonical-model`, and the `wg1core status` command.
 - `trellis`: one run of a trellis folder, the third contract, which solves the trellis or simulates it from a stored
   solution: an adapter, the check of what it attached, and an executor, each in a container of its own, and the run's
   record; the `wg1core trellis-solve` and `wg1core trellis-simulate` commands.
@@ -43,7 +44,7 @@
   and of the record of a run of a trellis folder.
 """
 
-VERSION = "0.36.0"
+VERSION = "0.37.0"
 
 
 def identity() -> dict:

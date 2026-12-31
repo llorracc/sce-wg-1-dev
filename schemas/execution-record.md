@@ -94,6 +94,13 @@ schema it names: the core keeps every earlier draft a published core wrote besid
 under one is valid or invalid under it. A record naming a draft the core does not hold is reported as unchecked. It
 reports no duration, and nothing that scores or ranks.
 
+Since the core's 0.37.0 the reader also takes the experiments that a repository keeps in folders of their own,
+`experiments/<experiment>/`, whose runs have the third contract's record, described below. The experiment's file,
+`experiment.yml`, lists the runs, and each is stored once, so none is designated. For each it reports the toolkit that
+solved it and the one that simulated it, the repository's commit, what the record says of the check against the theory,
+and whether the run still stands: its files are those the record names, its adapters and executors are as they were, it
+is what the experiment's file says, and it converged, by its record. It computes nothing.
+
 REMARK's catalog shows the same report. Its status table has a row for every cataloged repository, read at its tag
 by a reader chosen by the kind of unit the repository declares in its `REMARK.md`; a canonical model's repository
 declares `kind: canonical-model`, and the core's reader is the one REMARK finds for that kind.
