@@ -16,7 +16,8 @@ name that replaced it: `RENAMED` holds the technique's name of the core's 0.5.0 
 argument `representation`: a discretization written with D for the stated distribution, such as Equiprobable(D, 7), at
 the weighted sum; a continuous distribution, D itself where a suggestion writes none, at a method of continuous
 integration, or from the core's 0.21.0 a stand-in for D that the technique imports, such as Jumpless(D), which is not
-the stated distribution.
+the stated distribution. The argument `start` of an iteration says in words which solution it starts from, such as the
+model's last period.
 
 The adapter answers each suggestion in its settings file. The outcomes are one set for every suggestion:
 
@@ -121,6 +122,8 @@ def value_problems(domain, value, approximations=(), stand_ins=()) -> list[str]:
         return [f"{value!r} is no continuous distribution the technique takes: D, the stated distribution"
                 + (f", or one of the approximations {list(approximations)}" if approximations else "")
                 + (f", or one of the stand-ins {[f'{h}(D)' for h in stand_ins]}" if stand_ins else "")]
+    if domain == "solution":
+        return [] if isinstance(value, str) and value.strip() else [f"{value!r} does not say in words which solution"]
     return [f"the database states an unknown domain {domain!r}"]
 
 

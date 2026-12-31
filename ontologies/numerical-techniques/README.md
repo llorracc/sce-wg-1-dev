@@ -6,7 +6,7 @@ It is the third of the working group's ontologies, in the form of the other two,
 [ontology of probability distributions](../probability-distributions/) for every approximation of a distribution
 and every stand-in for one, restating none.
 
-Version 0.1.0-draft.6. Three techniques are shared names; every other row is proposed (the section "How a name
+Version 0.1.0-draft.7. Three techniques are shared names; every other row is proposed (the section "How a name
 becomes shared"). The draft holds the techniques that the working group's buffer-stock comparison uses.
 
 It is a vocabulary. The reasons an adapter gives and the record of a run may cite its names, and nothing that runs a
@@ -14,16 +14,19 @@ trellis folder needs it.
 
 ## Words
 
-- **Task.** A part of a run that a technique can approximate: an expectation, a function kept at finitely many points, a
-  maximization, a fixed point. A stage's tasks are those Bellman's `stage.tasks()` lists, `stage.places()` before its
+- **Task.** A part of a run that a toolkit carries out and a technique can approximate: an expectation, a function kept
+  at finitely many points, a maximization, a fixed point. A task may be made of others: one period's rule is made of the
+  expectations, maximizations and functions of the period's stages, and the stationary rule of one period's rule,
+  repeated. A stage's tasks are those Bellman's `stage.tasks()` lists, `stage.places()` before its
   revision of December 2026, each a part of the stage that a methods file can name by its written address, such as
   `E_ψ_ξ`, the buffer-stock stage's expectation wherever it occurs, or `dcsn_to_arvl.E_ψ_ξ`, its occurrences in one
-  block; Bellman's pages called them places before that revision. A solution also has a task that no stage file holds,
-  the stationary rule; a simulation, the layer after the solution, has the stationary population and a simulation's
-  sample.
+  block; Bellman's pages called them places before that revision. A solution also has two that no methods file can name,
+  one period's rule and the stationary rule; a simulation, the layer after the solution, has the next period's
+  population, the stationary population and a simulation's sample.
 - **Kind of task.** A class of tasks defined by its **exact object**, what the task gives with
-  unbounded resources: the integral itself, the function on its whole domain, the fixed point. A kind names Bellman's
-  kind where one corresponds, as a cross-reference only; the database stands without Bellman.
+  unbounded resources: the integral itself, the function on its whole domain, the fixed point. It is an operator, and
+  its row says what it takes and what it gives. A kind names Bellman's kind where one corresponds, as a cross-reference
+  only; the database stands without Bellman.
 - **Technique.** A way to approximate one kind of task, with its arguments. The definition fixes the result:
   two constructions of the same technique with the same arguments give the same numbers, up to rounding.
 - **Representation.** The distribution that a run uses in place of a stated one, for one use of it: the distribution a
@@ -36,14 +39,16 @@ trellis folder needs it.
   continuous one. A numerical rule whose points and weights form a distribution is a discretization, integrated by
   the weighted sum; any other rule, such as one with a negative weight, is a method of continuous integration. Every
   technique of an expectation names the representation it integrates against in one argument, `representation`.
-- **Setting.** An argument of a technique, such as a count of points, a bound of a grid, a tolerance, or a choice among
-  finitely many. A solution method takes no setting.
+- **Setting.** An argument of a technique, such as a count of points, a bound of a grid, a tolerance, the starting point
+  of an iteration, or a choice among finitely many. A solution method takes no setting.
+- **Starting point.** What a run gives a repeated one-period map the first time: a starting solution or a starting
+  population. It is a role, whose concrete form in a run is a setting.
 - **Run.** One solution or one simulation of a parameterized model by one toolkit.
 - **Adapter** and **executor.** As the working group's [vocabulary](../../vocabulary.md) defines them.
 - **Record of a run.** The files that say how a run was carried out: which method was run, a solution method or a
   simulation method, which technique or routine computed each task, and every setting it used, with its source.
-- **Finished object.** An object built once, such as an approximating distribution's points and probabilities, and
-  handed to each toolkit that accepts one in place of its own construction.
+- **Finished object.** An object built once, such as an approximating distribution's points and probabilities or a
+  starting solution, and handed to each toolkit that accepts one in place of its own.
 
 ## The rules this database serves
 
@@ -107,13 +112,28 @@ The other rows stay `proposed`:
 
 Four kinds of row, each with an `id`, a `name`, a `label`, a `status` and a `definition`:
 
-- **Tasks,** each with its `exact_object` and, where one corresponds, Bellman's kind as `bellman_kind`.
-- **Roles,** each `at` a kind of task.
+- **Tasks,** each with what it `takes` and what it `gives`, in the words of the table below; its `exact_object`; and,
+  where one corresponds, Bellman's kind as `bellman_kind`. What a task takes fixes its exact object, so no setting is
+  among it.
+- **Roles,** each `at` one kind of task or several: what a run uses there and its record states, such as the
+  distribution integrated against or the starting point.
 - **Finished objects,** each with how it is `written_as`.
 - **Techniques,** each with the `task` it approximates; its `arguments`, each with a `domain` and a `meaning`;
   its `limit`, the arguments that grow or shrink, or the condition, and what it converges `to`; the `finished_object`
   it builds, where one is handed over; the identifiers it `imports` from the ontology of probability distributions;
   and the section of [practice.md](practice.md) that is its evidence.
+
+**Table: the things that tasks take and give.** Each word means the same in every task.
+
+| word | what it is |
+|---|---|
+| `period` | a period of a model: its equations, with the value of every parameter and the stated distribution of every draw |
+| `solution` | the solution of a period: its rule, which gives the best choice at each state, its value and its marginal value, each wherever in the period it is defined, all fitting one another by the period's equations |
+| `population` | the distribution of the state across a population's members |
+| `distribution` | a probability distribution, as a model states it |
+| `function` | a function on its whole domain, or a number where nothing is left for it to depend on |
+| `values` | a function's values at finitely many points of its domain, and its slopes there where they are kept |
+| `sample` | finitely many draws |
 
 **Table: the techniques of this draft.** A row is one technique with its arguments.
 
@@ -124,20 +144,21 @@ Four kinds of row, each with an `id`, a `name`, a `label`, a `status` and a `def
 | multi-exponential grid (NT_0000014) | the points at which a function is computed | `count`, `least`, `top`, `nesting` | `count` and `top` grow, `least` shrinks |
 | linear interpolation (NT_0000015) | the rule between the points | `below`: none, linear or constant; `above`: the same, or limiting-line, with `intercept` and `slope` | the points become dense |
 | cubic Hermite interpolation (NT_0000016) | the rule between the points | `below`: none, linear or constant; `above`: the same, or limiting-line, with `intercept` and `slope` | the points become dense |
-| iteration to a tolerance (NT_0000017) | the stationary rule | `tolerance`, `most` | `tolerance` shrinks, `most` grows |
+| iteration to a tolerance (NT_0000017) | the stationary rule | `tolerance`, `most`, `start` | `tolerance` shrinks, `most` grows |
 
 A ladder of levels need not move every argument toward the limit. An argument it holds leaves an error that no level
 removes, so a ladder holds one only where that error lies below what the comparison resolves. A ladder
 that holds the multi-exponential grid's `least`, for example, converges to the rule above the lowest point only.
 
 The maximization has no technique: the solution method carries it out, and a model's methods file names the method,
-in Bellman's name where Bellman names it; a method that Bellman does not name is admitted. A
+in Bellman's name where Bellman names it; a method that Bellman does not name is admitted. One period's rule has none of
+its own either, since it is made of tasks that have. A
 simulation is a layer of its own after the solution, parallel to it, and names its simulation method: the owner proposes
 that Bellman name two, by transition matrix, also called Markov, and by Monte Carlo, and a toolkit may use one that
 Bellman does not name. The adapter of a simulation chooses its techniques and their settings, such as a grid, the
 number of simulated individuals and the seed, as a solution's adapter does. This draft
-names no technique for the stationary population or a simulation's sample; the rows of those two kinds call each a
-task of the simulation layer, which a simulation method carries out.
+names no technique for the next period's population, the stationary population or a simulation's sample; the rows of
+those three kinds call each a task of the simulation layer, which a simulation method carries out.
 
 A technique may be named without some of its arguments. Nothing is then said of those, but for the representation of a
 method of continuous integration, which is the stated distribution, `D`, where none is written.

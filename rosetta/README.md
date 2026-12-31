@@ -61,10 +61,10 @@ get it another way.
 ### What the toolkit offers at each task
 
 A task is a part of a solution or a simulation where the model's mathematics leaves something to choose: an expectation;
-the points at which a function is computed; the function between those points and beyond them; the function an iteration
-starts from, and when the iteration stops; and in a simulation, the draws, the number of agents and of periods, and
-where the agents start. The ontology of numerical techniques names the kinds of tasks and the techniques. For each task
-the stone says:
+the points at which a function is computed; the function between those points and beyond them; the starting point of an
+iteration, and when the iteration stops; and in a simulation, the draws, the number of agents and of periods, and where
+the agents start. The ontology of numerical techniques names the kinds of tasks and the techniques. For each task the
+stone says:
 
 - what the toolkit can do there, and the call and the argument that select each option;
 - what it does when nothing is said: its default, and the place in the toolkit's source that sets it;
