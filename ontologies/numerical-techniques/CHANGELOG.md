@@ -4,13 +4,18 @@ Each entry says what a draft adds or changes: a row's definition, its arguments 
 
 ## 0.1.0-draft.6 (unreleased)
 
-On the owner's decisions of 23 and 27 December 2026. Only text changes: no identifier, name, argument or limit does.
+On the owner's decisions of 23, 27 and 31 December 2026. Only text changes: no identifier, name, argument or limit
+does.
 
 - **A vocabulary.** The reasons an adapter gives and the record of a run may cite the database's names, and nothing that
   runs a trellis folder needs it. The word "suggestion", for a request that a run carried and an adapter should honor, is
   gone: an adapter makes every choice and holds it in its own code.
 - **No file of settings or techniques.** A model has neither; both belong to the adapter.
 - **The checks of the three shared names** say that the constructions agree, without the numbers of one run.
+- **The reference to Bellman's tasks,** brought up to date on 31 December, is to the public export of 2026-12-26, where the
+  call that lists a stage's tasks is `stage.tasks()`. It was to the export of 2026-11-18, which wrote `stage.places()`.
+  The kinds of task that rows here name there have the same names in both. No row changes, so the draft keeps its
+  number.
 
 ## 0.1.0-draft.5 (unreleased)
 
