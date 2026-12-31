@@ -327,9 +327,9 @@ def stage_files(folder: Path) -> set[str]:
     return {stage["stage"] for period in periods for stage in period["stages"].values() if isinstance(stage, dict) and "stage" in stage}
 
 
-def standing(kind: trellis.Kind, run: Run, start: str, folder: Path, stages: set[str], by_bellman: dict | None) -> dict:
+def standing(kind: trellis.Kind, run: Run, start: str, folder: Path, stages: set[str], by_bellman: dict | None, theory: bool = True) -> dict:
     """What a stored solution or simulation says with its record, what the theory and Bellman's package say of it, and everything that is
-    wrong with it. One that is `whole` can be set beside others."""
+    wrong with it. One that is `whole` can be set beside others. The theory is not asked where `theory` is false."""
     place, result, (methods, adapter, executor) = folder / kind.runs / run.name, RESULTS[kind], PARTS[kind]
     row = {"run": None, "whole": False, "status": None, "theory": None, "says": None, "items": {}, "wrong": [],
            **(dict.fromkeys((*MEANS, "measure")) if kind is SIMULATION else {"periods": None})}
@@ -346,7 +346,7 @@ def standing(kind: trellis.Kind, run: Run, start: str, folder: Path, stages: set
             return row | {"wrong": [str(e)]}
     record = yaml.safe_load((place / trellis.RECORD).read_text(encoding="utf-8"))
     held, ran = trellis.problem_in(record), record["steps"]["executor"]["environment"]
-    digests, asked = json.loads((place / trellis.PROBLEM).read_text(encoding="utf-8"))["digests"], trellis.theory_test_for(folder)
+    digests, asked = json.loads((place / trellis.PROBLEM).read_text(encoding="utf-8"))["digests"], trellis.theory_test_for(folder) if theory else None
     listed = {"parameterization": run.parameterization, "methods_sol": run.methods_sol, **({"solution": start} if kind is SIMULATION else {}),
               methods: getattr(run, methods), adapter: getattr(run, adapter)}
     stated = {**{column: said.get(column) for column in listed}, adapter: said["adapter"]}
@@ -420,6 +420,25 @@ def mean_of(run: Path, assets: str) -> float | None:
 
 
 # The listed runs -------------------------------------------------------------------------------------------------------
+
+def as_stored(asked: Experiment) -> tuple[dict[str, dict], dict[tuple[trellis.Kind, str], tuple[dict, list[str]]]]:
+    """The listed runs by what is stored of them, for `wg1core status`: each with everything that is wrong with it that shows without a
+    computation, and what each stored solution and simulation says by itself, with the problems of its files. So the theory is not asked,
+    nor Bellman's package, and no ladder is judged."""
+    with laid_out(asked) as folder:
+        stages, its = stage_files(folder), asked.parts()
+        parts = {(kind, run.name): standing(kind, run, asked.start(run), folder, stages, None, theory=False) for kind, run in its}
+        rows = {name: row_of(asked, run, parts) for name, run in asked.runs.items()}
+        said = {(kind, run.name): trellis_status.read_run(folder, kind.runs, run.name) for kind, run in its if parts[kind, run.name]["run"]}
+    beside_each_other([*rows.values()])
+    with_the_same_settings(asked.ladders, rows)
+    return rows, said
+
+
+def not_listed(asked: Experiment) -> list[str]:
+    """The runs that the folder holds and the table does not name."""
+    return sorted(p.name for p in (asked.folder / RUNS).glob("*") if p.is_dir() and p.name not in asked.runs)
+
 
 def row_of(asked: Experiment, run: Run, parts: dict) -> dict:
     """A listed run with what is found of its solution and of its simulation. What the theory says of one from which a ladder goes on is a note."""
@@ -827,7 +846,7 @@ def command(args) -> int:
     answer = plain({**{k: asked.said.get(k, {}) for k in ("name", "asks", "model", "executors", "fixed")}, "core_version": VERSION,
                     "asked_of_bellman": said.get("read_by"), "judged": judged, "runs": list(rows.values()), "ladders": ladders, "pairs": pairs,
                     "kept": sorted(p.name for p in (asked.folder / EXECUTORS).glob("*") if p.is_dir()), "lacking": trellis_kept.lacking(asked.folder, held),
-                    "not_listed": sorted(p.name for p in (asked.folder / RUNS).glob("*") if p.is_dir() and p.name not in asked.runs)})
+                    "not_listed": not_listed(asked)})
     if args.bellman and not args.again:
         (asked.folder / REPORT).write_text(text(answer), encoding="utf-8")
     print(json.dumps(answer, ensure_ascii=False, indent=1) if args.json else text(answer), end="")

@@ -56,9 +56,10 @@ from its member's reference, with the reference's error beside each, every entry
 manifest states it, writing `comparison.json` and `comparison.md` in
 the run folder, a report in each job's folder and each record's comparison block; its exit status is the checks' and
 the comparison errors', never a distance's. `register` copies a run's records into the registry folder, one file per job and one per build, validating
-each. `status` prints what the repository holds, running nothing: its runs of record with what their records say
-(status.py), the table REMARK's catalog shows for a canonical model; its exit status is nonzero when the file of runs
-of record or a record it names has a problem.
+each. `status` prints what the repository holds, running nothing (status.py), the table REMARK's catalog shows for a
+canonical model: its runs of record with what their records say, and the runs its experiments keep in folders of their
+own, with whether each still stands; its exit status is nonzero when the file of runs of record, an experiment's file or a
+record has a problem.
 
 `plan`, `solve` and `find` work on a study (cases.py): a file beside an experiment that names the toolkits that run it,
 each toolkit's settings at each level and the level in force, and compiles to one case for each toolkit and member.
@@ -1510,7 +1511,10 @@ def cmd_status(args) -> int:
     from . import status
 
     try:
-        found = status.report(Path(args.registry))
+        if args.registry == default_registry():
+            found = status.read(Path())
+        else:
+            found = status.report(Path(args.registry), status.load_model(args.registry).root)
     except ValueError as e:
         raise SystemExit(str(e))
     print(found["summary"], "", found["table"], sep="\n", end="")

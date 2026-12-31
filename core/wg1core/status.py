@@ -12,8 +12,12 @@ and `read` is the reader REMARK finds for that kind, through the entry point thi
 `remark.status`. Nothing of REMARK's package is imported: the reader is a function of the checkout's folder.
 `wg1core status` prints the same for the repository it is run in.
 
-It reads the registry file, the experiments the registry file's folder of experiments holds, the records in the run
-registry, and the file that names the runs of record, `runs-of-record.yaml` in the registry folder:
+A repository keeps its runs in a run registry, or in the folders of its experiments, or in both, and the report has a
+table for each that it uses.
+
+**The run registry.** The reader takes the registry file, the experiments the registry file's folder of experiments
+holds, the records in the run registry, and the file that names the runs of record, `runs-of-record.yaml` in the
+registry folder:
 
     runs_of_record:
       - experiment: restrained-limit/1              # the experiment's name
@@ -36,10 +40,22 @@ record that names a draft the core does not hold is reported as unchecked, never
 compared as this core computes it. Nothing here is a score, a rank or a duration: a distance is reported with the
 reference's error beside it and carries no verdict.
 
+**The folders of the experiments** are `experiments/<experiment>/` under the repository's root, each with a file
+`experiment.yml` in the form of `wg1core trellis-experiment` (trellis_experiment.py). That file is a table of runs, each
+stored once, so none has to be named as the run of record. The table here has a row for every run it lists: the toolkit
+that solved it and the one that simulated it, the repository's commit it was made at, what its record says came of the
+check against the theory, and whether it still stands. A run stands where that command would find nothing wrong with it
+among what shows without a computation: its files are those its record names, its adapters and executors are as they
+were, it is what its columns say, what it is said to share with the runs beside it is the same, and it converged, by its
+record. Nothing is computed here. So the theory is not asked again, and what the runs show side by side is that
+command's to say. Below the table are the runs a folder holds and its file does not list, and what an experiment lacks
+to bring its runs back.
+
 Two things are kept apart. A problem is something wrong with what the repository states: the file of runs of record
 malformed, or naming a folder, a toolkit or an experiment the repository does not hold, or a record of a run of
-record that does not validate. A note is a fact a reader should weigh. `wg1core status` exits nonzero on a problem and
-never on a note.
+record that does not validate; and an experiment's file that `trellis-experiment` refuses, or a run in its folder without
+a valid record or with a file that is not the one its record names. A note is a fact a reader should weigh, such as why
+a run no longer stands. `wg1core status` exits nonzero on a problem and never on a note.
 """
 
 from __future__ import annotations
@@ -57,6 +73,7 @@ from .runner import REGISTRY_FILES, Model, stated_version_differs
 
 KIND = "canonical-model"
 OF_RECORD = "runs-of-record.yaml"
+EXPERIMENT = "experiments/*/experiment.yml"        # an experiment in a folder of its own, from the repository's root
 NAMESPACE = "sce-wg-1"
 ENTRY_KEYS = {"experiment", "toolkit", "mode", "run"}
 EARLIEST = datetime.datetime.min.replace(tzinfo=datetime.timezone.utc)
@@ -64,12 +81,9 @@ EARLIEST = datetime.datetime.min.replace(tzinfo=datetime.timezone.utc)
 
 # What the repository holds ---------------------------------------------------------------------------------------------
 
-def registry_file(checkout: Path) -> Path:
-    """A checkout's registry file, where the runner looks for it."""
-    for candidate in REGISTRY_FILES:
-        if (Path(checkout) / candidate).is_file():
-            return Path(checkout) / candidate
-    raise ValueError(f"no registry file: none of {', '.join(REGISTRY_FILES)} in the checkout")
+def registry_file(checkout: Path) -> Path | None:
+    """A checkout's registry file, where the runner looks for it, or None where it has none."""
+    return next((Path(checkout) / candidate for candidate in REGISTRY_FILES if (Path(checkout) / candidate).is_file()), None)
 
 
 def load_model(file: Path) -> Model:
@@ -404,9 +418,8 @@ def summarize(cells: list[dict], toolkits: list[str], exps: dict, problems: list
     return line
 
 
-def report(file: Path) -> dict:
-    """Everything the reader finds in the repository a registry file describes: the one-line summary, the table, and
-    the same as data."""
+def of_the_registry(file: Path) -> dict:
+    """What the reader finds by a registry file: the one-line summary, the table, and the same as data."""
     model, problems = load_model(file), []
     exps, runs = experiments(model, problems), registered(model, problems)
     path, named = runs_of_record(model, problems)
@@ -429,8 +442,119 @@ def report(file: Path) -> dict:
                      "experiments": exps, "runs_in_the_registry": sorted(runs), "cells": cells, "problems": problems}}
 
 
+# The experiments in folders of their own -------------------------------------------------------------------------------
+
+def read_experiment(path: Path, root: Path, problems: list[str]) -> dict:
+    """An experiment by its file and what its folder holds: each run the file lists, with what the records of its solution
+    and of its simulation say, and whether it still stands."""
+    from . import trellis_experiment as trial, trellis_kept  # here, since both take this module's words
+    from .trellis import SIMULATION, SOLUTION
+    from .trellis_status import UNCOMMITTED
+
+    asked = trial.read(path.resolve())
+    (rows, said), folder = trial.as_stored(asked), path.parent.relative_to(root).as_posix()
+
+    def stored_in(kind, name: str) -> str:
+        return f"{folder}/{trial.RUNS}/{name}/{kind.name}"
+
+    def part(kind, name: str) -> dict | None:
+        if (kind, name) not in said:
+            return None
+        held = said[kind, name][0]
+        return {"stored_in": stored_in(kind, name), **{k: held[k] for k in ("toolkit", "executor", "commit", "started", "record")},
+                "uncommitted_changes": UNCOMMITTED in held["notes"], "theory": theory_of(held)}
+
+    problems += [f"{stored_in(*of)}: {wrong}" for of, (_, all_wrong) in said.items() for wrong in all_wrong]
+    runs = []
+    for name, row in rows.items():
+        parts = {"solution": part(SOLUTION, asked.start(asked.runs[name])), "simulation": part(SIMULATION, name)}
+        runs.append({"run": name, **parts, "stands": not row["wrong"] if any(parts.values()) else None,
+                     "wrong": [f"its solution: {wrong}" if wrong == trial.LACKING else wrong for wrong in row["wrong"]],
+                     "notes": [f"its {which} was {UNCOMMITTED}" for which, one in parts.items() if one and one["uncommitted_changes"]]})
+    return {"experiment": asked.folder.name, "folder": folder, "runs": runs, "not_listed": trial.not_listed(asked),
+            "lacking": trellis_kept.lacking(asked.folder, trial.stored(asked.folder))}
+
+
+def theory_of(said: dict) -> str | None:
+    """What a stored run's record, where it is valid, says came of the check against the theory."""
+    if not (said["record"] or "").startswith("valid"):
+        return None
+    return (said["theory"]["verdict"] or "refused") if said["theory"] else "not asked"
+
+
+def of_both(run: dict, what) -> str:
+    """What is said of a run's solution and what of its simulation, once where that is the same."""
+    said = {which: what(run[which]) or "none" for which in ("solution", "simulation") if run[which]}
+    alike = len(set(said.values())) < 2
+    return ", ".join([*said.values()][:1] if alike else [f"{text} ({which})" for which, text in said.items()])
+
+
+def experiments_as_markdown(held: list[dict], problems: list[str]) -> str:
+    """The table of the experiments: a row for each run they list, then what is said of an experiment as a whole, and the
+    problems."""
+    def toolkit(part: dict | None) -> str:
+        return (part["toolkit"] or f"the executor {part['executor']}") if part else ""
+
+    lines = ["| experiment | run | solved by | simulated by | repository's commit | against the theory, by its record "
+             "| stands | notes |", "|" + "---|" * 8]
+    for one in held:
+        for run in one["runs"]:
+            notes = [] if run["stands"] is None else run["wrong"] + run["notes"]
+            row = [one["experiment"], run["run"], toolkit(run["solution"]), toolkit(run["simulation"]),
+                   of_both(run, lambda part: part["commit"] and part["commit"][:10]), of_both(run, lambda part: part["theory"]),
+                   {True: "yes", False: "no", None: "not stored"}[run["stands"]], "; ".join(notes)]
+            lines.append("| " + " | ".join(_cell(x) for x in row) + " |")
+    lines += ["", "A run stands where its files are those its record names, its adapters and executors are as they were, it is "
+                  "what its experiment's file says, and it converged, by its record. Nothing was computed for this table: "
+                  "`wg1core trellis-experiment` asks the theory again and sets an experiment's runs side by side."]
+    whole = [f"- {one['experiment']}: {said}" for one in held for said in one["lacking"] + (
+        [f"its folder holds {', '.join(one['not_listed'])}, which its file does not list"] if one["not_listed"] else [])]
+    for heading, listed in (("Of an experiment as a whole:", whole), ("Problems:", [f"- {p}" for p in problems])):
+        lines += ["", heading, "", *listed] if listed else []
+    return "\n".join(lines) + "\n"
+
+
+def of_the_experiments(root: Path, files: list[Path]) -> dict:
+    """What the reader finds in the folders of a repository's experiments: the one-line summary, the table, and the same as
+    data."""
+    held, problems = [], []
+    for path in files:
+        try:
+            held.append(read_experiment(path, root, problems))
+        except SystemExit as e:  # a command's way to refuse; its message begins with the file's path
+            problems.append(str(e))
+        except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as e:
+            problems.append(f"{path.relative_to(root).as_posix()}: not read as an experiment ({type(e).__name__}: {e})")
+    problems = [p.replace(f"{root.resolve()}/", "") for p in problems]  # nothing of the machine is printed
+    runs = [run for one in held for run in one["runs"]]
+    stand, noted = sum(run["stands"] is True for run in runs), sum(bool(run["notes"]) for run in runs)
+    line = (f"{counted(len(files), 'experiment in a folder of its own', 'experiments in folders of their own')}: "
+            f"{stand} of {counted(len(runs), 'run')} {'stands' if stand == 1 else 'stand'}")
+    line += (f"; notes on {noted}" if noted else "") + (f"; {counted(len(problems), 'problem')}" if problems else "")
+    return {"summary": line, "table": experiments_as_markdown(held, problems),
+            "data": {"experiment_folders": held, "problems": problems}}
+
+
+# The repository as a whole ---------------------------------------------------------------------------------------------
+
+def report(file: Path | None, root: Path) -> dict:
+    """Everything the reader finds in a repository: by its registry file, where it has one, and in the folders of its
+    experiments. Raises where it has neither."""
+    files = sorted(root.glob(EXPERIMENT))
+    if file is None and not files:
+        raise ValueError(f"no registry file: none of {', '.join(REGISTRY_FILES)} in the checkout, and no {EXPERIMENT}")
+    parts = ([of_the_registry(file)] if file else []) + ([of_the_experiments(root, files)] if files else [])
+    data = {"registry_file": None, "runs_of_record_file": None, "toolkits": [], "experiments": {}, "runs_in_the_registry": [],
+            "cells": [], "experiment_folders": []}
+    for part in parts:
+        data |= part["data"]
+    return {"summary": ". ".join(part["summary"] for part in parts), "table": "\n".join(part["table"] for part in parts),
+            "data": {**data, "problems": [problem for part in parts for problem in part["data"]["problems"]]}}
+
+
 def read(checkout, entry=None) -> dict:
     """REMARK's reader for the kind `canonical-model`: `checkout` is the folder the catalog's entry was pulled into
-    at its pin; `entry`, the catalog's own record of it, is not used. Raises when the checkout has no registry file
-    or the runner would refuse the one it has, which REMARK reports as a repository it could not read."""
-    return report(registry_file(Path(checkout)))
+    at its pin; `entry`, the catalog's own record of it, is not used. Raises when the checkout has neither a registry file
+    nor an experiment in a folder of its own, or the runner would refuse the registry file it has, which REMARK reports as
+    a repository it could not read."""
+    return report(registry_file(Path(checkout)), Path(checkout))

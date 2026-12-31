@@ -30,6 +30,12 @@ was synchronized.
 
 ## Versions
 
+- **0.37.0**, 2026-12-31: `wg1core status` also reads the experiments that a repository keeps in folders of their own,
+  `experiments/<experiment>/experiment.yml`. For each run that such a file lists it gives the toolkit that solved it and the one that
+  simulated it, the repository's commit, what the run's record says of the check against the theory, and whether the run still stands.
+  Until now the command read a run registry alone, and refused a repository without one. REMARK's status table, which asks the same
+  reader, shows it too. For a repository with a registry alone the printed report is as it was, and no answer, no record's form and no
+  run's key changes.
 - **0.36.0**, 2026-12-31: the package's copy of the database of numerical techniques moves from its draft 6 to its draft 7. The
   check of a level's list of techniques takes what the database gained: an iteration to a tolerance may also be given `start`, which
   says in words which solution it starts from, such as the model's last period. Every list valid under 0.35 stays valid, but for one
@@ -662,9 +668,10 @@ commands refuse it, naming the files they need.
   against `wg1core/schemas/runs.registry.schema.json`. For a case job it also copies the case file into the folder's
   `cases/`, as `cases/<toolkit>_<member>_<level>.json`, after checking its hash against the record's input and its
   digest against the record's case digest, so that the settings in force outlive the run folder.
-- **`status`** runs nothing. It prints what the repository holds: for each experiment and toolkit, the run of record
-  the repository names and what that run's records say, as the next section describes. Its exit status is nonzero
-  when the file of runs of record, or a record of a run it names, has a problem.
+- **`status`** runs nothing. It prints what the repository holds, as the next section describes: for each experiment and
+  toolkit, the run of record the repository names and what that run's records say; and for each run listed by an experiment in
+  a folder of its own, what made it, at which commit, and whether it still stands. Its exit status is nonzero when the file of
+  runs of record, an experiment's file or a run's record has a problem.
 - **`plan`** reads a study: a file beside an experiment, checked by `wg1core/schemas/study.schema.json`, that names
   the toolkits that run the experiment, each toolkit's settings at each of the experiment's levels, the settings every
   toolkit's case holds at a level (`shared`), and the level in force, the level whose settings a toolkit uses for
@@ -788,6 +795,15 @@ against the draft of the schema it names: the core's own, or an earlier draft th
 core keeps in [`wg1core/schemas/earlier/`](wg1core/schemas/earlier/). A record written under a draft the core does
 not hold is reported as unchecked, never as invalid. No row carries a score, a rank or a duration.
 
+An experiment in a folder of its own, `experiments/<experiment>/` under the repository's root, needs no such file: its
+`experiment.yml` lists its runs (`trellis-experiment`, above), and each is stored once. For these the report has a second table, with a
+row for every run that a file lists: the toolkit that solved it and the one that simulated it, the repository's commit, what its
+record says came of the check against the theory, and whether it still stands. A run stands where its files are those that its
+record names, its adapters and executors are as they were, it is what its experiment's file says, and it converged, by its record.
+That is what `trellis-experiment` can find without computing anything. The theory, and what the runs show side by side, are for that
+command to say. Named too are a run that is listed and not stored, one that is stored and not listed, and what an experiment lacks to
+bring its runs back. A repository keeps its runs in a registry, in such folders, or in both; one with neither is refused.
+
 The same report is a canonical model's row in the status table of REMARK's catalog. `remark status` pulls each
 cataloged repository at its tag and asks a reader, chosen by the kind of unit the repository declares, what it
 holds. A canonical model's repository declares its kind in the front matter of its `REMARK.md`:
@@ -811,7 +827,7 @@ and this package offers the reader for that kind, `wg1core.status:read`, as an e
 | `experiment` | experiment files and what their validator cannot say |
 | `metrics` | the distance between two files' numbers: the core's three metrics, and those an experiment defines |
 | `comparator` | the experiment's checks evaluated on a run, and every job's distance from its member's reference |
-| `status` | what a repository holds, its runs of record with what their records say; REMARK's reader for the kind `canonical-model` |
+| `status` | what a repository holds: its runs of record with what their records say, and the runs of its experiments in folders of their own, with whether each still stands; REMARK's reader for the kind `canonical-model` |
 | `trellis` | one run of a trellis folder, which solves it or simulates it from a stored solution: an adapter, the check of what it attached, and an executor, each in a container, and the run's record |
 | `trellis_status` | the statuses of trellis folders, as Bellman's package answers them, beside what the stored runs' records say; `trellis_questions` is the script that asks, here and after a run, in Bellman's image |
 | `trellis_theory` | a stored solution of a buffer-stock model held to what the theory says of every correct one, to the stage's equations, and to the true solution |
