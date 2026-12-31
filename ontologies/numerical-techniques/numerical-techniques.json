@@ -1,7 +1,7 @@
 {
  "ontology": {
   "title": "Numerical techniques",
-  "version": "0.1.0-draft.6",
+  "version": "0.1.0-draft.7",
   "namespace": "https://example.org/provisional/ontologies/numerical-techniques/",
   "prefix": "nt",
   "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -22,7 +22,7 @@
     "note": "Bellman lists the tasks of a stage that a methods file can name with `stage.tasks()`, each with its kind. A kind of task here names the Bellman kind it corresponds to, where one does, as a cross-reference only: each kind here is defined by its exact object and stands without Bellman."
    }
   ],
-  "source_sha256": "64f026c2d972f591ba4355a7fd6b9d08d7b11826fce79ab7e269b8d2502c2a89"
+  "source_sha256": "695dbeb610dc4360fc654e511b3dc242201ef9fae27aa22006f313bbd830ac33"
  },
  "retired": [],
  "rows": [
@@ -32,6 +32,17 @@
    "name": "expectation",
    "label": "expectation",
    "status": "proposed",
+   "takes": [
+    {
+     "name": "function",
+     "meaning": "a function f of the draw, and of the state where f depends on it"
+    },
+    {
+     "name": "distribution",
+     "meaning": "the draw's stated distribution"
+    }
+   ],
+   "gives": "function",
    "exact_object": "E[f(X)], the integral of a function f against the stated distribution of a draw X: a number, or a function of the state where f depends on it.",
    "definition": "The integral of a function against a draw's stated distribution. A model states the distribution, and a technique says how a toolkit approximates the integral.",
    "bellman_kind": "operator E"
@@ -42,6 +53,13 @@
    "name": "function-at-points",
    "label": "the points at which a function is computed",
    "status": "proposed",
+   "takes": [
+    {
+     "name": "function",
+     "meaning": "a function whose value can be computed at any one point of its domain"
+    }
+   ],
+   "gives": "values",
    "exact_object": "The function on its whole domain, such as a consumption rule as a function of resources.",
    "definition": "The finitely many points of a function's domain at which a toolkit computes the function. They approximate the domain; the rule between the points completes the approximation of the function.",
    "bellman_kind": "operator evaluate"
@@ -52,6 +70,13 @@
    "name": "function-between-points",
    "label": "the rule between the points",
    "status": "proposed",
+   "takes": [
+    {
+     "name": "values",
+     "meaning": "the function's values, and its slopes where they are given, at the points where it was computed"
+    }
+   ],
+   "gives": "function",
    "exact_object": "The function's values between the points at which it is computed and beyond them.",
    "definition": "The rule that gives a function's value anywhere in its domain from its values, and its slopes where they are given, at the points where it was computed.",
    "bellman_kind": "operator evaluate"
@@ -62,7 +87,14 @@
    "name": "stationary-rule",
    "label": "the stationary rule",
    "status": "proposed",
-   "exact_object": "The rule that the one-period map of an infinite-horizon problem leaves unchanged: its fixed point, the map taking next period's rule to this period's.",
+   "takes": [
+    {
+     "name": "period",
+     "meaning": "a period that follows itself without end"
+    }
+   ],
+   "gives": "solution",
+   "exact_object": "The solution that the one-period map of an infinite-horizon problem leaves unchanged: its fixed point, the map taking next period's solution to this period's.",
    "definition": "The infinite-horizon solution, as the fixed point of the one-period map. No stage file holds it; a technique says when an iteration of the map stops."
   },
   {
@@ -71,6 +103,13 @@
    "name": "maximization",
    "label": "maximization",
    "status": "proposed",
+   "takes": [
+    {
+     "name": "function",
+     "meaning": "the stage's objective, a function of the state and of each choice that the state allows"
+    }
+   ],
+   "gives": "function",
    "exact_object": "The choice that maximizes a stage's objective at each state.",
    "definition": "The optimal choice at each state. The solution method carries it out: a model's methods file names the method, in Bellman's name where Bellman names it, such as the endogenous grid method, and a solution method takes no setting. A method that Bellman does not name is admitted. This database names no technique for it.",
    "bellman_kind": "operator argmax"
@@ -81,6 +120,17 @@
    "name": "stationary-population",
    "label": "the stationary population",
    "status": "proposed",
+   "takes": [
+    {
+     "name": "period",
+     "meaning": "a period that follows itself without end"
+    },
+    {
+     "name": "solution",
+     "meaning": "the period's stationary solution, whose rule the members follow"
+    }
+   ],
+   "gives": "population",
    "exact_object": "The distribution of the population's state that the forward map leaves unchanged, the map that moves each member by the stationary rule and the draws, with deaths and newborns where the model states them.",
    "definition": "The population's distribution in the long run. No stage file holds it. It is a task of the simulation layer, after the solution, which a simulation method carries out, by transition matrix or by Monte Carlo; this draft names no technique for it."
   },
@@ -90,6 +140,13 @@
    "name": "simulation-sample",
    "label": "a simulation's sample",
    "status": "proposed",
+   "takes": [
+    {
+     "name": "distribution",
+     "meaning": "the distribution that the sample stands for, such as a population's"
+    }
+   ],
+   "gives": "sample",
    "exact_object": "The distribution the sample is drawn from, such as a population's.",
    "definition": "Finitely many draws that stand for a distribution; the sample's statistics converge to the distribution's as the sample grows. No stage file holds it. It is a task of the simulation layer, which a simulation method by Monte Carlo carries out; this draft names no technique for it."
   },
@@ -385,9 +442,14 @@
      "name": "most",
      "domain": "positive-integer",
      "meaning": "the largest number of iterations, after which the iteration stops unconverged and says so"
+    },
+    {
+     "name": "start",
+     "domain": "solution",
+     "meaning": "the starting solution, which the map is given the first time"
     }
    ],
-   "definition": "The one-period map applied from a starting rule until the distance between two successive rules is below the tolerance, or until the most iterations are done, when the solve has not converged and says so. The distance is the toolkit's own, and a record that names a tolerance says on which distance the iteration stopped.",
+   "definition": "The one-period map applied from a starting solution until the distance between two successive rules is below the tolerance, or until the most iterations are done, when the solve has not converged and says so. The distance is the toolkit's own, and a record that names a tolerance says on which distance the iteration stopped.",
    "limit": {
     "shrinks": [
      "tolerance"
@@ -398,6 +460,71 @@
     "to": "The stationary rule, where the one-period map is a contraction in the toolkit's distance."
    },
    "practice": "practice.md#stopping-the-solves-iteration"
+  },
+  {
+   "id": "NT_0000018",
+   "kind": "task",
+   "name": "one-period-rule",
+   "label": "one period's rule",
+   "status": "proposed",
+   "takes": [
+    {
+     "name": "period",
+     "meaning": "the period to be solved"
+    },
+    {
+     "name": "solution",
+     "meaning": "the solution of the period that follows it"
+    }
+   ],
+   "gives": "solution",
+   "exact_object": "The solution of a period, given the solution of the period that follows it.",
+   "definition": "The one-period map, applied once: a period's rule, with its value and its marginal value, from the solution of the period that follows. It is made of the tasks of the period's stages, their expectations, maximizations and functions, and no methods file names it as a whole. A finite horizon is solved by applying it once for each period, from the last period back."
+  },
+  {
+   "id": "NT_0000019",
+   "kind": "task",
+   "name": "next-period-population",
+   "label": "the next period's population",
+   "status": "proposed",
+   "takes": [
+    {
+     "name": "period",
+     "meaning": "the period that the population passes through"
+    },
+    {
+     "name": "solution",
+     "meaning": "the period's own solution, whose rule the members follow"
+    },
+    {
+     "name": "population",
+     "meaning": "the population that enters the period"
+    }
+   ],
+   "gives": "population",
+   "exact_object": "The population that enters the next period, given the population that enters this one: each member moved by the period's rule and the draws, with deaths and newborns where the model states them.",
+   "definition": "The forward map, applied once. A population's path over several periods is found by applying it once for each. It is a task of the simulation layer, after the solution, which a simulation method carries out, by transition matrix or by Monte Carlo; this draft names no technique for it."
+  },
+  {
+   "id": "NT_0000020",
+   "kind": "role",
+   "name": "starting-point",
+   "label": "the starting point",
+   "status": "proposed",
+   "at": [
+    "NT_0000004",
+    "NT_0000006"
+   ],
+   "definition": "Where a run finds the stationary rule or the stationary population by repeating a one-period map, what the map is given the first time: a starting solution, or a starting population. It stands in for what no period supplies, since a stationary problem has no last period and no first. The model says which starting points are admissible, those from which the repeated map converges to the exact object; since all of them lead there, the starting point is none of the things that the task takes. Which of them a run uses is a setting, and a record of the run states it."
+  },
+  {
+   "id": "NT_0000021",
+   "kind": "finished-object",
+   "name": "starting-solution",
+   "label": "the starting solution",
+   "status": "proposed",
+   "written_as": "the solution of one period, each of its functions at its place in the period, in the form in which a run stores a solved period",
+   "definition": "A whole solved period from which solving backward begins: the rule, the value and the marginal value, each wherever in the period it is defined, all fitting one another by the period's equations. A rule alone is no starting solution, and a rule that is the best choice of no period belongs to none. In a finite horizon the starting solution is the model's own last period, such as the one in which a consumer who leaves nothing behind consumes everything, c(m) = m, and what follows is worth zero. In a stationary problem it is the starting point of the iteration. It is built once and handed to each toolkit that accepts one in place of its own. A toolkit may read one part of it alone, such as the rule or the marginal value; the record of each toolkit that takes it says so, and which part it read."
   }
  ]
 }

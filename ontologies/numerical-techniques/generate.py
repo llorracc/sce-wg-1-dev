@@ -5,10 +5,10 @@
 
 The source, source.yaml, is validated against source.schema.json; then the generator checks what JSON Schema cannot:
 identifiers unique, permanent and never retired; names unique within each kind of row; every reference by name
-resolving to a row of the right kind; every imported identifier an approximation or a stand-in of the ontology of probability
-distributions, read from that ontology's table at the version this source names; every argument a limit names one of
-the row's own; and every section of practice.md a row points to present. It writes numerical-techniques.json, a flat
-table of rows, and numerical-techniques.ttl, the same rows in OWL 2 as Turtle.
+resolving to a row of the right kind; no task taking one thing twice; every imported identifier an approximation or a
+stand-in of the ontology of probability distributions, read from that ontology's table at the version this source
+names; every argument a limit names one of the row's own; and every section of practice.md a row points to present. It
+writes numerical-techniques.json, a flat table of rows, and numerical-techniques.ttl, the same rows in OWL 2 as Turtle.
 """
 
 from __future__ import annotations
@@ -62,6 +62,11 @@ def anchors(markdown: str) -> set[str]:
     return found
 
 
+def tasks_at(role: dict) -> list[str]:
+    """The names of the tasks a role is at: a source writes one name, or a list of several."""
+    return [role["at"]] if isinstance(role["at"], str) else role["at"]
+
+
 def pd_table(source: dict) -> dict:
     """The table of the ontology of probability distributions that the source imports, checked against its version."""
     (pd,) = [i for i in source["ontology"]["imports"] if i["prefix"] == "pd"]
@@ -98,9 +103,14 @@ def check(source: dict) -> list[str]:
     except SourceError as e:
         return problems + [str(e)]
     sections = anchors(PRACTICE.read_text(encoding="utf-8"))
+    for row in source["tasks"]:
+        taken = [t["name"] for t in row["takes"]]
+        if len(taken) != len(set(taken)):
+            problems.append(f"the task {row['name']} takes one thing twice")
     for row in source["roles"]:
-        if row["at"] not in names["task"]:
-            problems.append(f"the role {row['name']} is at {row['at']}, which is no task")
+        for at in tasks_at(row):
+            if at not in names["task"]:
+                problems.append(f"the role {row['name']} is at {at}, which is no task")
     for row in source["techniques"]:
         where = f"the technique {row['name']}"
         if row["task"] not in names["task"]:
@@ -136,7 +146,8 @@ def table(source: dict) -> dict:
         for row in source[key]:
             out = {"id": row["id"], "kind": kind, **{k: v for k, v in row.items() if k != "id"}}
             if kind == "role":
-                out["at"] = ids["task"][row["at"]]
+                at = [ids["task"][name] for name in tasks_at(row)]
+                out["at"] = at if isinstance(row["at"], list) else at[0]
             if kind == "technique":
                 out["task"] = ids["task"][row["task"]]
                 if "finished_object" in row:
@@ -190,12 +201,17 @@ def turtle(source: dict) -> str:
                 f"    skos:definition {literal(row['definition'])}@en ;",
                 f"    {p}:status {literal(row['status'])} ;",
             ]
+            for n, t in enumerate(row.get("takes", []), start=1):
+                body.append(f"    {p}:takes [ {p}:position {n} ; {p}:name {literal(t['name'])} ; "
+                            f"{p}:meaning {literal(t['meaning'])}@en ] ;")
+            if "gives" in row:
+                body.append(f"    {p}:gives {literal(row['gives'])} ;")
             if "exact_object" in row:
                 body.append(f"    {p}:exactObject {literal(row['exact_object'])}@en ;")
             if "bellman_kind" in row:
                 body.append(f"    {p}:bellmanKind {literal(row['bellman_kind'])} ;")
             if "at" in row:
-                body.append(f"    {p}:at {p}:{ids[row['at']]} ;")
+                body.append(f"    {p}:at {', '.join(f'{p}:{ids[name]}' for name in tasks_at(row))} ;")
             if "written_as" in row:
                 body.append(f"    {p}:writtenAs {literal(row['written_as'])} ;")
             if kind == "technique":

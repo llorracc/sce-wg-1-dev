@@ -92,12 +92,33 @@
         "definition": { "$ref": "#/$defs/Text" }
       }
     },
+    "Thing": {
+      "description": "A thing that a task takes or gives, by one word that means the same in every task. README.md, 'The rows', defines each.",
+      "enum": ["period", "solution", "population", "distribution", "function", "values", "sample"]
+    },
+    "Taken": {
+      "description": "One thing that a task takes, and which one it is.",
+      "type": "object",
+      "required": ["name", "meaning"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/Thing" },
+        "meaning": { "$ref": "#/$defs/Text" }
+      }
+    },
     "Task": {
-      "description": "A kind of task, defined by its exact object.",
+      "description": "A kind of task: an operator, with what it takes and what it gives, defined by its exact object.",
       "allOf": [{ "$ref": "#/$defs/Row" }],
-      "required": ["exact_object"],
+      "required": ["takes", "gives", "exact_object"],
       "unevaluatedProperties": false,
       "properties": {
+        "takes": {
+          "description": "What fixes the exact object. A setting, such as a tolerance or a starting point, is none of it.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/Taken" },
+          "minItems": 1
+        },
+        "gives": { "$ref": "#/$defs/Thing", "description": "What the task gives. With unbounded resources it is the exact object." },
         "exact_object": { "$ref": "#/$defs/Text" },
         "bellman_kind": {
           "description": "The kind of task Bellman's published stage.tasks() gives, as a cross-reference only.",
@@ -107,12 +128,18 @@
       }
     },
     "Role": {
-      "description": "A role a distribution plays at a task.",
+      "description": "What a run uses at a task and its record states, in place of what the task takes or beside it: the distribution integrated against, or a starting point.",
       "allOf": [{ "$ref": "#/$defs/Row" }],
       "required": ["at"],
       "unevaluatedProperties": false,
       "properties": {
-        "at": { "$ref": "#/$defs/Name", "description": "The kind of task at which the role is played." }
+        "at": {
+          "description": "The kind of task at which the role is played, or several.",
+          "oneOf": [
+            { "$ref": "#/$defs/Name" },
+            { "type": "array", "items": { "$ref": "#/$defs/Name" }, "minItems": 2, "uniqueItems": true }
+          ]
+        }
       }
     },
     "FinishedObject": {
@@ -132,7 +159,7 @@
         "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
         "domain": {
           "oneOf": [
-            { "enum": ["positive-integer", "positive-real", "real", "integer-from-minus-one", "pd-discretization", "pd-continuous"] },
+            { "enum": ["positive-integer", "positive-real", "real", "integer-from-minus-one", "pd-discretization", "pd-continuous", "solution"] },
             {
               "description": "A choice among the words listed.",
               "type": "array",

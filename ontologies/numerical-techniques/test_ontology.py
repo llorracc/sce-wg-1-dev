@@ -72,6 +72,29 @@ def test_a_row_is_shared_only_with_its_check():
     assert sorted(row["name"] for row in shared) == ["linear-interpolation", "multi-exponential-grid", "weighted-sum"]
 
 
+def test_a_starting_point_supplies_what_a_repeated_map_takes_and_its_fixed_point_does_not():
+    """A one-period task takes one thing more than the task that repeats it: the solution of the period that follows, or
+    the population that enters. That is what a starting point supplies the first time, and it is what the map gives."""
+    tasks = {row["name"]: row for row in SOURCE["tasks"]}
+    taken = {name: {t["name"] for t in row["takes"]} for name, row in tasks.items()}
+    repeated = {"stationary-rule": "one-period-rule", "stationary-population": "next-period-population"}
+    (role,) = [row for row in SOURCE["roles"] if row["name"] == "starting-point"]
+    assert generate.tasks_at(role) == list(repeated)
+    for fixed_point, one_step in repeated.items():
+        assert taken[one_step] - taken[fixed_point] == {tasks[one_step]["gives"]} == {tasks[fixed_point]["gives"]}
+    (start,) = [a for a in _technique(SOURCE, "iteration-to-a-tolerance")["arguments"] if a["name"] == "start"]
+    assert start["domain"] == tasks["stationary-rule"]["gives"]
+
+
+def test_the_readme_defines_every_thing_that_a_task_takes_or_gives():
+    schema = json.loads(generate.SCHEMA.read_text(encoding="utf-8"))
+    readme = (generate.HERE / "README.md").read_text(encoding="utf-8")
+    things = schema["$defs"]["Thing"]["enum"]
+    used = {t["name"] for row in SOURCE["tasks"] for t in row["takes"]} | {row["gives"] for row in SOURCE["tasks"]}
+    assert used == set(things)
+    assert [thing for thing in things if readme.count(f"\n| `{thing}` |") != 1] == []
+
+
 # Deliberate errors: each, made in a copy of the source, must be caught.
 
 def _technique(source, name):
@@ -100,6 +123,26 @@ def _unknown_finished_object(s):
 
 def _role_at_nothing(s):
     s["roles"][0]["at"] = "no-such-task"
+
+
+def _role_at_nothing_among_several(s):
+    next(row for row in s["roles"] if isinstance(row["at"], list))["at"][-1] = "no-such-task"
+
+
+def _task_that_says_nothing_of_what_it_takes(s):
+    del s["tasks"][0]["takes"]
+
+
+def _task_that_says_nothing_of_what_it_gives(s):
+    del s["tasks"][0]["gives"]
+
+
+def _task_that_takes_one_thing_twice(s):
+    s["tasks"][0]["takes"].append(dict(s["tasks"][0]["takes"][0]))
+
+
+def _task_that_takes_an_unknown_thing(s):
+    s["tasks"][0]["takes"][0]["name"] = "anything"
 
 
 def _import_of_no_approximation(s):
@@ -147,10 +190,12 @@ def _wrong_import_version(s):
 
 
 ERRORS = [_duplicate_id, _retired_id, _duplicate_name, _unknown_task, _unknown_finished_object,
-          _role_at_nothing, _import_of_no_approximation, _import_of_nothing, _discretization_without_import,
-          _limit_of_no_argument, _missing_section, _shared_without_check, _check_removed_from_a_shared_row,
-          _technique_without_limit, _unknown_domain,
-          _unknown_field, _wrong_import_version]
+          _role_at_nothing, _role_at_nothing_among_several, _task_that_says_nothing_of_what_it_takes,
+          _task_that_says_nothing_of_what_it_gives, _task_that_takes_one_thing_twice,
+          _task_that_takes_an_unknown_thing, _import_of_no_approximation, _import_of_nothing,
+          _discretization_without_import, _limit_of_no_argument, _missing_section, _shared_without_check,
+          _check_removed_from_a_shared_row, _technique_without_limit, _unknown_domain, _unknown_field,
+          _wrong_import_version]
 
 
 @pytest.mark.parametrize("error", ERRORS, ids=[e.__name__.strip("_") for e in ERRORS])

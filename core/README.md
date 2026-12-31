@@ -30,6 +30,12 @@ was synchronized.
 
 ## Versions
 
+- **0.36.0**, 2026-12-31: the package's copy of the database of numerical techniques moves from its draft 6 to its draft 7. The
+  check of a level's list of techniques takes what the database gained: an iteration to a tolerance may also be given `start`, which
+  says in words which solution it starts from, such as the model's last period. Every list valid under 0.35 stays valid, but for one
+  that calls a stage's task `one-period-rule` or `next-period-population`: these are now kinds of task of the database, which has no
+  technique for either. Nothing that runs a trellis folder reads the database, and no answer, no record's form and no run's key
+  changes.
 - **0.35.3**, 2026-12-31: the source of the database of numerical techniques has a new reference to Bellman's documentation, and the
   package's copy of the database carries that source's new fingerprint. No technique, task or argument changes, and no answer, no
   record's form and no run's key does.

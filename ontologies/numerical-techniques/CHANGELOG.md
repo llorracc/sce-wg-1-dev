@@ -2,6 +2,26 @@
 
 Each entry says what a draft adds or changes: a row's definition, its arguments or limit, or only labels and text.
 
+## 0.1.0-draft.7 (unreleased)
+
+On the owner's decisions of 31 December 2026. Four rows are added, every task gains two fields, and one technique gains
+an argument. No identifier or name changes.
+
+- **What a task takes and gives.** Every task says what it takes, which fixes its exact object, and what it gives. Seven
+  words serve for all of them, each meaning the same in every task; the README defines them.
+- **Two tasks.** One period's rule (NT_0000018) and the next period's population (NT_0000019) are the one-period map and
+  the forward map, each applied once. The stationary rule and the stationary population are what the two maps leave
+  unchanged, and until this draft only their definitions named the maps. The README's text on what a task is says that a
+  task may be made of others.
+- **The stationary rule's exact object** (NT_0000004) is a solution, where it was a rule: the one-period map takes next
+  period's solution to this period's. A rule alone can be left unchanged without being the best choice of any period,
+  as the rule by which nothing is ever consumed is.
+- **The starting point.** A role (NT_0000020) at the stationary rule and the stationary population, so a role may stand
+  at several tasks. Its concrete form is a setting: iteration to a tolerance (NT_0000017) takes it as a third argument,
+  `start`, and its definition, which said "from a starting rule", says "from a starting solution". The starting
+  solution (NT_0000021) is a finished object, a whole solved period and never a rule alone.
+- **practice.md** says where the iterations of HARK and dolo start.
+
 ## 0.1.0-draft.6 (unreleased)
 
 On the owner's decisions of 23, 27 and 31 December 2026. Only text changes: no identifier, name, argument or limit

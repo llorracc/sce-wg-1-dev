@@ -30,7 +30,8 @@ SOUND = [
     {"at": "policy", "technique": "multi-exponential-grid",
      "arguments": {"count": 300, "least": 1e-6, "top": 100.0, "nesting": 3}},
     {"at": "policy", "technique": "linear-interpolation", "arguments": {"above": "linear"}},
-    {"at": "stationary-rule", "technique": "iteration-to-a-tolerance", "arguments": {"tolerance": 1e-8}},
+    {"at": "stationary-rule", "technique": "iteration-to-a-tolerance",
+     "arguments": {"tolerance": 1e-8, "start": "the model's last period"}},
 ]
 
 
@@ -84,6 +85,8 @@ def test_every_technique_of_an_expectation_names_its_representation():
     ([{"at": "x", "technique": "gauss-legendre-in-pieces",
        "arguments": {"representation": "Equiprobable(D, 7)"}}], "no continuous distribution the technique takes"),
     ([{"at": "stationary-population", "technique": "iteration-to-a-tolerance"}], "approximates stationary-rule"),
+    ([{"at": "stationary-rule", "technique": "iteration-to-a-tolerance",
+       "arguments": {"start": 1.0}}], "does not say in words which solution"),
     ([{"at": "x", "technique": "integration-against-an-approximation"}], "since the core's 0.6.0 it is named 'weighted-sum'"),
     ([SOUND[0], SOUND[0]], "is suggested twice"),
     ({"at": "x"}, "is a list of suggestions"),

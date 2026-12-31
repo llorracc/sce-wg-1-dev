@@ -102,6 +102,18 @@ The comparison solves the infinite-horizon rule by iterating the one-period map 
 All of them stop when a distance falls below a tolerance and give up after a largest number of iterations, and each
 measures the distance its own way. So a tolerance carries over between toolkits only with the distance left to each.
 
+**Where the iteration starts.** HARK and dolo each take the starting point as an argument, and each has one of its own
+where none is given. This was read on 2026-12-31, in the same versions as the rest.
+
+| package | the argument | its form | without one | source |
+|---|---|---|---|---|
+| HARK | `from_solution` of `solve`, "the starting point of backward induction" | one of HARK's solutions | `solution_terminal`, the solution of the agent's last period | `HARK/core.py` |
+| dolo, endogenous grid method and time iteration | `dr0` | a decision rule | the model file's calibrated controls, the same at every state | `dolo/algos/egm.py`, `dolo/algos/time_iteration.py` |
+
+So one starting solution reaches the two in different parts: HARK takes a solution, and dolo its rule alone. For the
+households of the comparison dolo's own starting point is no starting solution, since consuming the same at every state
+is the best choice of no period: near the least market resources it is more than the household has.
+
 ## The maximization
 
 The maximization is carried out by the solution method, which takes no setting: the endogenous grid method in HARK, in
