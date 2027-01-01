@@ -1,8 +1,8 @@
 {
  "database": {
   "title": "Numerical techniques",
-  "version": "0.1.0-draft.7",
-  "source_sha256": "695dbeb610dc4360fc654e511b3dc242201ef9fae27aa22006f313bbd830ac33"
+  "version": "0.1.0-draft.8",
+  "source_sha256": "ee72b44b937c1e3bb1254b025c281b600e86c620b377123cb3834078db0120a6"
  },
  "tasks": [
   "expectation",
@@ -36,6 +36,16 @@
     "slope": "real"
    }
   },
+  "exponential-grid": {
+   "id": "NT_0000022",
+   "task": "function-at-points",
+   "status": "proposed",
+   "arguments": {
+    "count": "positive-integer",
+    "least": "positive-real",
+    "top": "positive-real"
+   }
+  },
   "gauss-legendre-in-pieces": {
    "id": "NT_0000013",
    "task": "expectation",
@@ -47,6 +57,14 @@
    "stand_ins": [
     "Jumpless"
    ]
+  },
+  "grid-independence": {
+   "id": "NT_0000023",
+   "task": "stationary-population",
+   "status": "proposed",
+   "arguments": {
+    "most": "positive-integer"
+   }
   },
   "iteration-to-a-tolerance": {
    "id": "NT_0000017",

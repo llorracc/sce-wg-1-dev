@@ -6,7 +6,7 @@ It is the third of the working group's ontologies, in the form of the other two,
 [ontology of probability distributions](../probability-distributions/) for every approximation of a distribution
 and every stand-in for one, restating none.
 
-Version 0.1.0-draft.7. Three techniques are shared names; every other row is proposed (the section "How a name
+Version 0.1.0-draft.8. Three techniques are shared names; every other row is proposed (the section "How a name
 becomes shared"). The draft holds the techniques that the working group's buffer-stock comparison uses.
 
 It is a vocabulary. The reasons an adapter gives and the record of a run may cite its names, and nothing that runs a
@@ -105,6 +105,10 @@ The other rows stay `proposed`:
   on what check, is undecided.
 - `gauss-legendre-in-pieces` and `cubic-hermite-interpolation`: only the comparison's reference entry uses each, and
   no second toolkit does.
+- `exponential-grid`: it is the multi-exponential grid, which is shared, with no nesting, but no stone records a check of
+  it yet.
+- `grid-independence`: no stone records a check of it yet. Two constructions given the same rule and the same draws should
+  report the same digits, but their points, and every further digit, may differ.
 - the kinds of task, the roles and the finished objects: the rule speaks of techniques only, and how such a row becomes
   shared is undecided.
 
@@ -141,10 +145,12 @@ Four kinds of row, each with an `id`, a `name`, a `label`, a `status` and a `def
 |---|---|---|---|
 | weighted sum (NT_0000012) | an expectation against a discretization | `representation`, a discretization such as `Equiprobable(D, 7)` | the discretization's own arguments grow |
 | Gauss–Legendre quadrature in pieces (NT_0000013) | an expectation against a continuous distribution | `representation`, a continuous distribution: `D` where none is written, or the stand-in `Jumpless(D)`; `n`, the nodes on each piece | `n` grows, to the expectation under the distribution integrated against |
+| exponential grid (NT_0000022), also called logarithmically spaced | the points at which a function is computed | `count`, `least`, `top` | `count` and `top` grow, `least` shrinks |
 | multi-exponential grid (NT_0000014) | the points at which a function is computed | `count`, `least`, `top`, `nesting` | `count` and `top` grow, `least` shrinks |
 | linear interpolation (NT_0000015) | the rule between the points | `below`: none, linear or constant; `above`: the same, or limiting-line, with `intercept` and `slope` | the points become dense |
 | cubic Hermite interpolation (NT_0000016) | the rule between the points | `below`: none, linear or constant; `above`: the same, or limiting-line, with `intercept` and `slope` | the points become dense |
 | iteration to a tolerance (NT_0000017) | the stationary rule | `tolerance`, `most`, `start` | `tolerance` shrinks, `most` grows |
+| grid independence (NT_0000023) | the stationary population, where points hold it | `most` | the numbers are reported to more digits, and `most` grows |
 
 A ladder of levels need not move every argument toward the limit. An argument it holds leaves an error that no level
 removes, so a ladder holds one only where that error lies below what the comparison resolves. A ladder
@@ -156,9 +162,10 @@ its own either, since it is made of tasks that have. A
 simulation is a layer of its own after the solution, parallel to it, and names its simulation method: the owner proposes
 that Bellman name two, by transition matrix, also called Markov, and by Monte Carlo, and a toolkit may use one that
 Bellman does not name. The adapter of a simulation chooses its techniques and their settings, such as a grid, the
-number of simulated individuals and the seed, as a solution's adapter does. This draft
-names no technique for the next period's population, the stationary population or a simulation's sample; the rows of
-those three kinds call each a task of the simulation layer, which a simulation method carries out.
+number of simulated individuals and the seed, as a solution's adapter does. This draft names one technique for the
+stationary population, grid independence, which says how many points hold it and leaves the rest to the simulation
+method. It names none for the next period's population or a simulation's sample. The rows of all three kinds call each a
+task of the simulation layer, which a simulation method carries out.
 
 A technique may be named without some of its arguments. Nothing is then said of those, but for the representation of a
 method of continuous integration, which is the stated distribution, `D`, where none is written.

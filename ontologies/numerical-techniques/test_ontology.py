@@ -229,6 +229,28 @@ def test_the_grid_stands_above_its_bound_and_holds_the_bound_where_the_function_
     assert np.all(plain > -2.0) and kinked[0] == -2.0 and np.array_equal(kinked[1:], plain)
 
 
+@pytest.mark.parametrize("count", [1, 2, 19, 500])
+def test_the_exponential_grid_is_the_multi_exponential_grid_with_no_nesting(count):
+    x = d.exponential_grid(count, 0.001, 20.0)
+    assert len(x) == count and np.allclose(x, d.multi_exponential_grid(count, 0.001, 20.0, 0), rtol=1e-13, atol=0)
+    assert np.allclose(x[1:] / x[:-1], (20.0 / 0.001) ** (1 / max(count - 1, 1)), rtol=1e-12, atol=0)
+    kinked = d.exponential_grid(count, 0.001, 20.0, bound=-2.0, kinked=True)
+    assert kinked[0] == -2.0 and np.array_equal(kinked[1:], d.exponential_grid(count, 0.001, 20.0, bound=-2.0))
+
+
+@pytest.mark.parametrize("nesting", [1, 2, 3])
+def test_a_nested_grid_that_begins_at_its_bound_is_the_same_grid_with_the_bound_as_a_point(nesting):
+    """Equal steps from zero, after the nesting: the first of them is the least distance, so the row needs no least of zero."""
+    top, many = 20.0, 50
+    for _ in range(nesting):
+        top = np.log1p(top)
+    from_the_bound = np.linspace(0, top, many)
+    for _ in range(nesting):
+        from_the_bound = np.expm1(from_the_bound)
+    same = d.multi_exponential_grid(many - 1, from_the_bound[1], 20.0, nesting, kinked=True)
+    assert len(same) == many and np.allclose(same, from_the_bound, rtol=1e-12, atol=0)
+
+
 @pytest.mark.parametrize("n", [1, 2, 4, 8])
 def test_gauss_legendre_is_exact_below_degree_two_n_and_not_at_it(n):
     x, w = d.gauss_legendre(n, -0.5, 2.0)
@@ -318,3 +340,29 @@ def test_iteration_to_a_tolerance_stops_on_its_distance_or_at_its_most_and_says_
     assert converged and abs(rule - 2.0) < 2e-10 and done < 1000
     rule, done, converged = d.iteration_to_a_tolerance(step, 0.0, distance, 1e-10, 5)
     assert not converged and done == 5
+
+
+def test_grid_independence_doubles_the_points_until_no_reported_number_changes_or_says_that_one_still_does():
+    """Each member keeps half of its assets and receives nothing or one, each half of the time. In the long run their assets
+    are spread evenly from 0 to 2, with a standard deviation of 1/√3. Points, among which every member is shared between its
+    two nearest, give a larger one."""
+    def deviation(count):
+        points, moves, row = np.linspace(0, 2, count), np.zeros((count, count)), np.arange(count)
+        for received in (0.0, 1.0):
+            at = (points / 2 + received) / points[1]
+            low = np.minimum(at.astype(int), count - 2)
+            np.add.at(moves, (row, low), (low + 1 - at) / 2)
+            np.add.at(moves, (row, low + 1), (at - low) / 2)
+        share = np.full(count, 1 / count)
+        for _ in range(60):
+            share = share @ moves
+        return float(np.sqrt(share @ points**2 - (share @ points)**2))
+
+    needed = []
+    for digits in (2, 3, 5):
+        number, count, independent = d.grid_independence(lambda n: round(deviation(n), digits), 5, 2000)
+        assert independent and number == round(3**-0.5, digits) == round(deviation(count // 2), digits)
+        needed.append(count)
+    assert needed[0] < needed[1] < needed[2]
+    number, count, independent = d.grid_independence(lambda n: round(deviation(n), 5), 5, needed[2] // 4)
+    assert not independent and count == needed[2] // 4 and number == round(deviation(count), 5) != round(3**-0.5, 5)

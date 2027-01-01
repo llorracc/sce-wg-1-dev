@@ -12,8 +12,9 @@ fourth toolkit runs QuantEcon's lecture operator for the endogenous grid method 
 read on the web for this first survey; a wider one, with Julia's packages and MATLAB, can follow.
 
 The survey is limited to the comparison's own tasks. Its instruments of
-measurement (the population's transition, the distribution's grid, the stationary population, the search for the
-targets, the residuals' expectation, the read-back of an exported rule) are the experiment's and are surveyed later.
+measurement (the population's transition, the stationary population, the search for the targets, the residuals'
+expectation, the read-back of an exported rule) are the experiment's and are surveyed later. Of these, this page has only
+the points that hold a population, in its last section.
 
 ## The expectation over the shocks
 
@@ -67,10 +68,18 @@ The comparison computes its rule at end-of-period assets on a multi-exponential 
 | dolo | `UniformCartesianGrid`, `NonUniformCartesianGrid`, `SmolyakGrid` | no multi-exponential grid; a grid of given points is a non-uniform Cartesian grid | `dolo/numeric/grids.py` |
 | NumPy | `linspace`, `geomspace` | equally and exponentially spaced points: HARK's nesting −1 and 0 | |
 | QuantEcon.py | none for one dimension | | |
+| sequence-jacobian | `asset_grid(amin, amax, n)` | its source says "double-exponentiate uniform grid": equally spaced after ln(1 + x) is applied twice, from the bound itself. So it is the multi-exponential grid of n − 1 points with nesting 2, with the bound as one more point | `src/sequence_jacobian/utilities/discretize.py` |
+| sequence-jacobian | `agrid(amax, n, amin=0)` | "equidistant in logs", but in those of x + 1/4, where `amin` is not above zero, and from the bound itself: neither of the two grids of this section | the same file |
 
-Only HARK has the multi-exponential grid, so its name is HARK's. The comparison's dolo adapter builds the same points
-itself, and its QuantEcon adapter takes HARK's points at each level as a finished object. Where an artificial
-constraint binds, the comparison also computes the rule at the constraint itself.
+Only HARK's routine takes the number of nestings, so the name multi-exponential is HARK's. The comparison's dolo adapter
+builds the same points itself, and its QuantEcon adapter takes HARK's points at each level as a finished object. Where an
+artificial constraint binds, the comparison also computes the rule at the constraint itself.
+
+With no nesting it is the exponential grid, which has a simpler name of its own. NumPy's `geomspace` gives the same
+points, up to rounding. Each distance above the bound is a constant multiple of the one before it, hence geometric or
+exponential; they are equally spaced in ln x, hence logarithmically spaced. The row has the name that goes with
+multi-exponential. A grid that is equally spaced in the logarithm of something else, as `agrid` is, is another grid. The
+rows of sequence-jacobian were read on 2027-01-01 in its public repository, at version 1.0.0.
 
 ## The rule between the points
 
@@ -121,3 +130,24 @@ dolo (`dolo/algos/egm.py`, which the comparison's dolo adapter calls) and in Qua
 iteration on the Euler equation (`dolo/algos/time_iteration.py`). A solution method is named in a model's methods file,
 in Bellman's names where Bellman names it, and is not a technique of this database; a toolkit may run one that Bellman
 does not name.
+
+## The points that hold a population
+
+A simulation method that keeps a population as a distribution, and draws no members, holds it on finitely many points of
+its state. This was read on 2027-01-01: HARK and dolo in the same versions as the rest, and sequence-jacobian in its
+public repository at version 1.0.0.
+
+| package | routine | the points | source |
+|---|---|---|---|
+| HARK | `define_distribution_grid` | its own, apart from the solution's: a multi-exponential grid of 200 points by default, or as many as `num_pointsM` says, or the points that `dist_mGrid` gives | `HARK/ConsumptionSaving/ConsNewKeynesianModel.py` |
+| HARK | `make_transition_matrices` | as its argument `grid_specs` states them, with their number `N`, which has no default | `HARK/simulator.py` |
+| dolo | `ergodic_distribution` | the decision rule's own grid, or another that it is given | `dolo/algos/ergodic.py` |
+| sequence-jacobian | `forward_steady_state` | the grid on which the household's policy was computed | `src/sequence_jacobian/blocks/het_block.py` |
+
+None of these routines asks whether more points would change its answer, so an adapter that wants to know doubles them
+itself. None of the three packages has a name for that, and the row takes the one of computational fluid dynamics. The
+Journal of Fluids Engineering, for example, writes: "Solutions over a range of significantly different grid resolutions
+should be presented to demonstrate grid-independent or grid-convergent results"
+([its policy on numerical accuracy](https://www.asme.org/wwwasmeorg/media/resourcefiles/shop/journals/jfenumaccuracy.pdf),
+point 4, read on 2027-01-01). The row says how different the two grids are, one with twice the other's points, and what
+counts as no change, the same reported digits.

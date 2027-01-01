@@ -37,6 +37,29 @@ def multi_exponential_grid(count: int, least: float, top: float, nesting: int, b
     return np.concatenate([[bound], points]) if kinked else points
 
 
+def exponential_grid(count: int, least: float, top: float, bound: float = 0.0, kinked: bool = False) -> np.ndarray:
+    """NT_0000022: points bound + x, x running over count points from least to top, each a constant multiple of the one
+    before it. With kinked, the bound itself is a point as well."""
+    if count < 1 or not 0 < least < top:
+        raise ValueError("count from one, 0 < least < top")
+    points = bound + least * (top / least) ** (np.arange(count) / max(count - 1, 1))
+    return np.concatenate([[bound], points]) if kinked else points
+
+
+def grid_independence(reported, count: int, most: int):
+    """NT_0000023: double the number of points, from count, until the numbers that reported(points) gives, in the digits in
+    which the run reports them, are the same on two successive grids, or the next grid would have more than most points.
+    Returns the finer grid's numbers, how many points it has and whether the numbers are independent of the grid."""
+    numbers = reported(count)
+    while 2 * count <= most:
+        count *= 2
+        finer = reported(count)
+        if finer == numbers:
+            return finer, count, True
+        numbers = finer
+    return numbers, count, False
+
+
 def gauss_legendre(n: int, a: float, b: float) -> tuple[np.ndarray, np.ndarray]:
     """The n-point Gauss-Legendre rule carried linearly onto [a, b]: nodes and weights."""
     nodes, weights = np.polynomial.legendre.leggauss(n)

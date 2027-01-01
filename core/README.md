@@ -30,6 +30,11 @@ was synchronized.
 
 ## Versions
 
+- **0.39.0**, 2027-01-01: the package's copy of the database of numerical techniques moves from its draft 7 to its draft 8, which
+  gives the multi-exponential grid with no nesting a name of its own, `exponential-grid`, and the stationary population a first
+  technique, `grid-independence`. So a level's list of techniques may name either, the one with `count`, `least` and `top`, the
+  other with `most`. Every list valid under 0.38 stays valid. Nothing that runs a trellis folder reads the database, and no
+  answer, no record's form and no run's key changes.
 - **0.38.0**, 2027-01-01: `trellis-theory` asks a simulation on the simulation's own settings. Whoever solves and whoever simulates can
   have placed the values of the shocks differently, and each has its own points.
   - The households face the values that the simulation's settings hold, in either of the two forms that are read of a solution's, and

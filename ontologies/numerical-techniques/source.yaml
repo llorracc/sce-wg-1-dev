@@ -10,7 +10,7 @@
 
 ontology:
   title: Numerical techniques
-  version: 0.1.0-draft.7
+  version: 0.1.0-draft.8
   # Provisional until a w3id.org namespace is registered; the name is the owner's to choose.
   namespace: https://example.org/provisional/ontologies/numerical-techniques/
   prefix: nt
@@ -135,8 +135,8 @@ tasks:
       member by the stationary rule and the draws, with deaths and newborns where the model states them.
     definition: >-
       The population's distribution in the long run. No stage file holds it. It is a task of the simulation layer,
-      after the solution, which a simulation method carries out, by transition matrix or by Monte Carlo; this draft
-      names no technique for it.
+      after the solution, which a simulation method carries out, by transition matrix or by Monte Carlo. Where points
+      hold the population, the technique grid independence can say how many.
   - id: NT_0000019
     name: next-period-population
     label: the next period's population
@@ -322,7 +322,7 @@ techniques:
     arguments:
       - name: count
         domain: positive-integer
-        meaning: the number of points above the bound
+        meaning: the number of points above the bound; the bound itself, where it is a point, is one more
       - name: least
         domain: positive-real
         meaning: the least distance above the bound
@@ -335,9 +335,9 @@ techniques:
     definition: >-
       Points b + x of a function's domain above a bound b, such as end-of-period assets above the borrowing
       constraint in force, where x runs over count points from least to top that are equally spaced after the map
-      x ↦ ln(1 + x) is applied nesting times, so crowded toward the bound. With nesting 0 they are equally spaced in
-      ln x, and with nesting −1 equally spaced. Where the function is kinked at the bound, as a consumption rule is
-      where an artificial borrowing constraint binds, the bound itself is a point as well.
+      x ↦ ln(1 + x) is applied nesting times, so crowded toward the bound. With nesting 0 it is the exponential grid,
+      and with nesting −1 its points are equally spaced. Where the function is kinked at the bound, as a consumption
+      rule is where an artificial borrowing constraint binds, the bound itself is a point as well.
     limit:
       grows: [count, top]
       shrinks: [least]
@@ -464,3 +464,60 @@ techniques:
       grows: [most]
       to: The stationary rule, where the one-period map is a contraction in the toolkit's distance.
     practice: stopping-the-solves-iteration
+
+  - id: NT_0000022
+    name: exponential-grid
+    label: exponential grid
+    status: proposed
+    task: function-at-points
+    arguments:
+      - name: count
+        domain: positive-integer
+        meaning: the number of points above the bound; the bound itself, where it is a point, is one more
+      - name: least
+        domain: positive-real
+        meaning: the least distance above the bound
+      - name: top
+        domain: positive-real
+        meaning: the greatest distance above the bound
+    definition: >-
+      Points b + x of a function's domain above a bound b, such as end-of-period assets above the borrowing
+      constraint in force, where x runs over count points from least to top, each a constant multiple of the one
+      before it, so equally spaced in ln x and crowded toward the bound. It is the multi-exponential grid with no
+      nesting. It is also called logarithmically spaced, and HARK calls it exponentially spaced. The least distance
+      is positive, since ln x has no value at the bound. Where the function is kinked at the bound, as a consumption
+      rule is where an artificial borrowing constraint binds, the bound itself is a point as well.
+    limit:
+      grows: [count, top]
+      shrinks: [least]
+      to: The function on its whole domain above the bound, in which the points become dense.
+    finished_object: points
+    practice: the-points-at-which-the-rule-is-computed
+
+  - id: NT_0000023
+    name: grid-independence
+    label: grid independence
+    status: proposed
+    task: stationary-population
+    arguments:
+      - name: most
+        domain: positive-integer
+        meaning: >-
+          the largest number of points, after which the doubling stops with numbers that still depend on the grid, and
+          the run says so
+    definition: >-
+      The stationary population held on so many points of its state that twice as many change no number that the run
+      reports. The points are the population's own, apart from those at which the rule that its members follow was
+      computed. Their number is doubled, and the population found again, until every reported number is the same on two
+      successive grids, to the digits in which the run reports it. The numbers are then grid independent. The run
+      reports those of the finer grid, and its record states how many points each of the two had. So the number of
+      points is found, and is no setting. How the members move from point to point is the simulation method's. The error
+      of the rule itself, and of the distribution that the members draw from, stays in the numbers, however many points
+      there are.
+    limit:
+      grows: [most]
+      as: the run reports its numbers to more digits
+      to: >-
+        The stationary population of the rule that its members follow, under the distribution that they draw from, for
+        points that reach as far as the population does.
+    practice: the-points-that-hold-a-population
