@@ -14,7 +14,8 @@ import numpy as np
 import pytest
 from scipy.stats import wasserstein_distance
 from test_trellis_sample import NEUTRAL, ORDINARY, a_simulation, simulated, stating
-from test_trellis_theory import INCOMES, STAGES, a_problem, a_run, bins, edited, egm, pairs_of, without_a_permanent_shock
+from test_trellis_theory import (INCOMES, STAGES, a_problem, a_run, at_given_resources, bins, edited, egm, pairs_of,
+                                 without_a_permanent_shock)
 
 from wg1core import canonical, runner, trellis, trellis_experiment, trellis_histogram, trellis_sample, trellis_theory
 from wg1core.buffer_stock import Unread
@@ -24,14 +25,15 @@ RULE, BUDGET, LIMIT = EQUATIONS = ("c = the stored rule at m", "a = m − c", "c
 WHOLE, GIVEN = LINES = "its shares sum to one", "it is the population that the histogram method gives for the stored rule"
 
 
-def solution(folder, which="restrained", **other):
-    """A trellis folder with a solution that households can follow, for the stage's own values or for others, and its consumption rule."""
-    functions = egm(a_problem(which, **other), pairs_of(which))
+def solution(folder, which="restrained", functions=None, method=None, **other):
+    """A trellis folder with a solution that households can follow, for the stage's own values or for others, and its consumption rule. It is
+    an endogenous grid method's, or the `functions` are those of the `method` named."""
+    functions = functions or egm(a_problem(which, **other), pairs_of(which))
 
     def change(problem):
         problem["digests"].update(problem_sha256="the problem", settingized_sha256="the solution")
         problem["periods"][0]["stages"]["x"]["parameters"] = {**STAGES[which], **other}
-    edited(a_run(folder, which, functions), "problem.json", change)
+    edited(a_run(folder, which, functions, method=method), "problem.json", change)
     return folder, functions["c[~]"]
 
 
@@ -119,6 +121,19 @@ def test_a_right_population_holds(tmp_path, which, other, neutral, on_assets):
     assert 3e-5 < mean["in_the_run"] - rule_s["mean"] < 6e-4 < 0.01 < true["mean"] - core_s["mean"] < 0.03
     assert 5e-5 < abs(rule_s["mean"] - core_s["mean"]) < 5e-3 and max(one["known_to"] for one in (rule_s, core_s)) < 2e-6 and true["known_to"] < 1e-5
     assert [*trellis_experiment.means_in(answer).values()] == [mean["in_the_run"], rule_s["mean"], core_s["mean"], true["mean"]]
+
+
+@pytest.mark.parametrize("on_assets", [False, True])
+def test_a_right_population_that_follows_another_method_s_rule_holds(tmp_path, on_assets):
+    """The rule was found at resources of the method's own choosing, and its marginal value is a curve. Where the constraint binds the routine
+    left a trillionth of savings, and the households of the run keep it."""
+    p, pairs, points = a_problem(), pairs_of("restrained"), POINTS["restrained"]
+    folder, rule = solution(tmp_path, functions=at_given_resources(p, pairs, True, left=1e-12), method="!euler_root")
+    samples, share = computed(p, rule, pairs, points, assets=np.linspace(p.a_min, points[-1], len(points)) if on_assets else None)
+    answer = trellis_histogram.hold(a_population(folder, samples, share), 1e-9)
+    assert answer["verdict"] == "holds" and max(e["missed_by"] for e in answer["equations"]) < 1e-11 and max(off(answer, *LINES)) < 1e-10
+    mean = answer["mean_assets"]
+    assert abs(mean["under_the_stored_rule"]["mean"] - mean["under_the_core_s_own"]["mean"]) < 5e-3
 
 
 @pytest.mark.parametrize("on_assets", [False, True])

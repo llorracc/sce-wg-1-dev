@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import yaml
+from scipy.interpolate import CubicHermiteSpline, CubicSpline
 from scipy.special import ndtr, ndtri
 
 from wg1core import canonical, laws, runner, trellis, trellis_theory
@@ -383,9 +384,10 @@ def stage_text(limits):
     return "# a stage\n@stage: x\n" + "".join(f"    {line}    :: [id=x]\n" for line in lines)
 
 
-def a_run(folder, which="restrained", functions=None, nodes=True, name="first", swapped=False, pairs=None):
+def a_run(folder, which="restrained", functions=None, nodes=True, name="first", swapped=False, pairs=None, method=None):
     """A trellis folder with one run, in the forms the package and an executor write. Its settings hold the nodes as pairs, or
-    not at all where `nodes` is false, or as the settings that `nodes` is."""
+    not at all where `nodes` is false, or as the settings that `nodes` is. A function with slopes beside its points is a curve. The
+    `method` is the one that the problem names for the household's choice."""
     pairs = pairs or pairs_of(which)
     functions = functions or egm(a_problem(which), pairs)
     (folder / "stages").mkdir(parents=True, exist_ok=True)
@@ -397,11 +399,12 @@ def a_run(folder, which="restrained", functions=None, nodes=True, name="first", 
     held = [[x, p] if swapped else [p, x] for p, x in zip(psi.tolist(), xi.tolist())]
     settings = {"tolerance": 1e-8, **({"dp": {"nodes": held, "weights": w.tolist()}} if nodes is True else nodes or {})}
     problem = {"form": trellis_theory.PROBLEM_FORMS[1], "parameterization": "p", "digests": {"files": {"stages/x.bl": digest}},
-               "periods": [{"stages": {"x": {"parameters": STAGES[which], "distributions": {"ψ": LOGNORMAL, "ξ": INCOMES[which]}}},
+               "periods": [{"stages": {"x": {"parameters": STAGES[which], "distributions": {"ψ": LOGNORMAL, "ξ": INCOMES[which]},
+                                             **({"methods": {"policy": method}} if method else {})}},
                             "stationary": {"a": "k"}}],
                "attached": [{"handler": "a.routine", "settings": settings}]}
-    stored = {f: {"form": "linear-interpolation", "x": x.tolist(), "y": y.tolist(), "below": "extend", "above": "extend"}
-              for f, (x, y) in functions.items()}
+    stored = {f: {"form": "cubic-hermite" if slopes else "linear-interpolation", "x": x.tolist(), "y": y.tolist(), "below": "extend", "above": "extend",
+                  **({"dydx": slopes[0].tolist()} if slopes else {})} for f, (x, y, *slopes) in functions.items()}
     (run / "problem.json").write_text(json.dumps(problem, ensure_ascii=False), encoding="utf-8")
     (run / "solution.json").write_text(json.dumps({"form": trellis_theory.SOLUTION_FORMS[0], "parameterization": "p",
                                                    "periods": [{"stages": {"x": {"functions": stored}}}]}), encoding="utf-8")
@@ -929,3 +932,167 @@ def test_without_return_impatience_there_is_no_distance(tmp_path, right):
     assert answer["distances"] is None and answer["conditions"]["RIC"]["holds"] is False
     assert {s["holds"] for s in answer["statements"] if "RIC" in s.get("assumes", ())} <= {None}
     assert "return impatience fails" in "\n".join(trellis_theory.table(answer))
+
+
+# A method that reads the marginal value between its points --------------------------------------------------------------------
+
+CONCAVE, LEAST_MPC = "the MPC falls as resources grow: consumption is concave", "the MPC is at least its limit as resources grow"
+BINDS = "the constraint binds from the lowest resources up to some m"
+
+
+def at_given_resources(p, pairs, curved, left=0.0, count=40, top=20.0, rounds=200):
+    """The Euler equation solved for consumption at given resources, on a marginal value that is read between points of assets: along straight
+    lines, or along the cubic spline through them. `left` is the savings that its routine leaves where the constraint binds."""
+    psi, xi, w = pairs
+    a = p.a_min + np.concatenate([[0.0], np.geomspace(1e-3, top, count)])
+    m = a[:, None] * p.R / (p.G * psi) + xi
+    most = m - p.a_min
+
+    def value(c):
+        v = p.R * ((p.G * psi * c) ** -p.rho) @ w
+        return (v, CubicSpline(a, v)(a, 1)) if curved else (v, np.append(np.diff(v) / np.diff(a), (v[-1] - v[-2]) / (a[-1] - a[-2])))
+
+    c = most
+    for _ in range(rounds):
+        v, slopes = value(c)
+        curve = CubicHermiteSpline(a, v, slopes) if curved else lambda s, v=v: np.interp(s, a, v)
+
+        def asks(s, v=v, slopes=slopes, curve=curve):
+            return p.worth(np.where(s > a[-1], v[-1] + slopes[-1] * (s - a[-1]), curve(np.minimum(s, a[-1]))))
+
+        low, high = np.zeros_like(m), most
+        for _ in range(45):
+            s = (low + high) / 2
+            enough = asks(p.a_min + s) >= most - s
+            low, high = np.where(enough, low, s), np.where(enough, s, high)
+        c = most - np.where(asks(p.a_min) >= most, left, (low + high) / 2)
+    points, first = np.unique(m, return_index=True)
+    ends = (v, slopes), value(c)
+    return {"c[~]": (np.append(p.a_min, points), np.append(0.0, c.ravel()[first])),
+            **{name: (a, *(one if curved else one[:1])) for name, one in zip(("D_{a}V[>]", "D_{k}V[<]"), ends)}}
+
+
+@pytest.fixture(scope="module")
+def other():
+    """What such a method gives with straight lines and with a spline, where its routine leaves a trillionth of savings at the limit."""
+    return {curved: at_given_resources(a_problem(), pairs_of("restrained"), curved, left=1e-12) for curved in (False, True)}
+
+
+@pytest.mark.parametrize("curved", [False, True])
+def test_another_method_is_held_to_what_its_own_approximation_keeps(tmp_path, other, curved):
+    """It reads the marginal value between points, and so its rule need not be concave. The check says how far from that it is, and does not
+    count it. Of an endogenous grid method, and of one that the problem does not name, the same numbers would show a mistake."""
+    run = a_run(tmp_path, functions=other[curved], method="!euler_root")
+    answer = trellis_theory.hold(run, 1e-6)
+    told = {s["statement"]: s for s in answer["statements"] if "not_counted" in s}
+    assert answer["verdict"] == "holds" and answer["method"] == "!euler_root" and CONCAVE in told and set(told) <= {CONCAVE, LEAST_MPC}
+    assert all(s["holds"] is None and s["applies"] is False and s["missed_by"] > 1e-5 for s in told.values())
+    assert sum("not counted, since its method, !euler_root, can miss it by its own approximation" in line for line in trellis_theory.table(answer)) == len(told)
+    assert set(missed(answer)) == {"BSM_0000054", "BSM_0000168", "BSM_0000169"} and max(missed(answer).values()) < 1e-7
+    short = trellis_theory.in_short(answer, trellis.SOLUTION)
+    assert (short["verdict"], short["fails"], short["not_judged"]) == ("holds", [], [])
+
+    for method in ("!egm", None):
+        again = trellis_theory.hold(a_run(tmp_path, functions=other[curved], method=method), 1e-6)
+        assert again["verdict"] == "fails" and again["method"] == method and failing(again) == [*told]
+        assert {at.split(", ")[1] for at, _, _ in unlike(answer, again)} == {"verdict", "method", "statements", "digests"}
+
+
+def test_a_curve_through_the_same_points_comes_nearer_than_straight_lines(tmp_path, other):
+    """To the core's own rule on the same nodes, at the target."""
+    off = {}
+    for curved, functions in other.items():
+        held = trellis_theory.hold(a_run(tmp_path, functions=functions, method="!euler_root"))["distances"]["from_the_solution_on_its_own_nodes"]
+        off[curved] = abs(held["functions"]["c[~]"]["at_the_target"])
+    assert off[True] < off[False] / 5 and off[False] < 1e-3
+
+
+@pytest.mark.parametrize("mistake, entry", [({"β": 0.955}, "BSM_0000054"), ({"𝒢": 1.02}, "BSM_0000168")])
+def test_a_mistake_of_another_method_fails_at_the_equation(tmp_path, mistake, entry):
+    functions = at_given_resources(a_problem(**mistake), pairs_of("restrained"), True)
+    answer = trellis_theory.hold(a_run(tmp_path, functions=functions, method="!euler_root"), 1e-6)
+    assert answer["verdict"] == "fails" and failing(answer) == [] and missed(answer)[entry] > 1e-3
+
+
+@pytest.mark.parametrize("change, fails", [
+    (lambda m, c: (m, np.where(m > 2, c - 0.5 * (m - 2), c)), "consumption is at least the limiting MPC"),     # which is not counted
+    (lambda m, c: (m, 1.01 * c), "consumption leaves the least assets allowed"), (lambda m, c: (m, 0.99 * c), BINDS)])
+def test_what_is_not_counted_still_fails_where_it_is_a_mistake(tmp_path, other, change, fails):
+    """The equations go on deciding, and so does everything else that every method keeps."""
+    answer = trellis_theory.hold(a_run(tmp_path, functions=changed(other[True], "c[~]", change), method="!euler_root"), 1e-6)
+    assert answer["verdict"] == "fails" and missed(answer)["BSM_0000054"] > 1e-3
+    (line,) = [s for s in answer["statements"] if s["statement"].startswith(fails)]
+    assert line["holds"] is (None if "not_counted" in line else False) and ("not_counted" in line) == fails.startswith("consumption is at least")
+
+
+@pytest.mark.parametrize("which, many", [("restrained", 4), ("natural", 5)])
+def test_which_lines_another_method_can_miss(tmp_path, right, which, many):
+    """Of a rule that misses every line on its shape: those that rest on the marginal value's shape between its points, and no other."""
+    functions = changed(right[which], "c[~]", lambda m, c: (m, c * (1 + 0.95 * np.sin(5 * m))))
+    of = {method: trellis_theory.hold(a_run(tmp_path, which, functions, method=method)) for method in ("!egm", "!euler_root")}
+    told = [s["statement"] for s in of["!euler_root"]["statements"] if "not_counted" in s]
+    assert sorted(failing(of["!egm"])) == sorted(told + failing(of["!euler_root"])) and len(failing(of["!euler_root"])) > 1
+    assert len(told) == many and {CONCAVE, LEAST_MPC, "consumption is at most what it would be under perfect foresight"} < set(told)
+    assert ("the MPC is at most its limit as resources fall" in told) == (which == "natural") and "the MPC is at most one" not in told
+
+
+def test_a_curve_between_its_points_is_the_cubic_with_their_values_and_slopes():
+    rng = np.random.default_rng(7)
+    x, y, slopes = np.cumsum(rng.uniform(0.1, 2, 9)), rng.normal(size=9), rng.normal(size=9)
+    held = {"form": "cubic-hermite", "x": x.tolist(), "y": y.tolist(), "dydx": slopes.tolist(), "below": "extend", "above": "undefined"}
+    f, same = trellis_theory.Stored("v", held, curved=True), CubicHermiteSpline(x, y, slopes)
+    at = np.concatenate([x, rng.uniform(x[0], x[-1], 300)])
+    assert np.allclose(f(at), same(at), rtol=0, atol=1e-13) and f(x[0] - 2) == y[0] - 2 * slopes[0] and np.isnan(f(x[-1] + 1)) and f.limit is None
+    f = trellis_theory.Stored("v", {**held, "above": "extend"}, curved=True)
+    assert f(x[-1] + 1) == pytest.approx(y[-1] + slopes[-1]) and f.limit == slopes[-1]
+    line = {"intercept": 1.0, "slope": 0.25, "gap": 0.0, "decay": 1.0}
+    assert trellis_theory.Stored("v", {**held, "above": line}, curved=True)(x[-1] + 1) == pytest.approx(1 + 0.25 * (x[-1] + 1))
+    turns = np.sort([t for t in same.derivative().roots(extrapolate=False) if x[0] < t < x[-1]])
+    assert len(turns) > 3 and np.allclose(np.setdiff1d(f.marks[0], x), turns) and np.allclose(f.marks[1], same(f.marks[0]))
+    through = trellis_theory.Stored("v", {**held, "y": (y**2 + 9).tolist(), "through": 2.0}, curved=True)
+    assert np.allclose(through(at), CubicHermiteSpline(x, y**2 + 9, slopes)(at) ** -2.0)
+    for wrong, says in (({"dydx": slopes[:-1].tolist()}, "no slope, or none that is a number"), ({"dydx": [math.nan, *slopes[1:]]}, "no slope, or none"),
+                        ({"form": "cubic-spline"}, "'cubic-spline': this check reads the two that are linear between points, and cubic-hermite")):
+        with pytest.raises(Unread, match=says):
+            trellis_theory.Stored("v", {**held, **wrong}, curved=True)
+    with pytest.raises(Unread, match="v is stored in the form 'cubic-hermite': this check reads the two that are linear between points$"):
+        trellis_theory.Stored("v", held)
+
+
+def test_a_rule_that_is_a_curve_is_refused(tmp_path, other):
+    m, c = other[True]["c[~]"]
+    with pytest.raises(Unread, match="c\\[~\\] is stored in the form 'cubic-hermite'"):
+        trellis_theory.hold(a_run(tmp_path, functions={**other[True], "c[~]": (m, c, np.gradient(c, m))}, method="!euler_root"))
+
+
+def test_a_marginal_value_that_rises_between_its_points_fails(tmp_path, other):
+    """Though it falls from each point to the next. There the Euler equation can have more than one solution."""
+    def steeper(a, v):
+        slopes = other[True]["D_{a}V[>]"][2].copy()
+        slopes[20] *= 8
+        return a, v, slopes
+    answer = trellis_theory.hold(a_run(tmp_path, functions={**other[True], "D_{a}V[>]": steeper(*other[True]["D_{a}V[>]"][:2])}, method="!euler_root"))
+    assert failing(answer) == ["D_{a}V[>] is positive and falls"]
+    (line,) = [s for s in answer["statements"] if s["holds"] is False]
+    a = other[True]["D_{a}V[>]"][0]
+    assert line["found"] > 0 and a[20] < line["at"] < a[21] and line["held_to"].endswith("and where the curve between them turns")
+
+
+@pytest.mark.parametrize("left, none", [(1e-12, True), (1e-6, False)])
+def test_savings_of_a_trillionth_are_none_and_of_a_millionth_are_some(tmp_path, right, left, none):
+    """Where the constraint binds, in a right solution otherwise. Then the answer is that of the solution without them."""
+    m, c = right["restrained"]["c[~]"]
+    m, c = np.insert(m, 1, [0.3, 0.7]), np.insert(c, 1, [0.3, 0.7])
+    spent = np.array([0, *np.flatnonzero((c > 0) & (m == c))])
+    saves = c.copy()
+    saves[spent[1:]] -= left
+    alike = trellis_theory.hold(a_run(tmp_path, functions={**right["restrained"], "c[~]": (m, c)}), 1e-6)
+    answer = trellis_theory.hold(a_run(tmp_path, functions={**right["restrained"], "c[~]": (m, saves)}), 1e-6)
+    assert alike["verdict"] == "holds" and "savings_read_as_none" not in alike and len(spent) > 2
+    if none:
+        said = answer.pop("savings_read_as_none")
+        assert said == {"points": len(spent) - 1, "at_most": pytest.approx(left / 0.3, rel=1e-3)}
+        assert unlike(alike, {**answer, "digests": alike["digests"]}) == []
+        assert any("of consumption are read as none, at 3 of the stored points" in line for line in trellis_theory.table({**answer, "savings_read_as_none": said}))
+    else:
+        assert answer["verdict"] == "fails" and BINDS in failing(answer) and "savings_read_as_none" not in answer

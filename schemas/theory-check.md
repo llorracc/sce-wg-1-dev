@@ -85,8 +85,24 @@ property only by a mistake, but for two readings outside its points:
   and a routine that reads its rule there along the first segment, held to what may be spent, spends everything near a_min.
   A straight line from (a_min, 0) to the first point would not.
 
-A method that approximates otherwise can break any property by its own approximation. The answer says where, and by how
-much. The check allows for the rounding of the stored points and for nothing more.
+**What another method can miss.** An endogenous grid method reads the marginal value D_{a}V[>] at its points alone. A method
+that chooses the resources, and finds the consumption there as a root of the Euler equation, reads it between its points
+too, along some v̂, and finds c = (β̊v̂(m − c))^(−1/ϱ). Where v̂ falls, the slope of that rule lies between zero and one. But v̂
+has not the true one's shape. Along a straight line (β̊v̂(a))^(−1/ϱ) is convex in a, so the slope of the rule rises with
+resources between two points, where the true one falls. Lines that rest on that shape can then be missed without a mistake,
+by less and less as the points become dense:
+
+- the least consumption and the least slope;
+- the greatest slope, where a zero-income event alone keeps the household from borrowing;
+- concavity;
+- perfect foresight as the most.
+
+So where the run's problem names another method than `!egm` for the choice, a miss of one of these is told, with its size,
+and not counted. All other lines count for every method, and so do the equations below, which are what finds a mistake.
+Where the problem names no method, every line counts.
+
+The check allows for the rounding of the stored points and, but for savings that are none ("Where the constraint binds"),
+for nothing more.
 
 ### What a household may spend
 
@@ -98,6 +114,12 @@ Above the natural limit, resources next period are above a_min even in the worst
 period at a_min is finite. As m falls to a_min, u′(m − a_min) grows without bound. So up to some m the household spends all
 it may. With a zero-income event and no other constraint it never does: a period that ends with nothing leaves nothing to
 consume when income is zero.
+
+**Savings that are none.** A routine that looks for the consumption to a tolerance of its own can leave savings of a
+trillionth where the constraint binds. The household would then seem to be free to choose there, and be asked for an
+equation that need not hold. So savings above a_min of at most a billionth of consumption are read as none wherever a check
+of this page reads a stored rule of a buffer-stock model. The answer says at how many points, and how large they were
+(`savings_read_as_none`). No number of the check is known to a billionth of consumption.
 
 ### The least slope
 
@@ -151,6 +173,10 @@ A stored rule whose points end below its target is not judged on this line.
 D_{k}V[<] = E[R(𝒢ψ)^(−ϱ) u′(c(m))], and u′ is positive and falls as consumption rises, which it does with k. In the stationary
 problem D_{a}V[>] is the same function.
 
+One that is stored as a curve has to fall between its points too, so the line is asked also where the curve turns. This is
+asked of every method. While the marginal value falls, the Euler equation has one solution at each m, and where it rises it
+can have several.
+
 ## The stage's equations among the stored functions
 
 Three equations tie the stored functions together, and each is asked at the stored points:
@@ -166,10 +192,11 @@ or that a result of its was taken for another function than it is. The rule can 
 hold: with the discount factor in the marginal value, where the stage has it before the marginal value, an endogenous grid
 method finds the same consumption.
 
-Another method misses the equations by its own approximation, so the check sets no tolerance of its own. The asker can set
-one, with `--equations-within` or for every run of a trellis folder. Then an equation missed by more fails, and one that
-cannot be asked keeps the solution from holding. For an endogenous grid method 1e-6 is far above rounding, and every mistake
-in the check's tests is missed by a thousand times that or more.
+Another method can miss the equations by its own approximation, so the check sets no tolerance of its own. (One that finds a
+root of the Euler equation at its own resources misses that equation by its solver's tolerance alone, if the marginal value
+is stored as the method read it.) The asker can set one, with `--equations-within` or for every run of a trellis folder.
+Then an equation missed by more fails, and one that cannot be asked keeps the solution from holding. For an endogenous grid
+method 1e-6 is far above rounding, and every mistake in the check's tests is missed by a thousand times that or more.
 
 The nodes are read from the one setting of the run that holds them, in either of two forms:
 
@@ -191,6 +218,12 @@ whose marginal utility the value is, linear between its points, and names the fu
 between its points it is nearer the true one than a line through the marginal values themselves. Where that consumption is zero
 the value is infinite, and higher than any other. The check looks the name up in the files that the run was made from, and
 reads no function but a power of its argument. This holds for every household on this page.
+
+**A marginal value may be stored as a curve,** where the model is a buffer-stock model: in the form `cubic-hermite`, with its
+slopes (`dydx`) beside its values, and between each two points the cubic that has both. So can a cubic spline be stored, or any
+piecewise cubic whose slopes are known. A method that finds consumption at resources of its own needs it: the assets left
+there lie between the points of the marginal value, where a straight line is not what the method read. A consumption rule
+stored as a curve is refused, since the lines on its slope read it as straight between its points.
 
 ## How far a rule can be from the true one
 
@@ -888,20 +921,23 @@ the sum of its shares, which is this page's.
 ## The answer
 
 The answer is printed, and written into `theory.yml` beside the run: the hashes of the files read, the verdict, the
-conditions, each statement with the number found, where, the bound and the entry, the equations, the distances, and what
-the check cannot say. For a household with persistent income it also says what was found of the run's chain (`own_chain`),
-and every place is a point and a state. For one with perfect foresight it has the closed form (`closed_form`), and the
-distance from that alone. For a simulation it holds the verdict, the sample's size and measure, the nodes of the shocks
-that its households face with who states them (`nodes`), the equations, each statement with its bound on chance, and the
-means; for a population that a toolkit computed, the number of its points and that of its pairs of shocks or its states,
-the equations, each statement with the number found and what it is held to, the means and, for one on points of resources
-with an artificial limit, the share left with the least assets. The file is the command's own. No digest covers it, and it
-is written again whenever the command is run. Its form is provisional and has no schema yet.
+conditions, each statement with the number found, where, the bound and the entry, the equations, the distances, and what the
+check cannot say. For a buffer-stock model it also names the method of the choice (`method`, empty where the problem names
+none), and at a statement that this method can miss by its own approximation it gives by how much (`missed_by`) and says why
+the miss is not counted (`not_counted`). The run's record, which is short, says nothing of such a miss. For a household with
+persistent income it also says what was found of the run's chain (`own_chain`), and every place is a point and a state. For
+one with perfect foresight it has the closed form (`closed_form`), and the distance from that alone. For a simulation it
+holds the verdict, the sample's size and measure, the nodes of the shocks that its households face with who states them
+(`nodes`), the equations, each statement with its bound on chance, and the means; for a population that a toolkit computed,
+the number of its points and that of its pairs of shocks or its states, the equations, each statement with the number found
+and what it is held to, the means and, for one on points of resources with an artificial limit, the share left with the
+least assets. The file is the command's own. No digest covers it, and it is written again whenever the command is run. Its
+form is provisional and has no schema yet.
 
-**The verdict** is one of three, for a solution as for a simulation. A run `holds` where every line that applies was judged and
-holds, and `fails` where one fails. Where none fails and one could not be judged, it is `not judged`. A line whose condition
-fails does not apply. A solution's equations are judged only where the asker says within what, so without that no solution
-holds. No verdict rests on a distance.
+**The verdict** is one of three, for a solution as for a simulation. A run `holds` where every line that applies was judged
+and holds, and `fails` where one fails. Where none fails and one could not be judged, it is `not judged`. A line whose
+condition fails does not apply, and neither does one that is missed and not counted. A solution's equations are judged only
+where the asker says within what, so without that no solution holds. No verdict rests on a distance.
 
 For a solution the exit status is one where a line fails, and, where the asker says within what an equation should hold, also
 where a line could not be judged; it is zero otherwise. For a simulation it is zero only where the run holds. A run the

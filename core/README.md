@@ -30,6 +30,18 @@ was synchronized.
 
 ## Versions
 
+- **0.40.0**, 2027-01-01: `trellis-theory` takes a solution of a buffer-stock model whose method reads the marginal value between
+  its points, such as one that finds a root of the Euler equation at resources of its own choosing.
+  - The marginal values `D_{a}V[>]` and `D_{k}V[<]` can be stored as curves, in the form `cubic-hermite`, with their slopes. Until
+    now such a run was refused. One whose consumption rule is a curve still is.
+  - Five lines rest on the shape of the marginal value between its points: the least consumption, the least slope, the greatest
+    slope where a zero-income event alone limits borrowing, concavity, and perfect foresight as the most. Where the run's
+    problem names another method than `!egm` for the choice, a miss of one of these is told and not counted. The equations and
+    all other lines count for every method. Where the method is `!egm`, or none is named, every line counts, as before.
+  - Savings of at most a billionth of consumption are read as none. A routine with a tolerance of its own leaves such savings
+    where the constraint binds, and they made the household seem free to choose there.
+  - A solution's `theory.yml` has the new entries `method`, `not_counted` and `savings_read_as_none`, and its third provisional
+    form. No record's form and no run's key changes.
 - **0.39.0**, 2027-01-01: the package's copy of the database of numerical techniques moves from its draft 7 to its draft 8, which
   gives the multi-exponential grid with no nesting a name of its own, `exponential-grid`, and the stationary population a first
   technique, `grid-independence`. So a level's list of techniques may name either, the one with `count`, `least` and `top`, the

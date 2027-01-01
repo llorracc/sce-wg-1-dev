@@ -15,8 +15,9 @@ solution.json. It asks three things, with nothing of the toolkit's and no other 
 **Has the stored solution what every correct solution of its model has?** The parameters and the distributions alone give
 bounds on consumption and on the marginal propensity to consume, the concavity of consumption, where the constraint
 binds, and one target. An endogenous grid method keeps each of these whatever its nodes and grid, so its result breaks one
-only by a mistake, or by how the rule is read outside its points. Another method can break one by its own approximation.
-The answer says where, and by how much.
+only by a mistake, or by how the rule is read outside its points. A method that reads the marginal value between its points
+can miss those that rest on its shape there, by its own approximation. The answer says where, and by how much, and where the
+problem names such a method it does not count them.
 
 **Do the stage's equations hold among the stored functions?** Each is asked at the stored points, on the nodes the run
 gave the shocks where its settings hold them. There a right translation for an endogenous grid method misses by rounding
@@ -58,9 +59,9 @@ import numpy as np
 import yaml
 
 from . import VERSION, trellis
-from .buffer_stock import Distribution, Problem, Unread, natural_limit, solve, step, target
+from .buffer_stock import Distribution, Problem, Unread, cubics, natural_limit, solve, step, target
 
-FORM = "stored solution held to the theory, second provisional form of 23 December 2026"
+FORM = "stored solution held to the theory, third provisional form of 1 January 2027"
 PROBLEM_FORMS = ("stated problem, provisional form of 19 December 2026",
                  "stated problem, provisional form of 22 December 2026")
 SOLUTION_FORMS = ("stored solution, provisional form of 19 December 2026",
@@ -82,6 +83,9 @@ LEAST_INCOME = {"natural": "ξ_u", "both": "ξ_min"}               # the paramet
 CONSUMPTION, ENDING, ARRIVING = "c[~]", "D_{a}V[>]", "D_{k}V[<]"
 POWER = r"(\w+)\((\w+) : ℝ₊₊\) := \2\^\(-(\w+)\)"             # a function that is a power of its argument, as marginal utility is
 ROUNDING = 16 * np.finfo(float).eps
+NONE = 1e-9                                                      # savings of at most this share of consumption are none (`to_the_limit`)
+STRAIGHT, CURVED = ("linear-interpolation", "point-slope"), "cubic-hermite"   # the forms of a stored function that are read here
+POINTWISE = "!egm"                                               # the method that reads a marginal value at its points alone
 HOLDS, FAILS, OPEN = "holds", "fails", "not judged"
 
 
@@ -90,12 +94,16 @@ HOLDS, FAILS, OPEN = "holds", "fails", "not judged"
 class Stored:
     """A function a solution holds, linear between its points, and beyond them what its file says. Where it is stored `through`
     a power (`documents`), the line is that of an inner function x, and the stored one is x^(-power): as a marginal value is
-    marginal utility of consumption. It is infinite where x is zero, and it is undefined below that."""
+    marginal utility of consumption. It is infinite where x is zero, and it is undefined below that.
 
-    def __init__(self, name: str, held: dict):
-        if held.get("form") not in ("linear-interpolation", "point-slope"):
+    A function that may be `curved` can also be, between each two points, the cubic that has their values and the slopes that the file
+    holds for them under `dydx`. Beyond its points it goes on along a line with the slope at the last of them."""
+
+    def __init__(self, name: str, held: dict, curved: bool = False):
+        cubic = curved and held.get("form") == CURVED
+        if held.get("form") not in STRAIGHT and not cubic:
             raise Unread(f"{name} is stored in the form {held.get('form')!r}: this check reads the two that are linear "
-                         "between points")
+                         "between points" + (f", and {CURVED}" if curved else ""))
         self.x, self.line, self.power = np.array(held["x"], dtype=float), np.array(held["y"], dtype=float), held.get("through")
         if not np.all(np.diff(self.x) > 0):
             raise Unread(f"{name} has two values at one point, or points out of order")
@@ -106,7 +114,14 @@ class Stored:
         self.slopes = np.diff(self.line) / np.diff(self.x)
         size = np.maximum(np.abs(self.x), np.abs(self.line))
         self.rounding = ROUNDING * (size[1:] + size[:-1]) / np.diff(self.x)       # how far rounded points can put a slope off
-        self.limit = self.above["slope"] if isinstance(self.above, dict) else self.slopes[-1] if self.above == "extend" else None
+        self.first, last, self.cubic, self.marks = self.slopes[0], self.slopes[-1], None, (self.x, self.y)
+        if cubic:
+            at = np.array(held["dydx"], dtype=float)
+            if at.shape != self.x.shape or not np.all(np.isfinite(at)):
+                raise Unread(f"{name} holds no slope, or none that is a number, for one or more of its points")
+            self.first, last, self.cubic = at[0], at[-1], (at[:-1], *cubics(self.x, self.line, at))
+            self.marks = self.and_where_it_turns()
+        self.limit = self.above["slope"] if isinstance(self.above, dict) else last if self.above == "extend" else None
 
     def of(self, line):
         """The stored function's value where its line has this one."""
@@ -115,21 +130,46 @@ class Stored:
         with np.errstate(divide="ignore", invalid="ignore"):
             return np.where(line >= 0, np.abs(line) ** -self.power, np.nan)
 
+    def and_where_it_turns(self) -> tuple[np.ndarray, np.ndarray]:
+        """The points of a curve and, in their order, those between them where it ceases to rise or to fall, with its values there. One whose
+        value is that of a point beside it, but for rounding, is none."""
+        slope, second, third = self.cubic
+        with np.errstate(divide="ignore", invalid="ignore"):                               # where slope + 2 second t + 3 third t² is zero
+            q = -(second + np.copysign(np.sqrt(second**2 - 3 * third * slope), second))
+            t = np.stack([q / (3 * third), slope / q], axis=1)
+        piece, which = np.nonzero((t > 0) & (t < np.diff(self.x)[:, None]))
+        at = self.x[piece] + t[piece, which]
+        value = self.of(self.inside(at))
+        apart = np.minimum(np.abs(value - self.y[piece]), np.abs(value - self.y[piece + 1])) > ROUNDING * np.abs(value)
+        x, y = np.append(self.x, at[apart]), np.append(self.y, value[apart])
+        order = np.argsort(x)
+        return x[order], y[order]
+
+    def inside(self, at: np.ndarray) -> np.ndarray:
+        """Its line, or its curve, between the first point and the last."""
+        if self.cubic is None:
+            return np.interp(at, self.x, self.line)
+        piece = np.clip(np.searchsorted(self.x, at, side="right") - 1, 0, len(self.x) - 2)
+        (slope, second, third), t = (part[piece] for part in self.cubic), at - self.x[piece]
+        return self.line[piece] + t * (slope + t * (second + t * third))
+
     def changes(self) -> np.ndarray:
-        """By what share it changes from each point to the next. From where it is infinite it falls by all of it."""
+        """By what share it changes from each point to the next, those where a curve turns among them. From where it is infinite it falls by
+        all of it."""
+        y = self.marks[1]
         with np.errstate(invalid="ignore"):
-            change = np.diff(self.y) / np.abs(self.y[:-1])
-        return np.where(np.isinf(self.y[:-1]), np.where(np.isfinite(self.y[1:]), -1.0, 0.0), change)
+            change = np.diff(y) / np.abs(y[:-1])
+        return np.where(np.isinf(y[:-1]), np.where(np.isfinite(y[1:]), -1.0, 0.0), change)
 
     def __call__(self, at):
         at, (x, y) = np.asarray(at, dtype=float), (self.x, self.line)
-        low = y[0] + self.slopes[0] * (at - x[0]) if self.below == "extend" else np.nan
+        low = y[0] + self.first * (at - x[0]) if self.below == "extend" else np.nan
         if isinstance(self.above, dict):
             high = (self.above["intercept"] + self.above["slope"] * at
                     - self.above["gap"] * np.exp(-self.above["decay"] * np.maximum(at - x[-1], 0)))
         else:
-            high = y[-1] + self.slopes[-1] * (at - x[-1]) if self.above == "extend" else np.nan
-        return self.of(np.where(at < x[0], low, np.where(at > x[-1], high, np.interp(at, x, y))))
+            high = y[-1] + self.limit * (at - x[-1]) if self.above == "extend" else np.nan
+        return self.of(np.where(at < x[0], low, np.where(at > x[-1], high, self.inside(at))))
 
 
 def documents(run: Path, folder: Path | None = None) -> tuple[dict, dict]:
@@ -199,10 +239,24 @@ def read(run: Path, folder: Path) -> tuple[Problem, dict[str, Stored], dict | No
             raise Unread(f"the stage's {LEAST_INCOME[limits]} and ψ_min set the natural borrowing limit {own:.7g}, and the lowest values "
                          f"of its shocks set {stated.natural:.7g}, which is the one that this check knows")
     held = solution["periods"][0]["stages"][key]["functions"]
-    functions = {name: Stored(name, held[name]) for name in (CONSUMPTION, ENDING, ARRIVING) if name in held}
+    functions = {name: Stored(name, held[name], curved=name != CONSUMPTION) for name in (CONSUMPTION, ENDING, ARRIVING) if name in held}
     if CONSUMPTION not in functions:
         raise Unread(f"the solution holds no {CONSUMPTION}")
-    return stated, functions, own_nodes(problem.get("attached") or [], stated), what_was_read(run, known, set(held) - set(functions))
+    functions[CONSUMPTION], none = to_the_limit(held[CONSUMPTION], functions[CONSUMPTION], stated.a_min)
+    return stated, functions, own_nodes(problem.get("attached") or [], stated), {
+        **what_was_read(run, known, set(held) - set(functions)), "method": (stage.get("methods") or {}).get("policy"), **none}
+
+
+def to_the_limit(held: dict, c: Stored, a_min: float) -> tuple[Stored, dict]:
+    """The stored rule with the savings that are none read as none, and what is said of them: savings above the least assets by more than
+    rounding, and by at most a billionth of consumption. A routine that finds where the constraint binds to a tolerance of its own leaves
+    such savings there, and no number here is known to a billionth of consumption."""
+    left = c.x - a_min - c.y
+    none = (left > ROUNDING * np.maximum(1, np.abs(c.x))) & (left <= NONE * c.y)
+    if not none.any():
+        return c, {}
+    return (Stored(CONSUMPTION, {**held, "y": np.where(none, c.x - a_min, c.y).tolist()}),
+            {"savings_read_as_none": {"points": int(none.sum()), "at_most": float((left[none] / c.y[none]).max())}})
 
 
 def what_was_read(run: Path, stage: dict, aside: set[str]) -> dict:
@@ -351,19 +405,24 @@ def crossings(p: Problem, c: Stored) -> list[float]:
     return [float(c.x[j] - change[j] * (c.x[j + 1] - c.x[j]) / (change[j + 1] - change[j])) for j in i]
 
 
-def statements(p: Problem, functions: dict[str, Stored], given: dict[str, dict]) -> list[dict]:
+def statements(p: Problem, functions: dict[str, Stored], given: dict[str, dict], method: str | None = None) -> list[dict]:
     """What every correct solution of the model has, held against the stored one from its first point to its last. A bound
-    may be missed by the rounding of the stored points and by nothing more."""
+    may be missed by the rounding of the stored points and by nothing more.
+
+    Some of it rests on the `shape` of the marginal value between the points of assets that it is stored at. A `method` that reads the
+    marginal value there can miss these by its own approximation, and then they are told and not counted."""
     c, inside, out = functions[CONSUMPTION], classes(p), []
     some = c.x > p.a_min
     m, spent = c.x[some], c.y[some] / (c.x[some] - p.a_min)
 
-    def state(statement, argument, found, held_to, missed_by, allowed=0.0, at=None, entries=(), assumes=(), unjudged=None):
+    def state(statement, argument, found, held_to, missed_by, allowed=0.0, at=None, entries=(), assumes=(), unjudged=None, shape=False):
         applies = all(given[a]["holds"] for a in assumes)
         holds = bool(missed_by <= allowed) if applies and unjudged is None else None
+        uncounted = shape and holds is False and method not in (None, POINTWISE)
         out.append({"statement": statement, "found": found, **({} if at is None else {"at": float(at)}), "held_to": held_to,
-                    **({} if applies else {"applies": False}), **({"not_judged": unjudged} if applies and unjudged else {}),
-                    "holds": holds, **({"missed_by": float(missed_by)} if holds is False else {}),
+                    **({"applies": False} if uncounted or not applies else {}), **({"not_judged": unjudged} if applies and unjudged else {}),
+                    **({"not_counted": f"its method, {method}, can miss it by its own approximation"} if uncounted else {}),
+                    "holds": None if uncounted else holds, **({"missed_by": float(missed_by)} if holds is False else {}),
                     "entry": covering(entries, inside, given), "argument": argument, **({"assumes": list(assumes)} if assumes else {})})
 
     i, j = np.argmax(spent), np.argmin(spent)
@@ -378,23 +437,23 @@ def statements(p: Problem, functions: dict[str, Stored], given: dict[str, dict])
               bound, f"no m above {p.a_min:g}", bound - p.a_min, entries=["BSM_0000192"])
     state("consumption is at least the limiting MPC times the resources above the lowest", "The least slope",
           float(spent[j]), f"at least {p.mpc_min:.6g}, as a share of them", p.mpc_min - spent[j], 1e-12, m[j],
-          ["BSM_0000202", "BSM_0000108"])
+          ["BSM_0000202", "BSM_0000108"], shape=True)
     low, high = np.argmin(c.slopes + c.rounding), np.argmax(c.slopes - c.rounding)
     state("the MPC is at least its limit as resources grow", "The least slope", float(c.slopes[low]),
-          f"at least {p.mpc_min:.6g}", p.mpc_min - c.slopes[low], c.rounding[low], c.x[low], ["BSM_0000108"])
+          f"at least {p.mpc_min:.6g}", p.mpc_min - c.slopes[low], c.rounding[low], c.x[low], ["BSM_0000108"], shape=True)
     state("the MPC is at most one" if p.binds else "the MPC is at most its limit as resources fall", "The greatest slope",
           float(c.slopes[high]), f"at most {p.mpc_max:.6g}", c.slopes[high] - p.mpc_max, c.rounding[high], c.x[high],
-          ["BSM_0000108"], () if p.binds else ("WRIC",))
+          ["BSM_0000108"], () if p.binds else ("WRIC",), shape=not p.binds)
     rise, slack = np.diff(c.slopes), c.rounding[1:] + c.rounding[:-1]
     if len(rise):
         i = np.argmax(rise - slack)
         state("the MPC falls as resources grow: consumption is concave", "Concavity", float(rise[i]), "a rise of at most 0",
-              rise[i], slack[i], c.x[i + 1])
+              rise[i], slack[i], c.x[i + 1], shape=True)
     if p.mpc_min > 0 and p.h < math.inf:
         share = c.y[some] / (p.mpc_min * (m - 1 + p.h))
         i = np.argmax(share)
         state("consumption is at most what it would be under perfect foresight", "Perfect foresight is the most",
-              float(share[i]), "at most 1, as a share of that", share[i] - 1, 1e-12, m[i], assumes=("RIC", "FHWC"))
+              float(share[i]), "at most 1, as a share of that", share[i] - 1, 1e-12, m[i], assumes=("RIC", "FHWC"), shape=True)
     found = crossings(p, c)
     short = not found and p.expected_change(c.x[-1], c.y[-1]) > 0
     state("there is one target", "One target", len(found), "exactly 1", float(len(found) != 1),
@@ -402,11 +461,11 @@ def statements(p: Problem, functions: dict[str, Stored], given: dict[str, dict])
           unjudged="the stored points end below it" if short else None)
     for name in (ENDING, ARRIVING):
         if name in functions:
-            v = functions[name]
+            v, (at, value) = functions[name], functions[name].marks
             change = v.changes()
             i = np.argmax(change)
-            state(f"{name} is positive and falls", "Marginal values", float(change[i]),
-                  "a change below 0 from each point to the next, as a share", max(change[i], -np.min(v.y)), -1e-300, v.x[i])
+            state(f"{name} is positive and falls", "Marginal values", float(change[i]), "a change below 0 from each point to the next, as a share"
+                  + (", and where the curve between them turns" if v.cubic else ""), max(change[i], -np.min(value)), -1e-300, at[i])
     return out
 
 
@@ -555,7 +614,7 @@ def hold(run: Path, most: float | None = None, folder: Path | None = None) -> di
     where the asker sets that, and `folder` the trellis folder, where the run is not among its stored ones."""
     p, functions, nodes, what = read(run, folder or run.parents[1])
     given = conditions(p)
-    said, asked = statements(p, functions, given), equations(p, functions, nodes, most)
+    said, asked = statements(p, functions, given, what["method"]), equations(p, functions, nodes, most)
     out = {"form": FORM, "core_version": VERSION, "solution": run.name, **what, "verdict": verdict([*asked, *said]),
            "classes": sorted(classes(p)), "conditions": given, "statements": said,
            "own_nodes": nodes and {"setting": nodes["setting"], "pairs": len(nodes["weights"]), "shocks": spreads(p, nodes)},
@@ -600,7 +659,7 @@ def statement_lines(statements: list[dict]) -> list[str]:
     for s in statements:
         at = "" if "at" not in s else f" at {place(s['at']) if isinstance(s['at'], dict) else format(s['at'], '.6g')}"
         by = f", missed by {s['missed_by']:.2g}" if "missed_by" in s else ""
-        why = (f"; not judged, since {s['not_judged']}" if "not_judged" in s else
+        why = (f"; not judged, since {s['not_judged']}" if "not_judged" in s else f"; not counted, since {s['not_counted']}" if "not_counted" in s else
                "" if s.get("applies", True) else f"; not asked, since it assumes the {' and the '.join(s['assumes'])}")
         out.append(f"    {JUDGED[s['holds']]}  {s['statement']}: {s['found']:.6g}{at}, {s['held_to']}{by}{why}  [{source(s['entry'])}]")
     return out
@@ -622,6 +681,8 @@ def table(answer: dict) -> list[str]:
     """The answer as the command prints it."""
     out = [f"  {IN_ALL[answer['verdict']]}", *condition_lines(answer)]
     out += ["  What every correct solution has, from the stored one's first point to its last", *statement_lines(answer["statements"])]
+    if none := answer.get("savings_read_as_none"):
+        out.append(f"    Savings of at most {none['at_most']:.1e} of consumption are read as none, at {none['points']} of the stored points")
     nodes = answer["own_nodes"]
     out.append("  The stage's equations among the stored functions, at their own points: the most each is missed by, as a share "
                "of consumption")
