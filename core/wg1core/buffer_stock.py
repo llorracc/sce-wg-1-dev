@@ -37,7 +37,8 @@ class Unread(Exception):
 
 class Distribution:
     """A shock's distribution: points with their probabilities, and lognormal parts between bounds, each with its weight.
-    A part of weight zero is left out. Its arguments are numbers, so the shock is drawn independently of the other one."""
+    A part of weight zero is left out, and a lognormal without spread is a point. Its arguments are numbers, so the shock is
+    drawn independently of the other one."""
 
     def __init__(self, tree):
         self.points, self.parts = [], []
@@ -73,6 +74,12 @@ class Distribution:
 
     def _part(self, weight, mu, sigma, low, high) -> None:
         mu, sigma, low, high = (number(v) for v in (mu, sigma, low, high))
+        if sigma == 0:                                              # the boundary of the family: PD_0000016 and PD_0000029
+            point = math.exp(mu)
+            if not low * (1 - 1e-12) <= point <= high * (1 + 1e-12):
+                raise Unread(f"a lognormal without spread is the point {point:.10g}, and its bounds {low:.10g} and {high:.10g} leave that out")
+            self.points.append((weight, point))
+            return
         z = [max((math.log(low) - mu) / sigma, -FAR) if low > 0 else -FAR,
              min((math.log(high) - mu) / sigma, FAR) if high < math.inf else FAR]
         at, weights = between(*z, 200)

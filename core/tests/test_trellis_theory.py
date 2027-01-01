@@ -30,6 +30,7 @@ S = SPREAD / math.sqrt(1 - 2 * CUT * math.exp(-CUT**2 / 2) / math.sqrt(2 * math.
 LOW, HIGH = -CUT * S, CUT * S
 MU = -math.log(math.exp(S * S / 2) * (ndtr(CUT - S) - ndtr(-CUT - S)) / (ndtr(CUT) - ndtr(-CUT)))  # so that the mean is one
 LOGNORMAL = {"family": "Truncated", "arguments": [{"family": "LogNormal", "arguments": [MU, S]}, math.exp(MU + LOW), math.exp(MU + HIGH)]}
+NO_SPREAD = {"family": "Truncated", "arguments": [{"family": "LogNormal", "arguments": [0.0, 0.0]}, 1.0, math.exp(MU + HIGH)]}
 P_ZERO = 0.02
 EMPLOYED = {"family": "Truncated", "arguments": [{"family": "LogNormal", "arguments": [MU - math.log(1 - P_ZERO), S]},
                                                  math.exp(MU + LOW) / (1 - P_ZERO), math.exp(MU + HIGH) / (1 - P_ZERO)]}
@@ -96,9 +97,34 @@ def test_the_distributions_have_the_moments_their_closed_forms_give():
     assert mixed.points == [(P_ZERO, 0.0)] and mixed.lowest == 0 and mixed.expectation(np.ones_like) == pytest.approx(1)
 
 
+@pytest.mark.parametrize("tree", [NO_SPREAD, {"family": "TruncatedLogNormal", "arguments": [0.0, 0.0, 1.0, math.exp(MU + HIGH)]},
+                                  {"family": "LogNormal", "arguments": [0.0, 0.0]}])
+def test_a_lognormal_without_spread_is_a_point(tree):
+    """However it is written. Beside another part it is that part's share of the whole."""
+    d = Distribution(tree)
+    assert d.points == [(1.0, 1.0)] and d.parts == [] and d.lowest == d.highest == 1 and d.bounded
+    assert d.expectation(lambda x: x**-3) == 1 and d.below(np.array([0.999, 1.0, 1.001])).tolist() == [0, 1, 1]
+    assert d.could_have(np.ones(3), np.full(3, 1 / 3)) and not d.could_have(np.array([0.9, 1.1]), np.full(2, 1 / 2))
+    at = 1 / (1 - P_ZERO)
+    beside = Distribution({"family": "Mixture", "arguments": [[P_ZERO, {"family": "PointMass", "arguments": [0.0]}], [
+        1 - P_ZERO, {"family": "Truncated", "arguments": [{"family": "LogNormal", "arguments": [-math.log(1 - P_ZERO), 0.0]}, at, at]}]]})
+    assert beside.points == [(P_ZERO, 0.0), (1 - P_ZERO, pytest.approx(at, rel=1e-15))]
+
+
+@beside_the_ontology
+def test_that_point_is_what_the_ontology_has_in_the_lognormal_s_place():
+    source = yaml.safe_load((ONTOLOGIES / "probability-distributions" / "source.yaml").read_text(encoding="utf-8"))
+    place = {"where": "sigma = 0", "family": "point-mass", "chart": "lognormal-zero-spread"}
+    held = {row["id"]: row.get("boundaries") for row in source["families"]}
+    assert held["PD_0000016"] == [place] and held["PD_0000029"] == [{**place, "when": "l <= exp(mu) and exp(mu) <= u"}]
+
+
 @pytest.mark.parametrize("tree, says", [
     ({"family": "Uniform", "arguments": [0.5, 1.5]}, "family 'Uniform'"),
-    ({"family": "LogNormal", "arguments": [0.0, S]}, "mean one")])
+    ({"family": "LogNormal", "arguments": [0.0, S]}, "mean one"),
+    ({"family": "LogNormal", "arguments": [0.1, 0.0]}, "mean 1.105170918: the model's"),
+    ({"family": "Truncated", "arguments": [{"family": "LogNormal", "arguments": [0.0, 0.0]}, 1.01, 1.3]}, "the point 1, and its bounds 1.01 and 1.3 leave"),
+    ({"family": "TruncatedLogNormal", "arguments": [0.0, 0.0, 0.5, 0.99]}, "the point 1, and its bounds 0.5 and 0.99 leave")])
 def test_a_distribution_the_check_does_not_know(tree, says):
     with pytest.raises(Unread, match=says):
         Distribution(tree)
@@ -389,6 +415,22 @@ def lists_of(which="restrained", names=("permanent", "transitory"), n=(5, 5), sw
     return {"own": {"results": {"c[~]": "a rule"}, "nodes": dict(reversed(of.items())) if swapped else of}}
 
 
+def without_a_permanent_shock(folder, which):
+    """A household whose permanent shock has no spread, and the pairs of its nodes; and its run `first`, with what the method gives."""
+    (xi, likely), v = bins(INCOMES[which]), STAGES[which]
+    p = Problem(*(v[k] for k in ("β", "ℒ", "ϱ", "R", "𝒢")), Distribution(NO_SPREAD), Distribution(INCOMES[which]), v.get("a_Art"))
+    pairs = np.ones(len(xi)), xi, likely
+    functions = egm(p, pairs)
+
+    def change(problem):
+        problem["digests"].update(problem_sha256="the problem", settingized_sha256="the solution")
+        stage = problem["periods"][0]["stages"]["x"]
+        stage["distributions"]["ψ"] = NO_SPREAD
+        stage["parameters"].update({"ψ_min": 1.0} if "ψ_min" in v else {})
+    edited(a_run(folder, which, functions, pairs=pairs), "problem.json", change)
+    return p, pairs, functions
+
+
 @pytest.fixture(scope="module")
 def right():
     """What the method gives for each case, and nobody changes it."""
@@ -431,6 +473,26 @@ def test_a_right_solution_has_every_property_and_misses_no_equation(tmp_path, ri
     assert own["target"] == pytest.approx(answer["distances"]["stored"]["target"], rel=5e-3)
     entries = {s["statement"]: s["entry"] for s in answer["statements"]}
     assert entries["there is one target"] == (None if which == "restrained" else "BSM_0000109")
+
+
+@pytest.mark.parametrize("which", STAGES)
+def test_a_household_without_a_permanent_shock_is_held_to_the_same_theory(tmp_path, right, which):
+    """And what is right for the household that has one is wrong for it."""
+    _, pairs, _ = without_a_permanent_shock(tmp_path, which)
+    run = tmp_path / "solutions" / "first"
+    answer = trellis_theory.hold(run, 1e-6)
+    assert answer["verdict"] == "holds" and failing(answer) == [] and len(missed(answer)) == 3 and max(missed(answer).values()) < 1e-10
+    assert answer["own_nodes"]["pairs"] == len(pairs[0]) == len(bins(INCOMES[which])[0])
+    assert [*answer["own_nodes"]["shocks"]["ψ"].values()] == [{"mean": 1, "standard_deviation": 0}] * 2
+    true, own = (answer["distances"][k] for k in ("from_the_true_solution", "from_the_solution_on_its_own_nodes"))
+    assert true["known_within"] <= 1e-6 and own["known_within"] <= 1e-5
+    assert own["target"] == pytest.approx(answer["distances"]["stored"]["target"], rel=5e-3)
+
+    solution = json.loads((run / "solution.json").read_text(encoding="utf-8"))["periods"][0]["stages"]["x"]["functions"]
+    edited(run, "solution.json", lambda held: held["periods"][0]["stages"]["x"]["functions"].update(
+        {name: {**solution[name], "x": x.tolist(), "y": y.tolist()} for name, (x, y) in right[which].items()}))
+    answer = trellis_theory.hold(run, 1e-6)
+    assert answer["verdict"] == "fails" and missed(answer)["BSM_0000168"] > 1e-3
 
 
 def changed(functions, name, change):
@@ -831,6 +893,15 @@ def test_a_natural_limit_other_than_that_of_the_shocks_is_refused(tmp_path, righ
     trellis_theory.read(run, tmp_path)
     with pytest.raises(Unread, match=says):
         trellis_theory.read(stating(run, stage_text(limits), **values), tmp_path)
+
+
+def test_a_permanent_shock_without_spread_sets_the_natural_limit_by_its_one_value(tmp_path):
+    """Under a stage that states that limit, where income is never zero, the household's ψ_min is one, and the other households' is refused."""
+    without_a_permanent_shock(tmp_path, "restrained")
+    run = stating(tmp_path / "solutions" / "first", stage_text("both"), a_Art=0.0, ψ_min=1.0, ξ_min=Distribution(LOGNORMAL).lowest)
+    assert trellis_theory.hold(run, 1e-6)["verdict"] == "holds"
+    with pytest.raises(Unread, match="ξ_min and ψ_min set the natural borrowing limit"):
+        trellis_theory.read(stating(run, stage_text("both"), ψ_min=math.exp(MU + LOW)), tmp_path)
 
 
 def test_where_income_can_be_zero_the_natural_limit_is_zero_whatever_the_lowest_permanent_shock(tmp_path, right):

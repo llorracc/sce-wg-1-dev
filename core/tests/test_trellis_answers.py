@@ -256,6 +256,26 @@ def test_the_search_for_them_goes_on_where_it_begins_too_far_up_or_down(n, begin
     assert target_assets(p, rule, -math.inf, x, n) == pytest.approx(k, rel=1e-4)
 
 
+@pytest.mark.parametrize("which", test_trellis_theory.STAGES)
+def test_a_household_without_a_permanent_shock_is_judged_by_them_too(tmp_path, which):
+    """Each run by its own rule, under the stage's own distributions. So two that give the other shock different values are compared
+    too, and no solution of the core's stands beside them, since it would have to be on the values of one."""
+    p, _, _ = test_trellis_theory.without_a_permanent_shock(tmp_path, which)
+    problem, found = (tmp_path / "solutions/first/problem.json").read_text(encoding="utf-8"), {}
+    for many in (5, 40):
+        xi, likely = test_trellis_theory.bins(test_trellis_theory.INCOMES[which], many)
+        pairs = np.ones(len(xi)), xi, likely
+        run = test_trellis_theory.a_run(tmp_path, which, test_trellis_theory.egm(p, pairs, 400), name=f"on-{many}", pairs=pairs)
+        attached = json.loads((run / "problem.json").read_text(encoding="utf-8"))["attached"]
+        (run / "problem.json").write_text(json.dumps({**json.loads(problem), "attached": attached}, ensure_ascii=False), encoding="utf-8")
+        alone = asked(tmp_path, [run.name], None)
+        assert alone.why == {} and alone.own == "of the same household with the runs' own nodes"
+        assert known([alone.found[k] for k in TWICE])[0] == pytest.approx(alone.found[run.name][1], rel=1e-3)
+        found[run.name] = alone.found[run.name]
+    both = asked(tmp_path, list(found), None)
+    assert both.found == found and both.own == "none, since the runs' settings hold no nodes that are recognized, or not the same ones"
+
+
 def test_a_buffer_stock_household_is_judged_by_the_assets_that_it_expects_to_keep(tmp_path):
     p, pairs = test_trellis_theory.a_problem(), test_trellis_theory.pairs_of("restrained")
     counts = (30, 60, 120)

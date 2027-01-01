@@ -30,6 +30,11 @@ was synchronized.
 
 ## Versions
 
+- **0.37.1**, 2027-01-01: a shock that is a lognormal without spread, σ = 0, is read as the point e^μ, which is what the ontology of
+  distributions has in its place. So the checks against the theory take a household without a permanent shock whose stage keeps the
+  lognormal for it. Until now such a shock between bounds stopped the check with a division by zero, and one without bounds was
+  taken for a shock that can be anything between zero and infinity. Bounds that leave the point out are refused. No answer on a
+  shock with a spread, no record's form and no run's key changes.
 - **0.37.0**, 2026-12-31: `wg1core status` also reads the experiments that a repository keeps in folders of their own,
   `experiments/<experiment>/experiment.yml`. For each run that such a file lists it gives the toolkit that solved it and the one that
   simulated it, the repository's commit, what the run's record says of the check against the theory, and whether the run still stands.
