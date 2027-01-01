@@ -1,8 +1,8 @@
 {
  "database": {
   "title": "Numerical techniques",
-  "version": "0.1.0-draft.8",
-  "source_sha256": "ee72b44b937c1e3bb1254b025c281b600e86c620b377123cb3834078db0120a6"
+  "version": "0.1.0-draft.9",
+  "source_sha256": "eb2208d9ab10951a7ff8c92ec4da1606b4ec6296d1503d7c1c3a1f3a8a3c1596"
  },
  "tasks": [
   "expectation",
@@ -13,7 +13,8 @@
   "one-period-rule",
   "simulation-sample",
   "stationary-population",
-  "stationary-rule"
+  "stationary-rule",
+  "target"
  ],
  "techniques": {
   "cubic-hermite-interpolation": {

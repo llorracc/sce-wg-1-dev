@@ -2,6 +2,15 @@
 
 Each entry says what a draft adds or changes: a row's definition, its arguments or limit, or only labels and text.
 
+## 0.1.0-draft.9 (unreleased)
+
+On the owner's request of 1 January 2027. One row is added, and no other changes.
+
+- **A target** (NT_0000024), a task: a number of a solution, at which a state or a measure of it is expected to stay as
+  it is, or the assets that go with that value. Two solutions can be compared by it with no simulation. Its kinds are
+  terms of the ontology of buffer-stock models since that one's draft 5: BST's three targets, the assets at each, and the
+  target at arrival. It begins `proposed`, and no technique is named for it.
+
 ## 0.1.0-draft.8 (unreleased)
 
 On the owner's decisions of 1 January 2027. Two rows are added, and two others change in text. No identifier, name,

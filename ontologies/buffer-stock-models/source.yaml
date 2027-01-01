@@ -20,7 +20,7 @@
 
 ontology:
   title: Buffer-stock models
-  version: 0.1.0-draft.4
+  version: 0.1.0-draft.5
   # Provisional, as the ontology of probability distributions' is, until a namespace is registered.
   namespace: https://example.org/provisional/ontologies/buffer-stock-models/
   prefix: bsm
@@ -31,7 +31,7 @@ ontology:
     bst:
       citation: >-
         Carroll, C. D., and A. Shanker. Theoretical Foundations of Buffer Stock Saving. The published page as rebuilt on
-        2026-11-29, read on 2026-12-15.
+        2026-11-29, read on 2026-12-15, and its passages on the targets again on 2027-01-01.
       url: https://llorracc.github.io/BufferStockTheory/
     tbs:
       citation: >-
@@ -148,6 +148,8 @@ categories:
   relation: an equation or inequality the solution satisfies, such as a first-order condition with its clause
   constraint: a restriction on the choice or the states
   measure: a weighting of a population, a measure on a perch's states
+  target: a value of a state at which a rule is expected to leave the state, or a measure of it, as it is, or what goes
+    with such a value; a number that the rule and the stated distributions determine, with no simulation
 
 # Bellman-SYM's concept for each category, where it has one, by its concept's slug.
 category_concepts:
@@ -1266,6 +1268,67 @@ objects:
     perch: perch-decision
     of_state: market-resources
     written_as: {bellman-sym: 𝒞}
+  # The targets, as numbers. The properties target-exists, pseudo-target-exists and log-target-exists say when there is one.
+  - id: BSM_0000250
+    name: target-value
+    label: target
+    category: target
+    definition: >-
+      m̂, the market resources at which a household that follows the rule expects to have as much next period:
+      E[m′ | m̂] = m̂, which is (m̂ − c(m̂)) ℛ E[ψ⁻¹] + 1 = m̂.
+    perch: perch-decision
+    of_state: market-resources
+    written_as: {bst: '\mTrgNrm', registry: target}
+    sources: {bst: [thm-target, eq-mtarget, eq-mtargimplicit]}
+  - id: BSM_0000251
+    name: pseudo-target-value
+    label: pseudo-target
+    category: target
+    definition: >-
+      m̌, the market resources at which their level is expected to grow by the factor 𝒢, as permanent income is:
+      E[ψ′ m′ | m̌] = m̌, which is (m̌ − c(m̌)) ℛ + 1 = m̌. Its equation is the target's without the factor E[ψ⁻¹]. So without a
+      permanent shock the two are one number. With one, as BST shows, the pseudo-target is the lower of the two where the
+      household holds assets there, and the higher where it owes.
+    perch: perch-decision
+    of_state: market-resources
+    written_as: {bst: '\mBalLvl', registry: pseudo-target}
+    sources: {bst: [thm-mssbalexists, eq-mballvl, eq-balgrostable, lemma-orderingpartone, lemma-orderingpositiveminimum]}
+  - id: BSM_0000252
+    name: log-target-value
+    label: log target
+    category: target
+    definition: >-
+      m̃, the market resources at which their logarithm is expected to be the same next period: E[log m′ | m̃] = log m̃,
+      which is E[log((m̃ − c(m̃)) ℛ/ψ′ + ξ′)] = log m̃. BST states it as the target of ℓ = log m, and so writes the logarithm of
+      this number. In logarithms the target and the pseudo-target are one, since permanent income drops out. Where the
+      target exists too, m̃ is below it; whether it is below the pseudo-target depends on the parameters (deduced here).
+    perch: perch-decision
+    of_state: market-resources
+    sources: {bst: [fn-a-third-stable, balgrostablesolve]}
+  - id: BSM_0000253
+    name: target-assets
+    label: target assets
+    category: target
+    definition: >-
+      What a household that has a target's resources ends the period with: â = m̂ − c(m̂) at the target, and likewise at the
+      pseudo-target and at the log target, each named with the target that it is of. The equations of the first two
+      give it from the resources alone: â = (m̂ − 1)/(ℛ E[ψ⁻¹]), and (m̌ − 1)/ℛ at the pseudo-target.
+    perch: perch-continuation
+    of_state: end-of-period-assets
+    sources: {bst: [eq-mtargimplicit, eq-balgrostable, lemma-orderingpositiveminimum, table-positiveminimumexample]}
+  - id: BSM_0000254
+    name: target-at-arrival
+    label: target at arrival
+    category: target
+    definition: >-
+      k̄, the assets that a household which begins a period with them expects to end it with: E[a | k̄] = k̄, with
+      m = ℛ k̄/ψ + ξ and a = m − c(m). It is a target of assets themselves, where target assets are what is left of a target of
+      resources. Since consumption is concave, what is left is convex in resources, so k̄ is at least â, and equal to it only
+      where what is left is linear over all the resources that can follow. Under strong growth impatience there is exactly
+      one. BST does not state it; it is defined here.
+    perch: perch-arrival
+    of_state: kapital
+    sources: {}
 
 moments:
   - {id: BSM_0000062, name: e-psi-inv, label: "E[ψ⁻¹]", of: permanent-shock, symbol: E_psi_inv, formula: "E(X**-1)", written_as: {bst: '\EPermShkInv', registry: e-perm-shk-inv}, sources: {bst: [eq-gpfacmod]}}
@@ -1485,9 +1548,9 @@ properties:
   - {id: BSM_0000094, name: consumption-falls-at-high-wealth, label: consumption growth below one as resources grow, definition: "As m → ∞, the growth factor of consumption approaches the absolute patience factor, which is below one.", sources: {bst: [aic]}}
   - {id: BSM_0000095, name: positive-limiting-mpc, label: a positive MPC as resources grow, definition: "The MPC of the limiting consumption function tends to 1 − Þ̊_R > 0 as m → ∞.", sources: {bst: [lemma-mpcboundsconvg]}}
   - {id: BSM_0000096, name: finite-human-wealth, label: finite human wealth, definition: "The present value of noncapital income is finite in the limit of an infinite horizon.", sources: {bst: [eq-hdef]}}
-  - {id: BSM_0000097, name: target-exists, label: an individual buffer-stock target, symbol: m̂, definition: "There is a unique m̂ > 0 with E_t[m_{t+1}] = m_t at m_t = m̂, below which expected m rises and above which it falls.", written_as: {bst: '\mTrgNrm', registry: target}, sources: {bst: [thm-target, eq-mtarget]}}
-  - {id: BSM_0000098, name: pseudo-target-exists, label: a pseudo-target, symbol: m̌, definition: "There is a unique m̌ > 0 at which the expected growth factor of the level of market resources equals 𝒢, below which it is higher and above which it is lower.", written_as: {bst: '\mBalLvl', registry: pseudo-target}, sources: {bst: [thm-mssbalexists, eq-mballvl]}}
-  - {id: BSM_0000099, name: log-target-exists, label: a log target, symbol: m̃, definition: "There is an m̃ at which E_t[log 𝐦_{t+1}] = log 𝒢 𝐦_t; the paper states its existence under log growth impatience in a footnote, without proof.", written_as: {bst: '\mBalLog'}, sources: {bst: [balgrostablesolve, fn-a-third-stable]}}
+  - {id: BSM_0000097, name: target-exists, label: an individual buffer-stock target, symbol: m̂, definition: "There is a unique m̂ > 0 with E_t[m_{t+1}] = m_t at m_t = m̂, below which expected m rises and above which it falls.", sources: {bst: [thm-target, eq-mtarget]}}
+  - {id: BSM_0000098, name: pseudo-target-exists, label: a pseudo-target, symbol: m̌, definition: "There is a unique m̌ > 0 at which the expected growth factor of the level of market resources equals 𝒢, below which it is higher and above which it is lower.", sources: {bst: [thm-mssbalexists, eq-mballvl]}}
+  - {id: BSM_0000099, name: log-target-exists, label: a log target, symbol: m̃, definition: "There is an m̃ > 0 at which E_t[log m_{t+1}] = log m_t. The paper states it in a footnote, as the target of the logarithm of market resources, and that it exists under log growth impatience.", sources: {bst: [balgrostablesolve, fn-a-third-stable]}}
   - {id: BSM_0000100, name: invariant-population-distribution, label: an invariant distribution under the population measure, definition: "A population following the limiting rule has invariant distributions of m, c and a, each agent weighted equally.", sources: {bst: [gicsdl]}}
   - {id: BSM_0000101, name: invariant-income-distribution, label: an invariant distribution under the income measure, definition: "A population following the limiting rule has invariant distributions of m and c weighted by permanent income.", sources: {bst: [growth-rates-of-aggregate-income-and-consumption, eq-harmcdf]}}
   - {id: BSM_0000102, name: aggregate-balanced-growth, label: aggregate balanced growth, definition: "Aggregate consumption, market resources and assets grow in the long run at the growth factor of aggregate permanent income.", sources: {bst: [growth-rates-of-aggregate-income-and-consumption, subsec-cgroeqpermgrofacq]}}
@@ -1529,7 +1592,7 @@ results:
   - {id: BSM_0000108, name: mpc-bounds-of-the-limit, label: the limiting rule's MPC bounds, kind: lemma, status: bst, assumes: [wric, ric], within: bst-model, concludes: [positive-limiting-mpc], sources: {bst: [lemma-mpcboundsconvg]}}
   - {id: BSM_0000109, name: target, label: the buffer-stock target, kind: theorem, status: bst, assumes: [wric, fvac, gic-mod], within: bst-model, concludes: [target-exists], sources: {bst: [thm-target]}}
   - {id: BSM_0000110, name: pseudo-target, label: the pseudo-target, kind: theorem, status: bst, assumes: [wric, fvac, gic], within: bst-model, concludes: [pseudo-target-exists], sources: {bst: [thm-mssbalexists]}}
-  - {id: BSM_0000111, name: log-target, label: the log target, kind: remark, status: stated, assumes: [gic-szeidl], within: bst-model, concludes: [log-target-exists], note: "Stated in a footnote, without proof; the three points are ordered m̌ < m̃ < m̂ where they exist.", sources: {bst: [balgrostablesolve, fn-a-third-stable]}}
+  - {id: BSM_0000111, name: log-target, label: the log target, kind: remark, status: stated, assumes: [gic-szeidl], within: bst-model, concludes: [log-target-exists], note: "Stated in a footnote, which gives the limit of the expected change of log m as m → ∞, log Þ_𝒢 − E[log ψ], and no other step of a proof. Deduced here: where the target exists too, m̃ is below it, and it can lie on either side of the pseudo-target, below it at the paper's baseline.", sources: {bst: [balgrostablesolve, fn-a-third-stable]}}
   - {id: BSM_0000112, name: szeidl, label: Szeidl's invariance theorem, kind: theorem, status: cited, assumes: [gic-szeidl], within: bst-model, concludes: [invariant-population-distribution], sources: {bst: [gicsdl]}}
   - {id: BSM_0000113, name: harmenberg, label: Harmenberg's invariance theorem, kind: theorem, status: cited, assumes: [gic], within: bst-model, concludes: [invariant-income-distribution, aggregate-balanced-growth], sources: {bst: [growth-rates-of-aggregate-income-and-consumption]}}
   - {id: BSM_0000114, name: mortality-balanced-growth, label: balanced growth with estates destroyed, kind: remark, status: bst, assumes: [gic-liv], within: with-survival, concludes: [aggregate-balanced-growth], sources: {bst: [giclivmoddefn]}}

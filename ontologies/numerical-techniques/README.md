@@ -6,7 +6,7 @@ It is the third of the working group's ontologies, in the form of the other two,
 [ontology of probability distributions](../probability-distributions/) for every approximation of a distribution
 and every stand-in for one, restating none.
 
-Version 0.1.0-draft.8. Three techniques are shared names; every other row is proposed (the section "How a name
+Version 0.1.0-draft.9. Three techniques are shared names; every other row is proposed (the section "How a name
 becomes shared"). The draft holds the techniques that the working group's buffer-stock comparison uses.
 
 It is a vocabulary. The reasons an adapter gives and the record of a run may cite its names, and nothing that runs a
@@ -20,9 +20,10 @@ trellis folder needs it.
   repeated. A stage's tasks are those Bellman's `stage.tasks()` lists, `stage.places()` before its
   revision of December 2026, each a part of the stage that a methods file can name by its written address, such as
   `E_ψ_ξ`, the buffer-stock stage's expectation wherever it occurs, or `dcsn_to_arvl.E_ψ_ξ`, its occurrences in one
-  block; Bellman's pages called them places before that revision. A solution also has two that no methods file can name,
-  one period's rule and the stationary rule; a simulation, the layer after the solution, has the next period's
-  population, the stationary population and a simulation's sample.
+  block; Bellman's pages called them places before that revision. A solution also has three that no methods file can name,
+  one period's rule, the stationary rule and a target, a number that is found from the rule with no simulation. A
+  simulation, the layer after the solution, has the next period's population, the stationary population and a
+  simulation's sample.
 - **Kind of task.** A class of tasks defined by its **exact object**, what the task gives with
   unbounded resources: the integral itself, the function on its whole domain, the fixed point. It is an operator, and
   its row says what it takes and what it gives. A kind names Bellman's kind where one corresponds, as a cross-reference
@@ -158,7 +159,8 @@ that holds the multi-exponential grid's `least`, for example, converges to the r
 
 The maximization has no technique: the solution method carries it out, and a model's methods file names the method,
 in Bellman's name where Bellman names it; a method that Bellman does not name is admitted. One period's rule has none of
-its own either, since it is made of tasks that have. A
+its own either, since it is made of tasks that have. Nor has a target, the root of an equation that holds one
+expectation; its kinds are terms of the [ontology of buffer-stock models](../buffer-stock-models/README.md#the-targets). A
 simulation is a layer of its own after the solution, parallel to it, and names its simulation method: the owner proposes
 that Bellman name two, by transition matrix, also called Markov, and by Monte Carlo, and a toolkit may use one that
 Bellman does not name. The adapter of a simulation chooses its techniques and their settings, such as a grid, the

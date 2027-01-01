@@ -10,7 +10,7 @@
 
 ontology:
   title: Numerical techniques
-  version: 0.1.0-draft.8
+  version: 0.1.0-draft.9
   # Provisional until a w3id.org namespace is registered; the name is the owner's to choose.
   namespace: https://example.org/provisional/ontologies/numerical-techniques/
   prefix: nt
@@ -169,6 +169,27 @@ tasks:
       Finitely many draws that stand for a distribution; the sample's statistics converge to the distribution's as
       the sample grows. No stage file holds it. It is a task of the simulation layer, which a simulation method by
       Monte Carlo carries out; this draft names no technique for it.
+  - id: NT_0000024
+    name: target
+    label: a target
+    status: proposed
+    takes:
+      - name: period
+        meaning: a period that follows itself without end
+      - name: solution
+        meaning: the period's stationary solution, whose rule the household follows
+    gives: function
+    exact_object: >-
+      A number that the stationary rule and the draws' stated distributions determine: the value of a state at which the
+      state, or a measure of it, is expected to stay as it is, or the assets that go with that value.
+    definition: >-
+      A number of a solution, found from it with no simulation, as the root of an equation that holds one expectation. So
+      two solutions can be compared by it. The ontology of buffer-stock models defines the kinds, and a request or a
+      record names the one it means: the target (BSM_0000250), the pseudo-target (BSM_0000251) and the log target
+      (BSM_0000252) of market resources; the assets at each of them (BSM_0000253); and the target at arrival
+      (BSM_0000254). The expectation is a task of its own: taken under the points that a toolkit put in the place of a
+      draw's stated distribution, it gives another number. No stage file holds a target, and this draft names no
+      technique for it.
 
 roles:
   - id: NT_0000008

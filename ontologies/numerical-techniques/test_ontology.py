@@ -10,6 +10,8 @@ from __future__ import annotations
 import copy
 import json
 import math
+import re
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -84,6 +86,15 @@ def test_a_starting_point_supplies_what_a_repeated_map_takes_and_its_fixed_point
         assert taken[one_step] - taken[fixed_point] == {tasks[one_step]["gives"]} == {tasks[fixed_point]["gives"]}
     (start,) = [a for a in _technique(SOURCE, "iteration-to-a-tolerance")["arguments"] if a["name"] == "start"]
     assert start["domain"] == tasks["stationary-rule"]["gives"]
+
+
+def test_a_target_s_kinds_are_the_rows_of_the_ontology_of_buffer_stock_models():
+    """The task's definition names every kind of target by its identifier in the other ontology, and no other row."""
+    other = Path(__file__).resolve().parents[1] / "buffer-stock-models" / "buffer-stock-models.json"
+    table = json.loads(other.read_text(encoding="utf-8"))
+    kinds = {row["id"] for row in table["rows"] if row.get("category") == "target"}
+    definition = next(row for row in SOURCE["tasks"] if row["name"] == "target")["definition"]
+    assert kinds and set(re.findall(r"BSM_[0-9]{7}", definition)) == kinds
 
 
 def test_the_readme_defines_every_thing_that_a_task_takes_or_gives():
