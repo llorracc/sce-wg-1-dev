@@ -30,6 +30,12 @@ was synchronized.
 
 ## Versions
 
+- **0.41.0**, 2027-01-01: the package's copy of the database of numerical techniques moves to its draft 9, which has one more kind
+  of task, `target`: a number of a solution, by which two solutions can be compared with no simulation. Its kinds have names since
+  draft 5 of the ontology of buffer-stock models. What the package finds is as before: `trellis-theory` gives the target of a
+  stored solution's resources, under `distances.stored.target`, and `trellis-experiment` compares two solutions of a buffer-stock
+  household by the target at arrival. Every list of techniques valid under 0.40 stays valid, and no answer, no record's form and
+  no run's key changes.
 - **0.40.0**, 2027-01-01: `trellis-theory` takes a solution of a buffer-stock model whose method reads the marginal value between
   its points, such as one that finds a root of the Euler equation at resources of its own choosing.
   - The marginal values `D_{a}V[>]` and `D_{k}V[<]` can be stored as curves, in the form `cubic-hermite`, with their slopes. Until

@@ -15,7 +15,9 @@ claims:
   its target's formula gives the values its text reports, its growth condition is Harmenberg's, and its limiting MPC
   is not BST's. These tests evaluate the ontology's formulas, and solve no model;
 - the class's rule on the permanent shock: one that is not degenerate has no mass at its lowest value, in every
-  scenario but the Tractable model's.
+  scenario but the Tractable model's;
+- the targets, as numbers, are what their rows say, of five models that the repository's core solves. These are the
+  only tests here that solve a model.
 
 The tests that hold the ontology to the buffer-stock families, that every condition evaluated from the ontology's own
 formulas gives the families' checker's verdict for every type of every member, that the axioms classify the members
@@ -29,15 +31,21 @@ import copy
 import json
 import math
 import re
+import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
+from scipy.optimize import brentq
+from scipy.special import ndtr, ndtri
 
 import generate
 import formulas
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / "core"))
+from wg1core import buffer_stock
+
 SOURCE, _ = generate.load()
 BY_NAME = {row["name"]: (kind, row) for kind, row in generate.rows(SOURCE)}
 CONDITIONS = {c["name"]: c for c in SOURCE["conditions"]}
@@ -386,6 +394,119 @@ def test_no_point_mass_at_the_lowest_permanent_shock():
     assert env["psi_atom"] == 0.005 and holds_of(**{k: env[k] for k in ("psi_min", "psi_max", "psi_atom")})
     for mass in (0.005, 0.5, 0.999):
         assert not holds_of(psi_min=0.9, psi_max=1.2, psi_atom=mass)
+
+
+# The targets, as numbers. These tests solve models.
+
+CUT = 3.0
+INSIDE = ndtr(CUT) - ndtr(-CUT)
+SIGMA = 0.1 / math.sqrt(1 - 2 * CUT * math.exp(-CUT**2 / 2) / math.sqrt(2 * math.pi) / INSIDE)
+MU = math.log(INSIDE / (ndtr(CUT - SIGMA) - ndtr(-CUT - SIGMA))) - SIGMA**2 / 2
+
+
+def shock(mean: float = 1.0) -> dict:
+    """The shock of BST's example: a lognormal cut at three standard deviations of its logarithm on each side, which has the
+    standard deviation 0.1 after the cut; with the mean given; in the form in which the core reads a distribution."""
+    mu = MU + math.log(mean)
+    return {"family": "Truncated", "arguments": [{"family": "LogNormal", "arguments": [mu, SIGMA]},
+                                                 math.exp(mu - CUT * SIGMA), math.exp(mu + CUT * SIGMA)]}
+
+
+def a_model(p_zero: float = 0.0, a_Art: float | None = None, rho: float = 2.0, psi: bool = True):
+    """A model with BST's baseline parameters, and with its zero-income event or an artificial limit on debt."""
+    nothing = {"family": "PointMass", "arguments": [0.0]}
+    xi = shock() if not p_zero else \
+        {"family": "Mixture", "arguments": [[p_zero, nothing], [1 - p_zero, shock(1 / (1 - p_zero))]]}
+    psi = shock() if psi else {"family": "PointMass", "arguments": [1.0]}
+    return buffer_stock.Problem(0.96, 1.0, rho, 1.04, 1.03, buffer_stock.Distribution(psi), buffer_stock.Distribution(xi), a_Art)
+
+
+TARGETS = {"BST's baseline": dict(p_zero=0.005), "a greater risk aversion": dict(p_zero=0.005, rho=4.0),
+           "no permanent shock": dict(p_zero=0.005, psi=False), "no debt": dict(a_Art=0.0), "a debtor": dict(a_Art=-0.3)}
+
+
+def targets_of(problem) -> dict:
+    """The five numbers of a model, each the one root of its row's equation, by the model's solution and under its stated
+    distributions."""
+    rule, within = buffer_stock.solve(problem, 1e-7)
+    assert within < 1e-6
+    corner = rule.corner if problem.binds else -math.inf
+
+    def expected(g, a):
+        """E[g(m′, ψ′)] after each of the assets a; g can jump in its slope at the corner of the rule."""
+        return sum(np.sum(w * g(m, psi), axis=tuple(range(1, m.ndim)))
+                   for m, w, psi in buffer_stock.outcomes(problem, np.atleast_1d(a), corner, 96))
+
+    def left(m):
+        return m - np.asarray(rule(m))
+
+    def one_root(change, low):
+        at = low + np.geomspace(1e-4, 1e3, 400)
+        rises = change(at) > 0
+        assert rises[0] and not rises[-1] and np.count_nonzero(rises[:-1] != rises[1:]) == 1
+        i = int(np.flatnonzero(~rises)[0])
+        return float(brentq(lambda x: float(change(np.array([x]))[0]), at[i - 1], at[i], xtol=1e-13))
+
+    least = problem.a_min
+    resources = {"target-value": one_root(lambda m: expected(lambda after, psi: after, left(m)) - m, least),
+                 "pseudo-target-value": one_root(lambda m: expected(lambda after, psi: psi * after, left(m)) - m, least),
+                 "log-target-value": one_root(lambda m: expected(lambda after, psi: np.log(after), left(m)) - np.log(m),
+                                              max(least, 0.0))}
+    return {**resources, "target-assets": {name: float(left(np.array([m]))[0]) for name, m in resources.items()},
+            "target-at-arrival": one_root(lambda k: expected(lambda after, psi: left(after), k) - k, least)}
+
+
+@pytest.fixture(scope="module")
+def targets():
+    return {name: (p, targets_of(p)) for name, p in ((name, a_model(**of)) for name, of in TARGETS.items())}
+
+
+@pytest.mark.parametrize("name", TARGETS)
+def test_each_target_is_what_its_row_says(name, targets):
+    """The category's rows are five numbers, and of each the definition says more than its equation: what the assets at the
+    first two are from the resources alone, which of the three is the lower, and that what a household keeps once it has
+    a target's resources is at most what it arrives with and expects to keep."""
+    assert {r["name"] for r in SOURCE["objects"] if r["category"] == "target"} == set(targets[name][1])
+    p, of = targets[name]
+    m, pseudo, log, growth = of["target-value"], of["pseudo-target-value"], of["log-target-value"], p.R / p.G
+    assets, rule = of["target-assets"], buffer_stock.solve(p, 1e-7)[0]
+    assert assets["target-value"] == pytest.approx((m - 1) / (growth * p.E_psi_inv), abs=1e-9)
+    assert assets["pseudo-target-value"] == pytest.approx((pseudo - 1) / growth, abs=1e-9)
+    assert log < m - 1e-3
+    if p.E_psi_inv == pytest.approx(1.0, abs=1e-12):
+        assert pseudo == pytest.approx(m, abs=1e-9)
+    else:
+        assert (m - pseudo) * assets["target-value"] > 1e-6                                # below it with assets, above it in debt
+    assert of["target-at-arrival"] > assets["target-value"] + 1e-3
+    corner = rule.corner if p.binds else -math.inf
+    assert m == pytest.approx(buffer_stock.target(p, rule), abs=1e-6)                      # what the core makes of a stored run
+    assert of["target-at-arrival"] == pytest.approx(buffer_stock.target_assets(p, rule, corner, rule.x, 48), abs=1e-6)
+
+
+def test_the_log_target_is_on_either_side_of_the_pseudo_target(targets):
+    """Below it at BST's baseline, whose five numbers the README gives; above it with ϱ = 4 and all else the same."""
+    of = targets["BST's baseline"][1]
+    assert [round(v, 3) for v in (of["target-value"], of["pseudo-target-value"], of["log-target-value"],
+                                  of["target-assets"]["target-value"], of["target-at-arrival"])] \
+        == [1.402, 1.387, 1.370, 0.394, 0.411]
+    readme = " ".join((HERE / "README.md").read_text(encoding="utf-8").split())
+    assert "m̂ = 1.402, m̌ = 1.387, m̃ = 1.370, â = 0.394 and k̄ = 0.411" in readme
+    assert of["log-target-value"] < of["pseudo-target-value"] - 0.01
+    of = targets["a greater risk aversion"][1]
+    assert of["log-target-value"] > of["pseudo-target-value"] + 0.001
+
+
+def test_with_bst_s_seven_points_the_targets_are_those_of_its_table():
+    """BST's table on a positive minimum income has its own model in the first column, solved with seven equally likely
+    points for each shock, each the mean of its part: the target 1.392, the pseudo-target 1.378 and the target's assets
+    0.385. So the rows' equations are the paper's."""
+    z = ndtri(np.linspace(ndtr(-CUT), ndtr(CUT), 8))
+    seven = math.exp(MU + SIGMA**2 / 2) * np.diff(ndtr(z - SIGMA)) / np.diff(ndtr(z))
+    income, chance = np.append(seven / 0.995, 0.0), np.append(np.full(7, 0.995 / 7), 0.005)
+    psi, xi = (v.ravel() for v in np.meshgrid(seven, income, indexing="ij"))
+    of = targets_of(a_model(p_zero=0.005).on(psi, xi, np.outer(np.full(7, 1 / 7), chance).ravel()))
+    assert [round(v, 3) for v in (of["target-value"], of["pseudo-target-value"], of["target-assets"]["target-value"])] \
+        == [1.392, 1.378, 0.385]
 
 
 def test_each_bst_citation_links_to_its_anchor_in_the_anchors_own_case():

@@ -11,7 +11,7 @@ Tractable model is stated from its own text, *A Tractable Model of Buffer Stock 
 names no toolkit, and nothing peculiar to how a toolkit solves or simulates a model: how each toolkit holds the terms,
 and where it departs from them, is in that toolkit's [Rosetta Stone](https://github.com/llorracc/sce-wg-1-dev/blob/main/rosetta/README.md).
 
-**Status: draft, version 0.1.0-draft.4.** Its decisions are the working group's to confirm; the questions still open
+**Status: draft, version 0.1.0-draft.5.** Its decisions are the working group's to confirm; the questions still open
 are listed [at the end](#open-questions). Its namespace is provisional, as the ontology of probability distributions'
 is. Since draft.2 it states its objects in Bellman-SYM's terms, the language of the schemas' stage files
 ([below](#in-bellman-syms-terms)).
@@ -55,12 +55,13 @@ Every row of the source is one of these, and the generator writes each as an OWL
 - A **model class** is a class of parameterized models, defined by axioms. A parameterized model, a model with a
   value for every parameter, is a member when it satisfies every membership axiom.
 - An **axiom** is a statement a member must satisfy (*membership*), or one the class's results assume (*hypothesis*).
-- An **object** is an entity of the model, in one of nineteen categories:
+- An **object** is an entity of the model, or of its solution, in one of twenty categories:
   - agents and time: an agent, a population, the time index, a structure (a stage or a trellis);
   - fields: a perch, a state, a control, a shock or a value;
   - inputs: a primitive (a parameter), a bound (a property of a law);
   - maps: a function, a law of motion, a connector, an operator, an operation;
-  - the rest: a relation, a constraint or a measure.
+  - the rest: a relation, a constraint, a measure, or a target, which is a number that a rule and the stated
+    distributions determine ([below](#the-targets)).
 - A **moment** is an expectation under the law of one shock.
 - A **quantity** is a number the primitives determine, given by a formula: a patience factor, an MPC limit, human
   wealth.
@@ -209,6 +210,40 @@ The implications among the conditions alone are results of the ontology, each te
 
 The tests also find models that satisfy each weaker condition and fail the stronger one, so the ladder does not
 collapse.
+
+## The targets
+
+BST defines three values of market resources at which a household's resources, or a measure of them, are expected to
+stay as they are. The ontology has each twice: as a property, that there is such a value, which a result derives from a
+condition; and as a number, the value itself. The numbers' rows are new in draft 5, with two for assets. Each is the
+root of an equation in the rule and the stated distributions, with c(m) the rule, ℛ = R/𝒢 and m′ = (m − c(m)) ℛ/ψ′ + ξ′:
+
+| target | row | its equation | exists under |
+|---|---|---|---|
+| the target, m̂ | `target-value` | E[m′] = m̂, which is (m̂ − c(m̂)) ℛ E[ψ⁻¹] + 1 = m̂ | GIC-Mod |
+| the pseudo-target, m̌ | `pseudo-target-value` | E[ψ′ m′] = m̌, which is (m̌ − c(m̌)) ℛ + 1 = m̌ | GIC |
+| the log target, m̃ | `log-target-value` | E[log m′] = log m̃ | GIC-Szeidl |
+| target assets, at each of the three | `target-assets` | what is left there; at the target, â = m̂ − c(m̂) = (m̂ − 1)/(ℛ E[ψ⁻¹]) | as the target |
+| the target at arrival, k̄ | `target-at-arrival` | E[a] = k̄ for a household that begins the period with assets k̄ | GIC-Mod |
+
+- **An example.** With BST's baseline parameters and the shocks of
+  [its own example](https://llorracc.github.io/BufferStockTheory/#table-positiveminimumexample), m̂ = 1.402, m̌ = 1.387,
+  m̃ = 1.370, â = 0.394 and k̄ = 0.411. BST's table has 1.392 for the target, 1.378 for the pseudo-target and 0.385 for the
+  target's assets, because it puts seven points in the place of each shock.
+- **Their order.** BST shows that the pseudo-target is
+  [never above the target](https://llorracc.github.io/BufferStockTheory/#lemma-orderingpartone) in its own model, and that
+  [it is above](https://llorracc.github.io/BufferStockTheory/#lemma-orderingpositiveminimum) where a household owes at the
+  target. Without a permanent shock the two are one number. The log target is below the target. It can be on either side
+  of the pseudo-target: below it at BST's baseline, and above it with ϱ = 4 and all else the same. The target at arrival
+  is at least the target's assets.
+- **What they are for.** Each is a number of a rule. The true rule's is the model's. A computed rule's is that solution's,
+  once it is found under the model's stated distributions, and not under the points that a toolkit put in their place.
+  So two toolkits' solutions can be compared by a target, with no simulation. This repository's core finds the target
+  and the target at arrival of a stored solution, and compares two solutions by the second.
+
+What BST does not say is deduced here: where the log target lies, and that under GIC-Mod there is exactly one target at
+arrival, at least the target's assets. The tests solve five models with this repository's core and find it so, and find
+the three numbers of BST's table with its seven points.
 
 ## The natural and the artificial constraint
 
@@ -490,4 +525,4 @@ uv run --with pyyaml --with jsonschema python generate.py
 uv run --with pyyaml --with jsonschema --with referencing --with scipy --with numpy --with rdflib --with pytest pytest -q
 ```
 
-The tests import the schemas' checker, so they run in a clone of this repository.
+The tests solve models with this repository's core, so they run in a clone of this repository.

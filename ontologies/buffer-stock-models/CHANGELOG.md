@@ -3,6 +3,39 @@
 Each entry says whether a change alters a class (its axioms), a term's meaning (a definition or a formula), a written
 form, or only labels and text.
 
+## 0.1.0-draft.5 (unreleased)
+
+On the owner's request of 1 January 2027: BST's three targets are to be terms that two solutions can be compared by,
+without a simulation. Five terms are added, with a category for them. One property's definition and one result's note
+are corrected, and the written form of two targets moves from the property to the number. No class, axiom, formula or
+condition changes.
+
+**New terms.** The ontology had the targets as properties: that there is such a value. They are now numbers as well, in a
+category of their own, `target`.
+- `BSM_0000250`, `target-value`; `BSM_0000251`, `pseudo-target-value`; and `BSM_0000252`, `log-target-value`: BST's three,
+  each as the root of its equation. BST's two lemmas on the order of the first two are cited.
+- `BSM_0000253`, `target-assets`: what a household with a target's resources ends the period with.
+- `BSM_0000254`, `target-at-arrival`: the assets that a household which begins a period with them expects to end it with.
+  BST does not state it. This repository's comparison of two solutions goes by it.
+
+**A correction: the log target.** Draft 4 recorded that the paper's footnote on it says something else since the page was
+rebuilt, and left the two rows that rest on it. They follow it now.
+- The property `BSM_0000099`, `log-target-exists`: E[log m′] = log m, the target of the logarithm of market resources. It
+  was E[log 𝐦′] = log 𝒢 𝐦, which differs by E[log ψ].
+- The result `BSM_0000111`, `log-target`: its note said that the three are ordered m̌ < m̃ < m̂. The log target is below
+  the target, and can be on either side of the pseudo-target. Under the earlier definition too it could be below it.
+
+**Written forms.** BST's macro and the registry's key for the target, and for the pseudo-target, stand at the numbers'
+rows, since they denote the number; the properties' rows keep their symbols. The macro that the log target's property
+named, `\mBalLog`, is gone: the footnote no longer uses it.
+
+**Tests.** Three more, which solve models with this repository's core. For five models, each number is found as the one
+root of its row's equation, and what the rows say of their order and of the assets that go with them is checked. The log
+target is on one side of the pseudo-target in one model and on the other side in another. And with BST's own seven points
+for each shock the target, the pseudo-target and the target's assets are those its table prints.
+
+**Labels and text.** The README has a section on the targets.
+
 ## 0.1.0-draft.4 (unreleased)
 
 Two rulings of the owner of 2026-12-15. The Tractable model is a buffer-stock model, a borrowing-constraint scenario

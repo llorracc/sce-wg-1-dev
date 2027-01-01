@@ -1,7 +1,7 @@
 {
  "ontology": {
   "title": "Buffer-stock models",
-  "version": "0.1.0-draft.4",
+  "version": "0.1.0-draft.5",
   "namespace": "https://example.org/provisional/ontologies/buffer-stock-models/",
   "prefix": "bsm",
   "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -10,7 +10,7 @@
   },
   "sources": {
    "bst": {
-    "citation": "Carroll, C. D., and A. Shanker. Theoretical Foundations of Buffer Stock Saving. The published page as rebuilt on 2026-11-29, read on 2026-12-15.",
+    "citation": "Carroll, C. D., and A. Shanker. Theoretical Foundations of Buffer Stock Saving. The published page as rebuilt on 2026-11-29, read on 2026-12-15, and its passages on the targets again on 2027-01-01.",
     "url": "https://llorracc.github.io/BufferStockTheory/"
    },
    "tbs": {
@@ -64,7 +64,7 @@
     "text": "a name in the buffer-stock families' Bellman-SYM stage files as the language now writes it: a declared field, parameter, set or function, a perch mark, a derivative term, or the id of a block or line, which is the address of where a relation is written, not an object"
    }
   },
-  "source_digest": "sha256:d6e859b4f1bf3dad2cccd33673ca2dae86474f082b68bc5d47406cde3eb345f1"
+  "source_digest": "sha256:d6b3fcc040d355ef1e4610716151881fc310923d0903e12ef7de7307ede5bb5a"
  },
  "kinds": {
   "model-class": "A class of parameterized models, defined by axioms. A parameterized model, a model with a value for every parameter, is a member when it satisfies every membership axiom.",
@@ -98,7 +98,8 @@
   "operation": "a constituent operation of an operator, such as an expectation or a pairing of a measure with a function",
   "relation": "an equation or inequality the solution satisfies, such as a first-order condition with its clause",
   "constraint": "a restriction on the choice or the states",
-  "measure": "a weighting of a population, a measure on a perch's states"
+  "measure": "a weighting of a population, a measure on a perch's states",
+  "target": "a value of a state at which a rule is expected to leave the state, or a measure of it, as it is, or what goes with such a value; a number that the rule and the stated distributions determine, with no simulation"
  },
  "retired": [
   "BSM_0000151",
@@ -2729,6 +2730,148 @@
    }
   },
   {
+   "id": "BSM_0000250",
+   "kind": "object",
+   "name": "target-value",
+   "label": "target",
+   "category": "target",
+   "definition": "m̂, the market resources at which a household that follows the rule expects to have as much next period: E[m′ | m̂] = m̂, which is (m̂ − c(m̂)) ℛ E[ψ⁻¹] + 1 = m̂.",
+   "perch": {
+    "name": "perch-decision",
+    "id": "BSM_0000161"
+   },
+   "of_state": {
+    "name": "market-resources",
+    "id": "BSM_0000026"
+   },
+   "written_as": {
+    "bst": "\\mTrgNrm",
+    "registry": "target"
+   },
+   "sources": {
+    "bst": [
+     "thm-target",
+     "eq-mtarget",
+     "eq-mtargimplicit"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/BufferStockTheory/#thm-target",
+    "https://llorracc.github.io/BufferStockTheory/#eq-mtarget",
+    "https://llorracc.github.io/BufferStockTheory/#eq-mtargimplicit"
+   ]
+  },
+  {
+   "id": "BSM_0000251",
+   "kind": "object",
+   "name": "pseudo-target-value",
+   "label": "pseudo-target",
+   "category": "target",
+   "definition": "m̌, the market resources at which their level is expected to grow by the factor 𝒢, as permanent income is: E[ψ′ m′ | m̌] = m̌, which is (m̌ − c(m̌)) ℛ + 1 = m̌. Its equation is the target's without the factor E[ψ⁻¹]. So without a permanent shock the two are one number. With one, as BST shows, the pseudo-target is the lower of the two where the household holds assets there, and the higher where it owes.",
+   "perch": {
+    "name": "perch-decision",
+    "id": "BSM_0000161"
+   },
+   "of_state": {
+    "name": "market-resources",
+    "id": "BSM_0000026"
+   },
+   "written_as": {
+    "bst": "\\mBalLvl",
+    "registry": "pseudo-target"
+   },
+   "sources": {
+    "bst": [
+     "thm-mssbalexists",
+     "eq-mballvl",
+     "eq-balgrostable",
+     "lemma-orderingpartone",
+     "lemma-orderingpositiveminimum"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/BufferStockTheory/#thm-mssbalexists",
+    "https://llorracc.github.io/BufferStockTheory/#eq-mballvl",
+    "https://llorracc.github.io/BufferStockTheory/#eq-balgrostable",
+    "https://llorracc.github.io/BufferStockTheory/#lemma-orderingpartone",
+    "https://llorracc.github.io/BufferStockTheory/#lemma-orderingpositiveminimum"
+   ]
+  },
+  {
+   "id": "BSM_0000252",
+   "kind": "object",
+   "name": "log-target-value",
+   "label": "log target",
+   "category": "target",
+   "definition": "m̃, the market resources at which their logarithm is expected to be the same next period: E[log m′ | m̃] = log m̃, which is E[log((m̃ − c(m̃)) ℛ/ψ′ + ξ′)] = log m̃. BST states it as the target of ℓ = log m, and so writes the logarithm of this number. In logarithms the target and the pseudo-target are one, since permanent income drops out. Where the target exists too, m̃ is below it; whether it is below the pseudo-target depends on the parameters (deduced here).",
+   "perch": {
+    "name": "perch-decision",
+    "id": "BSM_0000161"
+   },
+   "of_state": {
+    "name": "market-resources",
+    "id": "BSM_0000026"
+   },
+   "sources": {
+    "bst": [
+     "fn-a-third-stable",
+     "balgrostablesolve"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/BufferStockTheory/#fn-a-third-stable",
+    "https://llorracc.github.io/BufferStockTheory/#balgrostablesolve"
+   ]
+  },
+  {
+   "id": "BSM_0000253",
+   "kind": "object",
+   "name": "target-assets",
+   "label": "target assets",
+   "category": "target",
+   "definition": "What a household that has a target's resources ends the period with: â = m̂ − c(m̂) at the target, and likewise at the pseudo-target and at the log target, each named with the target that it is of. The equations of the first two give it from the resources alone: â = (m̂ − 1)/(ℛ E[ψ⁻¹]), and (m̌ − 1)/ℛ at the pseudo-target.",
+   "perch": {
+    "name": "perch-continuation",
+    "id": "BSM_0000162"
+   },
+   "of_state": {
+    "name": "end-of-period-assets",
+    "id": "BSM_0000030"
+   },
+   "sources": {
+    "bst": [
+     "eq-mtargimplicit",
+     "eq-balgrostable",
+     "lemma-orderingpositiveminimum",
+     "table-positiveminimumexample"
+    ]
+   },
+   "source_urls": [
+    "https://llorracc.github.io/BufferStockTheory/#eq-mtargimplicit",
+    "https://llorracc.github.io/BufferStockTheory/#eq-balgrostable",
+    "https://llorracc.github.io/BufferStockTheory/#lemma-orderingpositiveminimum",
+    "https://llorracc.github.io/BufferStockTheory/#table-positiveminimumexample"
+   ]
+  },
+  {
+   "id": "BSM_0000254",
+   "kind": "object",
+   "name": "target-at-arrival",
+   "label": "target at arrival",
+   "category": "target",
+   "definition": "k̄, the assets that a household which begins a period with them expects to end it with: E[a | k̄] = k̄, with m = ℛ k̄/ψ + ξ and a = m − c(m). It is a target of assets themselves, where target assets are what is left of a target of resources. Since consumption is concave, what is left is convex in resources, so k̄ is at least â, and equal to it only where what is left is linear over all the resources that can follow. Under strong growth impatience there is exactly one. BST does not state it; it is defined here.",
+   "perch": {
+    "name": "perch-arrival",
+    "id": "BSM_0000160"
+   },
+   "of_state": {
+    "name": "kapital",
+    "id": "BSM_0000028"
+   },
+   "sources": {},
+   "source_urls": []
+  },
+  {
    "id": "BSM_0000062",
    "kind": "moment",
    "name": "e-psi-inv",
@@ -3719,10 +3862,6 @@
    "label": "an individual buffer-stock target",
    "symbol": "m̂",
    "definition": "There is a unique m̂ > 0 with E_t[m_{t+1}] = m_t at m_t = m̂, below which expected m rises and above which it falls.",
-   "written_as": {
-    "bst": "\\mTrgNrm",
-    "registry": "target"
-   },
    "sources": {
     "bst": [
      "thm-target",
@@ -3741,10 +3880,6 @@
    "label": "a pseudo-target",
    "symbol": "m̌",
    "definition": "There is a unique m̌ > 0 at which the expected growth factor of the level of market resources equals 𝒢, below which it is higher and above which it is lower.",
-   "written_as": {
-    "bst": "\\mBalLvl",
-    "registry": "pseudo-target"
-   },
    "sources": {
     "bst": [
      "thm-mssbalexists",
@@ -3762,10 +3897,7 @@
    "name": "log-target-exists",
    "label": "a log target",
    "symbol": "m̃",
-   "definition": "There is an m̃ at which E_t[log 𝐦_{t+1}] = log 𝒢 𝐦_t; the paper states its existence under log growth impatience in a footnote, without proof.",
-   "written_as": {
-    "bst": "\\mBalLog"
-   },
+   "definition": "There is an m̃ > 0 at which E_t[log m_{t+1}] = log m_t. The paper states it in a footnote, as the target of the logarithm of market resources, and that it exists under log growth impatience.",
    "sources": {
     "bst": [
      "balgrostablesolve",
@@ -4196,7 +4328,7 @@
      "holds": true
     }
    ],
-   "note": "Stated in a footnote, without proof; the three points are ordered m̌ < m̃ < m̂ where they exist.",
+   "note": "Stated in a footnote, which gives the limit of the expected change of log m as m → ∞, log Þ_𝒢 − E[log ψ], and no other step of a proof. Deduced here: where the target exists too, m̃ is below it, and it can lie on either side of the pseudo-target, below it at the paper's baseline.",
    "sources": {
     "bst": [
      "balgrostablesolve",

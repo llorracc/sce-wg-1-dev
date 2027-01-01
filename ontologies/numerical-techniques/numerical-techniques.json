@@ -1,7 +1,7 @@
 {
  "ontology": {
   "title": "Numerical techniques",
-  "version": "0.1.0-draft.8",
+  "version": "0.1.0-draft.9",
   "namespace": "https://example.org/provisional/ontologies/numerical-techniques/",
   "prefix": "nt",
   "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -22,7 +22,7 @@
     "note": "Bellman lists the tasks of a stage that a methods file can name with `stage.tasks()`, each with its kind. A kind of task here names the Bellman kind it corresponds to, where one does, as a cross-reference only: each kind here is defined by its exact object and stands without Bellman."
    }
   ],
-  "source_sha256": "ee72b44b937c1e3bb1254b025c281b600e86c620b377123cb3834078db0120a6"
+  "source_sha256": "eb2208d9ab10951a7ff8c92ec4da1606b4ec6296d1503d7c1c3a1f3a8a3c1596"
  },
  "retired": [],
  "rows": [
@@ -587,6 +587,26 @@
     "to": "The stationary population of the rule that its members follow, under the distribution that they draw from, for points that reach as far as the population does."
    },
    "practice": "practice.md#the-points-that-hold-a-population"
+  },
+  {
+   "id": "NT_0000024",
+   "kind": "task",
+   "name": "target",
+   "label": "a target",
+   "status": "proposed",
+   "takes": [
+    {
+     "name": "period",
+     "meaning": "a period that follows itself without end"
+    },
+    {
+     "name": "solution",
+     "meaning": "the period's stationary solution, whose rule the household follows"
+    }
+   ],
+   "gives": "function",
+   "exact_object": "A number that the stationary rule and the draws' stated distributions determine: the value of a state at which the state, or a measure of it, is expected to stay as it is, or the assets that go with that value.",
+   "definition": "A number of a solution, found from it with no simulation, as the root of an equation that holds one expectation. So two solutions can be compared by it. The ontology of buffer-stock models defines the kinds, and a request or a record names the one it means: the target (BSM_0000250), the pseudo-target (BSM_0000251) and the log target (BSM_0000252) of market resources; the assets at each of them (BSM_0000253); and the target at arrival (BSM_0000254). The expectation is a task of its own: taken under the points that a toolkit put in the place of a draw's stated distribution, it gives another number. No stage file holds a target, and this draft names no technique for it."
   }
  ]
 }
