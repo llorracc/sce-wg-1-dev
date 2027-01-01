@@ -4,15 +4,19 @@ Each entry says what a draft adds or changes: a row's definition, its arguments 
 
 ## 0.1.0-draft.8 (unreleased)
 
-On the owner's decision of 1 January 2027. One row is added, and another changes in text. No identifier, name, argument
-or limit changes.
+On the owner's decisions of 1 January 2027. Two rows are added, and two others change in text. No identifier, name,
+argument or limit changes.
 
 - **The exponential grid** (NT_0000022), a technique with a name of its own: the multi-exponential grid with no nesting,
   also called logarithmically spaced. It begins `proposed`, as every row does.
 - **The multi-exponential grid** (NT_0000014) says that with nesting 0 it is the exponential grid, where it said that its
   points are equally spaced in ln x. Its `count` says that the bound itself, where it is a point, is one more.
+- **Grid independence** (NT_0000023), a technique of the stationary population, the first for that task: points enough
+  that twice as many change no number that the run reports. It begins `proposed`.
+- **The stationary population** (NT_0000006) says so, where it said that no technique is named for it.
 - **practice.md** gains the two grids of sequence-jacobian. One is the multi-exponential grid with two nestings. The other
-  is equally spaced in logarithms, but not in those of the distance above the bound, so it is not the exponential grid.
+  is equally spaced in logarithms, but not in those of the distance above the bound, so it is not the exponential grid. A
+  new section has the points on which HARK, dolo and sequence-jacobian hold a population.
 
 ## 0.1.0-draft.7 (unreleased)
 

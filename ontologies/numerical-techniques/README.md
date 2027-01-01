@@ -107,6 +107,8 @@ The other rows stay `proposed`:
   no second toolkit does.
 - `exponential-grid`: it is the multi-exponential grid, which is shared, with no nesting, but no stone records a check of
   it yet.
+- `grid-independence`: no stone records a check of it yet. Two constructions given the same rule and the same draws should
+  report the same digits, but their points, and every further digit, may differ.
 - the kinds of task, the roles and the finished objects: the rule speaks of techniques only, and how such a row becomes
   shared is undecided.
 
@@ -148,6 +150,7 @@ Four kinds of row, each with an `id`, a `name`, a `label`, a `status` and a `def
 | linear interpolation (NT_0000015) | the rule between the points | `below`: none, linear or constant; `above`: the same, or limiting-line, with `intercept` and `slope` | the points become dense |
 | cubic Hermite interpolation (NT_0000016) | the rule between the points | `below`: none, linear or constant; `above`: the same, or limiting-line, with `intercept` and `slope` | the points become dense |
 | iteration to a tolerance (NT_0000017) | the stationary rule | `tolerance`, `most`, `start` | `tolerance` shrinks, `most` grows |
+| grid independence (NT_0000023) | the stationary population, where points hold it | `most` | the numbers are reported to more digits, and `most` grows |
 
 A ladder of levels need not move every argument toward the limit. An argument it holds leaves an error that no level
 removes, so a ladder holds one only where that error lies below what the comparison resolves. A ladder
@@ -159,9 +162,10 @@ its own either, since it is made of tasks that have. A
 simulation is a layer of its own after the solution, parallel to it, and names its simulation method: the owner proposes
 that Bellman name two, by transition matrix, also called Markov, and by Monte Carlo, and a toolkit may use one that
 Bellman does not name. The adapter of a simulation chooses its techniques and their settings, such as a grid, the
-number of simulated individuals and the seed, as a solution's adapter does. This draft
-names no technique for the next period's population, the stationary population or a simulation's sample; the rows of
-those three kinds call each a task of the simulation layer, which a simulation method carries out.
+number of simulated individuals and the seed, as a solution's adapter does. This draft names one technique for the
+stationary population, grid independence, which says how many points hold it and leaves the rest to the simulation
+method. It names none for the next period's population or a simulation's sample. The rows of all three kinds call each a
+task of the simulation layer, which a simulation method carries out.
 
 A technique may be named without some of its arguments. Nothing is then said of those, but for the representation of a
 method of continuous integration, which is the stated distribution, `D`, where none is written.

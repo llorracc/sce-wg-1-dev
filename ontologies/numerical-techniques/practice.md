@@ -12,8 +12,9 @@ fourth toolkit runs QuantEcon's lecture operator for the endogenous grid method 
 read on the web for this first survey; a wider one, with Julia's packages and MATLAB, can follow.
 
 The survey is limited to the comparison's own tasks. Its instruments of
-measurement (the population's transition, the distribution's grid, the stationary population, the search for the
-targets, the residuals' expectation, the read-back of an exported rule) are the experiment's and are surveyed later.
+measurement (the population's transition, the stationary population, the search for the targets, the residuals'
+expectation, the read-back of an exported rule) are the experiment's and are surveyed later. Of these, this page has only
+the points that hold a population, in its last section.
 
 ## The expectation over the shocks
 
@@ -129,3 +130,24 @@ dolo (`dolo/algos/egm.py`, which the comparison's dolo adapter calls) and in Qua
 iteration on the Euler equation (`dolo/algos/time_iteration.py`). A solution method is named in a model's methods file,
 in Bellman's names where Bellman names it, and is not a technique of this database; a toolkit may run one that Bellman
 does not name.
+
+## The points that hold a population
+
+A simulation method that keeps a population as a distribution, and draws no members, holds it on finitely many points of
+its state. This was read on 2027-01-01: HARK and dolo in the same versions as the rest, and sequence-jacobian in its
+public repository at version 1.0.0.
+
+| package | routine | the points | source |
+|---|---|---|---|
+| HARK | `define_distribution_grid` | its own, apart from the solution's: a multi-exponential grid of 200 points by default, or as many as `num_pointsM` says, or the points that `dist_mGrid` gives | `HARK/ConsumptionSaving/ConsNewKeynesianModel.py` |
+| HARK | `make_transition_matrices` | as its argument `grid_specs` states them, with their number `N`, which has no default | `HARK/simulator.py` |
+| dolo | `ergodic_distribution` | the decision rule's own grid, or another that it is given | `dolo/algos/ergodic.py` |
+| sequence-jacobian | `forward_steady_state` | the grid on which the household's policy was computed | `src/sequence_jacobian/blocks/het_block.py` |
+
+None of these routines asks whether more points would change its answer, so an adapter that wants to know doubles them
+itself. None of the three packages has a name for that, and the row takes the one of computational fluid dynamics. The
+Journal of Fluids Engineering, for example, writes: "Solutions over a range of significantly different grid resolutions
+should be presented to demonstrate grid-independent or grid-convergent results"
+([its policy on numerical accuracy](https://www.asme.org/wwwasmeorg/media/resourcefiles/shop/journals/jfenumaccuracy.pdf),
+point 4, read on 2027-01-01). The row says how different the two grids are, one with twice the other's points, and what
+counts as no change, the same reported digits.

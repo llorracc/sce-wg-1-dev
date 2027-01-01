@@ -22,7 +22,7 @@
     "note": "Bellman lists the tasks of a stage that a methods file can name with `stage.tasks()`, each with its kind. A kind of task here names the Bellman kind it corresponds to, where one does, as a cross-reference only: each kind here is defined by its exact object and stands without Bellman."
    }
   ],
-  "source_sha256": "517d160ff1c9e6b6d119be12d179981f2a43799d1adaacd3488294d6c7829734"
+  "source_sha256": "ee72b44b937c1e3bb1254b025c281b600e86c620b377123cb3834078db0120a6"
  },
  "retired": [],
  "rows": [
@@ -132,7 +132,7 @@
    ],
    "gives": "population",
    "exact_object": "The distribution of the population's state that the forward map leaves unchanged, the map that moves each member by the stationary rule and the draws, with deaths and newborns where the model states them.",
-   "definition": "The population's distribution in the long run. No stage file holds it. It is a task of the simulation layer, after the solution, which a simulation method carries out, by transition matrix or by Monte Carlo; this draft names no technique for it."
+   "definition": "The population's distribution in the long run. No stage file holds it. It is a task of the simulation layer, after the solution, which a simulation method carries out, by transition matrix or by Monte Carlo. Where points hold the population, the technique grid independence can say how many."
   },
   {
    "id": "NT_0000007",
@@ -563,6 +563,30 @@
    },
    "finished_object": "NT_0000011",
    "practice": "practice.md#the-points-at-which-the-rule-is-computed"
+  },
+  {
+   "id": "NT_0000023",
+   "kind": "technique",
+   "name": "grid-independence",
+   "label": "grid independence",
+   "status": "proposed",
+   "task": "NT_0000006",
+   "arguments": [
+    {
+     "name": "most",
+     "domain": "positive-integer",
+     "meaning": "the largest number of points, after which the doubling stops with numbers that still depend on the grid, and the run says so"
+    }
+   ],
+   "definition": "The stationary population held on so many points of its state that twice as many change no number that the run reports. The points are the population's own, apart from those at which the rule that its members follow was computed. Their number is doubled, and the population found again, until every reported number is the same on two successive grids, to the digits in which the run reports it. The numbers are then grid independent. The run reports those of the finer grid, and its record states how many points each of the two had. So the number of points is found, and is no setting. How the members move from point to point is the simulation method's. The error of the rule itself, and of the distribution that the members draw from, stays in the numbers, however many points there are.",
+   "limit": {
+    "grows": [
+     "most"
+    ],
+    "as": "the run reports its numbers to more digits",
+    "to": "The stationary population of the rule that its members follow, under the distribution that they draw from, for points that reach as far as the population does."
+   },
+   "practice": "practice.md#the-points-that-hold-a-population"
   }
  ]
 }

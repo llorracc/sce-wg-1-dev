@@ -2,7 +2,7 @@
  "database": {
   "title": "Numerical techniques",
   "version": "0.1.0-draft.8",
-  "source_sha256": "517d160ff1c9e6b6d119be12d179981f2a43799d1adaacd3488294d6c7829734"
+  "source_sha256": "ee72b44b937c1e3bb1254b025c281b600e86c620b377123cb3834078db0120a6"
  },
  "tasks": [
   "expectation",
@@ -57,6 +57,14 @@
    "stand_ins": [
     "Jumpless"
    ]
+  },
+  "grid-independence": {
+   "id": "NT_0000023",
+   "task": "stationary-population",
+   "status": "proposed",
+   "arguments": {
+    "most": "positive-integer"
+   }
   },
   "iteration-to-a-tolerance": {
    "id": "NT_0000017",
