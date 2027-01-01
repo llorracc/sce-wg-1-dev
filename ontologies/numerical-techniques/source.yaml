@@ -322,7 +322,7 @@ techniques:
     arguments:
       - name: count
         domain: positive-integer
-        meaning: the number of points above the bound
+        meaning: the number of points above the bound; the bound itself, where it is a point, is one more
       - name: least
         domain: positive-real
         meaning: the least distance above the bound

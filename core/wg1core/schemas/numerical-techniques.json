@@ -2,7 +2,7 @@
  "database": {
   "title": "Numerical techniques",
   "version": "0.1.0-draft.8",
-  "source_sha256": "aae0dc83424d996d65ba62dd779fd7feaf2a2b3ec9dbf6fc372b7d8c1a36886b"
+  "source_sha256": "517d160ff1c9e6b6d119be12d179981f2a43799d1adaacd3488294d6c7829734"
  },
  "tasks": [
   "expectation",
