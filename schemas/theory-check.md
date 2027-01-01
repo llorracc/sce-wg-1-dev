@@ -326,6 +326,10 @@ at, those between them, and more far beyond them, at the natural limit down to a
 is the difference that half again as many nodes make at every fifth of these, which is added to the move. And each
 distribution is normalized by that quadrature, and a lognormal without bounds is cut at nine standard deviations.
 
+A lognormal without spread, σ = 0, is the point e^μ, as `PD_0000016` and `PD_0000029` of the ontology of distributions have it.
+So a household whose permanent shock is written that way has none, and everything here holds for it with ψ = 1. Bounds that
+leave the point out are refused.
+
 The bound is one of the rule. Where it is the share b, a marginal value is known to the share (1 − b)^(−ϱ) − 1, about ϱb where b
 is small. The target is known to the bound times ℛE[ψ⁻¹]c/(1 − Þ̊_𝒢E[ψ⁻¹]), by the argument on it above, and that is printed
 beside it.

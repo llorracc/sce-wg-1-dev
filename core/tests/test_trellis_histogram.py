@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 from scipy.stats import wasserstein_distance
 from test_trellis_sample import NEUTRAL, ORDINARY, a_simulation, simulated
-from test_trellis_theory import STAGES, a_problem, a_run, edited, egm, pairs_of
+from test_trellis_theory import STAGES, a_problem, a_run, edited, egm, pairs_of, without_a_permanent_shock
 
 from wg1core import canonical, runner, trellis, trellis_experiment, trellis_histogram, trellis_sample, trellis_theory
 from wg1core.buffer_stock import Unread
@@ -119,6 +119,20 @@ def test_a_right_population_holds(tmp_path, which, other, neutral, on_assets):
     assert 3e-5 < mean["in_the_run"] - rule_s["mean"] < 6e-4 < 0.01 < true["mean"] - core_s["mean"] < 0.03
     assert 5e-5 < abs(rule_s["mean"] - core_s["mean"]) < 5e-3 and max(one["known_to"] for one in (rule_s, core_s)) < 2e-6 and true["known_to"] < 1e-5
     assert [*trellis_experiment.means_in(answer).values()] == [mean["in_the_run"], rule_s["mean"], core_s["mean"], true["mean"]]
+
+
+@pytest.mark.parametrize("on_assets", [False, True])
+@pytest.mark.parametrize("which", STAGES)
+def test_a_right_population_of_a_household_without_a_permanent_shock_holds(tmp_path, which, on_assets):
+    """And one that was found with another interest rate is not taken for it."""
+    (p, pairs, functions), points = without_a_permanent_shock(tmp_path, which), POINTS[which]
+    how = {"neutral": False, "assets": np.linspace(p.a_min, points[-1], len(points)) if on_assets else None}
+    answer = trellis_histogram.hold(a_population(tmp_path, *computed(p, functions["c[~]"], pairs, points, **how), ORDINARY), 1e-9)
+    assert answer["verdict"] == "holds" and max(off(answer, *LINES)) < 1e-10
+    mean = answer["mean_assets"]
+    assert mean["in_the_run"] == pytest.approx(mean["under_the_stored_rule"]["mean"], rel=5e-3)
+    wrong = trellis_histogram.hold(a_population(tmp_path, *computed(p, functions["c[~]"], pairs, points, R=1.001 * p.R, **how), ORDINARY), 1e-9)
+    assert wrong["verdict"] == "not judged" and off(wrong, GIVEN)[0] > 1e-5
 
 
 @pytest.mark.parametrize("many, top", [(126, 2.0), (162, 2.0), (37, 2.0), (484, 2.2), (2, 2.5), (5, 2.5), (1600, 30.0)])

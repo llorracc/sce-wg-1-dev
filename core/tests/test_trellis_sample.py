@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 from scipy.optimize import linprog
 from scipy.stats import binom
-from test_trellis_theory import STAGES, a_problem, a_run, edited, egm, lists_of, pairs_of, unlike
+from test_trellis_theory import STAGES, a_problem, a_run, edited, egm, lists_of, pairs_of, unlike, without_a_permanent_shock
 
 from wg1core import canonical, runner, trellis, trellis_experiment, trellis_sample, trellis_theory
 from wg1core.buffer_stock import Unread, stationary
@@ -119,6 +119,19 @@ def test_a_right_cross_section_holds(solved, which, measure):
     assert [*trellis_experiment.means_in(answer).values()] == [of_a[of] for of in ("sample", "stored_rule", "core_s_own_rule", "true_rule")]
     said = "\n".join(trellis_sample.table(answer))
     assert "; in that of the core's own solution on the same nodes; and in that of the true rule, under the shocks' own distributions" in said
+
+
+@pytest.mark.parametrize("which", STAGES)
+def test_a_right_cross_section_of_a_household_without_a_permanent_shock_holds(tmp_path, which):
+    """Every line is judged but the one on the ψ drawn on average, which has one value. And a mistake in the transition is seen."""
+    p, pairs, functions = without_a_permanent_shock(tmp_path, which)
+    sample = simulated(p, functions["c[~]"], pairs, neutral=False)
+    answer = trellis_sample.hold(a_simulation(tmp_path, sample, ORDINARY))
+    assert answer["verdict"] == "holds" and max(missed(answer)) < 1e-12
+    (left,) = [s for s in answer["statements"] if s["holds"] is None]
+    assert (left["not_asked"], left["applies"]) == ("ψ has one node", False)
+    wrong = simulated(p, functions["c[~]"], pairs, neutral=False, growth=1.001)
+    assert failing(trellis_sample.hold(a_simulation(tmp_path, wrong, ORDINARY)))[0] == TRANSITION
 
 
 @pytest.mark.parametrize("which, neutral, agents", [("restrained", True, 200), ("natural", False, 2000)])
