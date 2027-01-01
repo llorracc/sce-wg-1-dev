@@ -147,6 +147,17 @@ def test_a_run_in_a_form_that_is_not_read_is_not_judged_by_the_lines_either(tmp_
         asked(tmp_path, ["right", "to-come"])
 
 
+def test_any_function_but_consumption_is_read_as_a_curve_where_it_is_stored_as_one(tmp_path):
+    x, at = np.array([0.0, 1.0, 3.0]), np.linspace(0, 3, 13)
+    rule = {"coordinate": "m", "form": "linear-interpolation", "x": [1.0, 2.0], "y": [1.0, 1.5], "below": "undefined", "above": "extend"}
+    curve = {"coordinate": "a", "form": "cubic-hermite", "x": x.tolist(), "y": ((4 - x) ** 3).tolist(), "dydx": (-3 * (4 - x) ** 2).tolist(),
+             "below": "undefined", "above": "undefined"}
+    held = trellis_answers.functions_of(a_run(tmp_path, "right", {"c[~]": rule, "D_{a}V[>]": curve}))
+    assert [*held] == ["c[~]", "D_{a}V[>]"] and held["D_{a}V[>]"].of(0, at) == pytest.approx((4 - at) ** 3, rel=1e-13)
+    with pytest.raises(Unread, match=r"^c\[~\] is stored in the form 'cubic-hermite': this check reads the two that are linear between points$"):
+        trellis_answers.functions_of(a_run(tmp_path, "curved-rule", {"c[~]": curve, "D_{a}V[>]": curve}))
+
+
 def test_what_a_run_must_store_for_the_lines_to_judge_it(tmp_path, solved):
     rules = solved[20.0, 100]
     a_run(tmp_path, "other-name", {"d[~]": on_a_chain(rules)["c[~]"]})

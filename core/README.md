@@ -33,7 +33,7 @@ was synchronized.
 - **0.40.0**, 2027-01-01: `trellis-theory` takes a solution of a buffer-stock model whose method reads the marginal value between
   its points, such as one that finds a root of the Euler equation at resources of its own choosing.
   - The marginal values `D_{a}V[>]` and `D_{k}V[<]` can be stored as curves, in the form `cubic-hermite`, with their slopes. Until
-    now such a run was refused. One whose consumption rule is a curve still is.
+    now such a run was refused, here and by `trellis-experiment`. One whose consumption rule is a curve still is.
   - Five lines rest on the shape of the marginal value between its points: the least consumption, the least slope, the greatest
     slope where a zero-income event alone limits borrowing, concavity, and perfect foresight as the most. Where the run's
     problem names another method than `!egm` for the choice, a miss of one of these is told and not counted. The equations and

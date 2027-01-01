@@ -95,12 +95,12 @@ def choice_of(parts: list[Stored], states=(math.nan,)) -> Choice:
 
 def functions_of(run: Path) -> dict[str, Choice]:
     """The functions that a run stores in one place of the trellis alone, by their names. `Unread` where its files are in a form that is
-    not read here, since the points of a function may then stand for something else than its values."""
+    not read here, since the points of a function may then stand for something else than its values. Any but consumption may be a curve."""
     places: dict[str, list] = {}
     for period in trellis_theory.documents(run)[1]["periods"]:
         for name, held in ((name, held) for stage in period["stages"].values() for name, held in stage["functions"].items()):
             places.setdefault(name, []).append((held.get("given"), held["each"] if "given" in held else [held]))
-    return {name: choice_of([Stored(name, part) for part in parts], [part[given] if given else math.nan for part in parts])
+    return {name: choice_of([Stored(name, part, curved=name != CONSUMPTION) for part in parts], [part[given] if given else math.nan for part in parts])
             for name, [(given, parts), *others] in places.items() if not others}
 
 
