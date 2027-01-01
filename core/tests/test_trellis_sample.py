@@ -25,7 +25,7 @@ PAIRS, PSI = (f"{one} {trellis_sample.MEASURES[NEUTRAL][0]} {other}" for one, ot
 XI, STILL = "each node of ξ is drawn as often as it should be", "assets do not change on average over the period"
 LEAN = "the shocks drawn are correlated neither with k nor with each other"
 RULE, BUDGET, LIMIT, TRANSITION = EQUATIONS = ("c = the stored rule at m", "a = m − c", "c ≤ m − a_min",
-                                               "m = R k/(𝒢ψ) + ξ at a pair of the nodes of the solution's run")
+                                               "m = R k/(𝒢ψ) + ξ at a pair of the run's nodes")
 
 
 @pytest.fixture(scope="module")
@@ -66,6 +66,13 @@ def a_simulation(folder, samples, measure=NEUTRAL, name="first", weights="equal"
     held = {q: {"time": time, "measure": measure, "values": v.tolist(), "weights": weights} for q, v in samples.items()}
     (run / "simulation.json").write_text(json.dumps({"form": trellis_sample.SAMPLE_FORM, "solution": "first",
                                                      "periods": [{"stages": {"x": {"samples": held}}}]}), encoding="utf-8")
+    return run
+
+
+def stating(run, pairs=None, **settings):
+    """The same run of a simulation, whose settings are these, with the pairs of nodes that its households face where there are any."""
+    drawn = {} if pairs is None else {"draws": {"nodes": np.stack(pairs[:2], axis=1).tolist(), "weights": pairs[2].tolist()}}
+    edited(run, "problem.json", lambda problem: problem.update(attached=[{"handler": "a.simulator", "settings": {**settings, **drawn}}]))
     return run
 
 
@@ -118,7 +125,7 @@ def test_a_right_cross_section_holds(solved, which, measure):
     of_a = answer["means"]["a"]
     assert [*trellis_experiment.means_in(answer).values()] == [of_a[of] for of in ("sample", "stored_rule", "core_s_own_rule", "true_rule")]
     said = "\n".join(trellis_sample.table(answer))
-    assert "; in that of the core's own solution on the same nodes; and in that of the true rule, under the shocks' own distributions" in said
+    assert "; in that of the core's own solution on the solution's nodes; and in that of the true rule, under the shocks' own distributions" in said
 
 
 @pytest.mark.parametrize("which", STAGES)
@@ -132,6 +139,28 @@ def test_a_right_cross_section_of_a_household_without_a_permanent_shock_holds(tm
     assert (left["not_asked"], left["applies"]) == ("ψ has one node", False)
     wrong = simulated(p, functions["c[~]"], pairs, neutral=False, growth=1.001)
     assert failing(trellis_sample.hold(a_simulation(tmp_path, wrong, ORDINARY)))[0] == TRANSITION
+
+
+@pytest.mark.parametrize("which", STAGES)
+def test_agents_face_the_nodes_that_their_own_run_states(solved, which):
+    """Here seven of each shock, where the solution was found with five. By the solution's alone a right sample is on none of the pairs."""
+    folder, functions = solved[which]
+    p, others = a_problem(which), pairs_of(which, 7)
+    run = a_simulation(folder, simulated(p, functions["c[~]"], others), name="others")
+    assert failing(trellis_sample.hold(stating(run)))[0] == TRANSITION                                # its settings say nothing of them
+    answer = trellis_sample.hold(stating(run, others))
+    assert answer["verdict"] == "holds" and max(missed(answer)) < 1e-12 and all(s["holds"] for s in answer["statements"])
+    assert {k: v for k, v in answer["nodes"].items() if k != "shocks"} == {
+        "stated_by": "the simulation", "setting": "a.simulator: draws", "pairs": len(others[0]), "the_solution_s": "others"}
+    assert f"{len(others[0])} pairs of values of the shocks, as the simulation states them in the setting a.simulator: draws; the solution was found " \
+           "with others" in "\n".join(trellis_sample.table(answer))
+    for held in answer["means"].values():
+        assert held["core_s_own_rule"] == pytest.approx(held["stored_rule"], rel=0.01)                # both for households on the seven
+    wrong = a_simulation(folder, simulated(p, functions["c[~]"], others, growth=1.001), name="wrong")
+    unsaid = a_simulation(folder, simulated(p, functions["c[~]"], pairs_of(which)), name="unsaid")      # they faced the solution's five
+    assert trellis_sample.hold(stating(unsaid))["verdict"] == "holds"
+    for run in (wrong, unsaid):
+        assert failing(trellis_sample.hold(stating(run, others)))[0] == TRANSITION
 
 
 @pytest.mark.parametrize("which, neutral, agents", [("restrained", True, 200), ("natural", False, 2000)])
@@ -346,7 +375,7 @@ def test_without_the_nodes_nothing_that_rests_on_them_is_judged(tmp_path):
     assert not any(s["holds"] is not None for s in lines.values())
     assert any("not judged, since the nodes the agents drew from are not known" in line for line in trellis_sample.table(answer))
     means = trellis_experiment.means_in(answer)                       # the stored rule's is then under the shocks' own distributions, not on the nodes
-    assert (means["rule_mean"], means["own_mean"]) == (None, None) and means["mean"] > 0 < means["true_mean"] and "on the same nodes" not in "".join(trellis_sample.table(answer))
+    assert (means["rule_mean"], means["own_mean"]) == (None, None) and means["mean"] > 0 < means["true_mean"] and "on the solution's nodes" not in "".join(trellis_sample.table(answer))
 
 
 def test_what_is_not_stored_is_not_asked(solved):

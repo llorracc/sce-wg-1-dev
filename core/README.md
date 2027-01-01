@@ -30,6 +30,21 @@ was synchronized.
 
 ## Versions
 
+- **0.38.0**, 2027-01-01: `trellis-theory` asks a simulation on the simulation's own settings. Whoever solves and whoever simulates can
+  have placed the values of the shocks differently, and each has its own points.
+  - The households face the values that the simulation's settings hold, in either of the two forms that are read of a solution's, and
+    the solution's only where they hold none. Until now they were always the solution's. So a right sample of households that drew
+    from others failed at the transition, and a right population with others was not judged.
+  - A population that a toolkit computed is also held to the one on the points of assets that its settings state, as a `min`, a `max`
+    and an `n` with nothing beside them, for n points evenly spaced. Until now one on other points than the check had itself thought
+    of was not judged.
+  - The answer says who states the values, whether the solution was found with the same, and the mean and the standard deviation of
+    each shock on them beside its distribution's, since no line shows values that stand for another one. The core's own solution that
+    stands beside a simulation is found on the solution's values, and followed by households who face the simulation's.
+
+  A simulation that held still holds, unless its settings state values that it did not use. The answers on a sample and on a population
+  have new forms. The check of a solution, every record's form and every run's key are unchanged
+  ([the check's document](../schemas/theory-check.md), "A stored cross-section" and "A population on points of resources").
 - **0.37.1**, 2027-01-01: a shock that is a lognormal without spread, σ = 0, is read as the point e^μ, which is what the ontology of
   distributions has in its place. So the checks against the theory take a household without a permanent shock whose stage keeps the
   lognormal for it. Until now such a shock between bounds stopped the check with a division by zero, and one without bounds was

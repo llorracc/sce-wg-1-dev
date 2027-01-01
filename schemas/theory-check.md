@@ -575,13 +575,21 @@ has that times ψ, divided by the nodes' mean of ψ, which is one to rounding.
 A sample **holds** where every line below that applies was judged and holds. It **fails** where one fails. Where none fails and
 one could not be judged, the check neither passes the sample nor fails it, and says so.
 
-**Each agent's numbers.** c = ĉ(m), a = m − c, c ≤ m − a_min, and m = ℛk/ψ + ξ at one of the pairs of nodes that the solution's
-run gave the shocks. A right simulation misses each by rounding. So each is judged, within a millionth of the agent's
-consumption where the asker names no other share. The constraint is asked although the agents follow ĉ, whose own check asks
-it too. Where ĉ has households spend a little more than they may, every other line can hold: the agents do as ĉ says, and
-the population they are held to, which has nobody below a_min, differs from theirs by that little. Where an agent's resources are on none of the pairs, the sample fails. The check cannot tell
-another transition from draws on other nodes, so it can pass neither. A simulation that draws from the shocks' own
-distributions therefore fails, however good it is: its agents are another population than those who live with the nodes.
+**Whose nodes.** The agents face the nodes that the simulation's own settings hold, in one of the two forms above, and the
+solution's where they hold none. Whoever solves and whoever simulates can have placed them differently. Then the rule is the
+one that the first found with its nodes, and the agents live with the second's. What a run says of itself is not taken on
+trust: each node has to be a value that its distribution can have, and the agents have to be on them. But no line shows nodes
+that stand for another distribution than the stage's. So the answer says who states them, whether the solution was found with
+the same, and the mean and the standard deviation of each shock on them beside its distribution's.
+
+**Each agent's numbers.** c = ĉ(m), a = m − c, c ≤ m − a_min, and m = ℛk/ψ + ξ at one of the pairs of nodes that the run gave
+the shocks. A right simulation misses each by rounding. So each is judged, within a millionth of the agent's consumption where
+the asker names no other share. The constraint is asked although the agents follow ĉ, whose own check asks it too. Where ĉ has
+households spend a little more than they may, every other line can hold: the agents do as ĉ says, and the population they are
+held to, which has nobody below a_min, differs from theirs by that little. Where an agent's resources are on none of the
+pairs, the sample fails. The check cannot tell another transition from draws on other nodes, so it can pass neither. A
+simulation that draws from the shocks' own distributions therefore fails, however good it is: its agents are another
+population than those who live with the nodes.
 
 **Which pair an agent drew.** It is the pair whose resources are nearest to its own. That is certain only where no two pairs
 make nearly the same resources at the agent's k: where they are further apart than twice what the check lets an equation be
@@ -663,13 +671,14 @@ no bound is given. Its weighted means are printed, with how many standard errors
 w sum to one, and with the number of agents of equal weight that it is worth, 1/Σw². The shares of a population that a toolkit
 computed on points are no such weights, and the next section is about them.
 
-**The four means.** Beside the sample's stand those of three stationary distributions: of the stored rule on the run's nodes, of
-the core's own solution on the same nodes, and of the true rule under the shocks' own distributions. The last two are given where
-the RIC holds, on which the check's own solution rests. The first two of the four differ by chance, by the error of the computed
-one, and by what the population still lacks of being stationary. The second and the third differ by the cost of the solution's
-grid and by any mistake in it, and the last two by what it costs that the shocks have so few values. A small error in consumption
-can be a large one in assets, which are the little that a household near its target leaves. No tolerance is set for it. Where the
-nodes are not known, the second is under the shocks' own distributions, and there is no third.
+**The four means.** Beside the sample's stand those of three stationary distributions: of the stored rule on the run's nodes;
+of the core's own solution, found on the solution's nodes and followed by households on the run's; and of the true rule under
+the shocks' own distributions. The last two are given where the RIC holds, on which the check's own solution rests. The first
+two of the four differ by chance, by the error of the computed one, and by what the population still lacks of being
+stationary. The second and the third differ by the cost of the solution's grid and by any mistake in it, and the last two by
+what it costs that the shocks have so few values. A small error in consumption can be a large one in assets, which are the
+little that a household near its target leaves. No tolerance is set for it. Where the nodes are not known, the second is under
+the shocks' own distributions, and there is no third. Nor is there where only the solution's are not known.
 
 **What this section rests on.** The arguments above, and experiments. Two AI agents that had no part in it read it with the
 code, one after the other, and held both to simulations of their own. The first found nine faults in the first form, among
@@ -704,21 +713,24 @@ the three does not apply. A point does not say what assets its households brough
 by the next line.
 
 **Is it the population that the method gives?** With no chance in it, the method can be carried out again. The check does so for the
-stored rule and the solution's values of the shocks, period by period, until one moves less than 1e-13 of the households. It does so in
-the two ways of going about it that it knows. One puts the households on the run's points of resources in every period. The other puts
-them on points of assets in every period, and on the points of resources only once, at the end, to store them. Its points of assets are
-as many as the run's, evenly spaced from a_min to the last of these. The run is held to the nearer of the two, within the number that
-the asker names, a millionth where there is none.
+stored rule and the values of the shocks that the run gave its households, its own or the solution's as for a sample, period by period,
+until one moves less than 1e-13 of the households. It does so in the ways of going about it that it knows. One puts the households on the
+run's points of resources in every period. The others put them on points of assets in every period, and on the points of resources only
+once, at the end, to store them. These points of assets are the ones that the run's settings state, where they do; and in any case as many
+as the run's points of resources, evenly spaced from a_min to the last of these. Settings state points where they hold, anywhere among
+them, a `min`, a `max` and an `n`, and nothing beside these three: for n points, evenly spaced from the first to the second. Those that
+begin elsewhere than at a_min are another quantity's. The run is held to the nearest of these populations, within the number that the
+asker names, a millionth where there is none.
 
 How far apart two populations are is how much the households of one would have to gain or lose on average to be those of the other. That
 is the area between their two distribution functions. This one number is enough. Where consumption and savings each rise by no more than
 resources do, as they do under a right rule, what the households consume and keep on average can't be off by more.
 
-**One that is neither is not judged.** It can have been found in another way that is right too: on points of assets that stand closer
-together near the constraint, say, or on fewer of them than the run stores. It can also have been stopped before it had come to rest, or
-hold a mistake. Its numbers do not say which. The points on which it was found can move a right population as far as a mistake moves a
-wrong one, and the run does not store them. So no distance tells the two apart. The line says how far off the population is, and gives
-no verdict. A mistake then fails only where a point's own numbers show it, and otherwise keeps the run from holding.
+**One that is none of these is not judged.** It can have been found in another way that is right too: on points of assets that stand
+closer together near the constraint, say, or on other points than its settings state. It can also have been stopped before it had come to
+rest, or hold a mistake. Its numbers do not say which. The points on which it was found can move a right population as far as a mistake
+moves a wrong one, and the run does not store them. So no distance tells the two apart. The line says how far off the population is, and
+gives no verdict. A mistake then fails only where a point's own numbers show it, and otherwise keeps the run from holding.
 
 **How near it is to the truth is another question,** and no verdict rests on that. The points cost something. A household keeps more of
 each further unit of resources, so one that is put on two points keeps more on average than it would between them, and the mean of the
@@ -737,12 +749,13 @@ who falls between the two points around the place where the constraint stops bin
 depends on what it is for, and the check does not know that.
 
 So the mean of the assets kept and, with an artificial limit, the share left with the least are each printed five times: in the run; as
-the method gives them on these points, once nothing changes; and then three times without points, for the stored rule with the
-solution's values of the shocks, for the core's own solution with the same values, and for the true solution with the shocks' own
-distributions. The first two differ by what the program left undone or did in another way, the second and the third by what the points
-cost, the third and the fourth by the cost of the solution's grid and any mistake in it, and the last two by what it costs that the
-shocks have so few values. That can be the largest by far: for the same household, with five values of each shock, 160 points of
-resources cost a thousandth of the mean and the solution's 120 points about as much, and the five values a seventh.
+the method gives them on these points, once nothing changes; and then three times without points: for the stored rule with the run's
+values of the shocks; for the core's own solution, found on the solution's values and followed by households who face the run's; and for
+the true solution with the shocks' own distributions. The first two differ by what the program left undone or did in another way, the
+second and the third by what the points cost, the third and the fourth by the cost of the solution's grid and any mistake in it, and the
+last two by what it costs that the shocks have so few values. That can be the largest by far: for the same household, with five values of
+each shock, 160 points of resources cost a thousandth of the mean and the solution's 120 points about as much, and the five values a
+seventh.
 
 *How they are found.* The two shocks are independent. So a period can be taken in two steps: what was kept grows by ℛ/ψ, and then income
 comes. The households stand on points after each step. That takes as many moves as there are points times the values of one shock, and
@@ -751,22 +764,26 @@ what it moves by between the two. Under the shocks' own distributions the one of
 time. Where the run's pairs are not those of two independent shocks, all are held at once, as for a sample. The core's own solution is
 left out where it is not known to be near the true one, as for some patient households.
 
-**What else is not judged.** Where households die, the stage does not say who takes their place. Where the settings of the solution hold
-no values of the shocks that the check recognizes, nothing says what the households face. The stored rule may say nothing of the
-resources that some have, and these be more than the number asked. And where no population is found without points, since some save
-without end or a few go too far, only the last of the points holds them, and the population is one that the points make and not the
-rule. In each case the line is not judged, with the reason, and so the check does not pass the population.
+**What else is not judged.** Where households die, the stage does not say who takes their place. Where neither the run's settings nor the
+solution's hold values of the shocks that the check recognizes, nothing says what the households face. The stored rule may say nothing of
+the resources that some have, and these be more than the number asked. And where no population is found without points, since some save
+without end or a few go too far, only the last of the points holds them, and the population is one that the points make and not the rule.
+In each case the line is not judged, with the reason, and so the check does not pass the population.
 
 **What this section rests on.** The arguments above, and experiments. Another AI agent, which had no part in it, read the first form of
 this check critically and held it to programs of its own. That form let a run be off by what half of its points would cost it. The agent
 found that this let the households be spread quite differently and still pass, that right populations failed on some numbers of points,
-and that the population could be held to the method itself, carried out again. It also found that shares with another sum passed. The
-form described here answers that. Nobody else has read it yet, and no person has read either. The core's tests find populations by
-another program, which writes the households' moves as one full matrix and the shares as the solution of a system of linear equations.
-They hold right ones to passing: under both measures, with an artificial limit at zero and below it and with the natural one, found on
-points of resources or of assets, and on two points as on 1,600. And they hold each of these mistakes to not passing: too few periods,
-households who lose all they have, another interest rate, another rule, other values or other probabilities of the shocks, another
-measure, households who are put on the nearest point, savings that are not what is left, and shares that do not sum to one.
+and that the population could be held to the method itself, carried out again. It also found that shares with another sum passed. The form
+described here answers that. Nobody else has read it yet, and no person has read either. That the run's own values of the shocks and its
+own points of assets are read came later still, from stored runs in which one toolkit had solved and another simulated: right populations
+on points that their settings stated were not judged. The core's tests find populations by another program, which writes the households'
+moves as one full matrix and the shares as the solution of a system of linear equations. They hold right ones to passing: under both
+measures, with an artificial limit at zero and below it and with the natural one, found on points of resources or of assets, on two points
+as on 1,600, on points of assets that the settings state, and with other values of the shocks than the solution was found with. And they
+hold each of these mistakes to not passing: too few periods, households who lose all they have, another interest rate, another rule, other
+values or other probabilities of the shocks than those stated, points of assets that the settings misstate where those used are not among
+the ones that the check tries in any case, another measure, households who are put on the nearest point, savings that are not what is
+left, and shares that do not sum to one.
 
 ## A population on a chain
 
@@ -871,14 +888,15 @@ the sum of its shares, which is this page's.
 ## The answer
 
 The answer is printed, and written into `theory.yml` beside the run: the hashes of the files read, the verdict, the
-conditions, each statement with the number found, where, the bound and the entry, the equations, the distances, and what the
-check cannot say. For a household with persistent income it also says what was found of the run's chain (`own_chain`), and
-every place is a point and a state. For one with perfect foresight it has the closed form (`closed_form`), and the distance
-from that alone. For a simulation it holds the verdict, the sample's size and measure, the equations, each statement with
-its bound on chance, and the means; for a population that a toolkit computed, the number of its points and that of its pairs
-of shocks or its states, the equations, each statement with the number found and what it is held to, the means and, for one
-on points of resources with an artificial limit, the share left with the least assets. The file is the command's own. No
-digest covers it, and it is written again whenever the command is run. Its form is provisional and has no schema yet.
+conditions, each statement with the number found, where, the bound and the entry, the equations, the distances, and what
+the check cannot say. For a household with persistent income it also says what was found of the run's chain (`own_chain`),
+and every place is a point and a state. For one with perfect foresight it has the closed form (`closed_form`), and the
+distance from that alone. For a simulation it holds the verdict, the sample's size and measure, the nodes of the shocks
+that its households face with who states them (`nodes`), the equations, each statement with its bound on chance, and the
+means; for a population that a toolkit computed, the number of its points and that of its pairs of shocks or its states,
+the equations, each statement with the number found and what it is held to, the means and, for one on points of resources
+with an artificial limit, the share left with the least assets. The file is the command's own. No digest covers it, and it
+is written again whenever the command is run. Its form is provisional and has no schema yet.
 
 **The verdict** is one of three, for a solution as for a simulation. A run `holds` where every line that applies was judged and
 holds, and `fails` where one fails. Where none fails and one could not be judged, it is `not judged`. A line whose condition
