@@ -474,6 +474,11 @@ def spreads(p: Problem, nodes: dict) -> dict:
             for name, key, own in (("ψ", "psi", p.psi), ("ξ", "xi", p.xi))}
 
 
+def spread_lines(shocks: dict) -> list[str]:
+    return [f"      {name}: mean {s['on_the_nodes']['mean']:.6g} and standard deviation {s['on_the_nodes']['standard_deviation']:.4g}, where its "
+            f"distribution has {s['of_the_distribution']['mean']:.6g} and {s['of_the_distribution']['standard_deviation']:.4g}" for name, s in shocks.items()]
+
+
 # How far it is from the true solution ------------------------------------------------------------------------------------
 
 def apart(p: Problem, functions: dict[str, Stored], goal: float) -> dict:
@@ -622,11 +627,7 @@ def table(answer: dict) -> list[str]:
                "of consumption")
     out += equation_lines(answer)
     if nodes:
-        out.append(f"    The run's own nodes: {nodes['pairs']} pairs of shocks, the setting {nodes['setting']}")
-        for name, s in nodes["shocks"].items():
-            on, own = s["on_the_nodes"], s["of_the_distribution"]
-            out.append(f"      {name}: mean {on['mean']:.6g} and standard deviation {on['standard_deviation']:.4g}, where its "
-                       f"distribution has {own['mean']:.6g} and {own['standard_deviation']:.4g}")
+        out += [f"    The run's own nodes: {nodes['pairs']} pairs of shocks, the setting {nodes['setting']}", *spread_lines(nodes["shocks"])]
     else:
         out.append("    What the nodes cost is not told apart from what the grid costs, since the nodes are not known")
     held = answer["distances"]

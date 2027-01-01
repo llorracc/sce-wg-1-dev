@@ -13,8 +13,8 @@ import math
 import numpy as np
 import pytest
 from scipy.stats import wasserstein_distance
-from test_trellis_sample import NEUTRAL, ORDINARY, a_simulation, simulated
-from test_trellis_theory import STAGES, a_problem, a_run, edited, egm, pairs_of, without_a_permanent_shock
+from test_trellis_sample import NEUTRAL, ORDINARY, a_simulation, simulated, stating
+from test_trellis_theory import INCOMES, STAGES, a_problem, a_run, bins, edited, egm, pairs_of, without_a_permanent_shock
 
 from wg1core import canonical, runner, trellis, trellis_experiment, trellis_histogram, trellis_sample, trellis_theory
 from wg1core.buffer_stock import Unread
@@ -133,6 +133,89 @@ def test_a_right_population_of_a_household_without_a_permanent_shock_holds(tmp_p
     assert mean["in_the_run"] == pytest.approx(mean["under_the_stored_rule"]["mean"], rel=5e-3)
     wrong = trellis_histogram.hold(a_population(tmp_path, *computed(p, functions["c[~]"], pairs, points, R=1.001 * p.R, **how), ORDINARY), 1e-9)
     assert wrong["verdict"] == "not judged" and off(wrong, GIVEN)[0] > 1e-5
+
+
+# Who solves and who simulates can have placed the values of the shocks differently, and each its points ---------------------
+
+@pytest.mark.parametrize("which", [*STAGES, "without a permanent shock"])
+def test_the_households_face_the_values_that_their_own_run_states(tmp_path, which):
+    """Here seven of each shock, where the solution was found with five. Without that word nothing says that the population is right; with
+    it a wrong one is still not taken for right, and neither is one that faced the five."""
+    stage = which if which in STAGES else "restrained"
+    if which in STAGES:
+        p, (_, rule), others = a_problem(which), solution(tmp_path, which), pairs_of(which, 7)
+    else:
+        (p, _, functions), (xi, w) = without_a_permanent_shock(tmp_path, stage), bins(INCOMES[stage], 7)
+        rule, others = functions["c[~]"], (np.ones(7), xi, w)
+    on_five = (np.ones(5), *bins(INCOMES[stage])) if which not in STAGES else pairs_of(stage)
+    right, wrong = (computed(p, rule, others, POINTS[stage], neutral=False, R=R) for R in (None, 1.001 * p.R))
+    unsaid = computed(p, rule, on_five, POINTS[stage], neutral=False)
+    answer = trellis_histogram.hold(stating(a_population(tmp_path, *right, ORDINARY), others), 1e-9)
+    assert answer["verdict"] == "holds" and off(answer, GIVEN)[0] < 1e-10 and answer["population"]["pairs_of_shocks"] == len(others[0])
+    assert (answer["nodes"]["stated_by"], answer["nodes"]["the_solution_s"]) == ("the simulation", "others")
+    assert trellis_histogram.hold(stating(a_population(tmp_path, *unsaid, ORDINARY)), 1e-9)["verdict"] == "holds"
+    for population, said in ((right, None), (wrong, others), (unsaid, others)):
+        run = stating(a_population(tmp_path, *population, ORDINARY), said)
+        found = trellis_histogram.hold(run, 1e-9)
+        assert found["verdict"] == "not judged" and off(found, GIVEN)[0] > 1e-5
+        assert found["nodes"]["the_solution_s"] == ("the same" if found["nodes"]["stated_by"] == "the solution" else "others")
+
+    # The core's own solution is found on the solution's five values, and followed by households who face the seven. So it stands beside
+    # the stored rule for what the solution's points cost. Found on the seven it would be another rule.
+    at, due = np.linspace(POINTS[stage][0], POINTS[stage][-1], 1200), {}
+    for name, pairs in (("five", on_five), ("seven", others)):
+        samples, share = computed(p, egm(p, pairs, 900)["c[~]"], others, at, neutral=False)
+        due[name] = share @ samples["a"]
+    core_s = answer["mean_assets"]["under_the_core_s_own"]["mean"]
+    assert core_s == pytest.approx(due["five"], rel=1e-3) and abs(due["seven"] - due["five"]) > 5 * abs(core_s - due["five"])
+
+
+def test_where_the_solution_s_values_are_not_known_the_run_s_own_are_enough(tmp_path):
+    """But the core's own solution would have to be found on the solution's, and is left out."""
+    folder, rule = solution(tmp_path)
+    edited(folder / "solutions/first", "problem.json", lambda problem: problem["attached"][0]["settings"].pop("dp"))
+    run = a_population(folder, *computed(a_problem(), rule, pairs_of("restrained"), POINTS["restrained"]))
+    answer = trellis_histogram.hold(stating(run, pairs_of("restrained")), 1e-9)
+    assert answer["verdict"] == "holds" and answer["nodes"]["the_solution_s"] == "not known" and "under_the_core_s_own" not in answer["mean_assets"]
+    assert "those that the solution was found with are not known" in "\n".join(trellis_histogram.table(answer))
+
+
+def test_values_that_stand_for_another_distribution_show_their_spread(solved):
+    """Every line holds on them. So the answer gives their standard deviation beside the distribution's, as that of a solution does."""
+    folder, rule = solved["restrained"]
+    psi, xi, w = pairs_of("restrained", 7)
+    near = (1 + (psi - 1) / 2, 1 + (xi - 1) / 2, w)
+    answer = trellis_histogram.hold(stating(a_population(folder, *computed(a_problem(), rule, near, POINTS["restrained"])), near), 1e-9)
+    assert answer["verdict"] == "holds"
+    for shock in answer["nodes"]["shocks"].values():
+        assert 0.45 < shock["on_the_nodes"]["standard_deviation"] / shock["of_the_distribution"]["standard_deviation"] < 0.5
+
+
+@pytest.mark.parametrize("top, many, name", [(1.5, 301, "n"), (2.5, 60, "N"), (3, 451, "N")])
+def test_the_households_stand_on_the_points_of_assets_that_their_run_states(solved, top, many, name):
+    """As `min`, `max` and `n`, for so many points evenly spaced; beside those of another quantity, and wherever in the settings they are."""
+    folder, rule = solved["restrained"]
+    pairs, points = pairs_of("restrained"), POINTS["restrained"]
+    run = a_population(folder, *computed(a_problem(), rule, pairs, points, assets=np.linspace(0, top, many)))
+    assert trellis_histogram.hold(stating(run, pairs), 1e-9)["verdict"] == "not judged"
+    grids = {"m": {"min": 0.85, "max": 2.5, name: 160}, "k": {"min": 0.0, "max": top, name: many}}
+    answer = trellis_histogram.hold(stating(run, pairs, of=[{"grids": grids}]), 1e-9)
+    assert answer["verdict"] == "holds" and off(answer, GIVEN)[0] < 1e-10
+    assert answer["statements"][1]["held_to"].endswith("the points of assets that its settings state")
+
+
+@pytest.mark.parametrize("grid", [
+    {"min": 0.0, "max": 1.5, "n": 300}, {"min": 0.0, "max": 1.6, "n": 301},                                 # another than it stood on
+    {"min": 0.0, "max": 1.5, "n": 301, "order": 1}, {"low": 0.0, "max": 1.5, "n": 301}, [0.0, 1.5, 301],     # or stated in another way
+    {"min": 0.1, "max": 1.5, "n": 301}, {"min": 1.5, "max": 0.0, "n": 301}, {"min": 0.0, "max": 1.5, "n": 1}, {"min": 0.0, "max": 1.5, "n": 300.5},
+    {"min": 0.0, "max": 1.5, "n": True}, {"min": 0.0, "max": "1.5", "n": 301}, {"min": 0.0, "max": 1.5, "n": float("nan")},
+    {"min": 0.0, "max": 1.5, "n": float("inf")}, {"min": float("-inf"), "max": 1.5, "n": 301}, {"min": 0.0, "max": float("inf"), "n": 301}])
+def test_any_other_statement_of_points_judges_nothing(solved, grid):
+    folder, rule = solved["restrained"]
+    pairs = pairs_of("restrained")
+    run = a_population(folder, *computed(a_problem(), rule, pairs, POINTS["restrained"], assets=np.linspace(0, 1.5, 301)))
+    answer = trellis_histogram.hold(stating(run, pairs, grid=grid), 1e-9)
+    assert answer["verdict"] == "not judged" and off(answer, GIVEN)[0] > 1e-7
 
 
 @pytest.mark.parametrize("many, top", [(126, 2.0), (162, 2.0), (37, 2.0), (484, 2.2), (2, 2.5), (5, 2.5), (1600, 30.0)])
@@ -256,7 +339,7 @@ def test_without_the_values_of_the_shocks_nothing_says_where_its_households_go(t
     edited(folder / "solutions/first", "problem.json", lambda problem: problem["attached"][0]["settings"].pop("dp"))
     answer = trellis_histogram.hold(a_population(folder, *computed(a_problem(), rule, pairs_of("restrained"), POINTS["restrained"])))
     assert answer["verdict"] == "not judged" and failing(answer) == [] and set(answer["mean_assets"]) == {"in_the_run", "on_its_own_points"}
-    assert why_not(answer) == {GIVEN: "the settings of the solution hold no values of the shocks that are recognized"}
+    assert why_not(answer) == {GIVEN: "neither its settings nor the solution's hold values of the shocks that are recognized"}
 
 
 def test_a_rule_that_says_nothing_of_some_households_judges_no_population(tmp_path):
@@ -340,7 +423,7 @@ def test_the_command_takes_such_a_population_and_writes_its_answer_beside_the_ru
     assert answer["form"] == trellis_histogram.FORM and answer["verdict"] == "holds" and answer["solution"] == "first"
     assert answer["digests"]["simulation.json"] == trellis.sha256_file(run / "simulation.json") and answer["digests"]["the solution's"]
     assert answer["population"] == {"points": 160, "pairs_of_shocks": 25, "period": 1, "measure": NEUTRAL}
-    assert runner.main(["trellis-theory", str(run), str(few)]) == 1 and "not judged, since the two ways of going about it" in capsys.readouterr().out
+    assert runner.main(["trellis-theory", str(run), str(few)]) == 1 and "not judged, since the ways of going about it" in capsys.readouterr().out
     assert runner.main(["trellis-theory", "--equations-within", "0.05", str(few)]) == 0
 
 

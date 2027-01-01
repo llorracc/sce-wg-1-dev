@@ -7,8 +7,9 @@ consumption c, and the assets a it was left with. Everyone follows the rule of a
 things of these numbers, with nothing of the toolkit's beside them.
 
 **Do the stage's equations hold for each agent, and its constraint?** c is the stored rule at m, a is m − c, nobody spends more
-than m − a_min, and m is R k/(𝒢ψ) + ξ at one of the pairs of nodes that the solution's run gave the shocks. A right simulation
-misses each by rounding, so each is judged, within `WITHIN` where the asker names no other share.
+than m − a_min, and m is R k/(𝒢ψ) + ξ at one of the pairs of nodes that the run gave the shocks. Those are the ones that its own
+settings hold, and the solution's where they hold none: who solves and who simulates can have placed them differently. A right
+simulation misses each by rounding, so each is judged, within `WITHIN` where the asker names no other share.
 
 **Were the shocks drawn as the measure says?** On those nodes an agent's k and m tell its pair of shocks. How often each
 pair was drawn is held to its probability: its own under the ordinary measure, and that times ψ under the
@@ -19,7 +20,7 @@ with each other.
 
 **Does it stand where it should?** The module computes the stationary distribution of the stored rule (buffer_stock.py),
 and holds the sample's means to it, and how its assets are spread. Beside both stand the means of the core's own solution on
-the same nodes, and those of the true rule under the shocks' own distributions.
+the solution's nodes, for the same households, and those of the true rule under the shocks' own distributions.
 
 The last three are asked of a random sample. So each comes with a bound on chance: a right sample is as far off at most that
 often, whatever the number of its agents. A line whose bound is below `CHANCE` fails. The sample holds where every line that
@@ -44,12 +45,13 @@ from .buffer_stock import Problem, Settled, Unread, at_rest, onto, solve, statio
 from .population import NOBODY
 from .trellis_theory import FAILS, HOLDS, OPEN, verdict
 
-FORM = "stored simulation held to the theory, fourth provisional form of 30 December 2026"
+FORM = "stored simulation held to the theory, fifth provisional form of 1 January 2027"
 SAMPLED, SAMPLE_FORM = "simulation.json", "stored simulation, provisional form of 19 December 2026"
 MEASURES = {"probability": ("the ordinary measure", "BSM_0000060", "BSM_0000100"),        # its entry, and the invariant
             "permanent-income-neutral": ("the permanent-income-neutral measure", "BSM_0000061", "BSM_0000101")}   # distribution's
 ENTERING, RESOURCES, SPENT, LEFT = "k", "m", trellis_theory.CONSUMPTION, "a"
 LEAST = "share left with the least assets"
+ITS_OWN, THE_SOLUTION_S, SOLVED_ON = "the simulation", "the solution", "solved_on"        # who states the nodes that the households face
 CHANCE = 1e-6           # a line fails where a right sample is as far off less often than this
 WITHIN = 1e-6           # the most an agent's numbers may miss an equation by, as a share of its consumption
 CELLS = 10              # of about equal shares, for the agents left with more than the least assets
@@ -129,16 +131,44 @@ def what_was_read(run: Path, solution: Path, digests: dict) -> dict:
 
 
 def read(run: Path, folder: Path) -> tuple[Problem, trellis_theory.Stored, dict | None, Sample, dict]:
-    """The household, the stored rule its agents follow, which is a solution's of the trellis folder, the nodes of that
-    solution's run, the sample, and what was read."""
+    """The household, the stored rule its agents follow, which is a solution's of the trellis folder, the nodes of the shocks
+    that they face, the sample, and what was read."""
     problem, held, solution = documents(run, folder)
-    p, functions, nodes, what = trellis_theory.read(solution, folder)
+    p, functions, solved_on, what = trellis_theory.read(solution, folder)
     of, weights, first = agents(problem, held, solution, (ENTERING, RESOURCES, SPENT, LEFT), (RESOURCES, SPENT))
     if first["measure"] not in MEASURES:
         raise Unread(f"a sample under the measure {first['measure']!r}: this check knows {' and '.join(MEASURES)}")
     equal = bool(np.all(weights == weights[0]))
-    return p, functions[SPENT], nodes and each_once(nodes), Sample(of, weights, equal, first["measure"], first["time"], first["total"]), \
-        what_was_read(run, solution, what["digests"])
+    return p, functions[SPENT], faced(trellis_theory.own_nodes(problem.get("attached") or [], p), solved_on), \
+        Sample(of, weights, equal, first["measure"], first["time"], first["total"]), what_was_read(run, solution, what["digests"])
+
+
+def faced(own: dict | None, solved_on: dict | None) -> dict | None:
+    """The nodes of the shocks that a simulation's households face, each pair once: its own where its settings hold them, or those of the
+    solution's run. With who states them, and, as `solved_on`, the ones that the solution was found with, where these are known."""
+    if not (held := own or solved_on):
+        return None
+    return {**each_once(held), "setting": held["setting"], "stated_by": ITS_OWN if own else THE_SOLUTION_S, SOLVED_ON: solved_on and each_once(solved_on)}
+
+
+def said_of(p: Problem, nodes: dict | None) -> dict | None:
+    """What the answer says of these nodes: who states them, whether the solution was found with the same, and the mean and the standard
+    deviation of each shock on them beside its distribution's. Every line is asked on them, so none shows nodes of another distribution."""
+    if nodes is None:
+        return None
+    other = nodes[SOLVED_ON]
+    same = other and all(np.shape(nodes[k]) == np.shape(other[k]) and np.allclose(nodes[k], other[k], rtol=1e-9) for k in ("psi", "xi", "weights"))
+    return {"stated_by": nodes["stated_by"], "setting": nodes["setting"], "pairs": len(nodes["weights"]),
+            "the_solution_s": "the same" if same else "others" if other else "not known", "shocks": trellis_theory.spreads(p, nodes)}
+
+
+def node_lines(nodes: dict | None) -> list[str]:
+    """The same as the command prints it."""
+    if nodes is None:
+        return ["    The values of the shocks that its households face are not known"]
+    return [f"    Its households face {nodes['pairs']} pairs of values of the shocks, as {nodes['stated_by']} states them in the setting "
+            f"{nodes['setting']}" + {"others": "; the solution was found with others", "not known": "; those that the solution was found with are not known"}.get(
+                nodes["the_solution_s"], ""), *trellis_theory.spread_lines(nodes["shocks"])]
 
 
 def each_once(nodes: dict) -> dict:
@@ -201,8 +231,8 @@ def equations(p: Problem, rule, nodes: dict | None, sample: Sample, most: float)
     if ENTERING in of and nodes:
         pair, near, pair_told, xi_told = drawn(p, nodes, of[ENTERING], of[RESOURCES], most)
         drew = Drew(pair, pair_told, xi_told) if np.all(near <= most * c) else None
-    state("m = R k/(𝒢ψ) + ξ at a pair of the nodes of the solution's run", "BSM_0000059", near,
-          "the solution's settings hold no nodes that this check recognizes" if ENTERING in of else f"the run stores no {ENTERING}")
+    state("m = R k/(𝒢ψ) + ξ at a pair of the run's nodes", "BSM_0000059", near,
+          "neither its settings nor the solution's hold nodes that this check recognizes" if ENTERING in of else f"the run stores no {ENTERING}")
     return out, drew
 
 
@@ -354,10 +384,10 @@ def chances(p: Problem, rule, nodes: dict | None, sample: Sample, drew: Drew | N
     if ENTERING in of and LEFT in of:
         mean("assets do not change on average over the period", invariant, of[LEFT] - of[ENTERING], settled.of[LEFT] - settled.of[ENTERING],
              settled.share, due=0.0)
-    core_s, true = (kept(of_the_core_s_own, household, neutral) if there else None for household, there in ((where, known), (p, True)))
+    core_s, true = on_the_solution_s(p, where, nodes, neutral) if known else None, kept(of_the_core_s_own, p, neutral)
 
     def beside(quantity):
-        """The same of the core's own solution on the nodes, where they are known, and under the shocks' own distributions."""
+        """The same of the core's own solution on the solution's nodes, where they are known, and under the shocks' own distributions."""
         return {name: value for one, called in ((core_s, "core_s_own"), (true, "true")) if one
                 for name, value in ((f"{called}_rule", one.of[quantity]), (f"{called}_known_to", one.known_to[quantity]))}
     means = {}
@@ -484,17 +514,24 @@ def each_by_itself(p: Problem, pieces: int = 1) -> tuple[tuple[np.ndarray, np.nd
     return ((psi, likely[0]), (xi, likely[1])) if np.abs(both - np.outer(*likely)).max() < 1e-12 else None
 
 
-def of_the_core_s_own(p: Problem, neutral: bool) -> Means | None:
+def of_the_core_s_own(p: Problem, neutral: bool, facing: Problem | None = None) -> Means | None:
     """Those of the households that follow the core's own solution, where they face the problem's pairs of shocks, or the shocks' own
-    distributions if it has none. What a mean moves by between the two solutions counts as unknown. None where these are not known to be
-    near the true one."""
+    distributions if it has none; or the pairs of another problem, `facing`. What a mean moves by between the two solutions counts as
+    unknown. None where these are not known to be near the true one."""
     if p.thorn_R >= 1:                                            # the bound on its solution rests on the RIC
         return None
     found = [solve(p, goal) for goal in GOALS]
     if max(within for _, within in found) > GOALS[0]:
         return None
-    once, again = (means_of(p, rule, rule.corner, neutral) for rule, _ in found)
+    once, again = (means_of(facing or p, rule, rule.corner, neutral) for rule, _ in found)
     return again and once and again._replace(known_to={name: error + abs(again.of[name] - once.of[name]) for name, error in again.known_to.items()})
+
+
+def on_the_solution_s(p: Problem, facing: Problem, nodes: dict, neutral: bool) -> Means | None:
+    """Those of the same households under the core's own solution of their problem on the nodes that the stored one was found with. So they
+    differ from those under the stored rule by what its grid costs, and by any mistake in it. None where those nodes are not known."""
+    on = nodes.get(SOLVED_ON, nodes)
+    return on and kept(of_the_core_s_own, p.on(on["psi"], on["xi"], on["weights"]), neutral, facing)
 
 
 # The answer --------------------------------------------------------------------------------------------------------------
@@ -516,7 +553,7 @@ def hold(run: Path, most: float | None = None, folder: Path | None = None) -> di
             "sample": {"agents": len(sample.weights), "period": sample.time, "measure": sample.measure,
                        **({"weights": "equal"} if sample.equal else
                           {"weights": "each agent's own", "worth_agents_of_equal_weight": float(1 / (sample.weights @ sample.weights))})},
-            "equations_asked_within": most, "equations": asked,
+            "nodes": said_of(p, nodes), "equations_asked_within": most, "equations": asked,
             "fails_below_the_chance": CHANCE, "statements": statements, "means": means, "says": SAYS[found]}
 
 
@@ -528,7 +565,7 @@ def table(answer: dict) -> list[str]:
     out = [f"  The sample {answer['verdict'].upper() if answer['verdict'] == FAILS else answer['verdict']}: {sample['agents']} agents in period "
            f"{sample['period']}, weights {sample['weights']}{worth}, under {name}  [{entry}]; they follow the stored solution {answer['solution']}",
            "  The stage's equations and its constraint for each agent: the most one is missed by, as a share of its consumption",
-           *trellis_theory.equation_lines(answer),
+           *trellis_theory.equation_lines(answer), *node_lines(answer["nodes"]),
            f"  What chance allows, with how often at most a right sample is as far off: below {answer['fails_below_the_chance']:g} it fails"]
     for s in answer["statements"]:
         if "not_asked" in s:
@@ -544,8 +581,8 @@ def table(answer: dict) -> list[str]:
         out.append(f"    {judged[s['holds']]}  {chance}  {s['statement']}: {found}{unjudged}  [{s['entry']}]")
     if answer["means"]:
         on_the_nodes, true = (any(f"{of}_rule" in held for held in answer["means"].values()) for of in ("core_s_own", "true"))
-        out.append("  The means: in the sample; in the stationary distribution of the stored rule, on its nodes where they are known"
-                   + "; in that of the core's own solution on the same nodes" * on_the_nodes
+        out.append("  The means: in the sample; in the stationary distribution of the stored rule, on the run's nodes where they are known"
+                   + "; in that of the core's own solution on the solution's nodes" * on_the_nodes
                    + "; and in that of the true rule, under the shocks' own distributions" * true)
         for quantity, held in answer["means"].items():
             out.append(f"    {quantity}: {held['sample']:.5g}" + "".join(

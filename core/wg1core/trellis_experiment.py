@@ -401,7 +401,8 @@ def against_the_theory(run: Path, kind: trellis.Kind, test: dict, folder: Path) 
 
 def means_in(answer: dict) -> dict[str, float | None]:
     """What the households of a simulation hold on average, and the numbers beside that, by the check's answer: of a population that a
-    toolkit computed, or of households that were drawn. The second and the third are for the run's own values of the shocks."""
+    toolkit computed, or of households that were drawn. The second and the third are for households who face the run's own values of the
+    shocks, as those of its stored rule and of the core's own solution on the values that this was found with."""
     of_all, of_a_sample = answer.get("mean_assets"), (answer.get("means") or {}).get(trellis_sample.LEFT, {})
     if of_all:
         return dict(zip(MEANS, (of_all["in_the_run"], *(of_all.get(f"under_the_{of}", {}).get("mean") for of in ("stored_rule", "core_s_own", "true_solution")))))
