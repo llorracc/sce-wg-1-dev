@@ -1,7 +1,7 @@
 {
  "ontology": {
   "title": "Numerical techniques",
-  "version": "0.1.0-draft.7",
+  "version": "0.1.0-draft.8",
   "namespace": "https://example.org/provisional/ontologies/numerical-techniques/",
   "prefix": "nt",
   "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -22,7 +22,7 @@
     "note": "Bellman lists the tasks of a stage that a methods file can name with `stage.tasks()`, each with its kind. A kind of task here names the Bellman kind it corresponds to, where one does, as a cross-reference only: each kind here is defined by its exact object and stands without Bellman."
    }
   ],
-  "source_sha256": "695dbeb610dc4360fc654e511b3dc242201ef9fae27aa22006f313bbd830ac33"
+  "source_sha256": "aae0dc83424d996d65ba62dd779fd7feaf2a2b3ec9dbf6fc372b7d8c1a36886b"
  },
  "retired": [],
  "rows": [
@@ -289,7 +289,7 @@
      "meaning": "how many times the map x ↦ ln(1 + x) is applied"
     }
    ],
-   "definition": "Points b + x of a function's domain above a bound b, such as end-of-period assets above the borrowing constraint in force, where x runs over count points from least to top that are equally spaced after the map x ↦ ln(1 + x) is applied nesting times, so crowded toward the bound. With nesting 0 they are equally spaced in ln x, and with nesting −1 equally spaced. Where the function is kinked at the bound, as a consumption rule is where an artificial borrowing constraint binds, the bound itself is a point as well.",
+   "definition": "Points b + x of a function's domain above a bound b, such as end-of-period assets above the borrowing constraint in force, where x runs over count points from least to top that are equally spaced after the map x ↦ ln(1 + x) is applied nesting times, so crowded toward the bound. With nesting 0 it is the exponential grid, and with nesting −1 its points are equally spaced. Where the function is kinked at the bound, as a consumption rule is where an artificial borrowing constraint binds, the bound itself is a point as well.",
    "limit": {
     "grows": [
      "count",
@@ -525,6 +525,44 @@
    "status": "proposed",
    "written_as": "the solution of one period, each of its functions at its place in the period, in the form in which a run stores a solved period",
    "definition": "A whole solved period from which solving backward begins: the rule, the value and the marginal value, each wherever in the period it is defined, all fitting one another by the period's equations. A rule alone is no starting solution, and a rule that is the best choice of no period belongs to none. In a finite horizon the starting solution is the model's own last period, such as the one in which a consumer who leaves nothing behind consumes everything, c(m) = m, and what follows is worth zero. In a stationary problem it is the starting point of the iteration. It is built once and handed to each toolkit that accepts one in place of its own. A toolkit may read one part of it alone, such as the rule or the marginal value; the record of each toolkit that takes it says so, and which part it read."
+  },
+  {
+   "id": "NT_0000022",
+   "kind": "technique",
+   "name": "exponential-grid",
+   "label": "exponential grid",
+   "status": "proposed",
+   "task": "NT_0000002",
+   "arguments": [
+    {
+     "name": "count",
+     "domain": "positive-integer",
+     "meaning": "the number of points above the bound; the bound itself, where it is a point, is one more"
+    },
+    {
+     "name": "least",
+     "domain": "positive-real",
+     "meaning": "the least distance above the bound"
+    },
+    {
+     "name": "top",
+     "domain": "positive-real",
+     "meaning": "the greatest distance above the bound"
+    }
+   ],
+   "definition": "Points b + x of a function's domain above a bound b, such as end-of-period assets above the borrowing constraint in force, where x runs over count points from least to top, each a constant multiple of the one before it, so equally spaced in ln x and crowded toward the bound. It is the multi-exponential grid with no nesting. It is also called logarithmically spaced, and HARK calls it exponentially spaced. The least distance is positive, since ln x has no value at the bound. Where the function is kinked at the bound, as a consumption rule is where an artificial borrowing constraint binds, the bound itself is a point as well.",
+   "limit": {
+    "grows": [
+     "count",
+     "top"
+    ],
+    "shrinks": [
+     "least"
+    ],
+    "to": "The function on its whole domain above the bound, in which the points become dense."
+   },
+   "finished_object": "NT_0000011",
+   "practice": "practice.md#the-points-at-which-the-rule-is-computed"
   }
  ]
 }

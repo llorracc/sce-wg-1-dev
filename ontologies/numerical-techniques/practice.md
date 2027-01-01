@@ -67,10 +67,18 @@ The comparison computes its rule at end-of-period assets on a multi-exponential 
 | dolo | `UniformCartesianGrid`, `NonUniformCartesianGrid`, `SmolyakGrid` | no multi-exponential grid; a grid of given points is a non-uniform Cartesian grid | `dolo/numeric/grids.py` |
 | NumPy | `linspace`, `geomspace` | equally and exponentially spaced points: HARK's nesting −1 and 0 | |
 | QuantEcon.py | none for one dimension | | |
+| sequence-jacobian | `asset_grid(amin, amax, n)` | its source says "double-exponentiate uniform grid": equally spaced after ln(1 + x) is applied twice, from the bound itself. So it is the multi-exponential grid of n − 1 points with nesting 2, with the bound as one more point | `src/sequence_jacobian/utilities/discretize.py` |
+| sequence-jacobian | `agrid(amax, n, amin=0)` | "equidistant in logs", but in those of x + 1/4, where `amin` is not above zero, and from the bound itself: neither of the two grids of this section | the same file |
 
-Only HARK has the multi-exponential grid, so its name is HARK's. The comparison's dolo adapter builds the same points
-itself, and its QuantEcon adapter takes HARK's points at each level as a finished object. Where an artificial
-constraint binds, the comparison also computes the rule at the constraint itself.
+Only HARK's routine takes the number of nestings, so the name multi-exponential is HARK's. The comparison's dolo adapter
+builds the same points itself, and its QuantEcon adapter takes HARK's points at each level as a finished object. Where an
+artificial constraint binds, the comparison also computes the rule at the constraint itself.
+
+With no nesting it is the exponential grid, which has a simpler name of its own. NumPy's `geomspace` gives the same
+points, up to rounding. Each distance above the bound is a constant multiple of the one before it, hence geometric or
+exponential; they are equally spaced in ln x, hence logarithmically spaced. The row has the name that goes with
+multi-exponential. A grid that is equally spaced in the logarithm of something else, as `agrid` is, is another grid. The
+rows of sequence-jacobian were read on 2027-01-01 in its public repository, at version 1.0.0.
 
 ## The rule between the points
 

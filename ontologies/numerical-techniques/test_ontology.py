@@ -229,6 +229,28 @@ def test_the_grid_stands_above_its_bound_and_holds_the_bound_where_the_function_
     assert np.all(plain > -2.0) and kinked[0] == -2.0 and np.array_equal(kinked[1:], plain)
 
 
+@pytest.mark.parametrize("count", [1, 2, 19, 500])
+def test_the_exponential_grid_is_the_multi_exponential_grid_with_no_nesting(count):
+    x = d.exponential_grid(count, 0.001, 20.0)
+    assert len(x) == count and np.allclose(x, d.multi_exponential_grid(count, 0.001, 20.0, 0), rtol=1e-13, atol=0)
+    assert np.allclose(x[1:] / x[:-1], (20.0 / 0.001) ** (1 / max(count - 1, 1)), rtol=1e-12, atol=0)
+    kinked = d.exponential_grid(count, 0.001, 20.0, bound=-2.0, kinked=True)
+    assert kinked[0] == -2.0 and np.array_equal(kinked[1:], d.exponential_grid(count, 0.001, 20.0, bound=-2.0))
+
+
+@pytest.mark.parametrize("nesting", [1, 2, 3])
+def test_a_nested_grid_that_begins_at_its_bound_is_the_same_grid_with_the_bound_as_a_point(nesting):
+    """Equal steps from zero, after the nesting: the first of them is the least distance, so the row needs no least of zero."""
+    top, many = 20.0, 50
+    for _ in range(nesting):
+        top = np.log1p(top)
+    from_the_bound = np.linspace(0, top, many)
+    for _ in range(nesting):
+        from_the_bound = np.expm1(from_the_bound)
+    same = d.multi_exponential_grid(many - 1, from_the_bound[1], 20.0, nesting, kinked=True)
+    assert len(same) == many and np.allclose(same, from_the_bound, rtol=1e-12, atol=0)
+
+
 @pytest.mark.parametrize("n", [1, 2, 4, 8])
 def test_gauss_legendre_is_exact_below_degree_two_n_and_not_at_it(n):
     x, w = d.gauss_legendre(n, -0.5, 2.0)

@@ -2,6 +2,18 @@
 
 Each entry says what a draft adds or changes: a row's definition, its arguments or limit, or only labels and text.
 
+## 0.1.0-draft.8 (unreleased)
+
+On the owner's decision of 1 January 2027. One row is added, and one definition changes in text. No identifier, name,
+argument or limit changes.
+
+- **The exponential grid** (NT_0000022), a technique with a name of its own: the multi-exponential grid with no nesting,
+  also called logarithmically spaced. It begins `proposed`, as every row does.
+- **The multi-exponential grid** (NT_0000014) says that with nesting 0 it is the exponential grid, where it said that its
+  points are equally spaced in ln x.
+- **practice.md** gains the two grids of sequence-jacobian. One is the multi-exponential grid with two nestings. The other
+  is equally spaced in logarithms, but not in those of the distance above the bound, so it is not the exponential grid.
+
 ## 0.1.0-draft.7 (unreleased)
 
 On the owner's decisions of 31 December 2026. Four rows are added, every task gains two fields, and one technique gains
