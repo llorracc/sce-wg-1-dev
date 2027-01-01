@@ -92,9 +92,10 @@ def recorded(folder, run, record, adapter, parameterization, results, **held):
 
 
 def a_run(folder, name, function=None, adapter=None, parameterization="p", out=None, converged=True, problem=None, failed=None,
-          form=trellis_theory.SOLUTION_FORMS[0], **said):
-    """The solution of a run, stored. `said` is what the check against the theory is to say of it, its `verdict`, and the number that is to be
-    `found` of it. Where it `failed` it holds its executor's report, with that reason, and no solution."""
+          form=trellis_theory.SOLUTION_FORMS[0], beside=None, **said):
+    """The solution of a run, stored: its consumption `function`, and others `beside` it. `said` is what the check against the theory is to
+    say of it, its `verdict`, and the number that is to be `found` of it. Where it `failed` it holds its executor's report, with that reason,
+    and no solution."""
     run, record, adapter = out or folder / "runs" / name / "solution", a_record(), adapter or ALL["runs"][name]["adapter_sol"]
     write(run / "problem.json", a_problem(adapter, parameterization, **(problem or {})))
     write(run / "said.json", json.dumps({"found": FOUND.get(name, 1.0), **said}))
@@ -102,7 +103,8 @@ def a_run(folder, name, function=None, adapter=None, parameterization="p", out=N
         write(run / "report.yml", yaml.safe_dump({"status": "refused", "error": failed}))
         record["steps"]["executor"]["outcome"]["exit_code"] = 1
         return recorded(folder, run, record, adapter, parameterization, "report.yml")
-    write(run / "solution.json", json.dumps({"form": form, "parameterization": parameterization, "periods": [{"stages": {"x": {"functions": {"c[~]": function or rule(1.0)}}}}]}))
+    write(run / "solution.json", json.dumps({"form": form, "parameterization": parameterization, "periods": [
+        {"stages": {"x": {"functions": {"c[~]": function or rule(1.0), **(beside or {})}}}}]}))
     return recorded(folder, run, record, adapter, parameterization, "solution.json",
                     convergence={"test": TEST, "converged": converged, "largest_difference": 1.0e-12})
 
@@ -561,6 +563,21 @@ def test_what_the_core_cannot_read_is_said_and_every_stored_function_set_side_by
     assert "Nothing judges the runs beside each other: two assets." in text and "\n- ?: one and other: c[~] differs by at most 0.001 of it, at" in text
     code, answer = asked(stored, capsys, alone("one-1", "one-2", "other-1"))                 # without ladders, each beside the first
     assert code == 0 and [x["between"] for x in answer["pairs"]] == [["one-1", "one-2"], ["one-1", "other-1"]]
+
+
+def test_a_marginal_value_stored_as_a_curve_is_no_fault_of_a_run_and_is_compared_as_one(stored, judge, capsys):
+    """One run holds (4 - a)³ as the curve that it is, and the other by straight lines through the same three points. So they are the same at
+    each point, and furthest apart between the last two."""
+    x = np.array([0.0, 1.0, 3.0])
+    line = {"coordinate": "a", "form": "linear-interpolation", "x": x.tolist(), "y": ((4 - x) ** 3).tolist(), "below": "undefined", "above": "undefined"}
+    a_run(stored, "one-3", rule(1.001), beside={"D_{a}V[>]": {**line, "form": "cubic-hermite", "dydx": (-3 * (4 - x) ** 2).tolist()}})
+    a_run(stored, "other-3", rule(1.002), beside={"D_{a}V[>]": line})
+    code, answer = asked(stored, capsys)
+    assert code == 0 and faulty(answer) == [] and [x["holds"] for x in answer["pairs"]] == [True] * 3
+    judge.unread = "two assets"
+    code, answer = asked(stored, capsys)
+    (pair,) = answer["pairs"]
+    assert code == 0 and faulty(answer) == [] and pair["furthest"]["D_{a}V[>]"] == {"share": pytest.approx(1 - 8 / 14), "at": 2.0}
 
 
 # Runs that simulate ----------------------------------------------------------------------------------------------------

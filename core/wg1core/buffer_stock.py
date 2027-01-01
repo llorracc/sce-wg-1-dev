@@ -257,20 +257,25 @@ def step(problem: Problem, rule, a: np.ndarray, n: int, derivatives: bool = Fals
     return c, change, (left[:, 1:] * y[1:-1] + right[:, :-1] * y[1:-1]) / total[:, None]
 
 
+def cubics(x: np.ndarray, y: np.ndarray, slopes: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Between each two points the cubic that has their values and their slopes: its second and its third coefficient, where the
+    first two are the value and the slope at the point it starts from."""
+    h = np.diff(x)
+    chord = np.diff(y) / h
+    return (3 * chord - 2 * slopes[..., :-1] - slopes[..., 1:]) / h, (slopes[..., :-1] + slopes[..., 1:] - 2 * chord) / h**2
+
+
 def pieces(a_min: float, x: np.ndarray, y: np.ndarray, change: np.ndarray, last: float):
     """The pieces of a rule through the points (x, y), or of one in each row: below the first point a line from (a_min, 0), then
     between two points the cubic that keeps the slope at each, and above the last point a line with the slope `last`. `change`
     is dy/da at the points, where a = x − y. For each piece: where it starts, the value, the slope and the two further
     coefficients there; and apart from these, its width."""
     slopes = change / (1 + change)                                # from dy/da to dy/dx
-    one = np.ones(x.shape[:-1] + (1,))
-    h = np.diff(x)
-    chord = np.diff(y) / h
+    one, (second, third) = np.ones(x.shape[:-1] + (1,)), cubics(x, y, slopes)
     return ((np.concatenate([a_min * one, x], -1), np.concatenate([0 * one, y], -1),
              np.concatenate([y[..., :1] / (x[..., :1] - a_min), slopes[..., :-1], last * one], -1),
-             np.concatenate([0 * one, (3 * chord - 2 * slopes[..., :-1] - slopes[..., 1:]) / h, 0 * one], -1),
-             np.concatenate([0 * one, (slopes[..., :-1] + slopes[..., 1:] - 2 * chord) / h**2, 0 * one], -1)),
-            np.concatenate([x[..., :1] - a_min, h, math.inf * one], -1))
+             np.concatenate([0 * one, second, 0 * one], -1), np.concatenate([0 * one, third, 0 * one], -1)),
+            np.concatenate([x[..., :1] - a_min, np.diff(x), math.inf * one], -1))
 
 
 def proper(cubic, width) -> bool:
