@@ -552,7 +552,9 @@ is a ratio to it, so that income itself is one. A household that enters with the
 consumes c and ends the period with a = m − c, with which it enters the next one. Its relative risk aversion is ρ, other than one,
 and it discounts at β. Nothing limits what it may owe but that it must be able to repay. Its human wealth is h = 1 + h′Γ/R: this
 period's income, and what next period's human wealth h′ is worth now. So it can spend less than m + h − 1, and ends the period
-with more than 1 − h. The return patience factor is Þ_R = (βR)^(1/ρ)/R.
+with more than 1 − h. A household that spent all of m + h − 1 would have nothing to consume in any period after. So the problem is
+the same whether the stage's feasible set includes that end, `c <= x + h[>]`, or leaves it out, `c < x + h[>]`, and the check knows
+both lines. The return patience factor is Þ_R = (βR)^(1/ρ)/R.
 
 **One step back keeps a line a line.** Let next period's rule be c = κ′(m − 1 + h′). The Euler equation, u′(c) = βR(Γc′)^(−ρ) with
 c′ = κ′(Ra/Γ + h′), gives
