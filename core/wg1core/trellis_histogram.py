@@ -150,14 +150,14 @@ def line(statement: str, off: float | None, most: float, held_to: str, entry: st
 def hold(run: Path, most: float | None = None, folder: Path | None = None) -> dict:
     """A stored population held to the theory: what theory.yml says of it. The arguments are those of trellis_sample.hold."""
     folder, most = folder or run.parents[1], WITHIN if most is None else most
-    p, rule, nodes, held, what = trellis_sample.read(run, folder)
+    p, rule, nodes, amiss, held, what = trellis_sample.read(run, folder)
     m, c, share, neutral = held.of[RESOURCES], held.of[SPENT], held.weights, held.measure != "probability"
     if not (spent := float(share @ c)) > 0:
         raise Unread(f"its households consume {spent:g} on average, and every household of this model consumes something")
     corner = trellis_theory.spends_all_up_to(p, rule) if p.binds else -np.inf
     untold, own, beside = float(share[~np.isfinite(rule(m))].sum()), None, {}
     why = ("the stage does not say who takes the place of those who die" if not p.immortal else
-           "neither its settings nor the solution's hold values of the shocks that are recognized" if not nodes else
+           amiss or "neither its settings nor the solution's hold values of the shocks that are recognized" if not nodes else
            f"the stored rule says nothing of the resources that {untold:.2g} of the households have" if untold > most else None)
     if why:
         said = line("it is the population that the histogram method gives for the stored rule", None, most, "", MEASURES[held.measure][2], not_asked=why)

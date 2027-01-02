@@ -14,7 +14,8 @@ import numpy as np
 import pytest
 from scipy.optimize import linprog
 from scipy.stats import binom
-from test_trellis_theory import STAGES, a_problem, a_run, edited, egm, lists_of, pairs_of, unlike, without_a_permanent_shock
+from test_trellis_theory import (BEYOND, INCOMES, LOGNORMAL, STAGES, a_problem, a_run, bins, edited, egm, every_pair, lists_of, pairs_of, uncut,
+                                 unlike, without_a_permanent_shock)
 
 from wg1core import canonical, runner, trellis, trellis_experiment, trellis_sample, trellis_theory
 from wg1core.buffer_stock import Unread, stationary
@@ -161,6 +162,31 @@ def test_agents_face_the_nodes_that_their_own_run_states(solved, which):
     assert trellis_sample.hold(stating(unsaid))["verdict"] == "holds"
     for run in (wrong, unsaid):
         assert failing(trellis_sample.hold(stating(run, others)))[0] == TRANSITION
+
+
+@pytest.mark.parametrize("which", STAGES)
+def test_agents_said_to_face_values_that_the_model_cannot_have_are_not_judged(solved, tmp_path, which):
+    """By a rule for a shock without bounds, where the model has some. They drew none of the solution's values, so these say nothing of them,
+    and by these a right sample would fail. What is asked without them is asked as before."""
+    folder, functions = solved[which]
+    p, beyond = a_problem(which), every_pair(bins(LOGNORMAL), uncut(INCOMES[which]))
+    run = a_simulation(folder, simulated(p, functions["c[~]"], beyond), name="beyond")
+    assert failing(trellis_sample.hold(stating(run)))[0] == TRANSITION                                # its settings say nothing of them
+    answer = trellis_sample.hold(stating(run, beyond))
+    assert answer["verdict"] == "not judged" and failing(answer) == [] and answer["nodes"] is None and unasked(answer) == [TRANSITION]
+    assert answer["equations"][-1]["not_asked"] == BEYOND[which] and max(missed(answer, TRANSITION)) < 1e-12
+    assert any("not judged, since the nodes the agents are said to have drawn from cannot be the model's" in line for line in trellis_sample.table(answer))
+    wrong = a_simulation(folder, simulated(p, functions["c[~]"], beyond, scale=1.001), name="wrong beyond")
+    assert failing(trellis_sample.hold(stating(wrong, beyond)))[0] == RULE
+
+    functions = egm(p, beyond)                                          # the solution's are such, and the simulation states none
+    edited(a_run(tmp_path, which, functions, pairs=beyond), "problem.json",
+           lambda q: q["digests"].update(problem_sha256="the problem", settingized_sha256="the solution"))
+    run = a_simulation(tmp_path, simulated(p, functions["c[~]"], beyond))
+    answer = trellis_sample.hold(stating(run))
+    assert (answer["verdict"], answer["equations"][-1]["not_asked"]) == ("not judged", BEYOND[which].replace("the run's", "the solution's"))
+    others = a_simulation(tmp_path, simulated(p, functions["c[~]"], pairs_of(which)), name="others")
+    assert trellis_sample.hold(stating(others, pairs_of(which)))["verdict"] == "holds"                # its own are the model's: they are enough
 
 
 @pytest.mark.parametrize("which, neutral, agents", [("restrained", True, 200), ("natural", False, 2000)])

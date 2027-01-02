@@ -111,15 +111,27 @@ class Distribution:
         x, w = self.nodes(120)
         return float(w @ f(x))
 
-    def could_have(self, x: np.ndarray, w: np.ndarray) -> bool:
-        """Whether nodes can stand for this distribution: each in its support, and each point with its own probability."""
-        rest = np.ones(len(x), dtype=bool)
-        for q, value in self.points:
-            at = np.isclose(x, value, rtol=1e-12, atol=1e-12)
-            rest &= ~at
-            if abs(w[at].sum() - q) > 1e-9:
-                return False
-        return bool(np.all([any(p["low"] <= v <= p["high"] for p in self.parts) for v in x[rest]]))
+    def amiss(self, x: np.ndarray, w: np.ndarray, whose: str, shock: str) -> tuple[float, str] | None:
+        """Why nodes cannot stand for this distribution of a shock, or None where they can: each has to be in its support, and each of its
+        points to have its own probability among them. In words, after how much of the probability is where it should not be."""
+        at = [np.isclose(x, value, rtol=1e-12, atol=1e-12) for _, value in self.points]
+        beyond = ~np.any([*at, *((p["low"] <= x) & (x <= p["high"]) for p in self.parts)], axis=0)
+        if beyond.any():
+            many, share = len(np.unique(x[beyond])), float(w[beyond].sum())
+            together, lie = (" together", "lie") if many > 1 else ("", "lies")
+            return share, (f"{many} of {whose} {len(np.unique(x))} values of {shock}, with probability {share:.4g}{together}, {lie} outside the "
+                           f"model's range ({self.in_words()})")
+        for here, (q, value) in zip(at, self.points):
+            if abs(w[here].sum() - q) > 1e-9:
+                return abs(float(w[here].sum()) - q), (f"{shock} = {value:.7g} has the probability {w[here].sum():.7g} among {whose} values, and "
+                                                       f"{q:.7g} in the model")
+        return None
+
+    def in_words(self) -> str:
+        """The values that it can have."""
+        points, alone = [f"{value:.7g}" for _, value in self.points], "" if self.parts or len(self.points) > 1 else " alone"
+        return " or ".join([*points, *(f"{p['low']:.7g} to {p['high']:.7g}" if p["high"] < math.inf else f"above {p['low']:.7g}"
+                                       for p in self.parts)]) + alone
 
 
 def number(argument) -> float:

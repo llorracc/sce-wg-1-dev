@@ -91,7 +91,7 @@ def answered(runs: list[Path], count: int = COUNT, lognormal: tuple[float, float
     at the same points."""
     models: dict[tuple, dict] = {}
     for run in runs:
-        problem, functions, nodes, _ = theory.read(run, run.parents[1])
+        problem, functions, nodes, *_ = theory.read(run, run.parents[1])
         name = json.loads((run / theory.trellis.PROBLEM).read_text(encoding="utf-8"))["parameterization"]
         key = run.parents[1], name
         if key not in models:
