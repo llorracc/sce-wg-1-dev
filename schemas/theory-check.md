@@ -700,9 +700,9 @@ beyond the last edge are spread, or how resources are among those who spend all 
 
 The error of each computed number is taken to be what it moves by with half as many points. That is an estimate and not a
 bound. For the means it is printed. Where the nodes are not known, the distribution is computed under the shocks' own
-distributions, on 2,000 points with ten nodes of ψ and about 50 of ξ, and nothing is judged by it: agents who draw from a few
-nodes are another population, and a large enough sample of them shows it. Where the population comes to the last points, at
-assets in the thousands, no distribution is taken, and its lines are not judged.
+distributions, on 2,000 points with twenty nodes of ψ for each six of its standard deviations and about 50 of ξ, and nothing is
+judged by it: agents who draw from a few nodes are another population, and a large enough sample of them shows it. Where the
+population comes to the last points, at assets in the thousands, no distribution is taken, and its lines are not judged.
 
 Where households die, the stage does not say who takes their place. Then these lines and the one before do not apply.
 
@@ -801,9 +801,10 @@ seventh.
 *How they are found.* The two shocks are independent. So a period can be taken in two steps: what was kept grows by ℛ/ψ, and then income
 comes. The households stand on points after each step. That takes as many moves as there are points times the values of one shock, and
 not times all pairs of values, so the points can be close together: assets have 5,000 of them, and then 10,000. A number is known to
-what it moves by between the two. Under the shocks' own distributions the one of income is also cut into twice as many pieces the second
-time. Where the run's pairs are not those of two independent shocks, all are held at once, as for a sample. The core's own solution is
-left out where it is not known to be near the true one, as for some patient households.
+what it moves by between the two. Under the shocks' own distributions each shock also has twice as many nodes the second time. Those of ψ
+are first ten for each six of its standard deviations, since ten over twelve miss the mean of assets by a thousandth or more. Where the
+run's pairs are not those of two independent shocks, all are held at once, as for a sample. The core's own solution is left out where it
+is not known to be near the true one, as for some patient households.
 
 **What else is not judged.** Where households die, the stage does not say who takes their place. Where neither the run's settings nor the
 solution's hold values of the shocks that the check recognizes, nothing says what the households face, and where the run's are none that

@@ -438,10 +438,10 @@ class Computed(NamedTuple):
 
 def computed(p: Problem, rule, corner: float, neutral: bool) -> Computed | None:
     """The stationary distribution of a rule, computed twice: how well a number is known is what it moves by where there are
-    half as many points, and half as many pieces. For a share it is also the share of agents near its edges. On nodes there are
+    half as many points, and half as many nodes. For a share it is also the share of agents near its edges. On the run's own there are
     20,000 points, or as many as can be held at once with so many pairs of shocks."""
     many = 20000 if p.pairs is None else min(20000, AT_ONCE // len(p.pairs[0]))
-    fine = ({"points": many}, {"points": many // 2}) if p.pairs is not None else ({"points": 2000, "pieces": 12}, {"points": 1000, "pieces": 6})
+    fine = ({"points": many}, {"points": many // 2}) if p.pairs is not None else ({"points": 2000, "finer": 2}, {"points": 1000, "finer": 1})
     best, other = (stationary(p, rule, corner, neutral, **how) for how in fine)
     if best is None or other is None:
         return None
@@ -487,8 +487,8 @@ def means_of(p: Problem, rule, corner: float, neutral: bool) -> Means | None:
     top = 1.1 * max(1e-8, float(first.of[LEFT][first.share > NOBODY / 100].max()) - p.a_min)
     reach = corner + 1e-12 * max(1, abs(corner)) if corner > -math.inf else corner
 
-    def found(many, pieces):
-        psi, xi = each_by_itself(p, pieces)
+    def found(many, finer):
+        psi, xi = each_by_itself(p, finer)
         grows, likely = p.R / p.G / psi[0], psi[1] * psi[0] if neutral else psi[1]
         likely = likely / likely.sum()
         up_to = np.concatenate([[0.0], np.cumsum(xi[1])])         # the probability of the lowest values of ξ, by how many there are
@@ -503,15 +503,15 @@ def means_of(p: Problem, rule, corner: float, neutral: bool) -> Means | None:
         has, keeps = float(by_growth @ share @ y + xi[0] @ xi[1]), float(share @ a)
         least = p.xi.below(corner - grown) if p.pairs is None else up_to[np.searchsorted(xi[0], reach - grown, side="right")]
         return {RESOURCES: has, SPENT: has - keeps, LEFT: keeps, ENTERING: keeps, LEAST: float(share @ (least @ likely))}
-    once, again = found(5000, 24), found(10000, 48)
+    once, again = found(5000, 1), found(10000, 2)
     return again and once and Means(again, {name: abs(value - once[name]) for name, value in again.items()})
 
 
-def each_by_itself(p: Problem, pieces: int = 1) -> tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]] | None:
+def each_by_itself(p: Problem, finer: int = 1) -> tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]] | None:
     """The values of ψ and those of ξ, each with their probabilities: of the problem's pairs, or nodes of the distributions if it has none,
-    ξ's cut into `pieces`. None where the pairs are not those that two independent shocks draw."""
+    and `finer` times as many of them. None where the pairs are not those that two independent shocks draw."""
     if p.pairs is None:
-        return p.psi.nodes(10), p.xi.nodes(4, pieces)
+        return p.psi.smooth(finer), p.xi.nodes(4, 24 * finer)
     (psi, i), (xi, j) = (np.unique(shock, return_inverse=True) for shock in p.pairs[:2])
     both = np.zeros((len(psi), len(xi)))
     np.add.at(both, (i, j), p.pairs[2] / p.pairs[2].sum())

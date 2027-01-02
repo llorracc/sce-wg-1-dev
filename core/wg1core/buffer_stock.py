@@ -29,6 +29,7 @@ from scipy.sparse.linalg import splu
 from scipy.special import ndtr
 
 FAR = 9.0  # where a normal without a bound is cut, in standard deviations: the probability beyond is below 1e-18
+WIDE = 6.0  # the standard deviations over which ten nodes find a population's mean to a millionth; over 12 they miss it by a thousandth
 
 
 class Unread(Exception):
@@ -96,6 +97,12 @@ class Distribution:
             x.append(np.exp(p["mu"] + p["sigma"] * z))
             w.append(p["weight"] * u * np.exp(-z * z / 2) / p["mass"])
         return np.concatenate(x), np.concatenate(w)
+
+    def smooth(self, finer: int = 1) -> tuple[np.ndarray, np.ndarray]:
+        """Nodes for the expectation of a function without corners: ten on each of the pieces into which the widest part has to be cut for none
+        to be wider than `WIDE`, or on `finer` times as many."""
+        widest = max((p["z"][1] - p["z"][0] for p in self.parts), default=0.0)
+        return self.nodes(10, finer * max(1, math.ceil(widest / WIDE - 1e-9)))
 
     def below(self, x: np.ndarray) -> np.ndarray:
         """The probability of a value of at most x."""
@@ -457,20 +464,21 @@ def at_rest(*steps: csr_matrix) -> np.ndarray | None:
     return None
 
 
-def stationary(problem: Problem, rule, corner: float, neutral: bool, points: int = 2000, pieces: int = 12) -> Settled | None:
+def stationary(problem: Problem, rule, corner: float, neutral: bool, points: int = 2000, finer: int = 2) -> Settled | None:
     """The stationary distribution of a population whose members all follow a rule, where agents are left with the least
     assets who have resources of at most `corner`. Where `neutral` is true it is the distribution under the
     permanent-income-neutral measure, which gives a pair of shocks its probability times ψ.
 
     Assets stand on points (`onto`). A first pass on few points says how far up the population comes, and the points of the
-    second are where it is. Without pairs of shocks they are drawn from the distributions, with those of ξ cut into `pieces`, since
-    what is left of resources has a corner in ξ. A household whose resources are where the rule cannot be read goes to the last
-    point. None where the periods never come to an end, or where the last points hold anyone."""
+    second are where it is. Without pairs of shocks they are drawn from the distributions: with the nodes of ψ that are enough for a
+    smooth function or `finer` times as many, and with those of ξ in six pieces or `finer` times as many, since what is left of resources
+    has a corner in ξ. A household whose resources are where the rule cannot be read goes to the last point. None where the periods never
+    come to an end, or where the last points hold anyone."""
     p = problem
     if p.pairs is not None:
         psi, xi, w = p.pairs
     else:
-        (x, u), (y, v) = p.psi.nodes(10), p.xi.nodes(4, pieces)
+        (x, u), (y, v) = p.psi.smooth(finer), p.xi.nodes(4, 6 * finer)
         psi, xi, w = np.repeat(x, len(y)), np.tile(y, len(x)), np.outer(u, v).ravel()
     w = w * psi if neutral else w
     w = w / w.sum()

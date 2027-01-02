@@ -30,6 +30,14 @@ was synchronized.
 
 ## Versions
 
+- **0.41.2**, 2027-01-02: what a population has on average under the shocks' own distributions, which `trellis-theory` and
+  `trellis-experiment` print beside a population that a run found, is right for a permanent shock without bounds too, or with bounds
+  more than three standard deviations out. Ten nodes stood for that shock however far it ranges. Over a whole lognormal they missed
+  the mean of assets by up to 0.7 percent in the households of the core's tests, and since the second of the two computations had the
+  same ten, the number said to be known to far less than that. Now the nodes are as many as the shock's width needs, and twice as
+  many the second time. With bounds at three standard deviations the numbers stay what they were to six digits, and for a shock
+  without spread they are the same. The same nodes find the points at which `trellis-accuracy` asks a household's runs, of which the
+  highest can move in its fourth digit. No verdict, no answer's form, no record's and no run's key changes.
 - **0.41.1**, 2027-01-02: `trellis-theory` says what is amiss with a run's own values of the shocks where the model's shocks
   cannot have them: how many lie outside the model's range, and with what probability, or which value has another probability
   than the model gives it. Before, it said of such a run what it says of one that states no values, that its settings hold no
