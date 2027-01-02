@@ -23,7 +23,9 @@ from wg1core.trellis_answers import TWICE, furthest
 
 VALUES = {"β": 0.96, "ρ": 2.0, "R": 1.04, "Γ": 1.02}
 EULER, ARRIVAL, CONNECTOR = "u′(c) = β D_{a}V[>]", "D_{k}V[<] = R Γ^(−ρ) u′(c)", "D_{a}V[>] = D_{k}V[<] at k = a"
-FILES = {"stages/x.bl": "# a stage\n@stage: x\n" + "".join(f"    {line}    :: [id=x]\n" for line in trellis_perfect_foresight.EQUATIONS.values()),
+WAYS = {way: "# a stage\n@stage: x\n" + "".join(f"    {line}    :: [id=x]\n" for line in {**trellis_perfect_foresight.EQUATIONS, **written}.values())
+        for way, written in trellis_perfect_foresight.WRITTEN.items()}             # the stage's file, by how it writes the feasible set
+FILES = {"stages/x.bl": WAYS["with its end"],
          "stages/egm.bl": "@methods: x\n    𝑑𝑢(c : ℝ₊₊) := c^(-ρ)    # marginal utility\n"}
 
 
@@ -58,10 +60,10 @@ def periods(of=VALUES):
     return [{"stages": {"x": {"parameters": of, "distributions": {}}}, "stationary": {"a": "k"}}]
 
 
-def a_run(folder, functions=None, of=VALUES, name="first"):
+def a_run(folder, functions=None, of=VALUES, name="first", stage=FILES["stages/x.bl"]):
     """A trellis folder with one run, in the forms the package and an executor write."""
     run = folder / "solutions" / name
-    for file, text in FILES.items():
+    for file, text in {**FILES, "stages/x.bl": stage}.items():
         write(folder / file, text)
     write(run / "problem.json", json.dumps({
         "form": trellis_theory.PROBLEM_FORMS[1], "parameterization": "p", "digests": {"files": {file: trellis.sha256_file(folder / file) for file in FILES}},
@@ -196,12 +198,20 @@ def test_a_file_that_has_changed_since_the_run_is_not_read(tmp_path, right, file
         trellis_perfect_foresight.hold(run)
 
 
-def test_a_stage_with_another_equation_is_refused(tmp_path, right):
-    run = a_run(tmp_path, right)
-    write(tmp_path / "stages/x.bl", FILES["stages/x.bl"].replace("m = R*k/Γ + 1", "m = R*k/Γ + 2"))
-    edited(run, "problem.json", lambda p: p["digests"]["files"].update({"stages/x.bl": trellis.sha256_file(tmp_path / "stages/x.bl")}))
-    with pytest.raises(Unread, match="its equation for market resources is not the one this check knows"):
-        trellis_perfect_foresight.hold(run)
+@pytest.mark.parametrize("stage", WAYS.values(), ids=WAYS)
+def test_the_feasible_set_may_have_its_end_or_not(tmp_path, right, stage):
+    """Nobody is at that end, so the household is the same, and so is all that the check says of a run."""
+    held, other = (trellis_perfect_foresight.hold(a_run(tmp_path / name, right, stage=text), 1e-6) for name, text in (("this", stage), ("other", FILES["stages/x.bl"])))
+    assert held["verdict"] == "holds" and set(missed(held)) == {EULER, ARRIVAL, CONNECTOR} and held == {**other, "digests": held["digests"]}
+    assert trellis_perfect_foresight.hold(a_run(tmp_path / "wrong", egm({**VALUES, "β": 0.95}), stage=stage), 1e-6)["verdict"] == "fails"
+
+
+@pytest.mark.parametrize("line, another, says", [
+    ("m = R*k/Γ + 1", "m = R*k/Γ + 2", "its equation for market resources is not the one this check knows"),
+    ("c <= x + h[>]", "c <= x + h", "its equation for the feasible set is not one that this check knows")])
+def test_a_stage_with_another_equation_is_refused(tmp_path, right, line, another, says):
+    with pytest.raises(Unread, match=says):
+        trellis_perfect_foresight.hold(a_run(tmp_path, right, stage=FILES["stages/x.bl"].replace(line, another)))
 
 
 # The command -------------------------------------------------------------------------------------------------------------

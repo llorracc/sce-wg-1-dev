@@ -49,12 +49,14 @@ EQUATIONS = {  # the stage's, as its file writes them, without their notes
     "market resources": "m = R*k/Γ + 1",
     "end-of-period assets": "a = m - c",
     "utility": "𝑢(c : ℝ₊₊) := c^(1-ρ)/(1-ρ)",
-    "the feasible set": "Γ_c(x : Xm) := {c : ℝ₊₊ | c < x + h[>]}",
     "the choice": "c = argmax_{cp : Γ_c(m)}(𝑢(cp) + β*V[>])",
     "the value of a decision": "V = 𝑢(c) + β*V[>]",
     "human wealth": "h = 1 + h[>]",
     "the value on arrival": "V[<] = Γ^(1-ρ) * V",
     "human wealth on arrival": "h[<] = h*Γ/R"}
+WRITTEN = {  # what a file can write in two ways: nobody is at the end of the set, with nothing to consume in any period after it
+    "with its end": {"the feasible set": "Γ_c(x : Xm) := {c : ℝ₊₊ | c <= x + h[>]}"},
+    "without its end": {"the feasible set": "Γ_c(x : Xm) := {c : ℝ₊₊ | c < x + h[>]}"}}
 
 
 class Household(NamedTuple):
@@ -115,7 +117,8 @@ def read(run: Path, folder: Path) -> tuple[Household, dict[str, Stored], dict]:
     """The household whose problem a run solved, the functions that it stored, and what was read."""
     problem, solution = theory.documents(run, folder)
     (key, stage), = problem["periods"][0]["stages"].items()
-    known = theory.stage_file(folder, problem["digests"]["files"], EQUATIONS)
+    files = problem["digests"]["files"]
+    known = theory.stage_file(folder, files, {**EQUATIONS, **WRITTEN[theory.stated_as(folder, files, "the feasible set", WRITTEN)]})
     p = Household(*(float(stage["parameters"][name]) for name in Household._fields))
     for called, factor in (("return patience factor", p.thorn_R), ("finite human wealth factor", p.fhw)):
         if factor >= 1:

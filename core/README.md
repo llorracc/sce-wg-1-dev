@@ -30,6 +30,9 @@ was synchronized.
 
 ## Versions
 
+- **0.41.3**, 2027-01-02: `trellis-theory` and `trellis-experiment` know the stage of a household with perfect foresight also where its
+  feasible set includes its end, `c <= x + h[>]`. They knew only `c < x + h[>]`, and refused a run of a stage that has the other. Nobody
+  is at that end, so the problem is the same. No verdict, no answer's form, no record's and no run's key changes.
 - **0.41.2**, 2027-01-02: what a population has on average under the shocks' own distributions, which `trellis-theory` and
   `trellis-experiment` print beside a population that a run found, is right for a permanent shock without bounds too, or with bounds
   more than three standard deviations out. Ten nodes stood for that shock however far it ranges. Over a whole lognormal they missed
