@@ -13,12 +13,12 @@ import math
 import numpy as np
 import pytest
 from scipy.optimize import linprog
-from scipy.stats import binom
+from scipy.stats import binom, norm
 from test_trellis_theory import (BEYOND, INCOMES, LOGNORMAL, STAGES, a_problem, a_run, bins, edited, egm, every_pair, lists_of, pairs_of, uncut,
                                  unlike, without_a_permanent_shock)
 
-from wg1core import canonical, runner, trellis, trellis_experiment, trellis_sample, trellis_theory
-from wg1core.buffer_stock import Unread, stationary
+from wg1core import buffer_stock, canonical, runner, trellis, trellis_experiment, trellis_sample, trellis_theory
+from wg1core.buffer_stock import Distribution, Problem, Unread, stationary
 
 NEUTRAL, ORDINARY = "permanent-income-neutral", "probability"
 PAIRS, PSI = (f"{one} {trellis_sample.MEASURES[NEUTRAL][0]} {other}" for one, other in
@@ -510,19 +510,26 @@ def test_a_sum_that_cannot_be_and_one_that_is_where_it_should_be():
     assert trellis_sample.summed(8.0, *never, one, np.array([10])) == trellis_sample.summed(8.0, values, likely, one, np.array([10])) > 1e-3
 
 
+def wider(cut, which="restrained", s=0.1):
+    """The same problem with a ψ that is cut at so many standard deviations, or, at infinity, is a whole lognormal. Its mean is one."""
+    mu = -s * s / 2 - math.log((norm.cdf(cut - s) - norm.cdf(-cut - s)) / (norm.cdf(cut) - norm.cdf(-cut)))
+    psi = {"family": "TruncatedLogNormal", "arguments": [mu, s, math.exp(mu - cut * s), math.exp(mu + cut * s)]}
+    return Problem(*(STAGES[which][k] for k in ("β", "ℒ", "ϱ", "R", "𝒢")), Distribution(psi), Distribution(INCOMES[which]), STAGES[which].get("a_Art"))
+
+
 @pytest.mark.parametrize("which", STAGES)
 @pytest.mark.parametrize("neutral", [True, False])
 def test_the_stationary_distribution_balances(which, neutral):
     """Resources are what assets and incomes make them, on average too: E[m] = ℛE[ψ⁻¹]E[a] + 1 under the measure, over
-    nodes to rounding and under the distributions as nearly as ten nodes of ψ have its mean. And the distribution over many
-    nodes comes near the one under the distributions."""
+    nodes to rounding and under the distributions as nearly as the nodes of ψ have its mean, also where it has no bounds or few
+    values are near them. And the distribution over many nodes comes near the one under the distributions."""
     p, (x, y) = a_problem(which), egm(a_problem(which), pairs_of(which))["c[~]"]
 
     def rule(m):
         return np.interp(m, x, y) + np.where(m > x[-1], (y[-1] - y[-2]) / (x[-1] - x[-2]) * (m - x[-1]), 0)
     corner = x[1] if which == "restrained" else -math.inf
     on = p.on(*pairs_of(which))
-    for household, near in ((on, 1e-10), (p, 1e-7)):
+    for household, near in ((on, 1e-10), (p, 1e-7), (wider(8 if which == "restrained" else math.inf, which), 1e-7)):
         found = stationary(household, rule, corner, neutral)
         assert found.means["m"] == pytest.approx(p.R / p.G * (1 if neutral else household.mean_inverse()) * found.means["a"] + 1, abs=near)
         assert found.means["c[~]"] == pytest.approx(found.means["m"] - found.means["a"], abs=1e-12)
@@ -555,14 +562,21 @@ def test_the_means_are_the_same_where_a_period_is_taken_in_two_steps(which, neut
         assert found.known_to["a"] < (4e-7 if household.pairs is not None and alone else 4e-6)
 
 
-def test_a_mean_is_known_no_better_than_it_is():
-    """Under the shocks' own distributions, beside what it is on many more nodes of them."""
-    p, (x, y) = a_problem(), egm(a_problem(), pairs_of("restrained"))["c[~]"]
+@pytest.mark.parametrize("which, cut", [("restrained", 3), ("restrained", 6), ("restrained", 8), ("natural", math.inf)])
+def test_a_mean_is_known_no_better_than_it_is(monkeypatch, which, cut):
+    """Under the shocks' own distributions, beside what it is on many more nodes of them, however far ψ ranges. And had it too few for that,
+    the mean would say so."""
+    p, (x, y) = wider(cut, which), egm(a_problem(which), pairs_of(which))["c[~]"]
     rule = trellis_theory.Stored("c[~]", {"form": "linear-interpolation", "x": x, "y": y, "below": "extend", "above": "extend"})
-    (psi, i), (xi, j) = trellis_sample.each_by_itself(p, 150)
-    many = p.on(np.repeat(psi, len(xi)), np.tile(xi, len(psi)), np.outer(i, j).ravel())
-    found, near = trellis_sample.means_of(p, rule, x[1], True), trellis_sample.means_of(many, rule, x[1], True)
-    assert 5e-7 < abs(found.of["a"] - near.of["a"]) < found.known_to["a"] and near.known_to["a"] < 1e-7
+    households = p, rule, x[1] if which == "restrained" else -math.inf, True
+    found = trellis_sample.means_of(*households)
+    with monkeypatch.context() as few:
+        few.setattr(buffer_stock, "WIDE", 99.0)
+        fewer = trellis_sample.means_of(*households)
+    monkeypatch.setattr(trellis_sample, "each_by_itself", lambda *_, many=(p.psi.nodes(60), p.xi.nodes(4, 150)): many)
+    near = trellis_sample.means_of(*households)
+    assert abs(found.of["a"] - near.of["a"]) < found.known_to["a"] < 4e-6 and near.known_to["a"] < 3e-7
+    assert abs(fewer.of["a"] - near.of["a"]) < fewer.known_to["a"] and (fewer.known_to["a"] > 1e-5) == (cut > 3)
 
 
 def test_no_means_are_given_of_a_solution_that_is_not_known_to_be_near_the_true_one():
