@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import yaml
+from numpy.polynomial.hermite_e import hermegauss
 from scipy.interpolate import CubicHermiteSpline, CubicSpline
 from scipy.special import ndtr, ndtri
 
@@ -59,9 +60,25 @@ def bins(tree, n=5):
     return math.exp(mu + s * s / 2) * np.diff(ndtr(z - s)) / np.diff(ndtr(z)), np.full(n, 1 / n)
 
 
+def uncut(tree, n=7):
+    """(values, weights): the Gauss–Hermite nodes of the lognormal part, whose bounds they know nothing of, and the point as it is. Of seven
+    nodes two are beyond the three standard deviations at which the bounds are."""
+    if tree["family"] == "Mixture":
+        (p, point), (q, part) = tree["arguments"]
+        x, w = uncut(part, n)
+        return np.concatenate([point["arguments"], x]), np.concatenate([[p], q * w])
+    (mu, s), (z, w) = tree["arguments"][0]["arguments"], hermegauss(n)
+    return np.exp(mu + s * z), w / w.sum()
+
+
+def every_pair(psi, xi):
+    """The pairs of two shocks that are drawn independently, from the (values, weights) of each."""
+    (x, u), (y, v) = psi, xi
+    return np.repeat(x, len(y)), np.tile(y, len(x)), np.outer(u, v).ravel()
+
+
 def pairs_of(which, n=5):
-    (psi, p), (xi, q) = bins(LOGNORMAL, n), bins(INCOMES[which], n)
-    return np.repeat(psi, len(xi)), np.tile(xi, len(psi)), np.outer(p, q).ravel()
+    return every_pair(bins(LOGNORMAL, n), bins(INCOMES[which], n))
 
 
 def egm(p, pairs, count=120, top=30.0, rounds=900, growth=True):
@@ -105,7 +122,9 @@ def test_a_lognormal_without_spread_is_a_point(tree):
     d = Distribution(tree)
     assert d.points == [(1.0, 1.0)] and d.parts == [] and d.lowest == d.highest == 1 and d.bounded
     assert d.expectation(lambda x: x**-3) == 1 and d.below(np.array([0.999, 1.0, 1.001])).tolist() == [0, 1, 1]
-    assert d.could_have(np.ones(3), np.full(3, 1 / 3)) and not d.could_have(np.array([0.9, 1.1]), np.full(2, 1 / 2))
+    assert d.amiss(np.ones(3), np.full(3, 1 / 3), "the run's", "ψ") is None
+    assert d.amiss(np.array([0.9, 1, 1.1]), np.array([0.25, 0.5, 0.25]), "the run's", "ψ") == (
+        0.5, "2 of the run's 3 values of ψ, with probability 0.5 together, lie outside the model's range (1 alone)")
     at = 1 / (1 - P_ZERO)
     beside = Distribution({"family": "Mixture", "arguments": [[P_ZERO, {"family": "PointMass", "arguments": [0.0]}], [
         1 - P_ZERO, {"family": "Truncated", "arguments": [{"family": "LogNormal", "arguments": [-math.log(1 - P_ZERO), 0.0]}, at, at]}]]})
@@ -599,6 +618,51 @@ def test_whose_nodes_a_list_holds_is_told_by_its_name_or_by_its_place(tmp_path):
         assert held["own_nodes"]["pairs"] == 35 and held["verdict"] == verdict, (names, swapped)
         assert missed(held)["BSM_0000168"] < 1e-10 if verdict == "holds" else missed(held)["BSM_0000168"] > 1e-5
     assert answer("one", "other", swapped=True)["own_nodes"]["setting"] == "a.routine: own.nodes (other for ψ, one for ξ)"
+
+
+BEYOND = {  # what is said of a run with seven values of ξ that know no bounds, by the stage
+    "restrained": "2 of the run's 7 values of ξ, with probability 0.001097 together, lie outside the model's range (0.7341216 to 1.34862)",
+    "natural": "2 of the run's 8 values of ξ, with probability 0.001075 together, lie outside the model's range (0 or 0.7491037 to 1.376143)"}
+
+
+@pytest.mark.parametrize("which, form", [*((which, form) for which in STAGES for form in ("pairs", "lists", "lists named ψ and ξ")),
+                                         ("natural", "pairs, ξ first"), ("natural", "lists, ξ's first"), ("restrained", "lists named ξ and ψ")])
+def test_values_that_the_model_cannot_have_are_told_and_not_judged(tmp_path, which, form):
+    """A rule for a shock without bounds, where the model has some. The solution is right for the values that it was found with, and nothing
+    that is judged without them fails. Which shock's they are is told as where they fit: here by the order in which less is amiss."""
+    psi, xi = bins(LOGNORMAL), uncut(INCOMES[which])
+    pairs, first = every_pair(psi, xi), "first" in form or "ξ and ψ" in form
+    of = {name: {"values": x.tolist(), "probabilities": w.tolist()} for name, (x, w) in zip(("ψ", "ξ") if "named" in form else ("one", "other"), (psi, xi))}
+    settings = True if "pairs" in form else {"own": {"nodes": dict(reversed(of.items())) if first else of}}
+    run = a_run(tmp_path, which, egm(a_problem(which), pairs), nodes=settings, swapped=first, pairs=pairs)
+    answer = trellis_theory.hold(run, 1e-6)
+    assert answer["verdict"] == "not judged" and answer["own_nodes"] is None and failing(answer) == []
+    assert set(missed(answer)) == {"BSM_0000054", "BSM_0000169"} and max(missed(answer).values()) < 1e-10
+    assert [e["not_asked"] for e in answer["equations"] if "not_asked" in e] == [BEYOND[which]]
+    assert any(line.endswith(BEYOND[which] + "  [BSM_0000168]") for line in trellis_theory.table(answer))
+    said = trellis_theory.recorded(run, trellis.SOLUTION, {"equations_within": 1e-6}, tmp_path)
+    assert said["not_judged"] == [f"D_{{k}}V[<] = E[R(𝒢ψ)^(−ϱ) u′(c)], on the run's own nodes: {BEYOND[which]}"]
+
+
+def test_what_else_can_be_amiss_with_the_values_of_a_run(tmp_path):
+    """Another probability of zero income than the model's; a spread of a shock that has none; one value too low; and both shocks' values."""
+    def says(which, psi, xi, folder=tmp_path):
+        run = a_run(folder, which, egm(a_problem(which), pairs_of(which)), pairs=every_pair(psi, xi))
+        return [e["not_asked"] for e in trellis_theory.hold(run)["equations"] if "not_asked" in e]
+    psi, (xi, likely) = bins(LOGNORMAL), bins(WITH_ZERO_INCOME)
+    assert says("natural", psi, (xi, np.array([0.03, *np.full(5, 0.97 / 5)]))) == ["ξ = 0 has the probability 0.03 among the run's values, and 0.02 in the model"]
+    assert says("natural", psi, bins(EMPLOYED)) == ["ξ = 0 has the probability 0 among the run's values, and 0.02 in the model"]
+    assert says("natural", psi, (np.array([0, 0.5, *xi[2:]]), likely)) == [
+        "1 of the run's 6 values of ξ, with probability 0.196, lies outside the model's range (0 or 0.7491037 to 1.376143)"]
+    assert says("restrained", uncut(LOGNORMAL), uncut(LOGNORMAL)) == ["; ".join(BEYOND["restrained"].replace("ξ", shock) for shock in ("ψ", "ξ"))]
+    without_a_permanent_shock(tmp_path / "constant", "restrained")
+    run = tmp_path / "constant/solutions/first"
+    x, y, w = every_pair((np.array([0.9, 1, 1.1]), np.array([0.25, 0.5, 0.25])), bins(LOGNORMAL))
+    edited(run, "problem.json", lambda p: p["attached"][0]["settings"].update(dp={"nodes": np.stack([x, y], axis=1).tolist(), "weights": w.tolist()}))
+    assert [e["not_asked"] for e in trellis_theory.hold(run)["equations"] if "not_asked" in e] == [
+        "2 of the run's 3 values of ψ, with probability 0.5 together, lie outside the model's range (1 alone)"]
+    whole = Distribution({"family": "LogNormal", "arguments": [-0.005, 0.1]})
+    assert whole.amiss(np.array([-1.0, 1]), np.array([0.5, 0.5]), "the run's", "ξ")[1].endswith("lies outside the model's range (above 0)")
 
 
 def wider(one):

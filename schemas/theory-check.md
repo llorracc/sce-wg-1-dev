@@ -208,9 +208,15 @@ The nodes are read from the one setting of the run that holds them, in either of
 The first of a pair is read as ψ. So is the first of two lists, or the one named ψ where they are named ψ and ξ. Where only
 the other way round fits the distributions, it is read so. The answer says which list was taken for which shock.
 
-A run whose settings hold neither form is not asked the second equation. As the equations are asked on the run's own nodes,
-they say nothing of nodes that stand for another distribution than the stage's. So the mean and the standard deviation of
-each shock on the nodes are given beside its distribution's.
+Each node has to be a value that its shock can have in the model. And where the model gives a single value a probability of
+its own, as it does zero income, the nodes have to give it the same. A rule for a shock without bounds can break the first
+where the model has some, however right the solution is that was found with it. Nodes that break either are not taken, and
+the answer says what is amiss: "2 of the run's 7 values of ξ, with probability 0.001097 together, lie outside the model's
+range (0.7341216 to 1.34862)".
+
+A run whose settings hold neither form, or nodes that are not taken, is not asked the second equation. As the equations are
+asked on the run's own nodes, they say nothing of nodes that stand for another distribution than the stage's. So the mean and
+the standard deviation of each shock on the nodes are given beside its distribution's.
 
 **A marginal value may be stored through marginal utility,** in the form of 29 December 2026. The file then holds the consumption
 whose marginal utility the value is, linear between its points, and names the function that turns one into the other: `through:
@@ -611,9 +617,11 @@ one could not be judged, the check neither passes the sample nor fails it, and s
 **Whose nodes.** The agents face the nodes that the simulation's own settings hold, in one of the two forms above, and the
 solution's where they hold none. Whoever solves and whoever simulates can have placed them differently. Then the rule is the
 one that the first found with its nodes, and the agents live with the second's. What a run says of itself is not taken on
-trust: each node has to be a value that its distribution can have, and the agents have to be on them. But no line shows nodes
-that stand for another distribution than the stage's. So the answer says who states them, whether the solution was found with
-the same, and the mean and the standard deviation of each shock on them beside its distribution's.
+trust: each node has to be a value that its distribution can have, and the agents have to be on them. Where the simulation's
+own are not such values, the solution's do not stand in for them, since the agents did not face these. Then the answer says
+what is amiss, as for a solution, and judges nothing that rests on the nodes. But no line shows nodes that stand for another
+distribution than the stage's. So the answer says who states them, whether the solution was found with the same, and the mean
+and the standard deviation of each shock on them beside its distribution's.
 
 **Each agent's numbers.** c = ĉ(m), a = m − c, c ≤ m − a_min, and m = ℛk/ψ + ξ at one of the pairs of nodes that the run gave
 the shocks. A right simulation misses each by rounding. So each is judged, within a millionth of the agent's consumption where
@@ -798,7 +806,8 @@ time. Where the run's pairs are not those of two independent shocks, all are hel
 left out where it is not known to be near the true one, as for some patient households.
 
 **What else is not judged.** Where households die, the stage does not say who takes their place. Where neither the run's settings nor the
-solution's hold values of the shocks that the check recognizes, nothing says what the households face. The stored rule may say nothing of
+solution's hold values of the shocks that the check recognizes, nothing says what the households face, and where the run's are none that
+the model's shocks can have, the answer says what is amiss with them. The stored rule may say nothing of
 the resources that some have, and these be more than the number asked. And where no population is found without points, since some save
 without end or a few go too far, only the last of the points holds them, and the population is one that the points make and not the rule.
 In each case the line is not judged, with the reason, and so the check does not pass the population.

@@ -217,9 +217,10 @@ def lines_in(path: Path) -> list[str]:
     return [" ".join(line.split("::")[0].split("#")[0].split()) for line in text.splitlines()]
 
 
-def read(run: Path, folder: Path) -> tuple[Problem, dict[str, Stored], dict | None, dict]:
+def read(run: Path, folder: Path, whose: str = "the run's") -> tuple[Problem, dict[str, Stored], dict | None, str | None, dict]:
     """The problem a run of a trellis folder solved, the functions it stored, the nodes it gave the shocks where its settings
-    hold them, and what was read: the hashes of the files, and the functions the check leaves aside."""
+    hold them, or what is amiss with those they hold, and what was read: the hashes of the files, and the functions the check
+    leaves aside."""
     problem, solution = documents(run, folder)
     periods = problem["periods"]
     if len(periods) != 1 or len(periods[0]["stages"]) != 1 or periods[0].get("stationary") != {"a": "k"}:
@@ -243,7 +244,7 @@ def read(run: Path, folder: Path) -> tuple[Problem, dict[str, Stored], dict | No
     if CONSUMPTION not in functions:
         raise Unread(f"the solution holds no {CONSUMPTION}")
     functions[CONSUMPTION], none = to_the_limit(held[CONSUMPTION], functions[CONSUMPTION], stated.a_min)
-    return stated, functions, own_nodes(problem.get("attached") or [], stated), {
+    return stated, functions, *own_nodes(problem.get("attached") or [], stated, whose), {
         **what_was_read(run, known, set(held) - set(functions)), "method": (stage.get("methods") or {}).get("policy"), **none}
 
 
@@ -297,28 +298,32 @@ def the_stage(folder: Path, files: dict) -> tuple[str, set[str]]:
     raise Unread("the trellis folder no longer holds the stage file the problem was stated from")
 
 
-def own_nodes(attached: list, p: Problem) -> dict | None:
-    """The nodes a run gave the two shocks: the one setting that holds `nodes`, pairs of them, with their `weights`; or, where
-    no setting does, the pairs that a list for each shock stands for. The pairs are read as (ψ, ξ), the stage's order, unless
-    only the other order fits the distributions."""
+def own_nodes(attached: list, p: Problem, whose: str) -> tuple[dict | None, str | None]:
+    """The nodes a run gave the two shocks, and None: the one setting that holds `nodes`, pairs of them, with their `weights`;
+    or, where no setting does, the pairs that a list for each shock stands for. The pairs are read as (ψ, ξ), the stage's
+    order, unless only the other order fits the distributions. Where neither does: None, and what is amiss in the order in
+    which less is. And where the settings hold no nodes that are recognized: None and None."""
     found = [(f"{row['handler']}: {name}", held) for row in attached for name, held in (row.get("settings") or {}).items()
              if isinstance(held, dict) and set(held) == {"nodes", "weights"}]
     lists = [] if found else lists_among(attached)
     if len(found) + len(lists) != 1:
-        return None
+        return None, None
     where, held = (found or lists)[0]
     try:
         nodes, w = combined(*held.values()) if lists else (np.array(held[k], dtype=float) for k in ("nodes", "weights"))
     except (TypeError, ValueError):
-        return None
+        return None, None
     if nodes.ndim != 2 or nodes.shape[1] != 2 or w.shape != (len(nodes),) or abs(w.sum() - 1) > 1e-9:
-        return None
+        return None, None
+    orders = []
     for order in ((0, 1), (1, 0)):
         psi, xi = nodes[:, order[0]], nodes[:, order[1]]
-        if p.psi.could_have(psi, w) and p.xi.could_have(xi, w):
+        amiss = [one for one in (p.psi.amiss(psi, w, whose, "ψ"), p.xi.amiss(xi, w, whose, "ξ")) if one]
+        if not amiss:
             took = " ({} for ψ, {} for ξ)".format(*(list(held)[i] for i in order)) if lists else ""
-            return {"setting": where + took, "psi": psi, "xi": xi, "weights": w}
-    return None
+            return {"setting": where + took, "psi": psi, "xi": xi, "weights": w}, None
+        orders.append((sum(share for share, _ in amiss), "; ".join(words for _, words in amiss)))
+    return None, min(orders, key=lambda one: one[0])[1]
 
 
 def lists_among(attached: list) -> list[tuple[str, dict]]:
@@ -490,14 +495,14 @@ def an_equation(equation: str, entry: str | None, why: list[str], misses, most: 
     return {**said, "holds": None if most is None or why else said["missed_by"] <= most}
 
 
-def equations(p: Problem, functions: dict[str, Stored], nodes: dict | None, most: float | None = None) -> list[dict]:
+def equations(p: Problem, functions: dict[str, Stored], nodes: dict | None, most: float | None = None, amiss: str | None = None) -> list[dict]:
     """By how much the stored functions miss each of the stage's equations, at most over the stored points at which it can
-    be asked, as a share of the consumption the equation asks for; or why it cannot be asked at any. Where the asker gives
-    the most a miss may be, each says whether it holds by that."""
+    be asked, as a share of the consumption the equation asks for; or why it cannot be asked at any, among them what is
+    `amiss` with the run's nodes. Where the asker gives the most a miss may be, each says whether it holds by that."""
     c, v, w = functions[CONSUMPTION], functions.get(ENDING), functions.get(ARRIVING)
     lacks = {name: f"the run stores no {name}" for name, f in ((ENDING, v), (ARRIVING, w)) if f is None}
     if not nodes:
-        lacks["nodes"] = "the run's settings hold no nodes that this check recognizes"
+        lacks["nodes"] = amiss or "the run's settings hold no nodes that this check recognizes"
 
     def state(equation, entry, needs, misses):
         return an_equation(equation, entry, [lacks[name] for name in needs if name in lacks], misses, most)
@@ -612,9 +617,9 @@ def verdict(lines: list[dict]) -> str:
 def hold(run: Path, most: float | None = None, folder: Path | None = None) -> dict:
     """A stored solution held to the theory: what theory.yml says of it. `most` is how much an equation may be missed by,
     where the asker sets that, and `folder` the trellis folder, where the run is not among its stored ones."""
-    p, functions, nodes, what = read(run, folder or run.parents[1])
+    p, functions, nodes, amiss, what = read(run, folder or run.parents[1])
     given = conditions(p)
-    said, asked = statements(p, functions, given, what["method"]), equations(p, functions, nodes, most)
+    said, asked = statements(p, functions, given, what["method"]), equations(p, functions, nodes, most, amiss)
     out = {"form": FORM, "core_version": VERSION, "solution": run.name, **what, "verdict": verdict([*asked, *said]),
            "classes": sorted(classes(p)), "conditions": given, "statements": said,
            "own_nodes": nodes and {"setting": nodes["setting"], "pairs": len(nodes["weights"]), "shocks": spreads(p, nodes)},
@@ -690,7 +695,7 @@ def table(answer: dict) -> list[str]:
     if nodes:
         out += [f"    The run's own nodes: {nodes['pairs']} pairs of shocks, the setting {nodes['setting']}", *spread_lines(nodes["shocks"])]
     else:
-        out.append("    What the nodes cost is not told apart from what the grid costs, since the nodes are not known")
+        out.append("    What the nodes cost is not told apart from what the grid costs, since none are taken as the run's own")
     held = answer["distances"]
     if held is None:
         out.append("  No distance from the true solution: return impatience fails, and the bound rests on it")

@@ -130,16 +130,18 @@ def what_was_read(run: Path, solution: Path, digests: dict) -> dict:
                                                    "the solution's": digests}}
 
 
-def read(run: Path, folder: Path) -> tuple[Problem, trellis_theory.Stored, dict | None, Sample, dict]:
+def read(run: Path, folder: Path) -> tuple[Problem, trellis_theory.Stored, dict | None, str | None, Sample, dict]:
     """The household, the stored rule its agents follow, which is a solution's of the trellis folder, the nodes of the shocks
-    that they face, the sample, and what was read."""
+    that they face, or what is amiss with those that are stated, the sample, and what was read. Where a simulation states
+    nodes that the household cannot face, the solution's do not stand in for them: nothing says that its agents faced these."""
     problem, held, solution = documents(run, folder)
-    p, functions, solved_on, what = trellis_theory.read(solution, folder)
+    p, functions, solved_on, the_solution_s, what = trellis_theory.read(solution, folder, "the solution's")
     of, weights, first = agents(problem, held, solution, (ENTERING, RESOURCES, SPENT, LEFT), (RESOURCES, SPENT))
     if first["measure"] not in MEASURES:
         raise Unread(f"a sample under the measure {first['measure']!r}: this check knows {' and '.join(MEASURES)}")
     equal = bool(np.all(weights == weights[0]))
-    return p, functions[SPENT], faced(trellis_theory.own_nodes(problem.get("attached") or [], p), solved_on), \
+    own, amiss = trellis_theory.own_nodes(problem.get("attached") or [], p, "the run's")
+    return p, functions[SPENT], None if amiss else faced(own, solved_on), amiss or (None if own else the_solution_s), \
         Sample(of, weights, equal, first["measure"], first["time"], first["total"]), what_was_read(run, solution, what["digests"])
 
 
@@ -165,7 +167,7 @@ def said_of(p: Problem, nodes: dict | None) -> dict | None:
 def node_lines(nodes: dict | None) -> list[str]:
     """The same as the command prints it."""
     if nodes is None:
-        return ["    The values of the shocks that its households face are not known"]
+        return ["    No values of the shocks are taken as those that its households face"]
     return [f"    Its households face {nodes['pairs']} pairs of values of the shocks, as {nodes['stated_by']} states them in the setting "
             f"{nodes['setting']}" + {"others": "; the solution was found with others", "not known": "; those that the solution was found with are not known"}.get(
                 nodes["the_solution_s"], ""), *trellis_theory.spread_lines(nodes["shocks"])]
@@ -215,9 +217,10 @@ def missed(equation: str, entry: str | None, off: np.ndarray | None, c: np.ndarr
     return {**said, "missed_by": float(miss.max()), "at": {"the agent": int(miss.argmax())}, "points": len(c), "holds": bool(miss.max() <= most)}
 
 
-def equations(p: Problem, rule, nodes: dict | None, sample: Sample, most: float) -> tuple[list[dict], Drew | None]:
+def equations(p: Problem, rule, nodes: dict | None, sample: Sample, most: float, amiss: str | None = None) -> tuple[list[dict], Drew | None]:
     """By how much an agent's numbers miss each of the stage's equations and its constraint at most, as a share of its
-    consumption; and the pairs of nodes the agents drew, where all are on one."""
+    consumption; and the pairs of nodes the agents drew, where all are on one. `amiss` says what is amiss with nodes that are
+    stated and not taken."""
     out, of, c, drew = [], sample.of, sample.of[SPENT], None
 
     def state(equation, entry, off, why, applies=True):
@@ -232,7 +235,8 @@ def equations(p: Problem, rule, nodes: dict | None, sample: Sample, most: float)
         pair, near, pair_told, xi_told = drawn(p, nodes, of[ENTERING], of[RESOURCES], most)
         drew = Drew(pair, pair_told, xi_told) if np.all(near <= most * c) else None
     state("m = R k/(𝒢ψ) + ξ at a pair of the run's nodes", "BSM_0000059", near,
-          "neither its settings nor the solution's hold nodes that this check recognizes" if ENTERING in of else f"the run stores no {ENTERING}")
+          f"the run stores no {ENTERING}" if ENTERING not in of else
+          amiss or "neither its settings nor the solution's hold nodes that this check recognizes")
     return out, drew
 
 
@@ -274,7 +278,7 @@ def summed(found: float, values: np.ndarray, likely: np.ndarray, scale: np.ndarr
     return min(1.0, 2 * math.exp(-best))
 
 
-def chances(p: Problem, rule, nodes: dict | None, sample: Sample, drew: Drew | None) -> tuple[list[dict], dict | None]:
+def chances(p: Problem, rule, nodes: dict | None, sample: Sample, drew: Drew | None, amiss: str | None = None) -> tuple[list[dict], dict | None]:
     """What a right sample shows, each with its bound on chance; and the means set beside each other. Nothing is judged of
     agents with weights of their own, for whom the bounds do not hold. And nothing that rests on the nodes is judged where the
     agents drew from others, or from none that this check knows."""
@@ -282,7 +286,8 @@ def chances(p: Problem, rule, nodes: dict | None, sample: Sample, drew: Drew | N
     name, entry, invariant = MEASURES[sample.measure]
     out, known, unequal = [], drew is not None, "the agents have weights of their own"
     rounding = 1e-12 * max(1.0, float(np.abs(of[RESOURCES]).max()))
-    unknown = ("the nodes the agents drew from are not known" if not nodes else
+    unknown = ("the nodes the agents are said to have drawn from cannot be the model's" if amiss else
+               "the nodes the agents drew from are not known" if not nodes else
                f"the run stores no {ENTERING}, without which nobody's pair of nodes can be told" if ENTERING not in of else
                "the resources of an agent are on none of the nodes' pairs")
 
@@ -543,11 +548,11 @@ def passes(answer: dict) -> bool:
 def hold(run: Path, most: float | None = None, folder: Path | None = None) -> dict:
     """A stored cross-section held to the theory: what theory.yml says of it. `folder` is the trellis folder, where the run is
     not among its stored ones."""
-    p, rule, nodes, sample, what = read(run, folder or run.parents[1])
+    p, rule, nodes, amiss, sample, what = read(run, folder or run.parents[1])
     all_consume(sample.of, sample.weights)
     most = WITHIN if most is None else most
-    asked, drew = equations(p, rule, nodes, sample, most)
-    statements, means = chances(p, rule, nodes, sample, drew)
+    asked, drew = equations(p, rule, nodes, sample, most, amiss)
+    statements, means = chances(p, rule, nodes, sample, drew, amiss)
     found = verdict([*asked, *statements])
     return {"form": FORM, "core_version": VERSION, "simulation": run.name, **what, "verdict": found,
             "sample": {"agents": len(sample.weights), "period": sample.time, "measure": sample.measure,

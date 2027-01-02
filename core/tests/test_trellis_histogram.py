@@ -14,8 +14,8 @@ import numpy as np
 import pytest
 from scipy.stats import wasserstein_distance
 from test_trellis_sample import NEUTRAL, ORDINARY, a_simulation, simulated, stating
-from test_trellis_theory import (INCOMES, STAGES, a_problem, a_run, at_given_resources, bins, edited, egm, pairs_of,
-                                 without_a_permanent_shock)
+from test_trellis_theory import (BEYOND, INCOMES, LOGNORMAL, STAGES, a_problem, a_run, at_given_resources, bins, edited, egm, every_pair, pairs_of,
+                                 uncut, without_a_permanent_shock)
 
 from wg1core import canonical, runner, trellis, trellis_experiment, trellis_histogram, trellis_sample, trellis_theory
 from wg1core.buffer_stock import Unread
@@ -355,6 +355,17 @@ def test_without_the_values_of_the_shocks_nothing_says_where_its_households_go(t
     answer = trellis_histogram.hold(a_population(folder, *computed(a_problem(), rule, pairs_of("restrained"), POINTS["restrained"])))
     assert answer["verdict"] == "not judged" and failing(answer) == [] and set(answer["mean_assets"]) == {"in_the_run", "on_its_own_points"}
     assert why_not(answer) == {GIVEN: "neither its settings nor the solution's hold values of the shocks that are recognized"}
+
+
+@pytest.mark.parametrize("which", STAGES)
+def test_households_said_to_face_values_that_the_model_cannot_have_are_not_judged(solved, which):
+    """With the reason. The solution's values do not stand in for them."""
+    folder, rule = solved[which]
+    beyond = every_pair(bins(LOGNORMAL), uncut(INCOMES[which]))
+    run = a_population(folder, *computed(a_problem(which), rule, beyond, POINTS[which], neutral=False), ORDINARY, name="beyond")
+    answer = trellis_histogram.hold(stating(run, beyond), 1e-9)
+    assert answer["verdict"] == "not judged" and answer["nodes"] is None and why_not(answer) == {GIVEN: BEYOND[which]}
+    assert BEYOND[which] in "\n".join(trellis_histogram.table(answer))
 
 
 def test_a_rule_that_says_nothing_of_some_households_judges_no_population(tmp_path):

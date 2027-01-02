@@ -30,6 +30,13 @@ was synchronized.
 
 ## Versions
 
+- **0.41.1**, 2027-01-02: `trellis-theory` says what is amiss with a run's own values of the shocks where the model's shocks
+  cannot have them: how many lie outside the model's range, and with what probability, or which value has another probability
+  than the model gives it. Before, it said of such a run what it says of one that states no values, that its settings hold no
+  nodes that the check recognizes. Every verdict on a solution is as before. On a simulation one changes: where its own
+  settings hold such values, its agents were held to the solution's, which they had not faced, so that a right sample failed.
+  Now nothing that rests on the values is judged, and the answer says why. No answer's form, no record's and no run's key
+  changes.
 - **0.41.0**, 2027-01-01: the package's copy of the database of numerical techniques moves to its draft 9, which has one more kind
   of task, `target`: a number of a solution, by which two solutions can be compared with no simulation. Its kinds have names since
   draft 5 of the ontology of buffer-stock models. What the package finds is as before: `trellis-theory` gives the target of a

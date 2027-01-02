@@ -194,9 +194,9 @@ def of_a_buffer_stock(runs: dict[str, Path]) -> Answers:
         def rule(m, c=c):                                          # past the last point of one that says nothing there, as it keeps at it
             return np.where((m > c.x[-1]) & np.isnan(c(m)), m - (c.x[-1] - c.y[-1]), c(m))
         at_the_target(name, p, rule, trellis_theory.spends_all_up_to(p, c) if p.binds else -math.inf, c.x)
-    p, _, nodes, _ = next(iter(held.values()))
+    p, _, nodes, *_ = next(iter(held.values()))
     own = "none, since the runs' settings hold no nodes that are recognized, or not the same ones"
-    if all(n and nodes and all(alike(n[k], nodes[k]) for k in ("psi", "xi", "weights")) for _, _, n, _ in held.values()):
+    if all(n and nodes and all(alike(n[k], nodes[k]) for k in ("psi", "xi", "weights")) for _, _, n, *_ in held.values()):
         own = "none, since return impatience fails, on which its bound rests"
         if p.thorn_R < 1:
             solved = [buffer_stock.solve(p.on(nodes["psi"], nodes["xi"], nodes["weights"]), goal) for goal in GOALS]
