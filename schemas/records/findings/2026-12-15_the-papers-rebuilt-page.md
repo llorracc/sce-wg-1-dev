@@ -62,10 +62,14 @@ assumption now stated in Assumption I.1, the text on bounded support, and Lemma 
   writes the macro `\mBalLog`. On main, BSM_0000099's definition and written form, and the order stated in BSM_0000111's
   note, follow the old footnote.
 
-**Status:** the corrections were proposed to the owner on 2026-12-15, to be made on the same local branch, and wait for
-his word: for Proposition 2, BSM_0000186 to assume the FVAC-PF in place of the GIC, two new rows (without the RIC or the
-FVAC-PF the solution is degenerate; the FVAC-PF without the RIC implies the GIC), the two notes and the README's lines;
-for the log target, BSM_0000099's definition with its written form dropped, and BSM_0000111's note.
+**Since 2027-01-01** the log target follows the page on main, by #70 [targets]: BSM_0000099's definition and
+BSM_0000111's note, with tests that find it on either side of m̌. Proposition 2 still waits for the owner's word.
+
+**Status as of 2026-12-15:** the corrections were proposed to the owner on 2026-12-15, to be made on the same local
+branch, and wait for his word: for Proposition 2, BSM_0000186 to assume the FVAC-PF in place of the GIC, two new rows
+(without the RIC or the FVAC-PF the solution is degenerate; the FVAC-PF without the RIC implies the GIC), the two notes
+and the README's lines; for the log target, BSM_0000099's definition with its written form dropped, and BSM_0000111's
+note.
 
 ## What this does not establish
 

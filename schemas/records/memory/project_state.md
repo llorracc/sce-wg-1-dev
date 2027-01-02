@@ -1,9 +1,29 @@
 ---
 name: project_state
-description: "What the schema project holds, what is settled and what is open, as of the twenty-fifth memorial, 2026-12-30, 16:47: all three parts of the next shared work merged; main at bf07c90, the core's 0.35.2, with the work of 28 to 30 December: checks for persistent income, for perfect foresight and for populations that a toolkit computed, and, as trials whose form is the owner's to settle, an accuracy measure and comparisons stated as tables of runs; a new comparison counts each household once; each toolkit's default stone in Bellman, a model's own augmentation of it with the model, and a stone's form settled, entries for the ontologies' terms and a page written from them; what judges two solutions of one model settled, the target or the population's aggregates; a stored run brought back within its own test of convergence; Bellman's next public export put off, and its unpublished version used until then; a block for each earlier memorial below"
+description: "What the schema project holds, what is settled and what is open, as of the twenty-sixth memorial, 2027-01-01, 23:48: main at 03e7874, the core's 0.41.0; the database of numerical techniques at draft 9, with the starting point of an iteration, the exponential grid, grid independence and the target; the ontology of buffer-stock models at draft 5, with the targets as numbers; the check against the theory takes a shock without spread, asks a simulation on its own values of the shocks, and takes methods that read between their points; since 30 December checks for persistent income, for perfect foresight and for computed populations, and, as trials whose form is the owner's to settle, an accuracy measure and comparisons stated as tables of runs; a new comparison counts each household once; each toolkit's default stone in Bellman, a model's own augmentation of it with the model, and a stone's form settled, entries for the ontologies' terms and a page written from them; what judges two solutions of one model settled, the target or the population's aggregates; a stored run brought back within its own test of convergence; Bellman's next public export put off, and its unpublished version used until then; a block for each earlier memorial below"
 metadata:
   type: project
 ---
+
+**As of the twenty-sixth memorial, 2027-01-01, 23:48**, what has changed since the blocks below
+([the journal](../journal/2027-01-01_session-record.md);
+[the rulings](../rulings/2027-01-01_names-for-starts-grids-and-targets.md)):
+- **Main is at 03e7874, with the core's 0.41.0,** by eight pull requests, #63 [bellman-reference] to #70 [targets], each
+  on the owner's word. No pull request is open. New work starts from main.
+- **Two ontologies have moved.** The database of numerical techniques is at its draft 9: it says what each task takes
+  and gives, where an iteration starts, and has names for the exponential grid, for grid independence and for a target.
+  That of buffer-stock models is at its draft 5: it has the targets as numbers, and the log target as the paper now
+  states it. That of probability distributions is still at 13.
+- **What main can do that it couldn't on the 30th:** `trellis-theory` takes a shock without spread, asks a stored
+  simulation on the values of the shocks and the points that it used itself, and takes a solution whose method reads the
+  marginal value between its points. `wg1core status` reads experiments too.
+- **A rule:** [say where an iteration starts](feedback_state-where-an-iteration-starts.md).
+- **The number by which two solutions are compared has a name,** the target at arrival (BSM_0000254), and needs no
+  simulation ([the rule](feedback_what-judges-two-solutions.md)).
+- **With the owner:** whether the check under perfect foresight takes the closed set of choices, which starts will do,
+  Proposition 2 of the paper, and the rest of [the deferred list](../deferred.md).
+- **Not established:** that the new checks' arguments are right. They are an AI agent's, and no person has read them.
+- **The nudge's nineteenth reading:** unchanged, 12 of 21 spellings read and 5 of 17 heads to migrate.
 
 **As of the twenty-fifth memorial, 2026-12-30, 16:47**, what has changed since the blocks below
 ([the journal](../journal/2026-12-30_session-record.md);

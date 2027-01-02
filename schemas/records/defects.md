@@ -488,12 +488,13 @@ Faults found in this project's own work, with their status.
   of each citation's case ([the finding](findings/2026-12-15_the-papers-rebuilt-page.md)); on main since 2026-12-19,
   by #51 [model-side] (6e39978).
 - **Five rows behind the paper.** The same rebuild changed Proposition 2 and the footnote on the log target; five rows
-  of the ontology on main, three of them by their notes, and two lines of its README follow the old statements. **Status:** corrections
-  proposed to the owner on 2026-12-15; waiting for his word.
+  of the ontology on main, three of them by their notes, and two lines of its README follow the old statements.
+  **Status:** the two rows on the log target corrected on main since 2027-01-01, by #70 [targets]. The three on
+  Proposition 2, and the two lines, wait for the owner's word, to whom the corrections were proposed on 2026-12-15.
 - **The core's README on main asks for a tag no model repository pins.** It tells model repositories to pin the core at
   `v0.2.0`; they pin the fork by commit. **Status:** corrected on the second local branch, whose method side
-  the new direction of 2026-12-19 set aside. No merge since has carried the correction: still on main at d29f914
-  (2026-12-29).
+  the new direction of 2026-12-19 set aside. No merge since has carried the correction: still on main at 03e7874
+  (2027-01-01).
 - **Two records disagreed on the comparator survey's recommendations.** The deferred list's row waited on the owner's
   decisions on eight of them; the plan of 2026-11-29 says he took them that day. He did, at 13:24:25 on 2026-11-29,
   taking the recommendations given at 12:41: the comparator's fixes, a command for the run of record and the cheap parts
@@ -518,8 +519,8 @@ Faults found in this project's own work, with their status.
 - **A link into the working group's old layout.** The fork's `tools/build-project-a.mjs` links to Project A's
   special-issue proposal at `project-a/special-issue-proposal.md` on the working group's main, which answers 404 since
   that repository was reorganized by project on 2026-12-16; the file is now
-  `project-a/special-issue/special-issue-proposal.md`. **Status:** open, a one-line fix, still on main at bf07c90
-  (2026-12-30). Two of Bellman's pages link to the old paths of the ontologies' READMEs; econ-ark/sce-wg-1#38
+  `project-a/special-issue/special-issue-proposal.md`. **Status:** open, a one-line fix, still on main at 03e7874
+  (2027-01-01). Two of Bellman's pages link to the old paths of the ontologies' READMEs; econ-ark/sce-wg-1#38
   [ontology-pointers], open since 2026-12-20, puts a pointer file at each.
 - **A false contrast in a tagged commit.** 7fe8e0c, in its message and in the passage it gave the fork's test of
   Bellman's reads, says of a family that Bellman does not know that Bellman's commit of 2026-11-18 calibrated it, as
@@ -545,8 +546,8 @@ Faults found in this project's own work, with their status.
 - **A command stopped by hand leaves its container behind.** `execute` in `core/wg1core/runner.py`, which the commands for
   trellis folders use too, removes a step's container after the step has ended or passed its time. An interruption leaves
   the function before that line, so the container stays until it is removed by hand. Nothing in a record is wrong for it.
-  Stated in the description of #55 [adapters-executors]. **Status:** open on main at bf07c90
-  (2026-12-30).
+  Stated in the description of #55 [adapters-executors]. **Status:** open on main at 03e7874
+  (2027-01-01).
 - **A run in containers could lose its image to another run.** With `wg1core run --runtime docker` an image had one
   name, made of the toolkit's and of a hash of its environment. A second run of the same toolkit on the same machine
   moved that name to an image of its own, Docker dropped the first run's, and its remaining jobs failed. Seen on
@@ -566,7 +567,7 @@ Faults found in this project's own work, with their status.
   run's record gives for its adapter and its executor, and these leave such files out, as Bellman's package does. Tried
   on 2026-12-29 with main's own functions: an executor's `.python-version` was changed, and its digests stayed as they
   were. The record as a whole isn't blind to it: the hash that it gives for the executor's folder, under `environment`,
-  covers every file that git holds, and that one changed. **Status:** open on main at bf07c90; what the digests cover is
+  covers every file that git holds, and that one changed. **Status:** open on main at 03e7874; what the digests cover is
   to be put to the owner before it changes.
 - **The first check of a computed population let wrong ones pass and failed right ones.** The core's 0.32.0 held a
   buffer-stock household's population to what half of its points would cost. Where the points were few that was wide, so
@@ -588,11 +589,11 @@ Faults found in this project's own work, with their status.
   most.
 - **A single number that is zero but for rounding can't be brought back.** The same command measures how far such a
   number has moved as a share of its own size. One that is only rounding moves by all of itself, so the run is refused,
-  and the command says where. **Status:** open on main at bf07c90. Every stored run that has been brought back so far
-  has passed.
+  and the command says where. **Status:** open on main at 03e7874. Every stored run that had been brought back by
+  2026-12-30 had passed.
 - **For some patient households the core's own solver finds nothing that it knows to be near the true solution.** They
   are buffer-stock households with infinite human wealth whose shocks have few values. Since the core's 0.34.0 the
-  commands say so and leave its numbers out, where they had ended in an error. **Status:** open on main at bf07c90. For
+  commands say so and leave its numbers out, where they had ended in an error. **Status:** open on main at 03e7874. For
   such a household a report has no solution of the core's own beside the toolkits'.
 - **The mean assets of a population contained what its points cost.** From 0.26.0 to 0.35.1 the report of
   `trellis-experiment` gave them too high, by at most 0.024 percent in the 52 populations tried, and by nearly the same
@@ -605,3 +606,26 @@ Faults found in this project's own work, with their status.
   repaired by Marp's authors at 13:35 that day, with marp-core 4.4.1; nothing was changed here. It can happen again. A
   date that npm may not go beyond (`npm_config_before` in the job) was tried in a scratch copy and works. That is a
   change under `.github/`, on the owner's word.
+- **A reference to a page that had been rewritten.** The database of numerical techniques cited Bellman's documentation
+  as published on 18 November 2026, which lists a stage's tasks with `stage.places()`. The exports since then have
+  another name for it, `stage.tasks()`. Found on 2026-12-31 by Bellman's session. **Status:** repaired at 15:55:32 that
+  day (093dc52), on main since 16:22:08 by #63 [bellman-reference]. No row of the database changed. Nothing here notices
+  when a page that is cited changes, so the links to Bellman's pages are read again when its pin moves
+  ([the deferred list](deferred.md)).
+- **A shock without spread stopped the check against the theory, or passed for another.** The stage of a household
+  without a permanent shock can keep the lognormal for it, with σ = 0. Between bounds such a shock stopped the check
+  with a division by zero. Without bounds it was taken for a shock that can be anything between zero and infinity, and
+  nothing showed that. Reported on 2027-01-01 by Bellman's session. **Status:** repaired at 13:06:44 that day (92bf07b),
+  on main since 13:27:39 by #66 [constant-shock]: it is read as the point e^μ.
+- **A stored simulation was asked on the values of the shocks that its solution had used.** Whoever simulates can place
+  the values differently from whoever solved. So a right sample of households that drew from others failed, and a right
+  population with others was not judged. Nor was one on points that the check had not itself thought of. **Status:**
+  repaired at 13:34:37 on 2027-01-01 (1999848), on main since 17:42:30 by #67 [whose-values].
+- **One command refused what another had begun to take.** The first change for methods that read between their points
+  (9efd7e3) let `trellis-theory` take marginal values that are stored as curves. `trellis-experiment`, which reads a
+  solution with a function of its own, still refused them. Found on 2027-01-01 by the buffer-stock repository's session.
+  **Status:** repaired at 14:44:58 that day (faf10c6), before the merge by #69 [between-points].
+- **One of two sums of probabilities isn't set to one.** `means_of` in `core/wg1core/trellis_sample.py` divides the
+  probabilities of the permanent shock's values by their sum, and not those of the transitory shock's. On the nodes that
+  it uses, this sum is one to within 4e-14, so no number that it gives changes. **Status:** open on main at 03e7874, to
+  be made alike when that function is next changed.

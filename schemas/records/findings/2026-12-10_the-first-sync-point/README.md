@@ -182,6 +182,20 @@ Read from 16:30 to 16:40, at the twenty-fifth memorial, after the trials were me
   with the other.
 - **The buffer-stock repository's references to the fork,** on its main: unmoved, the core at b4f4a52.
 
+## The row read again, 2027-01-01
+
+Read from 23:35 to 23:39, at the twenty-sixth memorial, after eight pull requests were merged
+([the rulings](../../rulings/2027-01-01_names-for-starts-grids-and-targets.md)).
+
+- **The commit: 03e7874,** the fork's main, the same here and on GitHub, with no pull request open. The core there is
+  0.41.0, and GitHub ran its tests on that commit, on Python 3.11 and 3.13: all passed. Two of the three ontologies have
+  changed since b4f4a52: the database of numerical techniques, from draft 6 to 9, and the ontology of buffer-stock
+  models, from draft 4 to 5. That of probability distributions is the same file for file.
+- **Bellman reads its forms.** Bellman's newest public export, still a05e7bd, and its newest unpublished state, of 18:16
+  that day: 6 passed and 1 skipped with each. The skipped test asks that the package come from the commit that the pin
+  names, and here each was read from a copy.
+- **The buffer-stock repository's references to the fork,** on its main: unmoved, the core at b4f4a52.
+
 ## What it establishes, and what it does not
 
 - **Established:** at S0, Bellman's public package at its pin and its development main at its row's commit both read
@@ -191,9 +205,9 @@ Read from 16:30 to 16:40, at the twenty-fifth memorial, after the trials were me
   session records; and that the buffer-stock repository's runs give their old results at S0. Its session reports that
   they do: every suite at its count, and all 57,879 leaves identical at every level.
 
-- **The rows of 2026-12-23, 2026-12-27, 2026-12-28, 2026-12-29 and 2026-12-30 show the same two things and no more:**
-  the forms are read, and the references are known. None of their tests solves a model, and none shows that what any of
-  the three repositories computes is right.
+- **The rows of 2026-12-23, 2026-12-27, 2026-12-28, 2026-12-29, 2026-12-30 and 2027-01-01 show the same two things and
+  no more:** the forms are read, and the references are known. None of their tests solves a model, and none shows that
+  what any of the three repositories computes is right.
 
 ## Pending
 

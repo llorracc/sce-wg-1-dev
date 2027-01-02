@@ -13,7 +13,29 @@ metadata:
   (4c4aef5) and `cdc/form-of-a-stone` (3ee988a). Any other branch of the fork named below is gone from GitHub; the 19
   deleted on 2026-12-23 are listed with their tips in
   [the rulings](../rulings/2026-12-23_the-finished-branches-deleted-and-the-next-shared-work-held.md).
-- The fork's pull requests as of the twenty-fifth memorial, 2026-12-30, 16:47, none open:
+- The fork's pull requests as of the twenty-sixth memorial, 2027-01-01, 23:48, none open. Each of the eight below is
+  merged, and its branch is still on GitHub at the head given:
+  - #70 [targets], https://github.com/llorracc/sce-wg-1-dev/pull/70, merged at 17:42:43 on 2027-01-01 (main at 03e7874),
+    from `cdc/targets` at 5224e67: the targets as numbers in the ontology of buffer-stock models, draft 5, and as a task
+    in the database of numerical techniques, draft 9; the core's 0.41.0;
+  - #69 [between-points], https://github.com/llorracc/sce-wg-1-dev/pull/69, merged at 17:42:38 that day (b719a9a), from
+    `cdc/between-points` at faf10c6: the check takes a solution whose method reads the marginal value between its
+    points; 0.40.0;
+  - #68 [exponential-grid], https://github.com/llorracc/sce-wg-1-dev/pull/68, merged at 17:42:34 (1f20a49), from
+    `cdc/exponential-grid` at 405770b: the database's draft 8, with two techniques; 0.39.0;
+  - #67 [whose-values], https://github.com/llorracc/sce-wg-1-dev/pull/67, merged at 17:42:30 (d4379c0), from
+    `cdc/whose-values` at 1999848: a stored simulation is asked on its own values of the shocks and its own points;
+    0.38.0;
+  - #66 [constant-shock], https://github.com/llorracc/sce-wg-1-dev/pull/66, merged at 13:27:39 (67b6c8f), from
+    `cdc/zero-permanent-shock` at 92bf07b: a shock without spread is the point that it is; 0.37.1;
+  - #65 [experiment-status], https://github.com/llorracc/sce-wg-1-dev/pull/65, merged at 18:47:13 on 2026-12-31
+    (0f96f0f), from `cdc/status-of-experiments` at 221406b: `wg1core status` reads experiments; 0.37.0;
+  - #64 [starting-point], https://github.com/llorracc/sce-wg-1-dev/pull/64, merged at 18:12:42 that day (1c76999), from
+    `cdc/operators-and-routines` at 6508991: what each task takes and gives, and the starting point; the database's
+    draft 7; 0.36.0;
+  - #63 [bellman-reference], https://github.com/llorracc/sce-wg-1-dev/pull/63, merged at 16:22:08 (0332d23), from
+    `cdc/reference-to-bellman` at 093dc52: the database's reference to Bellman's tasks brought up to date; 0.35.3.
+- Those before, as of the twenty-fifth memorial, 2026-12-30, 16:47:
   - #62 [population-mean], https://github.com/llorracc/sce-wg-1-dev/pull/62, merged at 16:36:17 on 2026-12-30 (main at
     bf07c90): what its points cost is taken off the mean assets of a population that the core finds; the core's 0.35.2;
   - #61 [experiments], https://github.com/llorracc/sce-wg-1-dev/pull/61, merged at 14:45:39 on 2026-12-30 (main at
@@ -42,14 +64,15 @@ metadata:
   - #51 [model-side], merged at 17:33:37 on 2026-12-19 (766fb9b): drafts 10 to 13 of the ontology of probability
     distributions, the Tractable model, the paper's rebuilt page.
 - In the working group's repository since 2026-12-20: https://github.com/econ-ark/sce-wg-1/pull/38, #38
-  [ontology-pointers], from the fork's `ontology-pointers` (c82e200), open on 2026-12-29.
+  [ontology-pointers], from the fork's `ontology-pointers` (c82e200), open on 2027-01-01.
 - The source of the buffer-stock repository's copies of the ontologies: the fork's main at b4f4a52, since 2026-12-28.
   Before that it was the fork's branch `cdc/source-of-the-ontology-copies`, at 93a5399 since 2026-12-20 and not in main,
   which must stay, since that repository's earlier commits name it.
 - HARK's pull requests that bear on this work: #1954 [truncated-gauss], https://github.com/econ-ark/HARK/pull/1954,
   merged 2026-12-22 (75d74b5), a Gauss rule for the truncated lognormals; #1953 [parameter-grid],
-  https://github.com/econ-ark/HARK/pull/1953, open on 2026-12-29, the asset grid from the model's parameters.
-- Bellman's public exports: a05e7bd (2026-12-25, 18:06), the newest on 2026-12-29; 722c199 (2026-12-24, 09:09);
+  https://github.com/econ-ark/HARK/pull/1953, open on 2027-01-01 and then in conflict with HARK's main, the asset grid
+  from the model's parameters.
+- Bellman's public exports: a05e7bd (2026-12-25, 18:06), the newest on 2027-01-01; 722c199 (2026-12-24, 09:09);
   b8aef36 (2026-12-21, 04:46), the fork's pin; 9b88a21 (04:23); 47d8201 (2026-12-20), the coordinated reference's;
   a513b3b (2026-12-10); d0aef6b (2026-11-18).
 - The fork's pull requests as of the tenth memorial, 2026-12-10, two open then, both closed on 2026-12-19 with their

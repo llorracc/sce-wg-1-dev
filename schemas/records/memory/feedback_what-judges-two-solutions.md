@@ -6,7 +6,9 @@ metadata:
 ---
 
 **The rule,** in substance ([the rulings](../rulings/2026-12-29_two-repairs-merged-and-what-judges-two-solutions.md)):
-- **The model has a target:** compare the assets with which a household enters a period and expects to end it.
+- **The model has a target:** compare the assets with which a household enters a period and expects to end it. Since
+  2027-01-01 they have a name, the target at arrival (BSM_0000254), beside the three targets of the paper on
+  buffer-stock saving. They are found from the solution and the stated distributions of the shocks, with no simulation.
 - **It has none,** as Aiyagari's household has none: compare the population's aggregates, the mean of assets at given
   prices, and the equilibrium's price where there is one.
 - **What is compared is each toolkit's limit,** read from a ladder of its own refinements, the same solution at finer
